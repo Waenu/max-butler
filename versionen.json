@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.19.1.3",
+    "datum": "2026-12-01",
+    "titel": "Summe je Laden standardmässig aus",
+    "art": "Layout",
+    "punkte": [
+      "Summe hinter dem Laden in der Ladenliste ist aus",
+      "Einschalten über «Summe je Laden»"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "110 Tests"
+    ],
+    "nichtGeprueft": [
+      "Anzeige im Browser"
+    ]
+  },
+  {
     "version": "0.19.1.2",
     "datum": "2026-12-01",
     "titel": "Token-Anleitung ergänzt",

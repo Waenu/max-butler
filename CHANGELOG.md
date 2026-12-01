@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.19.1.3 – Summe je Laden standardmässig aus (2026-12-01)
+
+Art: Layout
+
+- Die Summe hinter jedem Laden in der Ladenliste (z. B. «8.95» bei Landi & Volg) ist jetzt ausgeschaltet. Einschalten: Einstellungen, Schalter «Summe je Laden». Die Gesamtsumme unter der Einkaufsliste bleibt
+- Auf Geräten, auf denen der Wert schon gespeichert ist, einmal von Hand ausschalten
+
+Geprüft: Typprüfung, 110 Tests. Nicht geprüft: Anzeige im Browser.
+
 ## 0.19.1.2 – Token-Anleitung ergänzt (2026-12-01)
 
 Art: Text

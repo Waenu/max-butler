@@ -38,7 +38,7 @@ export interface Anzeige {
 export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   vorschau: 'aus',
   zaehler: true,
-  ladenSumme: true,
+  ladenSumme: false,
   menue: true,
   sterne: true,
   preis: true,
