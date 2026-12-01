@@ -21,6 +21,7 @@
   import type { Liste, Rubrik } from '../lib/types';
   import { Ziehen } from '../lib/ziehen.svelte';
   import Icon from './Icon.svelte';
+  import { wischen } from '../lib/wischen';
   import LadenOptionen from './LadenOptionen.svelte';
   import NeueListe from './NeueListe.svelte';
   import Vorschau from './Vorschau.svelte';
@@ -52,6 +53,18 @@
     geladen = true;
   }
   onMount(laden);
+
+  // Wischen: einen Laden nach links wegwischen öffnet ihn.
+  $effect(() => {
+    if (!anzeige.wischen) return;
+    return wischen({
+      zeilen: '.lrow[data-id]',
+      links: (el) => {
+        const u = uebersicht.find((x) => x.liste.id === el?.dataset.id);
+        if (u) onOeffne(u.liste);
+      },
+    });
+  });
 
   const anzahlPins = $derived(uebersicht.filter((u) => u.gepinnt).length);
 

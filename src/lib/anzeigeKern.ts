@@ -42,6 +42,8 @@ export interface Anzeige {
   knopfHome: boolean;
   /** Knopf «Preisrechner» in den Kopfzeilen. */
   knopfRechner: boolean;
+  /** Wischen: in der Läden-Liste nach links öffnet den Laden, im Laden nach rechts führt zurück. */
+  wischen: boolean;
 }
 
 export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
@@ -64,6 +66,7 @@ export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   knopfDunkel: true,
   knopfHome: true,
   knopfRechner: true,
+  wischen: true,
 };
 
 /** Übernimmt gespeicherte Werte, ignoriert Unbekanntes und Ungültiges und füllt Fehlendes mit den Vorgaben. */

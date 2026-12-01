@@ -10,6 +10,7 @@
   import { LOKALER_BENUTZER, warenkorbName } from '../lib/rubriken';
   import { zeigeToast } from '../lib/toast.svelte';
   import type { Artikel, ArtikelStatus, Kategorie, Liste, Oberkategorie, Rubrik } from '../lib/types';
+  import { wischen } from '../lib/wischen';
   import { Ziehen } from '../lib/ziehen.svelte';
   import ArtikelDetail from './ArtikelDetail.svelte';
   import ArtikelMenue, { type MenueAktion } from './ArtikelMenue.svelte';
@@ -98,6 +99,12 @@
   };
   const wkName = $derived(warenkorbName(rubrik));
   // Ausgeschalteter Warenkorb: der Reiter «Warenkorb» ist weg, ein offener Reiter fällt auf «Einkauf» zurück.
+  // Wischen: nach rechts wischen führt zurück zur Läden-Liste.
+  $effect(() => {
+    if (!anzeige.wischen) return;
+    return wischen({ rechts: () => onZurueck() });
+  });
+
   $effect(() => {
     if (!anzeige.warenkorb && tab === 'w') tab = 'b';
   });

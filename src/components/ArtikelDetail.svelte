@@ -185,6 +185,7 @@
 
     <button type="button" class="wahlknopf" id="katbutton" data-wert={kategorie?.name ?? ''} onclick={() => (wahl = 'kategorie')}>
       <span class="wk-titel">Kategorie</span>
+      {#if kategorie}<span class="wk-wert wk-kurz">{kategorie.name}</span>{/if}
       <span class="pfeil"><Icon name="back" size={18} /></span>
     </button>
 

@@ -77,6 +77,7 @@
     { key: 'knopfSchrift', titel: 'Schriftgrösse', text: 'Knopf «AAA» auf dem Startbildschirm.' },
     { key: 'knopfHome', titel: 'Start', text: 'Knopf mit dem Haus in den Kopfzeilen der Läden und Listen, führt direkt zum Startbildschirm.' },
     { key: 'knopfRechner', titel: 'Preisrechner', text: 'Knopf mit dem Rechner in den Kopfzeilen der Läden und Listen.' },
+    { key: 'wischen', titel: 'Wischen', text: 'In der Läden-Liste öffnet ein Wisch nach links den Laden, im Laden führt ein Wisch nach rechts zurück.' },
     { key: 'knopfDunkel', titel: 'Hell und Dunkel', text: 'Knopf für den Wechsel zwischen hellem und dunklem Modus auf dem Startbildschirm.' },
   ];
   // Fotos: Platzbedarf anzeigen und alle löschen können.

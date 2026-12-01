@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.22.0.0 – Wischen zwischen Läden-Liste und Laden (2026-12-02)
+
+Art: Neue Funktion
+
+- **Einen Laden nach links wischen** öffnet ihn (Läden-Liste). **Im Laden nach rechts wischen** führt zurück. Die Zeile gleitet beim Wischen mit dem Finger mit und springt zurück, wenn der Wisch zu kurz ist
+- Zählt erst ab 60 Pixel und nur, wenn die Bewegung überwiegend waagrecht ist. Senkrechtes Scrollen, schräge Bewegungen, Halten und Ziehen zum Verschieben bleiben unverändert. Die äussersten 24 Pixel am Rand sind frei (Androids eigene Zurück-Geste). In Fenstern (Einstellungen, Artikelblatt …) wird nicht gewischt
+- Gilt nur für Finger und Stift, nicht für die Maus. Schalter «Wischen» unter «Knöpfe», standardmässig an
+- Im Artikelblatt steht die **Kategorie** jetzt rechts neben «Kategorie» (wie «Kein Foto» und «Kein Preis»), lange Namen werden gekürzt
+
+Geprüft: Typprüfung, 131 Tests (neu: Erkennung von Achse und Richtung), alle Browsertests (smoke3 bis smoke23). Neu mit echten Touch-Ereignissen: zu kurz, schräg, senkrecht, vom Rand, nach rechts in der Läden-Liste, Laden öffnen, im Laden zurück, über Artikelzeilen, im Fenster, Schalter aus, Tippen wie bisher.
+Nicht geprüft: das Gefühl auf dem echten Handy (Empfindlichkeit, Zusammenspiel mit Androids Gesten), Wischen mit der Samsung-Randleiste, Kategorie im Artikelblatt im Browsertest (nur Aussehen im Screenshot des Nutzers).
+
 ## 0.21.0.0 – Notiz-Symbol, Kopfzeile mit Home und Preisrechner, Summe im Warenkorb (2026-12-01)
 
 Art: Neue Funktion

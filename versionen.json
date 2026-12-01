@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.22.0.0",
+    "datum": "2026-12-02",
+    "titel": "Wischen zwischen Läden-Liste und Laden",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Laden nach links wischen öffnet ihn, im Laden nach rechts wischen führt zurück",
+      "Ab 60 Pixel, nur waagrecht, Rand frei, nicht in Fenstern",
+      "Schalter «Wischen» unter «Knöpfe»",
+      "Kategorie steht im Artikelblatt rechts neben «Kategorie»"
+    ],
+    "geprueft": [
+      "Typprüfung, 131 Tests",
+      "Alle Browsertests smoke3 bis smoke23, Wischen mit echten Touch-Ereignissen"
+    ],
+    "nichtGeprueft": [
+      "Gefühl auf dem echten Handy",
+      "Zusammenspiel mit Androids Gesten und der Samsung-Randleiste"
+    ]
+  },
+  {
     "version": "0.21.0.0",
     "datum": "2026-12-01",
     "titel": "Notiz-Symbol, Home und Preisrechner, Summe im Warenkorb",
