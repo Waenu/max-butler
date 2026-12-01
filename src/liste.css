@@ -84,3 +84,7 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .kgruppe.gehoben { background: var(--surface); border-radius: 14px; padding: 0 12px; box-shadow: 0 12px 28px rgb(0 0 0 / 0.3); touch-action: none; }
 .kgruppe.platzhalter { border: 2px dashed var(--accent); border-radius: 14px; opacity: 0.7; min-height: 52px; margin: 6px 0; }
 .form p.lbl2 { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin: 14px 0 6px; }
+
+/* Kopf der Artikelliste (Suchfeld und Reiter) bleibt beim Scrollen unter der Kopfzeile stehen */
+.kopfblock { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 60px); z-index: 4; background: var(--bg); padding-top: 2px; }
+.kopfblock .tabs { margin-bottom: 8px; }

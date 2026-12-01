@@ -259,6 +259,7 @@ Risiken, die wir abfangen:
 Stand 2026-12-01. Das Repo ist `Waenu/max-butler`, die App läuft unter https://waenu.github.io/max-butler/ (Version 0.1.0.0 veröffentlicht, Tag `v0.1.0.0`).
 
 - **0.1.0.0 Grundgerüst** (veröffentlicht): PWA, Startscreen, Rubriken anlegen, lokale Datenbank mit dem Datenmodell, Einstellungen, Sicherung herunterladen und einspielen.
+- **0.18.0.0 Bedienung**: «+» oben, Vorschläge beim Namen, Sortierer im Laden, feste Reiter, Kategorie-Auswahl als einklappbare Liste.
 - **0.17.0.0 Warenkorb**: mittlerer Status mit eigenem Reiter, Zur Kasse, ausschaltbar.
 - **0.16.0.0 Fotos**: Option, aufnehmen oder Galerie, auf 1000 px verkleinert, nicht in der Sicherung.
 - **0.15.0.0 Kontrolltafel**: Einstellungen mit Schaltern für Anzeige und Knöpfe, Vorschauzeile unter den Läden (aus, Laufschrift, wechselnd).

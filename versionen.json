@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.18.0.0",
+    "datum": "2026-12-01",
+    "titel": "«+» oben, Vorschläge, Sortierer, feste Reiter, Kategorien als Liste",
+    "art": "Funktion",
+    "punkte": [
+      "«+» in der Kopfzeile öffnet direkt «Neuer Artikel», der schwebende Knopf entfällt",
+      "Vorschläge beim Namen: vorhandene Artikel einem Laden zuordnen statt neu anlegen",
+      "Sortierer im Laden: nach Kategorie, A–Z, nach Priorität",
+      "Reiter bleiben beim Scrollen sichtbar",
+      "Kategorie-Auswahl: einklappbare Oberkategorien, Zeilen über die volle Breite"
+    ],
+    "geprueft": [
+      "104 automatische Tests und Typprüfung ohne Fehler",
+      "Browsertest in 380 px (27 Prüfungen), keine Konsolenfehler",
+      "Frühere Browsertests laufen weiter durch (angepasst)"
+    ],
+    "nichtGeprueft": [
+      "Bedienung mit dem Daumen (Plus oben rechts)",
+      "Safari, iOS und andere Browser"
+    ]
+  },
+  {
     "version": "0.17.0.0",
     "datum": "2026-12-01",
     "titel": "Warenkorb",

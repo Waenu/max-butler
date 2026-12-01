@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import Icon from './Icon.svelte';
   import { db } from '../lib/instanz';
   import {
     aendereKategorie,
@@ -37,6 +38,8 @@
   let gruppen = $state.raw<KategorieGruppe[]>([]);
   let ober = $state.raw<Oberkategorie[]>([]);
   let beispiele = $state.raw<Map<string, string[]>>(new Map());
+  // Offene Gruppen (Oberkategorien). Beim Öffnen ist die Gruppe der gewählten Kategorie offen, sonst die erste.
+  let offen = $state.raw<Set<string>>(new Set());
   let bearbeite = $state.raw<null | { kategorie: Kategorie | null; oberId: string; artikel: number }>(null);
 
   async function laden() {
@@ -45,8 +48,24 @@
     ober = k.ober;
     beispiele = b;
     gruppen = gruppiereKategorien(k.ober, k.kategorien);
+    if (!erstesLaden) return;
+    erstesLaden = false;
+    const mit = gruppen.find((g) => g.kategorien.some((x) => x.id === gewaehlt)) ?? gruppen[0];
+    offen = new Set(mit ? [mit.ober.id] : []);
   }
+  let erstesLaden = true;
   onMount(laden);
+
+  function umschaltenGruppe(id: string) {
+    const n = new Set(offen);
+    if (n.has(id)) n.delete(id);
+    else n.add(id);
+    offen = n;
+  }
+  const alleOffen = $derived(gruppen.length > 0 && gruppen.every((g) => offen.has(g.ober.id)));
+  function alleUmschalten() {
+    offen = alleOffen ? new Set() : new Set(gruppen.map((g) => g.ober.id));
+  }
 
   const alleIds = () => gruppen.flatMap((g) => g.kategorien.map((k) => k.id));
   const z = new Ziehen({
@@ -101,9 +120,16 @@
 
 <Sheet titel="Kategorie wählen" {onSchliessen}>
   <p class="muted">Tippen wählt aus. 1 Sekunde halten: bearbeiten oder verschieben.</p>
+  <div class="alleleiste"><button type="button" class="alle" onclick={alleUmschalten}>{alleOffen ? 'Alle zuklappen' : 'Alle aufklappen'}</button></div>
   <div class="kwahl">
     {#each gruppen as g (g.ober.id)}
-      <div class="cglabel">{g.ober.name}</div>
+      {@const istOffen = offen.has(g.ober.id)}
+      <button type="button" class="kgkopf" aria-expanded={istOffen} onclick={() => umschaltenGruppe(g.ober.id)}>
+        <span class="chev" class:zu={!istOffen}><Icon name="chevron" size={18} /></span>
+        <span class="kgname">{g.ober.name}</span>
+        <span class="cn">{g.kategorien.length}</span>
+      </button>
+      {#if istOffen}
       <div class="kgrid">
         {#each g.kategorien as k (k.id)}
           {@const bsp = beispiele.get(k.id) ?? []}
@@ -133,6 +159,7 @@
           <button class="kk neu" style="order:1000" onclick={() => (bearbeite = { kategorie: null, oberId: g.ober.id, artikel: 0 })}>+ Neue Kategorie</button>
         {/if}
       </div>
+      {/if}
     {/each}
   </div>
 </Sheet>

@@ -2,6 +2,31 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.18.0.0 – «+» oben, Vorschläge, Sortierer, feste Reiter, Kategorien als Liste (2026-12-01)
+
+Art: Funktion
+
+- **«+» steht oben in der Kopfzeile** neben der Lupe (wie bei den Läden). Der schwebende Knopf unten rechts ist weg. Ein Tipp öffnet direkt **«Neuer Artikel»**, der aktuelle Laden ist schon gewählt
+- **Vorschläge beim Namen:** Tippst du einen Namen, die App zeigt Artikel, die es schon gibt (gelb markiert). Steht er schon in diesem Laden, sagt sie das. Steht er woanders, ordnet «Zu Coop & Jumbo Do-it» ihn diesem Laden zu, ohne einen neuen anzulegen. Die frühere Suche vor dem Formular entfällt. «Neue Kategorie» gibt es weiter in der Kategorie-Auswahl, eine neue Rubrik über die gestrichelte Kachel
+- **Sortierer im Laden** in der Kopfzeile: nach Kategorie (mit Gruppen), **A–Z** oder **nach Priorität** (flache Listen). Der Modus steht im Knopf und unter dem Titel («SHOPPEN · A–Z») und gilt für diesen Laden allein. Der Schalter «Sortieren» unter Einstellungen → Knöpfe gilt jetzt für Läden und Artikel
+- **«Einkauf | Warenkorb | Auswahl» bleiben beim Scrollen** unter der Kopfzeile stehen, ebenso das Suchfeld der Liste
+- **Kategorie-Auswahl als Liste:** Die Oberkategorien (Lebensmittel, Haushalt & Pflege, Garten & Baumarkt …) sind einklappbar, beim Öffnen ist die Gruppe der gewählten Kategorie offen, dazu «Alle aufklappen». Jede Kategorie ist eine Zeile über die volle Breite und niedriger (56 statt über 110 px) mit den Beispielartikeln darunter. Halten zum Bearbeiten und Ziehen zum Verschieben (jetzt senkrecht) gehen wie bisher
+- Die frühere Suche im Laden (SuchSheet) ist entfernt; die Lupe oben filtert weiter die Liste, die Suche überall findet alles
+
+**Geprüft**
+
+- 104 automatische Tests, Typprüfung ohne Fehler
+- Browsertest in 380 px Breite mit deinen Daten (27 Prüfungen): kein schwebender Knopf, «+» rechts neben der Lupe, Formular ohne Suchfeld davor, Laden vorgewählt, Vorschläge (steht schon hier, steht in einem anderen Laden, ganz neu), ein Tipp ordnet zu, Reiter bleiben beim Scrollen bei y = 64, Sortierer mit drei Modi und Titel, A–Z alphabetisch, Priorität mit den meisten Sternen zuerst, Sortierung bleibt nach Neuladen und gilt nur im einen Laden, Oberkategorien einklappbar, Zeilen 348 von 380 px breit und 56 px hoch, keine Konsolenfehler
+- Alle früheren Browsertests laufen weiter durch (die alten Abläufe über den «+»-Knopf mit der Suche mussten angepasst werden)
+- Auf GitHub: 0.16.0.0 und 0.17.0.0 sind hochgeladen, die Tags liegen auf origin
+
+**Nicht geprüft**
+
+- Bedienung mit dem Daumen auf dem Handy (die Lage des «+» oben rechts ist jetzt schwerer zu erreichen als unten rechts; das ist dein Wunsch, ich wollte es nur sagen)
+- Sehr lange Vorschlagslisten (es werden höchstens 5 angezeigt)
+- Sortierung innerhalb der Gruppen nach Priorität (gibt es nicht: «nach Priorität» ist eine flache Liste)
+- Safari, iOS und andere Browser
+
 ## 0.17.0.0 – Warenkorb (2026-12-01)
 
 Art: Funktion

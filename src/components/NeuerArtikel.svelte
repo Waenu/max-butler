@@ -1,16 +1,18 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { legeArtikelUeberallAn } from '../lib/artikel';
+  import { fuegeZuRubrikHinzu, ladeRubrikZeilen, ladeSuchArtikel, legeArtikelUeberallAn, ordneListeZu, setzeStatus, type SuchEintrag } from '../lib/artikel';
   import { db } from '../lib/instanz';
   import { ladeKategorien } from '../lib/kategorien';
   import { ladeListen } from '../lib/listen';
   import { normalisiereName } from '../lib/normalisieren';
-  import { ladeRubriken } from '../lib/rubriken';
+  import { ladeRubriken, LOKALER_BENUTZER } from '../lib/rubriken';
+  import { sucheArtikel } from '../lib/suche';
   import { zeigeToast } from '../lib/toast.svelte';
-  import type { EinheitRecord, Kategorie, Liste, Rubrik } from '../lib/types';
+  import type { ArtikelRubrik, EinheitRecord, Kategorie, Liste, Rubrik } from '../lib/types';
   import Icon from './Icon.svelte';
   import KategorieWahl from './KategorieWahl.svelte';
   import LaedenWahl from './LaedenWahl.svelte';
+  import Markiert from './Markiert.svelte';
   import Sheet from './Sheet.svelte';
 
   // vorgabe: Rubrik (und Liste), die schon angehakt ist. Ohne Liste ist nichts vorgewählt.
@@ -29,6 +31,10 @@
   let gewaehlt = $state<string[]>([]);
   let kategorien = $state.raw<Kategorie[]>([]);
   let wahl = $state<null | 'kategorie' | 'laeden'>(null);
+  // Vorschläge: Artikel, die es schon gibt. Ein Tipp ordnet sie diesem Laden zu, statt einen neuen anzulegen.
+  let alleArtikel = $state.raw<SuchEintrag[]>([]);
+  let rubrikZeilen = $state.raw<Map<string, ArtikelRubrik>>(new Map());
+  let imLaden = $state.raw<Set<string>>(new Set());
   let bloecke = $state.raw<{ rubrik: Rubrik; listen: Liste[] }[]>([]);
   let einheiten = $state.raw<EinheitRecord[]>([]);
   let fehler = $state('');
@@ -45,7 +51,38 @@
     return namen.length <= 2 ? namen.join(', ') : `${namen.slice(0, 2).join(', ')} +${namen.length - 2}`;
   });
 
+  const ladenName = $derived(bloecke.flatMap((b) => b.listen).find((l) => l.id === vorgabe.listeId)?.name ?? '');
+  const treffer = $derived(vorgabe.listeId && name.trim() ? sucheArtikel(alleArtikel, name, 5) : []);
+  const vorschlagText = (id: string): { text: string; knopf: string | null } => {
+    const z = rubrikZeilen.get(id);
+    if (z && imLaden.has(id) && z.status !== 'vorhanden') return { text: 'steht schon auf der Liste', knopf: null };
+    if (z && imLaden.has(id)) return { text: 'in der Auswahl', knopf: 'Auf die Liste' };
+    return { text: z ? 'steht in einem anderen Laden' : 'gibt es schon', knopf: `Zu ${ladenName || 'diesem Laden'}` };
+  };
+  async function zuListe(t: SuchEintrag) {
+    const listeId = vorgabe.listeId;
+    if (!listeId) return;
+    fehler = '';
+    try {
+      const z = rubrikZeilen.get(t.id);
+      if (!z) await fuegeZuRubrikHinzu(db, t.id, vorgabe.rubrikId, [listeId]);
+      else {
+        if (z.status !== 'benoetigt') await setzeStatus(db, vorgabe.rubrikId, t.id, 'benoetigt', LOKALER_BENUTZER, undefined, listeId);
+        if (!imLaden.has(t.id)) await ordneListeZu(db, t.id, vorgabe.rubrikId, listeId);
+      }
+      zeigeToast(`${t.name} steht auf der Liste`);
+      await onFertig();
+    } catch (err) {
+      fehler = err instanceof Error ? err.message : 'Das hat nicht geklappt.';
+    }
+  }
+
   onMount(async () => {
+    if (vorgabe.listeId) {
+      alleArtikel = await ladeSuchArtikel(db);
+      rubrikZeilen = await ladeRubrikZeilen(db, vorgabe.rubrikId);
+      imLaden = new Set((await db.artikelListen.where('listeId').equals(vorgabe.listeId).toArray()).filter((v) => v.geloeschtAm === null).map((v) => v.artikelId));
+    }
     await ladeKat();
     const alleRubriken = await ladeRubriken(db);
     const geladen = await Promise.all(alleRubriken.map(async (r) => ({ rubrik: r, listen: await ladeListen(db, r.id) })));
@@ -87,6 +124,17 @@
   <form class="form" onsubmit={speichern}>
     <label class="lbl2" for="artname">Name</label>
     <input id="artname" class="field" bind:value={name} autocapitalize="sentences" autocomplete="off" />
+    {#if treffer.length}
+      <div class="vorschlaege" aria-label="Diesen Artikel gibt es schon">
+        {#each treffer as t (t.artikel.id)}
+          {@const v = vorschlagText(t.artikel.id)}
+          <div class="vorschlag">
+            <span class="vtext"><b><Markiert text={t.artikel.name} suche={name} /></b><span>{v.text}</span></span>
+            {#if v.knopf}<button type="button" class="mini" onclick={() => zuListe(t.artikel)}>{v.knopf}</button>{/if}
+          </div>
+        {/each}
+      </div>
+    {/if}
 
     <div class="two">
       <div>

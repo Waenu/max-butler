@@ -6,6 +6,7 @@
   import { gruppiereKategorien, ladeKategorieReihenfolge, ladeKategorien, ordneTeilmenge, setzeKategorieReihenfolge, wendeReihenfolgeAn, type KategorieGruppe } from '../lib/kategorien';
   import { suchSchluessel } from '../lib/normalisieren';
   import { gesamtsumme } from '../lib/summe';
+  import { holeMeta, setzeMeta } from '../lib/db';
   import { LOKALER_BENUTZER, warenkorbName } from '../lib/rubriken';
   import { zeigeToast } from '../lib/toast.svelte';
   import type { Artikel, ArtikelStatus, Kategorie, Liste, Oberkategorie, Rubrik } from '../lib/types';
@@ -23,7 +24,6 @@
   import SchnellLaeden from './SchnellLaeden.svelte';
   import SchnellNotiz from './SchnellNotiz.svelte';
   import SchnellPrio from './SchnellPrio.svelte';
-  import SuchSheet from './SuchSheet.svelte';
 
   let { rubrik, liste, fokusArtikelId = null, onZurueck }: { rubrik: Rubrik; liste: Liste; fokusArtikelId?: string | null; onZurueck: () => void } = $props();
   // Kommt man aus der Suche, wird der gefundene Artikel geöffnet, angezeigt und gelb hinterlegt.
@@ -33,6 +33,11 @@
   let eintraege = $state.raw<ListenEintrag[]>([]);
   let gruppen = $state.raw<KategorieGruppe[]>([]);
   let eigeneReihenfolge = $state.raw<string[]>([]);
+  // Reihenfolge der Artikel in diesem Laden: nach Kategorie (mit Gruppen), A–Z oder nach Priorität (flach).
+  type ArtikelSort = 'kategorie' | 'alphabet' | 'prioritaet';
+  const ARTIKEL_SORT: ArtikelSort[] = ['kategorie', 'alphabet', 'prioritaet'];
+  const ARTIKEL_SORT_TEXT: Record<ArtikelSort, string> = { kategorie: 'nach Kategorie', alphabet: 'A–Z', prioritaet: 'nach Priorität' };
+  let artikelSort = $state<ArtikelSort>('kategorie');
   // Gruppen sind standardmässig eingeklappt. `ausnahmen` kehrt den Standard für einzelne Gruppen um.
   let standardOffen = $state(untrack(() => !anzeige.gruppenZu));
   let ausnahmen = $state.raw<Set<string>>(new Set());
@@ -41,7 +46,7 @@
   let filterOffen = $state(false);
   let filter = $state('');
   let filterFeld: HTMLInputElement | undefined = $state();
-  let sheet = $state<null | { typ: 'suche' } | { typ: 'neu'; name: string } | { typ: 'detail' | 'anzahl' | 'preis' | 'prio' | 'notiz' | 'laeden' | 'kat' | 'foto'; eintrag: ListenEintrag }>(null);
+  let sheet = $state<null | { typ: 'neu'; name: string } | { typ: 'detail' | 'anzahl' | 'preis' | 'prio' | 'notiz' | 'laeden' | 'kat' | 'foto'; eintrag: ListenEintrag }>(null);
   let menue = $state.raw<null | { eintrag: ListenEintrag; x: number; y: number }>(null);
 
   async function laden() {
@@ -52,6 +57,8 @@
     const k = await ladeKategorien(db);
     gruppen = gruppiereKategorien(k.ober, k.kategorien);
     eigeneReihenfolge = await ladeKategorieReihenfolge(db, listeId);
+    const gespeichert = await holeMeta<string>(db, `artikel-sortierung:${listeId}`);
+    artikelSort = ARTIKEL_SORT.find((x) => x === gespeichert) ?? 'kategorie';
     einheiten = new Map((await db.einheiten.toArray()).map((e) => [e.id, e.name]));
     geladen = true;
   }
@@ -132,6 +139,18 @@
     standardOffen = !alleOffen;
     ausnahmen = new Set();
   }
+
+  async function sortWeiter() {
+    const n = ARTIKEL_SORT[(ARTIKEL_SORT.indexOf(artikelSort) + 1) % ARTIKEL_SORT.length] as ArtikelSort;
+    artikelSort = n;
+    await setzeMeta(db, `artikel-sortierung:${liste.id}`, n);
+    zeigeToast(`Sortierung: ${ARTIKEL_SORT_TEXT[n]}`);
+  }
+  const flachSortiert = $derived(
+    [...sichtbar].sort((a, b) =>
+      artikelSort === 'prioritaet' ? b.artikel.prioritaet - a.artikel.prioritaet || name(a.artikel.name, b.artikel.name) : name(a.artikel.name, b.artikel.name),
+    ),
+  );
 
   // Gruppen verschieben: nur eingeklappte, 1 Sekunde halten und ziehen. Die Reihenfolge gilt für diesen Laden.
   const gz = new Ziehen({
@@ -254,13 +273,20 @@
   <button class="iconbtn" onclick={onZurueck} aria-label="Zurück"><Icon name="back" /></button>
   <div class="ttl">
     <div class="t1">{liste.name}</div>
-    <div class="t2">{rubrik.name.toUpperCase()}</div>
+    <div class="t2">{rubrik.name.toUpperCase()}{artikelSort !== 'kategorie' ? ` · ${ARTIKEL_SORT_TEXT[artikelSort].toUpperCase()}` : ''}</div>
   </div>
+  {#if anzeige.knopfSortieren}
+    <button class="iconbtn sortbtn" onclick={sortWeiter} aria-label="Sortierung: {ARTIKEL_SORT_TEXT[artikelSort]}. Tippen zum Wechseln">
+      {#if artikelSort === 'kategorie'}<Icon name="list" />{:else if artikelSort === 'alphabet'}<span class="sorttext">A–Z</span>{:else}<span class="sorttext">★</span>{/if}
+    </button>
+  {/if}
   {#if anzeige.knopfListenSuche}
     <button class="iconbtn" onclick={filterUmschalten} aria-label="In dieser Liste suchen" aria-pressed={filterOffen}><Icon name={filterOffen ? 'close' : 'search'} /></button>
   {/if}
+  <button class="iconbtn" onclick={() => (sheet = { typ: 'neu', name: '' })} aria-label="Artikel hinzufügen"><Icon name="plus" /></button>
 </header>
 
+<div class="kopfblock">
 {#if filterOffen}
   <div class="filterzeile">
     <input bind:this={filterFeld} class="field" type="search" placeholder="Nur in {liste.name} suchen" autocomplete="off" aria-label="In dieser Liste suchen" bind:value={filter} />
@@ -273,6 +299,7 @@
     <button role="tab" aria-selected={tab === 'w'} onclick={() => (tab = 'w')}>{wkName} <span class="n">{anzahlW}</span></button>
   {/if}
   <button role="tab" aria-selected={tab === 'v'} onclick={() => (tab = 'v')}>{rubrik.bezeichnungVorhanden} <span class="n">{anzahlV}</span></button>
+</div>
 </div>
 
 {#snippet zeile(e: ListenEintrag)}
@@ -307,6 +334,11 @@
   </p>
 {/if}
 
+{#if artikelSort !== 'kategorie'}
+  <div class="flach">
+    {#each flachSortiert as e (e.artikel.id)}{@render zeile(e)}{/each}
+  </div>
+{:else}
 {#if sichtbareGruppen.length > 0 || ohneZuordnung.length > 0}
   <div class="alleleiste"><button type="button" class="alle" onclick={alleUmschalten}>{alleOffen ? 'Alle zuklappen' : 'Alle aufklappen'}</button></div>
 {/if}
@@ -348,6 +380,7 @@
     </div>
   {/if}
 </div>
+{/if}
 
 {#if tab === 'w' && anzahlW > 0}
   <div class="kassenbar"><button class="btn" type="button" onclick={kasse}>Zur Kasse: alle {anzahlW} abhaken{hatPreise ? ` · CHF ${summe.summe.toFixed(2)}` : ''}</button></div>
@@ -355,17 +388,11 @@
   <div class="summenbar">{tab === 'w' ? wkName : 'Summe'}: CHF {summe.summe.toFixed(2)}{#if summe.ohnePreis > 0}{' '}<span>· {summe.ohnePreis} ohne Preis</span>{/if}</div>
 {/if}
 
-<div class="fabwrap">
-  <button class="fab" onclick={() => (sheet = { typ: 'suche' })} aria-label="Artikel hinzufügen"><Icon name="plus" size={28} /></button>
-</div>
-
 {#if menue}
   <ArtikelMenue x={menue.x} y={menue.y} mitFoto={anzeige.fotos} ersterText={ersterText(menue.eintrag)} zusatz={zusatzEintraege(menue.eintrag)} onWahl={menueWahl} onSchliessen={() => (menue = null)} />
 {/if}
 
-{#if sheet?.typ === 'suche'}
-  <SuchSheet {rubrik} {liste} onSchliessen={() => (sheet = null)} onGeaendert={laden} onNeu={(n) => (sheet = { typ: 'neu', name: n })} />
-{:else if sheet?.typ === 'detail'}
+{#if sheet?.typ === 'detail'}
   <ArtikelDetail
     artikel={sheet.eintrag.artikel}
     zeile={sheet.eintrag.zeile}

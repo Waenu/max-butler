@@ -66,7 +66,7 @@
     { key: 'summenzeile', titel: 'Gesamtsumme', text: 'Unter der Einkaufsliste steht die Summe, wenn Preise erfasst sind.' },
   ];
   const KNOEPFE: Schalter[] = [
-    { key: 'knopfSortieren', titel: 'Sortieren', text: 'Knopf zum Umschalten der Reihenfolge der Läden.' },
+    { key: 'knopfSortieren', titel: 'Sortieren', text: 'Knopf zum Umschalten der Reihenfolge der Läden und der Artikel in einem Laden.' },
     { key: 'knopfListenSuche', titel: 'Hier suchen', text: 'Knopf zum Durchsuchen der Artikel eines Ladens.' },
     { key: 'knopfSucheUeberall', titel: 'Suche überall', text: 'Knopf zum Durchsuchen aller Artikel auf dem Startbildschirm und bei den Läden.' },
     { key: 'knopfSchrift', titel: 'Schriftgrösse', text: 'Knopf «AAA» auf dem Startbildschirm.' },
