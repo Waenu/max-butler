@@ -1,0 +1,31 @@
+# Max Butler
+
+Listen, Artikel und Vorräte für zwei Personen, als installierbare Web-App (PWA) für Android.
+
+**Stand:** Version 0.1.0.0 (Grundgerüst, nur lokal). Die Daten liegen im Browser (IndexedDB) auf dem Gerät. Eine Sicherung als Datei lässt sich in den Einstellungen herunterladen und wieder einspielen.
+
+## Entwicklung
+
+```
+npm ci            # Abhängigkeiten installieren
+npm run dev       # lokaler Entwicklungsserver
+npm run check     # Typprüfung, Tests und Build
+npm run preview   # gebaute App lokal ansehen (nach npm run build)
+```
+
+Technik: Svelte 5, Vite, TypeScript, Dexie (IndexedDB), vite-plugin-pwa. Auf GitHub Pages läuft die App unter `/max-butler/`; der Workflow setzt dafür die Umgebungsvariable `BASE`.
+
+## Versionen
+
+Vierstellig: `x.y.z.w`
+
+1. Stelle: Hauptversion, ändert nur auf Entscheid des Besitzers.
+2. Stelle: neue Funktion.
+3. Stelle: funktionelle Änderung oder Regeländerung.
+4. Stelle: Layout, Text oder Fehlerkorrektur.
+
+Eine höhere Stelle setzt die tieferen auf 0. Pro Version gibt es einen Commit `x.y.z.w: Titel`, einen Eintrag in `CHANGELOG.md` und `versionen.json` (mit «Geprüft» und «Nicht geprüft») und einen Git-Tag `vx.y.z.w` (Workflow `tags.yml`).
+
+## Datenschutz
+
+Dieses Repo enthält keine Passwörter, Zugangscodes, Zahlungsdaten und keine Personendaten. Beispieldaten sind neutral.

@@ -1,0 +1,27 @@
+[
+  {
+    "version": "0.1.0.0",
+    "datum": "2026-12-01",
+    "titel": "Grundgerüst",
+    "art": "Funktion",
+    "punkte": [
+      "Projekt mit Svelte, Vite, TypeScript und Dexie, installierbar als App (PWA)",
+      "Startscreen mit Begrüssung, Butler und Rubriken als Kacheln (Shoppen, Reisen, ToDo) und «+»",
+      "Rubriken anlegen aus fünf Vorlagen",
+      "Lokale Datenbank mit dem Datenmodell, Daten bleiben auf dem Gerät",
+      "Einstellungen: Name, Hell/Dunkel, Akzentfarbe, Begrüssung",
+      "Sicherung herunterladen und wieder einspielen"
+    ],
+    "geprueft": [
+      "47 automatische Tests und Typprüfung ohne Fehler",
+      "Build mit Service Worker, Manifest und Symbolen",
+      "Browsertest in Handybreite: Anlegen, Neuladen, Sicherung, Offline-Betrieb, keine Konsolenfehler"
+    ],
+    "nichtGeprueft": [
+      "Echtes Android-Handy (Installieren, Touch, Download)",
+      "Android bei Speicherknappheit",
+      "GitHub-Workflows (noch nie ausgeführt)",
+      "Safari, iOS und andere Browser"
+    ]
+  }
+]

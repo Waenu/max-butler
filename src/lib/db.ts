@@ -1,0 +1,79 @@
+import Dexie, { type Table } from 'dexie';
+import type {
+  Anforderung,
+  Artikel,
+  ArtikelListe,
+  ArtikelReihenfolge,
+  ArtikelRubrik,
+  Benutzer,
+  BenutzerListe,
+  BestellPosition,
+  Bestellung,
+  EinheitRecord,
+  Kategorie,
+  Liste,
+  Oberkategorie,
+  Rubrik,
+  Verlauf,
+} from './types';
+
+export interface MetaEintrag {
+  key: string;
+  value: unknown;
+}
+
+/** Tabellen mit Indizes. Alle IDs sind UUIDs (Text). Änderungen am Schema brauchen eine neue Version. */
+export const TABELLEN_SCHEMA = {
+  benutzer: 'id',
+  rubriken: 'id, besitzerId, geloeschtAm',
+  oberkategorien: 'id, position',
+  kategorien: 'id, oberkategorieId, position',
+  listen: 'id, rubrikId',
+  benutzerListen: 'id, [benutzerId+listeId]',
+  einheiten: 'id, name',
+  artikel: 'id, nameNorm, kategorieId',
+  artikelRubriken: 'id, [artikelId+rubrikId], rubrikId, status',
+  artikelListen: 'id, [artikelId+listeId], listeId',
+  anforderungen: 'id, artikelId',
+  artikelReihenfolgen: 'id, [benutzerId+listeId]',
+  verlauf: 'id, artikelId, zeitpunkt',
+  bestellungen: 'id, rubrikId, status',
+  bestellPositionen: 'id, bestellungId',
+  meta: 'key',
+} as const;
+
+export type TabellenName = keyof typeof TABELLEN_SCHEMA;
+export const TABELLEN_NAMEN = Object.keys(TABELLEN_SCHEMA) as TabellenName[];
+
+export class ButlerDB extends Dexie {
+  benutzer!: Table<Benutzer, string>;
+  rubriken!: Table<Rubrik, string>;
+  oberkategorien!: Table<Oberkategorie, string>;
+  kategorien!: Table<Kategorie, string>;
+  listen!: Table<Liste, string>;
+  benutzerListen!: Table<BenutzerListe, string>;
+  einheiten!: Table<EinheitRecord, string>;
+  artikel!: Table<Artikel, string>;
+  artikelRubriken!: Table<ArtikelRubrik, string>;
+  artikelListen!: Table<ArtikelListe, string>;
+  anforderungen!: Table<Anforderung, string>;
+  artikelReihenfolgen!: Table<ArtikelReihenfolge, string>;
+  verlauf!: Table<Verlauf, string>;
+  bestellungen!: Table<Bestellung, string>;
+  bestellPositionen!: Table<BestellPosition, string>;
+  meta!: Table<MetaEintrag, string>;
+
+  constructor(name = 'max-butler') {
+    super(name);
+    this.version(1).stores(TABELLEN_SCHEMA);
+  }
+}
+
+export async function holeMeta<T>(db: ButlerDB, key: string): Promise<T | undefined> {
+  const e = await db.meta.get(key);
+  return e?.value as T | undefined;
+}
+
+export async function setzeMeta(db: ButlerDB, key: string, value: unknown): Promise<void> {
+  await db.meta.put({ key, value });
+}

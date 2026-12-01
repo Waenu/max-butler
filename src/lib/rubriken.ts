@@ -1,0 +1,73 @@
+import type { ButlerDB } from './db';
+import { normalisiereName, suchSchluessel } from './normalisieren';
+import type { Rubrik } from './types';
+
+/** Solange es kein Login gibt, gehört alles dem lokalen Benutzer. */
+export const LOKALER_BENUTZER = 'lokal';
+
+export type VorlagenId = 'shoppen' | 'reisen' | 'todo' | 'lager' | 'leer';
+
+export interface Vorlage {
+  id: VorlagenId;
+  name: string;
+  text: string;
+  bezeichnungBenoetigt: string;
+  bezeichnungVorhanden: string;
+  bezeichnungListe: string;
+  symbol: Rubrik['symbol'];
+  farbe: string;
+}
+
+/** Bezeichnungen laut Konzept; jede Rubrik darf sie später umbenennen. */
+export const VORLAGEN: readonly Vorlage[] = [
+  { id: 'shoppen', name: 'Shoppen', text: 'Einkauf und Auswahl, die Listen heissen Läden', bezeichnungBenoetigt: 'Einkauf', bezeichnungVorhanden: 'Auswahl', bezeichnungListe: 'Läden', symbol: 'bag', farbe: '40' },
+  { id: 'reisen', name: 'Reisen', text: 'Packen und Auswahl', bezeichnungBenoetigt: 'Packen', bezeichnungVorhanden: 'Auswahl', bezeichnungListe: 'Listen', symbol: 'case', farbe: '205' },
+  { id: 'todo', name: 'ToDo', text: 'Offen und Erledigt', bezeichnungBenoetigt: 'Offen', bezeichnungVorhanden: 'Erledigt', bezeichnungListe: 'Listen', symbol: 'todo', farbe: '150' },
+  { id: 'lager', name: 'Lager', text: 'Nachkaufen und Bestand, die Listen heissen Lager', bezeichnungBenoetigt: 'Nachkaufen', bezeichnungVorhanden: 'Bestand', bezeichnungListe: 'Lager', symbol: 'box', farbe: '280' },
+  { id: 'leer', name: 'Leer', text: 'Neutrale Bezeichnungen, später anpassbar', bezeichnungBenoetigt: 'Liste', bezeichnungVorhanden: 'Auswahl', bezeichnungListe: 'Listen', symbol: 'list', farbe: '175' },
+];
+
+export const neueId = (): string => crypto.randomUUID();
+export const jetzt = (): string => new Date().toISOString();
+
+export async function ladeRubriken(db: ButlerDB): Promise<Rubrik[]> {
+  const alle = await db.rubriken.toArray();
+  return alle
+    .filter((r) => r.geloeschtAm === null)
+    .sort((a, b) => a.position - b.position || a.erstelltAm.localeCompare(b.erstelltAm) || a.name.localeCompare(b.name, 'de-CH'));
+}
+
+/** Legt eine Rubrik an. Der Name wird normalisiert (erster Buchstabe gross) und muss eindeutig sein. */
+export async function legeRubrikAn(
+  db: ButlerDB,
+  name: string,
+  vorlageId: VorlagenId,
+  besitzerId: string = LOKALER_BENUTZER,
+): Promise<Rubrik> {
+  const sauber = normalisiereName(name);
+  if (!sauber) throw new Error('Bitte einen Namen eingeben.');
+  const vorlage = VORLAGEN.find((v) => v.id === vorlageId);
+  if (!vorlage) throw new Error('Unbekannte Vorlage.');
+  const schluessel = suchSchluessel(sauber);
+  const vorhanden = (await ladeRubriken(db)).some((r) => suchSchluessel(r.name) === schluessel);
+  if (vorhanden) throw new Error('Eine Rubrik mit diesem Namen gibt es schon.');
+  const t = jetzt();
+  const position = (await db.rubriken.toArray()).reduce((m, r) => Math.max(m, r.position), -1) + 1;
+  const rubrik: Rubrik = {
+    id: neueId(),
+    erstelltAm: t,
+    geaendertAm: t,
+    geloeschtAm: null,
+    name: sauber,
+    bezeichnungBenoetigt: vorlage.bezeichnungBenoetigt,
+    bezeichnungVorhanden: vorlage.bezeichnungVorhanden,
+    bezeichnungListe: vorlage.bezeichnungListe,
+    farbe: vorlage.farbe,
+    symbol: vorlage.symbol,
+    position,
+    besitzerId,
+    freigegebenFuer: null,
+  };
+  await db.rubriken.add(rubrik);
+  return rubrik;
+}

@@ -1,0 +1,21 @@
+<script lang="ts">
+  let { name, size = 22 }: { name: string; size?: number } = $props();
+
+  // Feste, eigene Zeichnungen (24 x 24). Kein Inhalt von aussen.
+  const PFADE: Record<string, string> = {
+    sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    bag: '<path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 016 0v2"/>',
+    case: '<path d="M5 8h14v11H5z"/><path d="M9 8V5h6v3M5 13h14"/>',
+    todo: '<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
+    box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
+    bow: '<path d="M2 7l8 5-8 5z"/><path d="M22 7l-8 5 8 5z"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/>',
+  };
+</script>
+
+<svg class="ic" class:fill={name === 'bow'} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+  {@html PFADE[name] ?? ''}
+</svg>

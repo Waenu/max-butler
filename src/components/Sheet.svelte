@@ -1,0 +1,19 @@
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+  import Icon from './Icon.svelte';
+
+  let { titel, onSchliessen, children }: { titel: string; onSchliessen: () => void; children: Snippet } = $props();
+</script>
+
+<svelte:window onkeydown={(e) => { if (e.key === 'Escape') onSchliessen(); }} />
+
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+<div class="scrim" onclick={(e) => { if (e.target === e.currentTarget) onSchliessen(); }}>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label={titel}>
+    <div class="sh-head">
+      <h2>{titel}</h2>
+      <button class="iconbtn" onclick={onSchliessen} aria-label="Schliessen"><Icon name="close" /></button>
+    </div>
+    {@render children()}
+  </div>
+</div>
