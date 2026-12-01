@@ -23,9 +23,17 @@
   import SchnellAnzahl from './SchnellAnzahl.svelte';
   import SchnellLaeden from './SchnellLaeden.svelte';
   import SchnellNotiz from './SchnellNotiz.svelte';
+  import Vorschau from './Vorschau.svelte';
   import SchnellPrio from './SchnellPrio.svelte';
 
-  let { rubrik, liste, fokusArtikelId = null, onZurueck }: { rubrik: Rubrik; liste: Liste; fokusArtikelId?: string | null; onZurueck: () => void } = $props();
+  let {
+    rubrik,
+    liste,
+    fokusArtikelId = null,
+    onZurueck,
+    onHome,
+    onRechner,
+  }: { rubrik: Rubrik; liste: Liste; fokusArtikelId?: string | null; onZurueck: () => void; onHome: () => void; onRechner: () => void } = $props();
   // Kommt man aus der Suche, wird der gefundene Artikel geöffnet, angezeigt und gelb hinterlegt.
   let fokusId = $state<string | null>(untrack(() => fokusArtikelId));
 
@@ -172,7 +180,8 @@
   const inKategorie = (id: string) => sichtbar.filter((e) => e.artikel.kategorieId === id).sort((a, b) => name(a.artikel.name, b.artikel.name));
   const menge = (e: ListenEintrag) => {
     const einheit = e.zeile.einheitId ? einheiten.get(e.zeile.einheitId) : '';
-    return `${e.zeile.anzahl}${einheit ? ' ' + einheit : ''}`;
+    // Ohne gesetzte Einheit steht eine leere Klammer als Hinweis, dass dort eine hingehört.
+    return `${e.zeile.anzahl} ${einheit || '( )'}`;
   };
 
   function menueOeffnen(ev: MouseEvent, e: ListenEintrag) {
@@ -269,21 +278,31 @@
   };
 </script>
 
-<header class="bar">
-  <button class="iconbtn" onclick={onZurueck} aria-label="Zurück"><Icon name="back" /></button>
-  <div class="ttl">
-    <div class="t1">{#if liste.farbe}<i class="lquad" style="--ch:{liste.farbe}" aria-hidden="true"></i>{/if}{liste.name}</div>
-    <div class="t2">{rubrik.name.toUpperCase()}{artikelSort !== 'kategorie' ? ` · ${ARTIKEL_SORT_TEXT[artikelSort].toUpperCase()}` : ''}</div>
+<header class="bar bar2">
+  <div class="bz1">
+    <button class="iconbtn" onclick={onZurueck} aria-label="Zurück"><Icon name="back" /></button>
+    <div class="ttl">
+      <div class="t1">{#if liste.farbe}<i class="lquad" style="--ch:{liste.farbe}" aria-hidden="true"></i>{/if}{liste.name}</div>
+      <div class="t2">{rubrik.name.toUpperCase()}{artikelSort !== 'kategorie' ? ` · ${ARTIKEL_SORT_TEXT[artikelSort].toUpperCase()}` : ''}</div>
+    </div>
   </div>
-  {#if anzeige.knopfSortieren}
-    <button class="iconbtn sortbtn" onclick={sortWeiter} aria-label="Sortierung: {ARTIKEL_SORT_TEXT[artikelSort]}. Tippen zum Wechseln">
-      {#if artikelSort === 'kategorie'}<Icon name="list" />{:else if artikelSort === 'alphabet'}<span class="sorttext">A–Z</span>{:else}<span class="sorttext">★</span>{/if}
-    </button>
-  {/if}
-  {#if anzeige.knopfListenSuche}
-    <button class="iconbtn" onclick={filterUmschalten} aria-label="In dieser Liste suchen" aria-pressed={filterOffen}><Icon name={filterOffen ? 'close' : 'search'} /></button>
-  {/if}
-  <button class="iconbtn" onclick={() => (sheet = { typ: 'neu', name: '' })} aria-label="Artikel hinzufügen"><Icon name="plus" /></button>
+  <div class="bz2">
+    {#if anzeige.knopfHome}
+      <button class="iconbtn homebtn" onclick={onHome} aria-label="Zum Startbildschirm"><Icon name="home" /></button>
+    {/if}
+    {#if anzeige.knopfSortieren}
+      <button class="iconbtn sortbtn" onclick={sortWeiter} aria-label="Sortierung: {ARTIKEL_SORT_TEXT[artikelSort]}. Tippen zum Wechseln">
+        {#if artikelSort === 'kategorie'}<Icon name="list" />{:else if artikelSort === 'alphabet'}<span class="sorttext">A–Z</span>{:else}<span class="sorttext">★</span>{/if}
+      </button>
+    {/if}
+    {#if anzeige.knopfListenSuche}
+      <button class="iconbtn" onclick={filterUmschalten} aria-label="In dieser Liste suchen" aria-pressed={filterOffen}><Icon name={filterOffen ? 'close' : 'search'} /></button>
+    {/if}
+    {#if anzeige.knopfRechner}
+      <button class="iconbtn" onclick={onRechner} aria-label="Preisrechner"><Icon name="calc" /></button>
+    {/if}
+    <button class="iconbtn" onclick={() => (sheet = { typ: 'neu', name: '' })} aria-label="Artikel hinzufügen"><Icon name="plus" /></button>
+  </div>
 </header>
 
 <div class="kopfblock">
@@ -320,7 +339,8 @@
     {/if}
     <button class="rmain rbtn" onclick={() => (sheet = { typ: 'detail', eintrag: e })} aria-label="{e.artikel.name} bearbeiten">
       <div class="rname">{#if fokusId === e.artikel.id}<span><mark>{e.artikel.name}</mark></span>{:else}<Markiert text={e.artikel.name} suche={filterOffen ? filter : ''} />{/if}</div>
-      <div class="rsub">{menge(e)}{#if anzeige.sterne && e.artikel.prioritaet > 0}<span class="stars" aria-label="{e.artikel.prioritaet} Sterne"> · {'★'.repeat(e.artikel.prioritaet)}</span>{/if}{#if anzeige.preis && e.preis !== null}<span class="rpreis"> · {e.preis.toFixed(2)}{#if e.pack}{' '}<small>({e.pack.menge} {einheiten.get(e.pack.einheitId ?? '') ?? ''})</small>{/if}</span>{/if}{#if anzeige.notiz && e.artikel.notiz} · {e.artikel.notiz}{/if}</div>
+      <div class="rsub">{menge(e)}{#if anzeige.sterne && e.artikel.prioritaet > 0}<span class="stars" aria-label="{e.artikel.prioritaet} Sterne"> · {'★'.repeat(e.artikel.prioritaet)}</span>{/if}{#if anzeige.preis && e.preis !== null}<span class="rpreis"> · CHF {e.preis.toFixed(2)}{#if e.pack}{' '}<small>({e.pack.menge} {einheiten.get(e.pack.einheitId ?? '') ?? ''})</small>{/if}</span>{/if}{#if anzeige.notiz === 'text' && e.artikel.notiz} · {e.artikel.notiz}{/if}{#if anzeige.notiz === 'icon' && e.artikel.notiz}{' '}<span class="rnotiz" role="button" tabindex="0" aria-label="Notiz zu {e.artikel.name}: {e.artikel.notiz}" title={e.artikel.notiz} onclick={(ev) => { ev.stopPropagation(); sheet = { typ: 'notiz', eintrag: e }; }} onkeydown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); sheet = { typ: 'notiz', eintrag: e }; } }}><Icon name="note" size={16} /></span>{/if}</div>
+      {#if anzeige.notiz === 'laufschrift' && e.artikel.notiz}<div class="rlauf"><Vorschau namen={[e.artikel.notiz]} modus="laufschrift" /></div>{/if}
     </button>
     {#if anzeige.menue}
       <button class="rdots" aria-label="Menü für {e.artikel.name}" aria-haspopup="menu" onclick={(ev) => menueOeffnen(ev, e)}><Icon name="dots" size={20} /></button>

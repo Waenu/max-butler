@@ -8,7 +8,7 @@ describe('bereinigeAnzeige', () => {
     expect(STANDARD_ANZEIGE.vorschau).toBe('aus');
     expect(STANDARD_ANZEIGE.fotos).toBe(false);
     expect(STANDARD_ANZEIGE.ladenSumme).toBe(false);
-    expect(Object.entries(STANDARD_ANZEIGE).filter(([k, v]) => k !== 'vorschau' && k !== 'fotos' && k !== 'ladenSumme' && v !== true)).toEqual([]);
+    expect(Object.entries(STANDARD_ANZEIGE).filter(([k, v]) => k !== 'vorschau' && k !== 'fotos' && k !== 'ladenSumme' && k !== 'ladenSummeKorb' && k !== 'notiz' && v !== true)).toEqual([]);
   });
 
   it('übernimmt gültige Werte und füllt Fehlendes auf', () => {

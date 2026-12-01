@@ -212,6 +212,10 @@ export interface ListenUebersicht {
   /** Summe der Preise × Anzahl der Artikel im Einkauf (nur mit Preis) und wie viele noch keinen Preis haben. */
   summe: number;
   ohnePreis: number;
+  /** Artikel im Warenkorb dieses Ladens, deren Summe und wie viele noch keinen Preis haben. */
+  korbAnzahl: number;
+  korbSumme: number;
+  korbOhnePreis: number;
   vorschau: string[];
 }
 
@@ -222,7 +226,12 @@ export async function ladeListenUebersicht(db: ButlerDB, rubrikId: string, benut
   const benoetigt = new Set(
     (await db.artikelRubriken.where('rubrikId').equals(rubrikId).toArray()).filter((z) => z.status === 'benoetigt' && z.geloeschtAm === null).map((z) => z.artikelId),
   );
-  const verbindungen = (await db.artikelListen.where('listeId').anyOf(listen.map((l) => l.id)).toArray()).filter((v) => v.geloeschtAm === null && benoetigt.has(v.artikelId));
+  const korb = new Set(
+    (await db.artikelRubriken.where('rubrikId').equals(rubrikId).toArray()).filter((z) => z.status === 'imWarenkorb' && z.geloeschtAm === null).map((z) => z.artikelId),
+  );
+  const alleVerbindungen = (await db.artikelListen.where('listeId').anyOf(listen.map((l) => l.id)).toArray()).filter((v) => v.geloeschtAm === null);
+  const verbindungen = alleVerbindungen.filter((v) => benoetigt.has(v.artikelId));
+  const korbVerbindungen = alleVerbindungen.filter((v) => korb.has(v.artikelId));
   const ids = [...new Set(verbindungen.map((v) => v.artikelId))];
   const mengen = new Map((await db.artikelRubriken.where('rubrikId').equals(rubrikId).toArray()).filter((z) => z.geloeschtAm === null).map((z) => [z.artikelId, z.anzahl]));
   const namen = new Map((await db.artikel.bulkGet(ids)).filter((a): a is Artikel => !!a && a.geloeschtAm === null).map((a) => [a.id, a.name]));
@@ -232,7 +241,9 @@ export async function ladeListenUebersicht(db: ButlerDB, rubrikId: string, benut
     const pos = gesamtsumme(
       verbindungen.filter((v) => v.listeId === liste.id && namen.has(v.artikelId)).map((v) => ({ preis: v.preis, anzahl: mengen.get(v.artikelId) ?? 1 })),
     );
-    return { liste, gepinnt, anzahl: eigene.length, namen: sortiert, summe: pos.summe, ohnePreis: pos.ohnePreis, vorschau: sortiert.slice(0, 3) };
+    const eigeneKorb = korbVerbindungen.filter((v) => v.listeId === liste.id);
+    const kPos = gesamtsumme(eigeneKorb.map((v) => ({ preis: v.preis, anzahl: mengen.get(v.artikelId) ?? 1 })));
+    return { liste, gepinnt, anzahl: eigene.length, namen: sortiert, summe: pos.summe, ohnePreis: pos.ohnePreis, korbAnzahl: eigeneKorb.length, korbSumme: kPos.summe, korbOhnePreis: kPos.ohnePreis, vorschau: sortiert.slice(0, 3) };
   });
 }
 

@@ -25,7 +25,14 @@
   import NeueListe from './NeueListe.svelte';
   import Vorschau from './Vorschau.svelte';
 
-  let { rubrik, onZurueck, onOeffne, onSuche }: { rubrik: Rubrik; onZurueck: () => void; onOeffne: (l: Liste) => void; onSuche: () => void } = $props();
+  let {
+    rubrik,
+    onZurueck,
+    onOeffne,
+    onSuche,
+    onHome,
+    onRechner,
+  }: { rubrik: Rubrik; onZurueck: () => void; onOeffne: (l: Liste) => void; onSuche: () => void; onHome: () => void; onRechner: () => void } = $props();
 
   let uebersicht = $state.raw<ListenUebersicht[]>([]);
   let sortierung = $state<Sortierung>('haeufigkeit');
@@ -110,21 +117,31 @@
   }
 </script>
 
-<header class="bar">
-  <button class="iconbtn" onclick={onZurueck} aria-label="Zurück"><Icon name="back" /></button>
-  <div class="ttl">
-    <div class="t1">{rubrik.name}</div>
-    <div class="t2">{rubrik.bezeichnungListe.toUpperCase()} · {SORT_KURZ[sortierung]}</div>
+<header class="bar bar2">
+  <div class="bz1">
+    <button class="iconbtn" onclick={onZurueck} aria-label="Zurück"><Icon name="back" /></button>
+    <div class="ttl">
+      <div class="t1">{rubrik.name}</div>
+      <div class="t2">{rubrik.bezeichnungListe.toUpperCase()} · {SORT_KURZ[sortierung]}</div>
+    </div>
   </div>
-  {#if anzeige.knopfSortieren}
-  <button class="iconbtn sortbtn" onclick={sortierWeiter} aria-label="Sortierung: {SORT_TEXT[sortierung]}. Tippen zum Wechseln">
-    {#if sortierung === 'handisch'}<Icon name="lines" />{:else if sortierung === 'alphabet'}<span class="sorttext">A–Z</span>{:else}<span class="sorttext">123</span>{/if}
-  </button>
-  {/if}
-  {#if anzeige.knopfSucheUeberall}
-  <button class="iconbtn" onclick={onSuche} aria-label="Suche überall"><Icon name="search" /></button>
-  {/if}
-  <button class="iconbtn" onclick={() => (neu = true)} aria-label="{einzahlListe(rubrik.bezeichnungListe)} hinzufügen"><Icon name="plus" /></button>
+  <div class="bz2">
+    {#if anzeige.knopfHome}
+      <button class="iconbtn homebtn" onclick={onHome} aria-label="Zum Startbildschirm"><Icon name="home" /></button>
+    {/if}
+    {#if anzeige.knopfSortieren}
+    <button class="iconbtn sortbtn" onclick={sortierWeiter} aria-label="Sortierung: {SORT_TEXT[sortierung]}. Tippen zum Wechseln">
+      {#if sortierung === 'handisch'}<Icon name="lines" />{:else if sortierung === 'alphabet'}<span class="sorttext">A–Z</span>{:else}<span class="sorttext">123</span>{/if}
+    </button>
+    {/if}
+    {#if anzeige.knopfSucheUeberall}
+    <button class="iconbtn" onclick={onSuche} aria-label="Suche überall"><Icon name="search" /></button>
+    {/if}
+    {#if anzeige.knopfRechner}
+      <button class="iconbtn" onclick={onRechner} aria-label="Preisrechner"><Icon name="calc" /></button>
+    {/if}
+    <button class="iconbtn" onclick={() => (neu = true)} aria-label="{einzahlListe(rubrik.bezeichnungListe)} hinzufügen"><Icon name="plus" /></button>
+  </div>
 </header>
 
 {#if geladen && uebersicht.length === 0}
@@ -155,7 +172,8 @@
           <span class="lname">{#if u.liste.farbe}<i class="lquad" style="--ch:{u.liste.farbe}" aria-hidden="true"></i>{/if}{#if u.gepinnt}<span class="pinicon" aria-label="angeheftet"><Icon name="pin" size={15} /></span>{/if}{u.liste.name}</span>
           {#if anzeige.vorschau !== 'aus'}<Vorschau namen={u.namen} modus={anzeige.vorschau} />{/if}
         </span>
-        {#if anzeige.ladenSumme && u.summe > 0}<span class="lsum">{u.summe.toFixed(2)}</span>{/if}
+        {#if anzeige.ladenSumme && u.summe > 0}<span class="lsum">CHF {u.summe.toFixed(2)}</span>{/if}
+        {#if anzeige.ladenSummeKorb && u.korbAnzahl > 0}<span class="lsum lkorb" title="Summe im Warenkorb"><Icon name="cart" size={14} /> CHF {u.korbSumme.toFixed(2)}{u.korbOhnePreis > 0 ? ` (${u.korbOhnePreis} ohne Preis)` : ''}</span>{/if}
         {#if anzeige.zaehler}<span class="count" class:zero={u.anzahl === 0}>{u.anzahl}</span>{/if}
       </button>
     {/each}

@@ -6,7 +6,7 @@
   import { onMount, untrack } from 'svelte';
   import { erstelleSicherung, pruefeSicherung, sicherungsDateiname, spieleSicherungEin, type Sicherung } from '../lib/backup';
   import { anzeige, setzeAnzeige, setzeAnzeigeZurueck } from '../lib/anzeige.svelte';
-  import { VORSCHAU_MODI, type Anzeige, type VorschauModus } from '../lib/anzeigeKern';
+  import { NOTIZ_MODI, VORSCHAU_MODI, type Anzeige, type NotizModus, type VorschauModus } from '../lib/anzeigeKern';
   import { fotoStatistik, loescheAlleFotos } from '../lib/fotos';
   import { db } from '../lib/instanz';
   import { APP_VERSION } from '../lib/version';
@@ -55,10 +55,11 @@
     ['knoepfe', 'Knöpfe'],
     ['abgleich', 'Abgleich'],
   ];
-  type Schalter = { key: Exclude<keyof Anzeige, 'vorschau'>; titel: string; text: string };
+  type Schalter = { key: Exclude<keyof Anzeige, 'vorschau' | 'notiz'>; titel: string; text: string };
   const LAEDEN: Schalter[] = [
     { key: 'zaehler', titel: 'Zähler', text: 'Die Zahl der Artikel steht hinter jedem Laden.' },
-    { key: 'ladenSumme', titel: 'Summe je Laden', text: 'Die Summe der Preise steht hinter jedem Laden, wenn Preise erfasst sind.' },
+    { key: 'ladenSumme', titel: 'Summe je Laden (Einkauf)', text: 'Die Summe der Preise der Artikel im Einkauf steht hinter jedem Laden, wenn Preise erfasst sind.' },
+    { key: 'ladenSummeKorb', titel: 'Summe je Laden (Warenkorb)', text: 'Die Summe der Artikel im Warenkorb steht hinter jedem Laden.' },
   ];
   const ARTIKEL: Schalter[] = [
     { key: 'warenkorb', titel: 'Warenkorb', text: 'Ein Artikel wandert erst in den Warenkorb und an der Kasse mit einem Tipp auf «vorhanden». Aus: Abhaken setzt ihn direkt auf vorhanden.' },
@@ -66,14 +67,16 @@
     { key: 'menue', titel: 'Weitere Optionen', text: 'Hinter jedem Artikel steht ein ⋮ mit den Schnellaktionen.' },
     { key: 'sterne', titel: 'Prioritäten anzeigen', text: 'Die Sterne stehen in der Liste unter dem Namen.' },
     { key: 'preis', titel: 'Preis anzeigen', text: 'Der Preis steht in der Liste unter dem Namen.' },
-    { key: 'notiz', titel: 'Notiz anzeigen', text: 'Die Notiz steht in der Liste unter dem Namen.' },
     { key: 'summenzeile', titel: 'Gesamtsumme', text: 'Unter der Einkaufsliste steht die Summe, wenn Preise erfasst sind.' },
   ];
+  const NOTIZ_TEXT: Record<NotizModus, string> = { aus: 'Aus', text: 'Text', icon: 'Symbol', laufschrift: 'Laufschrift' };
   const KNOEPFE: Schalter[] = [
     { key: 'knopfSortieren', titel: 'Sortieren', text: 'Knopf zum Umschalten der Reihenfolge der Läden und der Artikel in einem Laden.' },
     { key: 'knopfListenSuche', titel: 'Hier suchen', text: 'Knopf zum Durchsuchen der Artikel eines Ladens.' },
     { key: 'knopfSucheUeberall', titel: 'Suche überall', text: 'Knopf zum Durchsuchen aller Artikel auf dem Startbildschirm und bei den Läden.' },
     { key: 'knopfSchrift', titel: 'Schriftgrösse', text: 'Knopf «AAA» auf dem Startbildschirm.' },
+    { key: 'knopfHome', titel: 'Start', text: 'Knopf mit dem Haus in den Kopfzeilen der Läden und Listen, führt direkt zum Startbildschirm.' },
+    { key: 'knopfRechner', titel: 'Preisrechner', text: 'Knopf mit dem Rechner in den Kopfzeilen der Läden und Listen.' },
     { key: 'knopfDunkel', titel: 'Hell und Dunkel', text: 'Knopf für den Wechsel zwischen hellem und dunklem Modus auf dem Startbildschirm.' },
   ];
   // Fotos: Platzbedarf anzeigen und alle löschen können.
@@ -218,6 +221,13 @@
   {:else if reiter === 'artikel'}
     <p class="muted" style="margin-top:0">Die Schalter ändern nur die Anzeige, nie deine Daten.</p>
     {@render schalterZeilen(ARTIKEL)}
+    <p class="lbl">Notiz in der Liste</p>
+    <p class="muted" style="margin-top:0">Symbol: ein kleiner Notizblock, ein Tipp darauf zeigt die Notiz. Laufschrift: der Text läuft unter dem Namen durch.</p>
+    <div class="seg" role="group" aria-label="Notiz anzeigen">
+      {#each NOTIZ_MODI as m (m)}
+        <button aria-pressed={anzeige.notiz === m} onclick={() => setzeAnzeige(db, 'notiz', m)}>{NOTIZ_TEXT[m]}</button>
+      {/each}
+    </div>
 
     <p class="lbl">Fotos</p>
     <div class="einrow">

@@ -61,6 +61,10 @@ h1, h2, p { margin: 0; }
 .ic { stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .ic.fill { fill: currentColor; stroke: none; }
 .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); display: flex; align-items: center; gap: 4px; min-height: 60px; }
+.bar2 { flex-direction: column; align-items: stretch; gap: 0; min-height: 0; padding-bottom: 4px; }
+.bar2 .bz1 { display: flex; align-items: center; gap: 4px; min-height: 56px; }
+.bar2 .bz2 { display: flex; align-items: center; gap: 4px; justify-content: flex-end; }
+.bar2 .bz2 .homebtn { margin-right: auto; }
 .iconbtn { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; }
 .iconbtn:hover { background: var(--surface2); }
 .wordmark { white-space: nowrap; font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; margin-right: auto; color: var(--accent); }
@@ -195,6 +199,10 @@ mark { background: #ffe94d; color: #1a2130; border-radius: 3px; padding: 0 1px; 
 .summenbar { position: sticky; bottom: 0; z-index: 4; margin: 12px -16px 0; padding: 12px 88px 12px 16px; background: var(--surface); border-top: 1px solid var(--line); font-weight: 700; font-variant-numeric: tabular-nums; }
 .summenbar span { color: var(--muted); font-weight: 600; }
 .lsum { color: var(--muted); font-size: calc(0.85rem * var(--skala)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rnotiz { display: inline-flex; vertical-align: -3px; color: var(--accent); cursor: pointer; padding: 2px 4px; margin: -2px 0; border-radius: 6px; }
+.rnotiz:hover { background: var(--surface2); }
+.rlauf { color: var(--muted); font-size: 0.85rem; overflow: hidden; }
+.rlauf .vorschau { display: block; overflow: hidden; white-space: nowrap; }
 .rpreis { color: var(--fg); font-variant-numeric: tabular-nums; }
 .ldot { width: 11px; height: 11px; margin-right: 7px; }
 .farbe.keine { display: grid; place-items: center; font-weight: 800; color: var(--muted); --th: 0; background: var(--surface2); border-color: var(--line); }

@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.21.0.0",
+    "datum": "2026-12-01",
+    "titel": "Notiz-Symbol, Home und Preisrechner, Summe im Warenkorb",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Notiz: Aus, Text, Symbol (Standard) oder Laufschrift",
+      "Menge immer mit Einheit, ohne Einheit «( )», Preis mit CHF",
+      "Kopfzeile zweizeilig mit Home-Knopf und Preisrechner",
+      "Summe je Laden im Warenkorb (Schalter, standardmässig aus)",
+      "Reiter blieben beim Scrollen unter der höheren Kopfzeile hängen, behoben"
+    ],
+    "geprueft": [
+      "Typprüfung, 125 Tests",
+      "Alle Browsertests smoke3 bis smoke22"
+    ],
+    "nichtGeprueft": [
+      "Laufschrift im Lauf",
+      "Darstellung auf dem echten Handy",
+      "Sehr lange Namen mit Sternen, Preis und Symbol"
+    ]
+  },
+  {
     "version": "0.20.0.0",
     "datum": "2026-12-01",
     "titel": "Abgleich über ein privates GitHub-Repo",

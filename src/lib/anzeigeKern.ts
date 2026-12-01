@@ -5,6 +5,9 @@
 export type VorschauModus = 'aus' | 'laufschrift' | 'wechselnd';
 export const VORSCHAU_MODI: readonly VorschauModus[] = ['aus', 'laufschrift', 'wechselnd'];
 
+export type NotizModus = 'aus' | 'text' | 'icon' | 'laufschrift';
+export const NOTIZ_MODI: readonly NotizModus[] = ['aus', 'text', 'icon', 'laufschrift'];
+
 export interface Anzeige {
   /** Vorschauzeile unter dem Laden-Namen mit dem, was benötigt wird. */
   vorschau: VorschauModus;
@@ -12,14 +15,16 @@ export interface Anzeige {
   zaehler: boolean;
   /** Summe in CHF hinter jedem Laden. */
   ladenSumme: boolean;
+  /** Summe der Artikel im Warenkorb hinter jedem Laden. */
+  ladenSummeKorb: boolean;
   /** ⋮-Schnellmenü hinter jedem Artikel. */
   menue: boolean;
   /** Prioritätssterne in der Liste. */
   sterne: boolean;
   /** Preis in der Liste. */
   preis: boolean;
-  /** Notiz in der Liste. */
-  notiz: boolean;
+  /** Notiz in der Liste: nicht zeigen, als Text, als kleines Notizblock-Symbol oder als Laufschrift. */
+  notiz: NotizModus;
   /** Summenzeile unter der Einkaufsliste. */
   summenzeile: boolean;
   /** Gruppen (Kategorien) in der Artikelliste sind beim Öffnen eingeklappt. */
@@ -33,16 +38,21 @@ export interface Anzeige {
   knopfSucheUeberall: boolean;
   knopfSchrift: boolean;
   knopfDunkel: boolean;
+  /** Knopf «Start» in den Kopfzeilen der Läden und Listen. */
+  knopfHome: boolean;
+  /** Knopf «Preisrechner» in den Kopfzeilen. */
+  knopfRechner: boolean;
 }
 
 export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   vorschau: 'aus',
   zaehler: true,
   ladenSumme: false,
+  ladenSummeKorb: false,
   menue: true,
   sterne: true,
   preis: true,
-  notiz: true,
+  notiz: 'icon',
   summenzeile: true,
   gruppenZu: true,
   warenkorb: true,
@@ -52,6 +62,8 @@ export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   knopfSucheUeberall: true,
   knopfSchrift: true,
   knopfDunkel: true,
+  knopfHome: true,
+  knopfRechner: true,
 };
 
 /** Übernimmt gespeicherte Werte, ignoriert Unbekanntes und Ungültiges und füllt Fehlendes mit den Vorgaben. */
@@ -63,6 +75,11 @@ export function bereinigeAnzeige(roh: unknown): Anzeige {
     const wert = quelle[key];
     if (key === 'vorschau') {
       if (VORSCHAU_MODI.includes(wert as VorschauModus)) aus.vorschau = wert as VorschauModus;
+    } else if (key === 'notiz') {
+      // Früher ein Schalter (an/aus): an wird zu «text», damit sich nichts unerwartet ändert.
+      if (NOTIZ_MODI.includes(wert as NotizModus)) aus.notiz = wert as NotizModus;
+      else if (wert === true) aus.notiz = 'text';
+      else if (wert === false) aus.notiz = 'aus';
     } else if (typeof wert === 'boolean') {
       (aus as unknown as Record<string, boolean>)[key] = wert;
     }

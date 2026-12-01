@@ -15,6 +15,7 @@
   import ListeSeite from './components/ListeSeite.svelte';
   import RubrikBearbeiten from './components/RubrikBearbeiten.svelte';
   import NeueRubrik from './components/NeueRubrik.svelte';
+  import Preisrechner from './components/Preisrechner.svelte';
   import RubrikSeite from './components/RubrikSeite.svelte';
   import Start from './components/Start.svelte';
   import Toast from './components/Toast.svelte';
@@ -40,7 +41,7 @@
   let rubriken = $state.raw<Rubrik[]>([]);
   let zahlen = $state.raw<Record<string, number>>({});
   let ansicht = $state<Ansicht>({ typ: 'start' });
-  let sheet = $state<null | 'einstellungen' | 'neueRubrik' | 'suche'>(null);
+  let sheet = $state<null | 'einstellungen' | 'neueRubrik' | 'suche' | 'rechner'>(null);
   let bearbeite = $state.raw<null | { rubrik: Rubrik; inhalt: { listen: number; artikel: number } }>(null);
   let neuerName = $state<string | null>(null);
   let neuLadung = $state(0);
@@ -214,9 +215,9 @@
   {:else if status === 'willkommen'}
     <Willkommen onFertig={willkommenFertig} />
   {:else if ansicht.typ === 'liste' && aktuelleRubrik}
-    {#key neuLadung}<ListeSeite rubrik={aktuelleRubrik} liste={ansicht.liste} fokusArtikelId={ansicht.fokusArtikelId ?? null} onZurueck={() => zurRubrik(aktuelleRubrik.id)} />{/key}
+    {#key neuLadung}<ListeSeite rubrik={aktuelleRubrik} liste={ansicht.liste} fokusArtikelId={ansicht.fokusArtikelId ?? null} onZurueck={() => zurRubrik(aktuelleRubrik.id)} onHome={zumStart} onRechner={() => (sheet = 'rechner')} />{/key}
   {:else if ansicht.typ === 'rubrik' && aktuelleRubrik}
-    {#key neuLadung}<RubrikSeite rubrik={aktuelleRubrik} onZurueck={zumStart} onOeffne={(l) => (ansicht = { typ: 'liste', rubrikId: l.rubrikId, liste: l })} onSuche={() => (sheet = 'suche')} />{/key}
+    {#key neuLadung}<RubrikSeite rubrik={aktuelleRubrik} onZurueck={zumStart} onOeffne={(l) => (ansicht = { typ: 'liste', rubrikId: l.rubrikId, liste: l })} onSuche={() => (sheet = 'suche')} onHome={zumStart} onRechner={() => (sheet = 'rechner')} />{/key}
   {:else}
     <Start
       {rubriken}
@@ -245,6 +246,8 @@
         neuerName = n;
       }}
     />
+  {:else if sheet === 'rechner'}
+    <Preisrechner onSchliessen={() => (sheet = null)} />
   {:else if sheet === 'neueRubrik'}
     <NeueRubrik onSchliessen={() => (sheet = null)} onErstellen={rubrikErstellen} />
   {:else if sheet === 'einstellungen'}

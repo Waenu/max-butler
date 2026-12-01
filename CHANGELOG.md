@@ -2,6 +2,20 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.21.0.0 – Notiz-Symbol, Kopfzeile mit Home und Preisrechner, Summe im Warenkorb (2026-12-01)
+
+Art: Neue Funktion
+
+- **Notiz in der Liste** hat einen Schalter mit vier Stellungen: Aus, Text, Symbol (Standard) und Laufschrift. Beim Symbol (kleiner Notizblock) öffnet ein Tipp die Notiz. Die Laufschrift steht in einer eigenen Zeile unter dem Namen. Der alte Schalter «an» wird zu «Text», damit sich auf Geräten mit gespeichertem Wert nichts unerwartet ändert
+- **Menge mit Einheit:** Ohne gesetzte Einheit steht «1 ( )», eine leere Klammer als Hinweis. Der Preis steht als «CHF 4.25»
+- **Kopfzeile in zwei Zeilen** bei Läden und Artikellisten: oben Pfeil und Name, darunter die Knöpfe. Neu: **Haus** (direkt zum Startbildschirm) und **Preisrechner** (zwei Angebote vergleichen, ohne Artikel). Beide lassen sich unter «Knöpfe» ausschalten
+- **Summe je Laden im Warenkorb** (Schalter «Summe je Laden (Warenkorb)», standardmässig aus). Artikel ohne Preis werden gezählt: «CHF 3.50 (1 ohne Preis)»
+- Die Summe je Laden im Einkauf zeigt jetzt ebenfalls «CHF»
+- Fehler behoben: Der Reiter «Einkauf | Warenkorb | Auswahl» blieb beim Scrollen unter der zweizeiligen Kopfzeile hängen, der Abstand passt jetzt
+
+Geprüft: Typprüfung, 125 Tests, alle Browsertests (smoke3 bis smoke22), neu: Kopfzeile, Home, Rechner (500 g für 7.50 gegen 650 g für 8.10), Menge mit Klammer, CHF, Notiz in allen vier Stellungen, Symbol öffnet die Notiz, Knöpfe ausschaltbar, Warenkorb-Summe. Bestehende Tests an die neuen Standardwerte angepasst.
+Nicht geprüft: Laufschrift im Lauf (nur Aussehen im Standbild), die Darstellung auf dem echten Handy, sehr lange Namen mit Sternen, Preis und Symbol in einer Zeile.
+
 ## 0.20.0.0 – Abgleich über ein privates GitHub-Repo (2026-12-01)
 
 Art: Neue Funktion
