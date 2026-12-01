@@ -2,6 +2,27 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.6.0.0 – Kacheln bearbeiten (2026-12-01)
+
+Art: Funktion
+
+- Langer Druck (ca. 0,5 s) auf eine Kachel öffnet «Rubrik bearbeiten»: umbenennen, Farbe aus 9 Tönen wählen, löschen. Ein kurzer Tipp öffnet die Rubrik wie bisher
+- Löschen fragt nach (mit Zahl der Läden und Artikel) und lässt sich danach mit «Rückgängig» zurückholen. Die Artikel bleiben erhalten, Läden und Zuordnungen bleiben im Hintergrund erhalten. Der Name muss eindeutig bleiben, auch beim Zurückholen
+- Shoppen zeigt einen Einkaufswagen (bestehende Daten wechseln automatisch), die Symbole auf den Kacheln sind grösser (52 statt 36 px)
+
+**Geprüft**
+
+- 64 automatische Tests (neu: umbenennen, Farbe, doppelter Name, weich löschen, zurückholen, Name inzwischen vergeben), Typprüfung ohne Fehler
+- Browsertest in 360 px Breite (13 Prüfungen): Symbolgrösse, Einkaufswagen, kurzer Tipp öffnet, langer Druck bearbeitet, umbenennen, Farbe, doppelter Name abgelehnt, Rückfrage vor dem Löschen, löschen, Rückgängig, bleibt nach Neuladen, keine Konsolenfehler
+- Regressionstests von 0.4.0.0 und 0.5.0.0 bestanden
+- Push von 0.5.0.0 ist auf origin angekommen, Tag `v0.4.0.0` liegt dort
+
+**Nicht geprüft**
+
+- Langer Druck mit dem Finger auf einem echten Android-Handy (im Test nur mit der Maus; Vibration und das Kontextmenü des Browsers sind ungeprüft)
+- Gelöschte Rubriken mit vielen Läden und Artikeln: ihre Daten bleiben unsichtbar in der Datenbank (und in der Sicherung). Eine endgültige Löschung gibt es noch nicht
+- Safari, iOS und andere Browser
+
 ## 0.5.0.0 – Schrift und Dunkelmodus auf dem Startbildschirm (2026-12-01)
 
 Art: Funktion

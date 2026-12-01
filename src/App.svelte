@@ -3,7 +3,7 @@
   import { zaehleBenoetigtProRubrik } from './lib/artikel';
   import { holeMeta, setzeMeta } from './lib/db';
   import { db } from './lib/instanz';
-  import { ladeRubriken, legeRubrikAn, type VorlagenId } from './lib/rubriken';
+  import { aendereRubrik, ladeRubriken, legeRubrikAn, loescheRubrik, stelleRubrikWiederHer, zaehleRubrikInhalt, type VorlagenId } from './lib/rubriken';
   import { ersterStart, META } from './lib/seed';
   import { zeigeToast } from './lib/toast.svelte';
   import type { Liste, Rubrik } from './lib/types';
@@ -11,6 +11,7 @@
   import NeuerArtikel from './components/NeuerArtikel.svelte';
   import GlobalSuche from './components/GlobalSuche.svelte';
   import ListeSeite from './components/ListeSeite.svelte';
+  import RubrikBearbeiten from './components/RubrikBearbeiten.svelte';
   import NeueRubrik from './components/NeueRubrik.svelte';
   import RubrikSeite from './components/RubrikSeite.svelte';
   import Start from './components/Start.svelte';
@@ -38,6 +39,7 @@
   let zahlen = $state.raw<Record<string, number>>({});
   let ansicht = $state<Ansicht>({ typ: 'start' });
   let sheet = $state<null | 'einstellungen' | 'neueRubrik' | 'suche'>(null);
+  let bearbeite = $state.raw<null | { rubrik: Rubrik; inhalt: { listen: number; artikel: number } }>(null);
   let neuerName = $state<string | null>(null);
   let neuLadung = $state(0);
 
@@ -110,6 +112,34 @@
     sheet = null;
   }
 
+  async function rubrikBearbeiten(id: string) {
+    const rubrik = rubriken.find((r) => r.id === id);
+    if (!rubrik) return;
+    bearbeite = { rubrik, inhalt: await zaehleRubrikInhalt(db, id) };
+  }
+  async function rubrikSpeichern(name: string, farbe: string) {
+    if (!bearbeite) return;
+    await aendereRubrik(db, bearbeite.rubrik.id, { name, farbe });
+    rubriken = await ladeRubriken(db);
+    bearbeite = null;
+  }
+  async function rubrikLoeschen() {
+    if (!bearbeite) return;
+    const { id, name } = bearbeite.rubrik;
+    await loescheRubrik(db, id);
+    rubriken = await ladeRubriken(db);
+    bearbeite = null;
+    zeigeToast(`«${name}» gelöscht`, async () => {
+      try {
+        await stelleRubrikWiederHer(db, id);
+      } catch (e) {
+        zeigeToast(e instanceof Error ? e.message : 'Wiederherstellen hat nicht geklappt.');
+      }
+      rubriken = await ladeRubriken(db);
+      await ladeZahlen();
+    });
+  }
+
   function zumStart() {
     ansicht = { typ: 'start' };
     void ladeZahlen();
@@ -177,6 +207,7 @@
       {begruessung}
       onOeffnen={zurRubrik}
       onNeu={() => (sheet = 'neueRubrik')}
+      onBearbeiten={rubrikBearbeiten}
       onSuche={() => (sheet = 'suche')}
       onEinstellungen={() => (sheet = 'einstellungen')}
       {dunkel}
@@ -210,6 +241,10 @@
       onEingespielt={laden}
       onSchliessen={() => (sheet = null)}
     />
+  {/if}
+
+  {#if bearbeite}
+    <RubrikBearbeiten rubrik={bearbeite.rubrik} inhalt={bearbeite.inhalt} onSchliessen={() => (bearbeite = null)} onSpeichern={rubrikSpeichern} onLoeschen={rubrikLoeschen} />
   {/if}
 
   {#if neuerName !== null}

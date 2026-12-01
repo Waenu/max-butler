@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { erstelleSicherung, pruefeSicherung, sicherungsDateiname, spieleSicherungEin } from './backup';
 import { ButlerDB, holeMeta, setzeMeta } from './db';
-import { ladeRubriken, legeRubrikAn, VORLAGEN } from './rubriken';
+import { aendereRubrik, ladeRubriken, legeRubrikAn, loescheRubrik, stelleRubrikWiederHer, VORLAGEN, zaehleRubrikInhalt } from './rubriken';
 import { ersterStart, META } from './seed';
 
 const neueDb = () => new ButlerDB('test-' + crypto.randomUUID());
@@ -103,5 +103,41 @@ describe('Sicherung', () => {
 
   it('Dateiname enthält das Datum', () => {
     expect(sicherungsDateiname(new Date('2026-12-01T10:00:00Z'))).toBe('max-butler-sicherung-2026-12-01.json');
+  });
+});
+
+describe('Rubrik bearbeiten und löschen', () => {
+  it('benennt um, ändert die Farbe und hält den Namen eindeutig', async () => {
+    const db = neueDb();
+    await ersterStart(db);
+    const [shoppen, reisen] = await ladeRubriken(db);
+    await aendereRubrik(db, shoppen!.id, { name: 'einkaufen', farbe: '150' });
+    expect((await ladeRubriken(db)).find((r) => r.id === shoppen!.id)).toMatchObject({ name: 'Einkaufen', farbe: '150' });
+    await expect(aendereRubrik(db, reisen!.id, { name: 'EINKAUFEN' })).rejects.toThrow('schon');
+    await expect(aendereRubrik(db, reisen!.id, { name: '  ' })).rejects.toThrow('Namen');
+    await expect(aendereRubrik(db, reisen!.id, { farbe: '999' })).rejects.toThrow('Farbe');
+    await aendereRubrik(db, reisen!.id, { name: 'Reisen' });
+  });
+
+  it('löscht weich, lässt sich zurückholen und zählt den Inhalt', async () => {
+    const db = neueDb();
+    await ersterStart(db);
+    const [, reisen] = await ladeRubriken(db);
+    expect(await zaehleRubrikInhalt(db, reisen!.id)).toEqual({ listen: 0, artikel: 0 });
+    await loescheRubrik(db, reisen!.id);
+    expect((await ladeRubriken(db)).map((r) => r.name)).toEqual(['Shoppen', 'ToDo']);
+    expect(await db.rubriken.count()).toBe(3);
+    await expect(loescheRubrik(db, reisen!.id)).rejects.toThrow('gibt es nicht');
+    await stelleRubrikWiederHer(db, reisen!.id);
+    expect((await ladeRubriken(db)).map((r) => r.name)).toEqual(['Shoppen', 'Reisen', 'ToDo']);
+  });
+
+  it('holt eine Rubrik nicht zurück, wenn der Name inzwischen vergeben ist', async () => {
+    const db = neueDb();
+    await ersterStart(db);
+    const [, reisen] = await ladeRubriken(db);
+    await loescheRubrik(db, reisen!.id);
+    await legeRubrikAn(db, 'Reisen', 'reisen');
+    await expect(stelleRubrikWiederHer(db, reisen!.id)).rejects.toThrow('schon');
   });
 });

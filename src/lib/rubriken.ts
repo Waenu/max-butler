@@ -20,7 +20,7 @@ export interface Vorlage {
 
 /** Bezeichnungen laut Konzept; jede Rubrik darf sie später umbenennen. */
 export const VORLAGEN: readonly Vorlage[] = [
-  { id: 'shoppen', name: 'Shoppen', text: 'Einkauf und Auswahl, die Listen heissen Läden', bezeichnungBenoetigt: 'Einkauf', bezeichnungVorhanden: 'Auswahl', bezeichnungListe: 'Läden', symbol: 'bag', farbe: '40' },
+  { id: 'shoppen', name: 'Shoppen', text: 'Einkauf und Auswahl, die Listen heissen Läden', bezeichnungBenoetigt: 'Einkauf', bezeichnungVorhanden: 'Auswahl', bezeichnungListe: 'Läden', symbol: 'cart', farbe: '40' },
   { id: 'reisen', name: 'Reisen', text: 'Packen und Auswahl', bezeichnungBenoetigt: 'Packen', bezeichnungVorhanden: 'Auswahl', bezeichnungListe: 'Listen', symbol: 'case', farbe: '205' },
   { id: 'todo', name: 'ToDo', text: 'Offen und Erledigt', bezeichnungBenoetigt: 'Offen', bezeichnungVorhanden: 'Erledigt', bezeichnungListe: 'Listen', symbol: 'todo', farbe: '150' },
   { id: 'lager', name: 'Lager', text: 'Nachkaufen und Bestand, die Listen heissen Lager', bezeichnungBenoetigt: 'Nachkaufen', bezeichnungVorhanden: 'Bestand', bezeichnungListe: 'Lager', symbol: 'box', farbe: '280' },
@@ -70,4 +70,65 @@ export async function legeRubrikAn(
   };
   await db.rubriken.add(rubrik);
   return rubrik;
+}
+
+/** Farbtöne zur Auswahl für Kacheln (Wert ist der Farbton 0 bis 360 als Text). */
+export const KACHEL_FARBEN: readonly { farbe: string; name: string }[] = [
+  { farbe: '40', name: 'Messing' },
+  { farbe: '10', name: 'Rot' },
+  { farbe: '25', name: 'Orange' },
+  { farbe: '60', name: 'Gelb' },
+  { farbe: '150', name: 'Grün' },
+  { farbe: '175', name: 'Türkis' },
+  { farbe: '205', name: 'Blau' },
+  { farbe: '280', name: 'Violett' },
+  { farbe: '330', name: 'Rosa' },
+];
+
+async function holeRubrik(db: ButlerDB, id: string): Promise<Rubrik> {
+  const r = await db.rubriken.get(id);
+  if (!r || r.geloeschtAm !== null) throw new Error('Die Rubrik gibt es nicht.');
+  return r;
+}
+
+/** Ändert Name und/oder Farbe einer Rubrik. Der Name bleibt eindeutig. */
+export async function aendereRubrik(db: ButlerDB, id: string, aenderung: { name?: string; farbe?: string }): Promise<void> {
+  const r = await holeRubrik(db, id);
+  const neu: Partial<Rubrik> = { geaendertAm: jetzt() };
+  if (aenderung.name !== undefined) {
+    const sauber = normalisiereName(aenderung.name);
+    if (!sauber) throw new Error('Bitte einen Namen eingeben.');
+    const schluessel = suchSchluessel(sauber);
+    if ((await ladeRubriken(db)).some((x) => x.id !== id && suchSchluessel(x.name) === schluessel)) throw new Error('Eine Rubrik mit diesem Namen gibt es schon.');
+    neu.name = sauber;
+  }
+  if (aenderung.farbe !== undefined) {
+    if (!KACHEL_FARBEN.some((f) => f.farbe === aenderung.farbe)) throw new Error('Unbekannte Farbe.');
+    neu.farbe = aenderung.farbe;
+  }
+  await db.rubriken.update(r.id, neu);
+}
+
+/** Was in einer Rubrik steckt, für die Rückfrage vor dem Löschen. */
+export async function zaehleRubrikInhalt(db: ButlerDB, id: string): Promise<{ listen: number; artikel: number }> {
+  const listen = (await db.listen.where('rubrikId').equals(id).toArray()).filter((l) => l.geloeschtAm === null).length;
+  const artikel = (await db.artikelRubriken.where('rubrikId').equals(id).toArray()).filter((z) => z.geloeschtAm === null).length;
+  return { listen, artikel };
+}
+
+/**
+ * Löscht eine Rubrik (weich, wiederherstellbar). Die Artikel bleiben erhalten, sie stehen danach nur
+ * in dieser Rubrik nicht mehr. Läden und Zuordnungen bleiben im Hintergrund, damit «Rückgängig» alles zurückbringt.
+ */
+export async function loescheRubrik(db: ButlerDB, id: string): Promise<void> {
+  await holeRubrik(db, id);
+  const t = jetzt();
+  await db.rubriken.update(id, { geloeschtAm: t, geaendertAm: t });
+}
+
+export async function stelleRubrikWiederHer(db: ButlerDB, id: string): Promise<void> {
+  const r = await db.rubriken.get(id);
+  if (!r || r.geloeschtAm === null) return;
+  if ((await ladeRubriken(db)).some((x) => suchSchluessel(x.name) === suchSchluessel(r.name))) throw new Error('Eine Rubrik mit diesem Namen gibt es schon.');
+  await db.rubriken.update(id, { geloeschtAm: null, geaendertAm: jetzt() });
 }

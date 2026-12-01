@@ -259,7 +259,8 @@ Risiken, die wir abfangen:
 Stand 2026-12-01. Das Repo ist `Waenu/max-butler`, die App läuft unter https://waenu.github.io/max-butler/ (Version 0.1.0.0 veröffentlicht, Tag `v0.1.0.0`).
 
 - **0.1.0.0 Grundgerüst** (veröffentlicht): PWA, Startscreen, Rubriken anlegen, lokale Datenbank mit dem Datenmodell, Einstellungen, Sicherung herunterladen und einspielen.
-- **0.5.0.0 Schrift und Dunkelmodus** (gebaut und geprüft, noch nicht hochgeladen): Knopf «AAA» (drei Stufen) und Hell/Dunkel-Schalter auf dem Startbildschirm.
+- **0.6.0.0 Kacheln bearbeiten** (gebaut und geprüft, noch nicht hochgeladen): langer Druck auf eine Kachel zum Umbenennen, Umfärben und Löschen (weich, mit Rückgängig), Einkaufswagen für Shoppen, grössere Symbole.
+- **0.5.0.0 Schrift und Dunkelmodus** (hochgeladen): Knopf «AAA» (drei Stufen) und Hell/Dunkel-Schalter auf dem Startbildschirm.
 - **0.4.0.0 Artikel überall hinzufügen** (hochgeladen): «+ hinzufügen» in der globalen Lupe, Formular mit Läden und Listen aller Rubriken (Artikel global, Status je Rubrik). Die Lupe in einem Laden filtert nur diese Liste.
 - **0.3.0.0 Suche überall** (hochgeladen): Lupe am Start und auf der Rubrikseite, Treffer zeigen die Fundorte in allen Rubriken. Der rShopping-Import verarbeitet Einkaufen, Reisen und ToDo zusammen.
 - **0.2.0.0 Läden und Artikel** (veröffentlicht, Tag `v0.2.0.0`): Läden einer Rubrik, Artikel mit Pflichtfeldern, Sofort-Suche, Einkauf/Auswahl, Abhaken gilt überall, Rückgängig, 15 Startkategorien in 4 Oberkategorien (Auswahl als Kacheln).

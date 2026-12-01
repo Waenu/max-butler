@@ -10,6 +10,7 @@
     begruessung,
     onOeffnen,
     onNeu,
+    onBearbeiten,
     onSuche,
     onEinstellungen,
     dunkel,
@@ -23,6 +24,7 @@
     begruessung: boolean;
     onOeffnen: (id: string) => void;
     onNeu: () => void;
+    onBearbeiten: (id: string) => void;
     onSuche: () => void;
     onEinstellungen: () => void;
     dunkel: boolean;
@@ -30,6 +32,32 @@
     onSchrift: () => void;
     schriftStufe: string;
   } = $props();
+
+  // Langer Druck (ca. 0,5 s) auf eine Kachel öffnet «Rubrik bearbeiten», kurzer Tipp öffnet die Rubrik.
+  let druckTimer: ReturnType<typeof setTimeout> | undefined;
+  let langerDruck = false;
+  let start = { x: 0, y: 0 };
+  function druckBeginn(e: PointerEvent, id: string) {
+    langerDruck = false;
+    start = { x: e.clientX, y: e.clientY };
+    clearTimeout(druckTimer);
+    druckTimer = setTimeout(() => {
+      langerDruck = true;
+      navigator.vibrate?.(30);
+      onBearbeiten(id);
+    }, 500);
+  }
+  function druckBewegt(e: PointerEvent) {
+    if (Math.abs(e.clientX - start.x) > 10 || Math.abs(e.clientY - start.y) > 10) clearTimeout(druckTimer);
+  }
+  const druckEnde = () => clearTimeout(druckTimer);
+  function tipp(id: string) {
+    if (langerDruck) {
+      langerDruck = false;
+      return;
+    }
+    onOeffnen(id);
+  }
 
   const stunde = new Date().getHours();
   const gruss = stunde < 11 ? 'Guten Morgen' : stunde < 17 ? 'Guten Tag' : 'Guten Abend';
@@ -60,8 +88,19 @@
 <div class="grid">
   {#each rubriken as r (r.id)}
     {@const n = zahlen[r.id] ?? 0}
-    <button class="tile" style="--th:{r.farbe ?? '40'}" onclick={() => onOeffnen(r.id)}>
-      <Icon name={r.symbol} size={36} />
+    <button
+      class="tile"
+      style="--th:{r.farbe ?? '40'}"
+      onclick={() => tipp(r.id)}
+      onpointerdown={(e) => druckBeginn(e, r.id)}
+      onpointermove={druckBewegt}
+      onpointerup={druckEnde}
+      onpointercancel={druckEnde}
+      onpointerleave={druckEnde}
+      oncontextmenu={(e) => e.preventDefault()}
+      aria-label="{r.name}, {n > 0 ? `${n} Artikel` : 'noch leer'}. Lang drücken zum Bearbeiten"
+    >
+      <Icon name={r.symbol === 'bag' ? 'cart' : r.symbol} size={52} />
       <span class="tb"><span class="tn">{r.name}</span><span class="tc">{n > 0 ? `${n} Artikel` : 'Noch leer'}</span></span>
     </button>
   {/each}

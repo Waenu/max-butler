@@ -29,7 +29,7 @@ export interface Rubrik extends Basis {
   /** Farbton (0 bis 360) als Text, z.B. "40". */
   farbe: string | null;
   /** Symbol der Kachel. */
-  symbol: 'bag' | 'case' | 'todo' | 'box' | 'list';
+  symbol: 'bag' | 'cart' | 'case' | 'todo' | 'box' | 'list';
   /** Grundreihenfolge der Kacheln. Die persönliche Reihenfolge pro Benutzer kommt später. */
   position: number;
   besitzerId: string;

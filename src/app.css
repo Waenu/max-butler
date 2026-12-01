@@ -124,3 +124,10 @@ h1, h2, p { margin: 0; }
 .aaa i { font-style: normal; }
 .aaa .k { font-size: 0.7em; } .aaa .g { font-size: 1.15em; }
 html[data-schrift='sehrgross'] .tile .tn, html[data-schrift='gross'] .tile .tn { font-size: 1.2rem; }
+
+.tile { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.farben { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.farbe { aspect-ratio: 1; border-radius: 50%; background: hsl(var(--th) 55% 50%); border: 3px solid transparent; }
+.farbe[aria-pressed='true'] { border-color: var(--fg); }
+.gefahr { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
+.btn.danger { background: var(--err); color: #fff; }

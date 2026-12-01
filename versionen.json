@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.6.0.0",
+    "datum": "2026-12-01",
+    "titel": "Kacheln bearbeiten",
+    "art": "Funktion",
+    "punkte": [
+      "Langer Druck auf eine Kachel: umbenennen, Farbe wählen, löschen (mit Rückfrage und Rückgängig)",
+      "Shoppen zeigt einen Einkaufswagen, Kachelsymbole grösser",
+      "Beim Löschen bleiben die Artikel erhalten"
+    ],
+    "geprueft": [
+      "64 automatische Tests und Typprüfung ohne Fehler",
+      "Browsertest in 360 px Breite: Langdruck, Umbenennen, Farbe, doppelter Name, Löschen, Rückgängig, Neuladen, keine Konsolenfehler",
+      "Regressionstests von 0.4.0.0 und 0.5.0.0 bestanden"
+    ],
+    "nichtGeprueft": [
+      "Langer Druck mit dem Finger auf einem echten Android-Handy",
+      "Endgültiges Löschen gibt es noch nicht (Daten bleiben unsichtbar erhalten)",
+      "Safari, iOS und andere Browser"
+    ]
+  },
+  {
     "version": "0.5.0.0",
     "datum": "2026-12-01",
     "titel": "Schrift und Dunkelmodus auf dem Startbildschirm",
