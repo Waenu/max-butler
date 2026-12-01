@@ -1,0 +1,59 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { ladeSuchArtikel, ladeVorkommen, type SuchEintrag, type Vorkommen } from '../lib/artikel';
+  import { db } from '../lib/instanz';
+  import { sucheArtikel } from '../lib/suche';
+  import type { Liste } from '../lib/types';
+  import Sheet from './Sheet.svelte';
+
+  let { onSchliessen, onOeffne }: { onSchliessen: () => void; onOeffne: (rubrikId: string, liste: Liste | null) => void } = $props();
+
+  let alle = $state.raw<SuchEintrag[]>([]);
+  let vorkommen = $state.raw<Map<string, Vorkommen[]>>(new Map());
+  let eingabe = $state('');
+  let feld: HTMLInputElement | undefined = $state();
+
+  onMount(async () => {
+    alle = await ladeSuchArtikel(db);
+    feld?.focus();
+  });
+
+  const treffer = $derived(sucheArtikel(alle, eingabe, 15));
+
+  // Für die sichtbaren Treffer nachladen, wo der Artikel überall steht.
+  $effect(() => {
+    const ids = treffer.map((t) => t.artikel.id);
+    let aktuell = true;
+    (async () => {
+      const m = new Map<string, Vorkommen[]>();
+      for (const id of ids) m.set(id, await ladeVorkommen(db, id));
+      if (aktuell) vorkommen = m;
+    })();
+    return () => {
+      aktuell = false;
+    };
+  });
+</script>
+
+<Sheet titel="Suche überall" {onSchliessen}>
+  <input bind:this={feld} class="field" type="search" placeholder="Artikel in allen Rubriken suchen" autocomplete="off" aria-label="Suche überall" bind:value={eingabe} />
+
+  {#if !eingabe.trim()}
+    <p class="muted">Tippe los. Du siehst sofort, in welcher Rubrik und in welchem Laden der Artikel steht.</p>
+  {:else if treffer.length === 0}
+    <p class="muted">Keine Treffer.</p>
+  {:else}
+    {#each treffer as t (t.artikel.id)}
+      <div class="res gsres">
+        <div class="rmain">
+          <div class="rname">{t.artikel.name}</div>
+          {#each vorkommen.get(t.artikel.id) ?? [] as v (v.rubrik.id)}
+            <button class="vk" onclick={() => onOeffne(v.rubrik.id, v.listen[0] ?? null)}>
+              <b>{v.rubrik.name}</b> · {v.zeile.status === 'benoetigt' ? v.rubrik.bezeichnungBenoetigt : v.rubrik.bezeichnungVorhanden}{v.listen.length ? ' · ' + v.listen.map((l) => l.name).join(', ') : ''}
+            </button>
+          {/each}
+        </div>
+      </div>
+    {/each}
+  {/if}
+</Sheet>

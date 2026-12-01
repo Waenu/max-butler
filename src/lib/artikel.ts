@@ -1,9 +1,10 @@
+import Dexie from 'dexie';
 import type { ButlerDB } from './db';
 import { ladeListen } from './listen';
 import { normalisiereName, suchSchluessel } from './normalisieren';
 import { jetzt, LOKALER_BENUTZER, neueId } from './rubriken';
 import type { SuchArtikel } from './suche';
-import type { Artikel, ArtikelRubrik, ArtikelStatus, Liste, Verlauf } from './types';
+import type { Artikel, ArtikelRubrik, ArtikelStatus, Liste, Rubrik, Verlauf } from './types';
 
 const basis = () => {
   const t = jetzt();
@@ -206,6 +207,27 @@ export async function ladeSuchArtikel(db: ButlerDB): Promise<SuchEintrag[]> {
   return (await db.artikel.toArray())
     .filter((a) => a.geloeschtAm === null)
     .map((a) => ({ id: a.id, name: a.name, kategorieId: a.kategorieId, haeufigkeit: haeufig.get(a.id) ?? 0, zuletzt: zuletzt.get(a.id) ?? 0 }));
+}
+
+export interface Vorkommen {
+  rubrik: Rubrik;
+  zeile: ArtikelRubrik;
+  listen: Liste[];
+}
+
+/** Wo steht ein Artikel überall? Je Rubrik mit Status und den Listen (Läden), in denen er vorkommt. */
+export async function ladeVorkommen(db: ButlerDB, artikelId: string): Promise<Vorkommen[]> {
+  const zeilen = (await db.artikelRubriken.where('[artikelId+rubrikId]').between([artikelId, Dexie.minKey], [artikelId, Dexie.maxKey]).toArray()).filter((z) => z.geloeschtAm === null);
+  const verbindungen = (await db.artikelListen.where('[artikelId+listeId]').between([artikelId, Dexie.minKey], [artikelId, Dexie.maxKey]).toArray()).filter((v) => v.geloeschtAm === null);
+  const listen = (await db.listen.bulkGet(verbindungen.map((v) => v.listeId))).filter((l): l is Liste => !!l && l.geloeschtAm === null);
+  const rubriken = (await db.rubriken.bulkGet(zeilen.map((z) => z.rubrikId))).filter((r): r is Rubrik => !!r && r.geloeschtAm === null);
+  return rubriken
+    .map((rubrik) => ({
+      rubrik,
+      zeile: zeilen.find((z) => z.rubrikId === rubrik.id) as ArtikelRubrik,
+      listen: listen.filter((l) => l.rubrikId === rubrik.id).sort((a, b) => a.name.localeCompare(b.name, 'de-CH')),
+    }))
+    .sort((a, b) => a.rubrik.position - b.rubrik.position);
 }
 
 /** Status je Artikel in einer Rubrik. */

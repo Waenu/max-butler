@@ -2,6 +2,28 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.3.0.0 – Suche überall (2026-12-01)
+
+Art: Funktion
+
+- Lupe auf dem Startbildschirm und auf der Rubrikseite: Sofort-Suche über alle Rubriken
+- Jeder Treffer zeigt, wo der Artikel steht (Rubrik, Reiter, Läden bzw. Listen); ein Tipp öffnet die Liste
+- Skript `scripts/rshopping_zu_sicherung.py` verarbeitet mehrere rShopping-Sicherungen auf einmal (Einkaufen, Reisen, ToDo) zu einer Sicherung. Gleiche Artikel in mehreren Rubriken werden ein Artikel mit je einem Status, eigene Kategorien aus Reisen kommen unter «Reise & Freizeit», Tippfehler in Listennamen lassen sich mit `--ersetze` korrigieren
+
+**Geprüft**
+
+- 59 automatische Tests (neu: Fundorte eines Artikels), Typprüfung ohne Fehler
+- Browsertest in Handybreite mit allen drei rShopping-Sicherungen (814 Artikel nach Zusammenführen): Kacheln 104 / 7 / 16, Suche «zahnpaste» findet Shoppen und Reisen, Treffer öffnet die Liste, 7 Reise-Listen, Tippfehler «Tagesaudflug» korrigiert, Reise-Kategorien unter «Reise & Freizeit», ToDo mit 16 offenen Aufgaben, keine Konsolenfehler
+- Regressionstest der Abläufe von 0.2.0.0 (26 Prüfungen) bestanden
+- Workflows von 0.2.0.0 sind auf GitHub durchgelaufen, der Tag `v0.2.0.0` liegt auf origin
+
+**Nicht geprüft**
+
+- Echtes Android-Handy (Touch, Tastatur, Scrollen)
+- Suche mit sehr vielen Treffern auf dem Handy
+- Kategorien bearbeiten (kommt als Nächstes)
+- Safari, iOS und andere Browser
+
 ## 0.2.0.0 – Läden und Artikel (2026-12-01)
 
 Art: Funktion

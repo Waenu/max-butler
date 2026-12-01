@@ -1,5 +1,28 @@
 [
   {
+    "version": "0.3.0.0",
+    "datum": "2026-12-01",
+    "titel": "Suche überall",
+    "art": "Funktion",
+    "punkte": [
+      "Lupe auf dem Startbildschirm und auf der Rubrikseite: Sofort-Suche über alle Rubriken",
+      "Jeder Treffer zeigt, wo der Artikel steht (Rubrik, Reiter, Läden bzw. Listen). Ein Tipp öffnet die Liste",
+      "Umwandlungsskript für rShopping verarbeitet mehrere Sicherungen auf einmal (Einkaufen, Reisen, ToDo) zu einer Sicherung",
+      "Gleiche Artikel in mehreren Rubriken werden zu einem Artikel mit je einem Status, eigene Kategorien aus Reisen kommen unter «Reise & Freizeit», Tippfehler in Listennamen lassen sich korrigieren"
+    ],
+    "geprueft": [
+      "59 automatische Tests (neu: Fundorte eines Artikels), Typprüfung ohne Fehler",
+      "Browsertest in Handybreite mit allen drei rShopping-Sicherungen (814 Artikel): Kacheln 104 / 7 / 16, Suche «zahnpaste» findet Shoppen und Reisen, Treffer öffnet die Liste, 7 Reise-Listen, Tippfehler korrigiert, Reise-Kategorien, ToDo mit 16 offenen Aufgaben, keine Konsolenfehler",
+      "Alle Abläufe von 0.2.0.0 laufen weiter (Regressionstest, 26 Prüfungen)"
+    ],
+    "nichtGeprueft": [
+      "Echtes Android-Handy (Touch, Tastatur, Scrollen)",
+      "Suche mit sehr vielen Treffern auf dem Handy",
+      "Kategorien bearbeiten (kommt als Nächstes)",
+      "Safari, iOS und andere Browser"
+    ]
+  },
+  {
     "version": "0.2.0.0",
     "datum": "2026-12-01",
     "titel": "Läden und Artikel",

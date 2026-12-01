@@ -7,7 +7,7 @@
   import Icon from './Icon.svelte';
   import NeueListe from './NeueListe.svelte';
 
-  let { rubrik, onZurueck, onOeffne }: { rubrik: Rubrik; onZurueck: () => void; onOeffne: (l: Liste) => void } = $props();
+  let { rubrik, onZurueck, onOeffne, onSuche }: { rubrik: Rubrik; onZurueck: () => void; onOeffne: (l: Liste) => void; onSuche: () => void } = $props();
 
   let uebersicht = $state.raw<ListenUebersicht[]>([]);
   let geladen = $state(false);
@@ -32,6 +32,7 @@
     <div class="t1">{rubrik.name}</div>
     <div class="t2">{rubrik.bezeichnungListe.toUpperCase()}</div>
   </div>
+  <button class="iconbtn" onclick={onSuche} aria-label="Suche überall"><Icon name="search" /></button>
   <button class="iconbtn" onclick={() => (neu = true)} aria-label="{rubrik.bezeichnungListe} hinzufügen"><Icon name="plus" /></button>
 </header>
 

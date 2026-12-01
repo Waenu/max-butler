@@ -1,22 +1,27 @@
 #!/usr/bin/env python3
 """
-Wandelt eine rShopping-Sicherung (Datei .rShopping, eine SQLite-Datenbank) in eine
-Sicherungsdatei von Max Butler um. Die Datei lässt sich in Max Butler unter
-Einstellungen > «Sicherung einspielen» laden.
+Wandelt eine oder mehrere rShopping-Sicherungen (Dateien .rShopping, SQLite-Datenbanken) in
+eine einzige Sicherungsdatei von Max Butler um. Die Datei lässt sich in Max Butler unter
+Einstellungen > «Sicherung einspielen» laden (das ersetzt alle Daten in der App).
 
-Die rShopping-Datei wird nur gelesen. Die erzeugte Datei enthält persönliche Daten und
+Die rShopping-Dateien werden nur gelesen. Die erzeugte Datei enthält persönliche Daten und
 gehört nicht ins Repository.
 
 Aufruf:
-    python3 -I scripts/rshopping_zu_sicherung.py EINKAUFEN.rShopping ausgabe.json --name Vorname
+    python3 -I scripts/rshopping_zu_sicherung.py --ausgabe ausgabe.json --name Vorname \\
+        EINKAUFEN.rShopping REISEN.rShopping TO_DO.rShopping
+
+Welche Rubrik eine Datei bekommt, richtet sich nach dem Listennamen in rShopping (DBName):
+  enthält «REIS»  -> Reisen        «TO DO» -> ToDo        sonst -> Shoppen
 
 Zuordnung (Kurzfassung):
-  Läden        -> Listen der Rubrik «Shoppen» (Reihenfolge wie in rShopping)
-  Kategorien   -> die Startkategorien von Max Butler, nach der Nummer vor dem Namen (01 bis 24)
-  Artikel      -> Artikel, Status benötigt/vorhanden, Anzahl, Einheit, Notiz, Barcodes
+  Läden        -> Listen der jeweiligen Rubrik (Reihenfolge wie in rShopping)
+  Kategorien   -> Startkategorien von Max Butler nach der Nummer vor dem Namen (01 bis 24);
+                  andere Kategorien werden unter «Reise & Freizeit» neu angelegt
+  Artikel      -> ein Artikel pro Name, auch wenn er in mehreren Dateien vorkommt (Status je Rubrik)
   Priorität    -> höchste Priorität eines Artikels über alle Läden (Option --prioritaet)
   Gruppen      -> werden nicht übernommen (Food, Non-Food, ToDo)
-  Dubletten    -> gleich benannte Artikel werden zusammengeführt (Option --keine-zusammenfuehrung)
+  Dubletten    -> gleich benannte Artikel werden zusammengeführt
 """
 import argparse
 import json
@@ -42,9 +47,10 @@ OBERKATEGORIEN = [
         ('Werkzeuge, Elektro & Unterhaltungselektronik', '215')]),
     ('Sonstiges', [('Ohne Kategorie', '200')]),
 ]
-# Nummer vor dem rShopping-Kategorienamen -> Reihenfolge in der Startauswahl
 NUMMER_ZU_INDEX = {1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 11: 7, 12: 8, 13: 9, 21: 10, 22: 11, 23: 12, 24: 13}
 OHNE_KATEGORIE_INDEX = 14
+EXTRA_OBERKATEGORIE = 'Reise & Freizeit'
+EXTRA_FARBEN = ['250', '215', '340', '100', '10', '175', '35', '130', '265', '45', '20', '320']
 
 STANDARD_EINHEITEN = [
     ('g', 'gewicht', 1), ('kg', 'gewicht', 1000), ('ml', 'volumen', 1), ('cl', 'volumen', 10), ('dl', 'volumen', 100),
@@ -73,13 +79,22 @@ def basis(t):
 
 
 def such_schluessel(s):
-    ohne = ''.join(c for c in unicodedata.normalize('NFD', s) if not unicodedata.category(c).startswith('M'))
+    ohne = ''.join(c for c in unicodedata.normalize('NFD', s or '') if not unicodedata.category(c).startswith('M'))
     return re.sub(r'\s+', ' ', ohne.lower()).strip()
 
 
 def normalisiere_name(s):
     s = re.sub(r'\s+', ' ', (s or '').strip())
     return s[:1].upper() + s[1:] if s else ''
+
+
+def gross_am_anfang(w):
+    """Alles klein, der erste Buchstabe gross («(ADELBODEN)» -> «(Adelboden)»)."""
+    klein = w.lower()
+    for i, c in enumerate(klein):
+        if c.isalpha():
+            return klein[:i] + c.upper() + klein[i + 1:]
+    return w
 
 
 def schoene_schreibweise(s):
@@ -89,7 +104,7 @@ def schoene_schreibweise(s):
         if not buchstaben or w != w.upper() or len(buchstaben) <= 3:
             return w
         teile = w.split('-')
-        return '-'.join([teile[0].capitalize()] + [t.lower() for t in teile[1:]])
+        return '-'.join([gross_am_anfang(teile[0])] + [t.lower() for t in teile[1:]])
     return ' '.join(wort(w) for w in s.split(' '))
 
 
@@ -101,33 +116,38 @@ def zahl(text, standard=1.0):
         return standard
 
 
+def rubrik_index(dbname):
+    n = such_schluessel(dbname)
+    if 'reis' in n:
+        return 1
+    if re.search(r'\bto ?do\b', n) or 'todo' in n:
+        return 2
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('eingabe', help='rShopping-Sicherung (.rShopping)')
-    ap.add_argument('ausgabe', help='zu schreibende Sicherungsdatei (.json)')
+    ap.add_argument('eingaben', nargs='+', help='rShopping-Sicherungen (.rShopping)')
+    ap.add_argument('--ausgabe', required=True, help='zu schreibende Sicherungsdatei (.json)')
     ap.add_argument('--name', default='Benutzer', help='Name, mit dem die App begrüsst')
     ap.add_argument('--prioritaet', choices=['max', 'keine'], default='max', help='Priorität übernehmen (höchste über alle Läden) oder weglassen')
-    ap.add_argument('--keine-zusammenfuehrung', action='store_true', help='gleich benannte Artikel nicht zusammenführen')
+    ap.add_argument('--ersetze', action='append', default=[], metavar='ALT=NEU', help='Listennamen korrigieren (Tippfehler), mehrfach möglich')
     a = ap.parse_args()
+    ersetze = {such_schluessel(x.split('=', 1)[0]): x.split('=', 1)[1] for x in a.ersetze if '=' in x}
 
-    db = sqlite3.connect('file:' + a.eingabe + '?mode=ro', uri=True)
-    q = lambda sql, *p: db.execute(sql, p).fetchall()
     t = jetzt()
     tab = {n: [] for n in ['benutzer', 'rubriken', 'oberkategorien', 'kategorien', 'listen', 'benutzerListen', 'einheiten', 'artikel',
                            'artikelRubriken', 'artikelListen', 'anforderungen', 'artikelReihenfolgen', 'verlauf', 'bestellungen',
                            'bestellPositionen', 'meta']}
     bericht = []
 
-    # Rubriken
     rubrik_ids = []
     for pos, (name, b, v, ln, farbe, symbol) in enumerate(RUBRIKEN):
         r = {**basis(t), 'name': name, 'bezeichnungBenoetigt': b, 'bezeichnungVorhanden': v, 'bezeichnungListe': ln, 'farbe': farbe,
              'symbol': symbol, 'position': pos, 'besitzerId': LOKAL, 'freigegebenFuer': None}
         tab['rubriken'].append(r)
         rubrik_ids.append(r['id'])
-    shoppen = rubrik_ids[0]
 
-    # Einheiten
     einheit_id = {}
     for name, art, faktor in STANDARD_EINHEITEN:
         e = {**basis(t), 'name': name, 'art': art, 'faktor': faktor}
@@ -149,120 +169,150 @@ def main():
             bericht.append(f'Eigene Einheit angelegt: {name}')
         return einheit_id[name]
 
-    # Kategorien
     kat_ids = []
-    pos_o = pos_k = 0
+    ober_positionen = 0
+    kat_positionen = 0
     for ober_name, kats in OBERKATEGORIEN:
-        o = {**basis(t), 'name': ober_name, 'position': pos_o}
-        pos_o += 1
+        o = {**basis(t), 'name': ober_name, 'position': ober_positionen}
+        ober_positionen += 1
         tab['oberkategorien'].append(o)
         for kname, farbe in kats:
-            k = {**basis(t), 'farbe': farbe, 'oberkategorieId': o['id'], 'name': kname, 'position': pos_k}
-            pos_k += 1
+            k = {**basis(t), 'farbe': farbe, 'oberkategorieId': o['id'], 'name': kname, 'position': kat_positionen}
+            kat_positionen += 1
             tab['kategorien'].append(k)
             kat_ids.append(k['id'])
+    ohne_id = kat_ids[OHNE_KATEGORIE_INDEX]
+    namen_zu_kat = {such_schluessel(k['name']): k['id'] for k in tab['kategorien']}
+    extra_ober = {}
+    neue_kategorien = []
 
     def kategorie_fuer(text):
-        m = re.match(r'\s*(\d+)\s', text or '')
-        idx = NUMMER_ZU_INDEX.get(int(m.group(1))) if m else None
-        return kat_ids[idx if idx is not None else OHNE_KATEGORIE_INDEX], idx is None
+        text = (text or '').strip()
+        if not text:
+            return ohne_id
+        m = re.match(r'(\d+)\s', text)
+        if m and int(m.group(1)) in NUMMER_ZU_INDEX:
+            return kat_ids[NUMMER_ZU_INDEX[int(m.group(1))]]
+        name = normalisiere_name(schoene_schreibweise(re.sub(r'^\d+\s+', '', text)))
+        schluessel = such_schluessel(name)
+        if schluessel in namen_zu_kat:
+            return namen_zu_kat[schluessel]
+        nonlocal_state = extra_ober
+        if 'id' not in nonlocal_state:
+            o = {**basis(t), 'name': EXTRA_OBERKATEGORIE, 'position': ober_positionen}
+            tab['oberkategorien'].append(o)
+            nonlocal_state['id'] = o['id']
+        farbe = EXTRA_FARBEN[len(neue_kategorien) % len(EXTRA_FARBEN)]
+        k = {**basis(t), 'farbe': farbe, 'oberkategorieId': nonlocal_state['id'], 'name': name, 'position': kat_positionen + len(neue_kategorien)}
+        tab['kategorien'].append(k)
+        namen_zu_kat[schluessel] = k['id']
+        neue_kategorien.append(name)
+        return k['id']
 
-    # Läden
-    laden = q('select store_id, store_name from Store order by display_order, store_id')
-    liste_id = {}
-    for pos, (sid, sname) in enumerate(laden):
-        name = normalisiere_name(schoene_schreibweise(sname or ''))
-        l = {**basis(t), 'rubrikId': shoppen, 'name': name, 'onlineHaendler': name.lower().startswith('online'),
-             'bestandFuehren': False, 'bestandQuelleListeId': None}
-        tab['listen'].append(l)
-        tab['benutzerListen'].append({**basis(t), 'benutzerId': LOKAL, 'listeId': l['id'], 'gepinnt': False, 'position': pos})
-        liste_id[sid] = l['id']
+    # Dateien einlesen, Shoppen zuerst (dessen Kategorien gewinnen bei Überschneidungen)
+    dateien = []
+    for pfad in a.eingaben:
+        db = sqlite3.connect('file:' + pfad + '?mode=ro', uri=True)
+        z = db.execute("select _rs_value from _rSettings where _rs_name='DBName'").fetchall()
+        dbname = z[0][0] if z else pfad
+        dateien.append((rubrik_index(dbname), dbname, db))
+    dateien.sort(key=lambda d: d[0])
 
-    # Artikel einlesen
-    zuordnungen = {}
-    for item_id, store_id, preis, gang, prio in q('select item_id, store_id, per_store_price, per_store_aisle, per_store_priority from Per_Store'):
-        zuordnungen.setdefault(item_id, []).append((store_id, preis, gang, prio or 0))
-    roh = []
+    artikel = {}
     uebersprungen = []
-    ohne_kategorie = 0
-    for item_id, name, state, info_id, codes, menge, einheit, gruppe in q(
-            'select item_id, item_name, item_state, info_id, item_codes, item_quantity2, item_units, item_group from Item order by item_id'):
-        sauber = normalisiere_name(name or '')
-        if not sauber or sauber.lower().startswith('(unbenannt'):
-            uebersprungen.append(f'Artikel Nr. {item_id} ohne Namen')
-            continue
-        if sauber == sauber.upper() and any(c.isalpha() for c in sauber):
-            sauber = normalisiere_name(schoene_schreibweise(sauber).lower() if len([c for c in sauber if c.isalpha()]) > 3 else sauber)
-        notiz = None
-        if info_id and info_id > 0:
-            z = q('select info_text from Info where info_id=?', info_id)
-            if z and (z[0][0] or '').strip():
-                notiz = z[0][0].strip()
-        # Angaben wie «5 Liter» oder «55 mm» sind Grössen, keine Einheiten: sie kommen in die Notiz.
-        einheit_text = (einheit or '').strip()
-        if re.search(r'\d', einheit_text):
-            notiz = (notiz + '\n' if notiz else '') + 'Grösse: ' + einheit_text
-            einheit_text = ''
-        kid, fehlt = kategorie_fuer(gruppe)
-        ohne_kategorie += 1 if fehlt else 0
-        roh.append({
-            'name': sauber, 'benoetigt': state == 1, 'notiz': notiz, 'kat': kid,
-            'codes': [c for c in re.split(r'[\s,;]+', codes or '') if c], 'menge': zahl(menge), 'einheit': einheit_fuer(einheit_text),
-            'prio': max([z[3] for z in zuordnungen.get(item_id, [])] or [0]) if a.prioritaet == 'max' else 0,
-            'laeden': [(liste_id[s], zahl(p, 0.0), (g or '').strip()) for s, p, g, _ in zuordnungen.get(item_id, []) if s in liste_id],
-        })
-
-    # Dubletten zusammenführen
     zusammengefuehrt = []
-    if a.keine_zusammenfuehrung:
-        artikel = roh
-    else:
-        gruppen = {}
-        for r in roh:
-            gruppen.setdefault(such_schluessel(r['name']), []).append(r)
-        artikel = []
-        for schluessel, rs in gruppen.items():
-            if len(rs) == 1:
-                artikel.append(rs[0])
+    kategorie_konflikte = []
+    zaehler_listen = {0: 0, 1: 0, 2: 0}
+
+    for ridx, dbname, db in dateien:
+        rid = rubrik_ids[ridx]
+        q = lambda sql, *p: db.execute(sql, p).fetchall()
+        bericht.append(f'Datei «{dbname}» -> Rubrik {RUBRIKEN[ridx][0]}')
+        liste_id = {}
+        for sid, sname in q('select store_id, store_name from Store order by display_order, store_id'):
+            name = normalisiere_name(schoene_schreibweise(sname or ''))
+            name = ersetze.get(such_schluessel(name), name)
+            l = {**basis(t), 'rubrikId': rid, 'name': name, 'onlineHaendler': name.lower().startswith('online'),
+                 'bestandFuehren': False, 'bestandQuelleListeId': None}
+            tab['listen'].append(l)
+            tab['benutzerListen'].append({**basis(t), 'benutzerId': LOKAL, 'listeId': l['id'], 'gepinnt': False, 'position': zaehler_listen[ridx]})
+            zaehler_listen[ridx] += 1
+            liste_id[sid] = l['id']
+
+        zuordnungen = {}
+        for item_id, store_id, preis, gang, prio in q('select item_id, store_id, per_store_price, per_store_aisle, per_store_priority from Per_Store'):
+            zuordnungen.setdefault(item_id, []).append((store_id, preis, gang, prio or 0))
+
+        for item_id, name, state, info_id, codes, menge, einheit, gruppe in q(
+                'select item_id, item_name, item_state, info_id, item_codes, item_quantity2, item_units, item_group from Item order by item_id'):
+            sauber = normalisiere_name(name or '')
+            if not sauber or sauber.lower().startswith('(unbenannt'):
+                uebersprungen.append(f'{RUBRIKEN[ridx][0]}: Artikel Nr. {item_id} ohne Namen')
                 continue
-            erster = rs[0]
+            if sauber == sauber.upper() and sum(c.isalpha() for c in sauber) > 3:
+                sauber = normalisiere_name(schoene_schreibweise(sauber))
+            notiz = None
+            if info_id and info_id > 0:
+                z = q('select info_text from Info where info_id=?', info_id)
+                if z and (z[0][0] or '').strip():
+                    notiz = z[0][0].strip()
+            einheit_text = (einheit or '').strip()
+            if re.search(r'\d', einheit_text):
+                notiz = (notiz + '\n' if notiz else '') + 'Grösse: ' + einheit_text
+                einheit_text = ''
+            kid = kategorie_fuer(gruppe)
             laeden = {}
-            for r in rs:
-                for lid, preis, gang in r['laeden']:
-                    alt = laeden.get(lid, (0.0, ''))
-                    laeden[lid] = (max(alt[0], preis), alt[1] or gang)
-            notizen = []
-            for r in rs:
-                if r['notiz'] and r['notiz'] not in notizen:
-                    notizen.append(r['notiz'])
-            erster = {**erster,
-                      'benoetigt': any(r['benoetigt'] for r in rs),
-                      'notiz': '\n'.join(notizen) or None,
-                      'codes': sorted({c for r in rs for c in r['codes']}),
-                      'prio': max(r['prio'] for r in rs),
-                      'einheit': next((r['einheit'] for r in rs if r['einheit']), None),
-                      'laeden': [(lid, p, g) for lid, (p, g) in laeden.items()]}
-            artikel.append(erster)
-            zusammengefuehrt.append(f"{erster['name']} ({len(rs)}x)")
+            for s, p, g, _ in zuordnungen.get(item_id, []):
+                if s in liste_id:
+                    alt = laeden.get(liste_id[s], (0.0, ''))
+                    laeden[liste_id[s]] = (max(alt[0], zahl(p, 0.0)), alt[1] or (g or '').strip())
+            prio = max([z[3] for z in zuordnungen.get(item_id, [])] or [0]) if a.prioritaet == 'max' else 0
+            codeliste = [c for c in re.split(r'[\s,;]+', codes or '') if c]
+            schluessel = such_schluessel(sauber)
+            ar = artikel.setdefault(schluessel, {'name': sauber, 'kat': kid, 'prio': 0, 'notizen': [], 'codes': set(), 'einheit': None, 'rubriken': {}, 'quellen': 0})
+            ar['quellen'] += 1
+            if ar['kat'] == ohne_id and kid != ohne_id:
+                ar['kat'] = kid
+            elif kid not in (ar['kat'], ohne_id):
+                kategorie_konflikte.append(sauber)
+            ar['prio'] = max(ar['prio'], prio)
+            if notiz and notiz not in ar['notizen']:
+                ar['notizen'].append(notiz)
+            ar['codes'].update(codeliste)
+            ar['einheit'] = ar['einheit'] or einheit_fuer(einheit_text)
+            rz = ar['rubriken'].setdefault(ridx, {'benoetigt': False, 'menge': zahl(menge), 'laeden': {}})
+            rz['benoetigt'] = rz['benoetigt'] or state == 1
+            for lid, (p, g) in laeden.items():
+                alt = rz['laeden'].get(lid, (0.0, ''))
+                rz['laeden'][lid] = (max(alt[0], p), alt[1] or g)
 
     # Zeilen schreiben
     ohne_laden = 0
-    for r in artikel:
-        if not r['laeden']:
+    mehrere_rubriken = []
+    for ar in artikel.values():
+        if ar['quellen'] > 1:
+            zusammengefuehrt.append(ar['name'])
+        if len(ar['rubriken']) > 1:
+            mehrere_rubriken.append(ar['name'])
+        if not any(rz['laeden'] for rz in ar['rubriken'].values()):
             ohne_laden += 1
             continue
-        art = {**basis(t), 'name': r['name'], 'nameNorm': such_schluessel(r['name']), 'prioritaet': r['prio'], 'notiz': r['notiz'],
-               'kategorieId': r['kat'], 'standardEinheitId': r['einheit'], 'barcodes': r['codes'], 'produktinfo': None, 'fotoRef': None,
-               'sichtbarkeit': 'gemeinsam', 'besitzerId': LOKAL}
+        art = {**basis(t), 'name': ar['name'], 'nameNorm': such_schluessel(ar['name']), 'prioritaet': ar['prio'],
+               'notiz': '\n'.join(ar['notizen']) or None, 'kategorieId': ar['kat'], 'standardEinheitId': ar['einheit'],
+               'barcodes': sorted(ar['codes']), 'produktinfo': None, 'fotoRef': None, 'sichtbarkeit': 'gemeinsam', 'besitzerId': LOKAL}
         tab['artikel'].append(art)
-        tab['artikelRubriken'].append({**basis(t), 'artikelId': art['id'], 'rubrikId': shoppen,
-                                       'status': 'benoetigt' if r['benoetigt'] else 'vorhanden', 'anzahl': r['menge'],
-                                       'einheitId': r['einheit'], 'zuletztGekauftVon': None, 'zuletztGekauftAm': None})
-        for lid, preis, gang in r['laeden']:
-            tab['artikelListen'].append({**basis(t), 'artikelId': art['id'], 'listeId': lid, 'preis': preis if preis > 0 else None,
-                                         'gang': gang or None, 'bestand': None, 'mindestbestand': None, 'bestandGeprueftAm': None})
-        if r['benoetigt']:
-            tab['anforderungen'].append({**basis(t), 'artikelId': art['id'], 'rubrikId': shoppen, 'benutzerId': LOKAL, 'zeitpunkt': t})
+        for ridx, rz in sorted(ar['rubriken'].items()):
+            if not rz['laeden']:
+                continue
+            rid = rubrik_ids[ridx]
+            tab['artikelRubriken'].append({**basis(t), 'artikelId': art['id'], 'rubrikId': rid,
+                                           'status': 'benoetigt' if rz['benoetigt'] else 'vorhanden', 'anzahl': rz['menge'],
+                                           'einheitId': ar['einheit'], 'zuletztGekauftVon': None, 'zuletztGekauftAm': None})
+            for lid, (preis, gang) in rz['laeden'].items():
+                tab['artikelListen'].append({**basis(t), 'artikelId': art['id'], 'listeId': lid, 'preis': preis if preis > 0 else None,
+                                             'gang': gang or None, 'bestand': None, 'mindestbestand': None, 'bestandGeprueftAm': None})
+            if rz['benoetigt']:
+                tab['anforderungen'].append({**basis(t), 'artikelId': art['id'], 'rubrikId': rid, 'benutzerId': LOKAL, 'zeitpunkt': t})
 
     for key, wert in [('name', a.name), ('seed', 1), ('kategorien', 1)]:
         tab['meta'].append({'key': key, 'value': wert})
@@ -271,18 +321,19 @@ def main():
     with open(a.ausgabe, 'w', encoding='utf-8') as f:
         json.dump(sicherung, f, ensure_ascii=False, indent=1)
 
-    benoetigt = sum(1 for r in tab['artikelRubriken'] if r['status'] == 'benoetigt')
-    print(f"Läden:                {len(tab['listen'])}")
-    print(f"Artikel übernommen:   {len(tab['artikel'])} (davon auf der Liste: {benoetigt})")
-    print(f"Zuordnungen:          {len(tab['artikelListen'])}")
-    print(f"mit Notiz:            {sum(1 for x in tab['artikel'] if x['notiz'])}")
-    print(f"mit Barcode:          {sum(1 for x in tab['artikel'] if x['barcodes'])}")
-    print(f"mit Preis:            {sum(1 for x in tab['artikelListen'] if x['preis'])} Zuordnungen")
-    print(f"5 Sterne:             {sum(1 for x in tab['artikel'] if x['prioritaet'] == 5)} Artikel")
-    print(f"ohne Kategorie:       {ohne_kategorie} (landen in «Ohne Kategorie»)")
-    print(f"zusammengeführt:      {len(zusammengefuehrt)} Namen")
-    for z in zusammengefuehrt:
-        print('   -', z)
+    print(f"Artikel (zusammengeführt): {len(tab['artikel'])}   Zuordnungen: {len(tab['artikelListen'])}   Notizen: {sum(1 for x in tab['artikel'] if x['notiz'])}   Barcodes: {sum(1 for x in tab['artikel'] if x['barcodes'])}")
+    for i, (name, *_rest) in enumerate(RUBRIKEN):
+        rid = rubrik_ids[i]
+        zeilen = [z for z in tab['artikelRubriken'] if z['rubrikId'] == rid]
+        print(f"  {name:8} Listen: {sum(1 for l in tab['listen'] if l['rubrikId'] == rid):2}   Artikel: {len(zeilen):3}   davon auf der Liste: {sum(1 for z in zeilen if z['status'] == 'benoetigt')}")
+    print(f"5 Sterne: {sum(1 for x in tab['artikel'] if x['prioritaet'] == 5)} Artikel, 4 Sterne: {sum(1 for x in tab['artikel'] if x['prioritaet'] == 4)}")
+    print(f"zusammengeführte Namen: {len(zusammengefuehrt)}   Artikel in mehreren Rubriken: {len(mehrere_rubriken)}")
+    if mehrere_rubriken:
+        print('   in mehreren Rubriken:', ', '.join(sorted(mehrere_rubriken)[:20]))
+    if kategorie_konflikte:
+        print(f'   Kategorie unterschiedlich (die erste gilt): {len(set(kategorie_konflikte))} Artikel')
+    if neue_kategorien:
+        print('Neue Kategorien unter «Reise & Freizeit»:', ', '.join(neue_kategorien))
     for z in uebersprungen:
         print('übersprungen:', z)
     if ohne_laden:

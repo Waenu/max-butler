@@ -7,6 +7,7 @@
   import { ersterStart, META } from './lib/seed';
   import type { Liste, Rubrik } from './lib/types';
   import Einstellungen, { type Theme } from './components/Einstellungen.svelte';
+  import GlobalSuche from './components/GlobalSuche.svelte';
   import ListeSeite from './components/ListeSeite.svelte';
   import NeueRubrik from './components/NeueRubrik.svelte';
   import RubrikSeite from './components/RubrikSeite.svelte';
@@ -25,7 +26,7 @@
   let rubriken = $state.raw<Rubrik[]>([]);
   let zahlen = $state.raw<Record<string, number>>({});
   let ansicht = $state<Ansicht>({ typ: 'start' });
-  let sheet = $state<null | 'einstellungen' | 'neueRubrik'>(null);
+  let sheet = $state<null | 'einstellungen' | 'neueRubrik' | 'suche'>(null);
 
   const aktuelleRubrik = $derived.by(() => {
     const a = ansicht;
@@ -99,6 +100,11 @@
   const zurRubrik = (rubrikId: string) => {
     ansicht = { typ: 'rubrik', rubrikId };
   };
+  /** Aus der Suche zum Fundort springen: in die Liste, sonst in die Rubrik. */
+  function zumFundort(rubrikId: string, liste: Liste | null) {
+    sheet = null;
+    ansicht = liste ? { typ: 'liste', rubrikId, liste } : { typ: 'rubrik', rubrikId };
+  }
 
   async function speichereTheme(t: Theme) {
     theme = t;
@@ -134,7 +140,7 @@
   {:else if ansicht.typ === 'liste' && aktuelleRubrik}
     <ListeSeite rubrik={aktuelleRubrik} liste={ansicht.liste} onZurueck={() => zurRubrik(aktuelleRubrik.id)} />
   {:else if ansicht.typ === 'rubrik' && aktuelleRubrik}
-    <RubrikSeite rubrik={aktuelleRubrik} onZurueck={zumStart} onOeffne={(l) => (ansicht = { typ: 'liste', rubrikId: l.rubrikId, liste: l })} />
+    <RubrikSeite rubrik={aktuelleRubrik} onZurueck={zumStart} onOeffne={(l) => (ansicht = { typ: 'liste', rubrikId: l.rubrikId, liste: l })} onSuche={() => (sheet = 'suche')} />
   {:else}
     <Start
       {rubriken}
@@ -143,11 +149,14 @@
       {begruessung}
       onOeffnen={zurRubrik}
       onNeu={() => (sheet = 'neueRubrik')}
+      onSuche={() => (sheet = 'suche')}
       onEinstellungen={() => (sheet = 'einstellungen')}
     />
   {/if}
 
-  {#if sheet === 'neueRubrik'}
+  {#if sheet === 'suche'}
+    <GlobalSuche onSchliessen={() => (sheet = null)} onOeffne={zumFundort} />
+  {:else if sheet === 'neueRubrik'}
     <NeueRubrik onSchliessen={() => (sheet = null)} onErstellen={rubrikErstellen} />
   {:else if sheet === 'einstellungen'}
     <Einstellungen

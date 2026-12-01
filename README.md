@@ -2,9 +2,9 @@
 
 Listen, Artikel und Vorräte für zwei Personen, als installierbare Web-App (PWA) für Android.
 
-**Stand:** Version 0.2.0.0 (Läden und Artikel, nur lokal). Die Daten liegen im Browser (IndexedDB) auf dem Gerät. Eine Sicherung als Datei lässt sich in den Einstellungen herunterladen und wieder einspielen.
+**Stand:** Version 0.3.0.0 (Läden, Artikel und Suche überall, nur lokal). Die Daten liegen im Browser (IndexedDB) auf dem Gerät. Eine Sicherung als Datei lässt sich in den Einstellungen herunterladen und wieder einspielen.
 
-**Von rShopping umziehen:** Die Sicherungsdatei von rShopping (`.rShopping`) wandelt `scripts/rshopping_zu_sicherung.py` in eine Sicherung für Max Butler um. Hilfe: `python3 -I scripts/rshopping_zu_sicherung.py --help`. Die erzeugte Datei enthält persönliche Daten und gehört nicht ins Repository.
+**Von rShopping umziehen:** Die Sicherungsdateien von rShopping (`.rShopping`, je Liste eine Datei) wandelt `scripts/rshopping_zu_sicherung.py` in eine einzige Sicherung für Max Butler um, auch mehrere Dateien auf einmal. Hilfe: `python3 -I scripts/rshopping_zu_sicherung.py --help`. Die erzeugte Datei enthält persönliche Daten und gehört nicht ins Repository.
 
 ## Entwicklung
 

@@ -10,6 +10,7 @@
     begruessung,
     onOeffnen,
     onNeu,
+    onSuche,
     onEinstellungen,
   }: {
     rubriken: Rubrik[];
@@ -18,6 +19,7 @@
     begruessung: boolean;
     onOeffnen: (id: string) => void;
     onNeu: () => void;
+    onSuche: () => void;
     onEinstellungen: () => void;
   } = $props();
 
@@ -28,6 +30,7 @@
 
 <header class="bar">
   <span class="wordmark"><Icon name="bow" size={26} />Max Butler</span>
+  <button class="iconbtn" onclick={onSuche} aria-label="Suche überall"><Icon name="search" /></button>
   <button class="iconbtn" onclick={onEinstellungen} aria-label="Einstellungen"><Icon name="sliders" /></button>
 </header>
 

@@ -5,6 +5,7 @@ import {
   ladeListenInhalt,
   ladeListenUebersicht,
   ladeRubrikZeilen,
+  ladeVorkommen,
   ladeSuchArtikel,
   legeArtikelAn,
   ordneListeZu,
@@ -132,6 +133,21 @@ describe('Rubriken und Zuordnung', () => {
     await setzeStatus(db, reisen.id, z.id, 'vorhanden'); // eingepackt
     expect((await ladeListenInhalt(db, shoppen.id, migros.id))[0]?.zeile.status).toBe('benoetigt');
     expect((await ladeListenInhalt(db, reisen.id, koffer.id))[0]?.zeile.status).toBe('vorhanden');
+  });
+
+  it('ladeVorkommen zeigt je Rubrik Status und Listen, in fester Reihenfolge', async () => {
+    const { db, shoppen, reisen, migros, coop, kategorieId } = await aufgebaut();
+    const koffer = await legeListeAn(db, reisen.id, 'Ferien');
+    const z = await legeArtikelAn(db, { name: 'Zahnpasta', anzahl: 1, einheitId: null, kategorieId, rubrikId: shoppen.id, listenIds: [coop.id, migros.id] });
+    await fuegeZuRubrikHinzu(db, z.id, reisen.id, [koffer.id]);
+    await setzeStatus(db, shoppen.id, z.id, 'vorhanden');
+    const v = await ladeVorkommen(db, z.id);
+    expect(v.map((x) => x.rubrik.name)).toEqual(['Shoppen', 'Reisen']);
+    expect(v.map((x) => x.zeile.status)).toEqual(['vorhanden', 'benoetigt']);
+    expect(v[0]?.listen.map((l) => l.name)).toEqual(['Coop', 'Migros']);
+    expect(v[1]?.listen.map((l) => l.name)).toEqual(['Ferien']);
+    const andere = await legeArtikelAn(db, { name: 'Salz', anzahl: 1, einheitId: null, kategorieId, rubrikId: shoppen.id, listenIds: [migros.id] });
+    expect((await ladeVorkommen(db, andere.id)).map((x) => x.rubrik.name)).toEqual(['Shoppen']);
   });
 
   it('ordneListeZu ist doppelt aufgerufen harmlos und prüft die Rubrik', async () => {
