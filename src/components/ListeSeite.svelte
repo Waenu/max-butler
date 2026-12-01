@@ -1,13 +1,14 @@
 <script lang="ts">
-  import { onMount, tick } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import { aendereArtikelFeld, ladeListenInhalt, loescheArtikel, setzePreis, setzeStatus, stelleArtikelWiederHer, type ArtikelAenderung, type ListenEintrag } from '../lib/artikel';
   import { db } from '../lib/instanz';
-  import { gruppiereKategorien, ladeKategorien, type KategorieGruppe } from '../lib/kategorien';
+  import { gruppiereKategorien, ladeKategorieReihenfolge, ladeKategorien, ordneTeilmenge, setzeKategorieReihenfolge, wendeReihenfolgeAn, type KategorieGruppe } from '../lib/kategorien';
   import { suchSchluessel } from '../lib/normalisieren';
   import { gesamtsumme } from '../lib/summe';
   import { LOKALER_BENUTZER } from '../lib/rubriken';
   import { zeigeToast } from '../lib/toast.svelte';
-  import type { Artikel, Liste, Rubrik } from '../lib/types';
+  import type { Artikel, Kategorie, Liste, Oberkategorie, Rubrik } from '../lib/types';
+  import { Ziehen } from '../lib/ziehen.svelte';
   import ArtikelDetail from './ArtikelDetail.svelte';
   import ArtikelMenue, { type MenueAktion } from './ArtikelMenue.svelte';
   import Icon from './Icon.svelte';
@@ -21,11 +22,17 @@
   import SchnellPrio from './SchnellPrio.svelte';
   import SuchSheet from './SuchSheet.svelte';
 
-  let { rubrik, liste, onZurueck }: { rubrik: Rubrik; liste: Liste; onZurueck: () => void } = $props();
+  let { rubrik, liste, fokusArtikelId = null, onZurueck }: { rubrik: Rubrik; liste: Liste; fokusArtikelId?: string | null; onZurueck: () => void } = $props();
+  // Kommt man aus der Suche, wird der gefundene Artikel geöffnet, angezeigt und gelb hinterlegt.
+  let fokusId = $state<string | null>(untrack(() => fokusArtikelId));
 
   let tab = $state<'b' | 'v'>('b');
   let eintraege = $state.raw<ListenEintrag[]>([]);
   let gruppen = $state.raw<KategorieGruppe[]>([]);
+  let eigeneReihenfolge = $state.raw<string[]>([]);
+  // Gruppen sind standardmässig eingeklappt. `ausnahmen` kehrt den Standard für einzelne Gruppen um.
+  let standardOffen = $state(false);
+  let ausnahmen = $state.raw<Set<string>>(new Set());
   let einheiten = $state.raw<Map<string, string>>(new Map());
   let geladen = $state(false);
   let filterOffen = $state(false);
@@ -38,10 +45,20 @@
     eintraege = await ladeListenInhalt(db, rubrik.id, liste.id);
     const k = await ladeKategorien(db);
     gruppen = gruppiereKategorien(k.ober, k.kategorien);
+    eigeneReihenfolge = await ladeKategorieReihenfolge(db, liste.id);
     einheiten = new Map((await db.einheiten.toArray()).map((e) => [e.id, e.name]));
     geladen = true;
   }
-  onMount(laden);
+  onMount(async () => {
+    await laden();
+    if (!fokusId) return;
+    const e = eintraege.find((x) => x.artikel.id === fokusId);
+    if (!e) return;
+    tab = e.zeile.status === 'benoetigt' ? 'b' : 'v';
+    ausnahmen = new Set([e.artikel.kategorieId]);
+    await tick();
+    document.querySelector(`[data-artikel="${fokusId}"]`)?.scrollIntoView({ block: 'center' });
+  });
 
   async function filterUmschalten() {
     filterOffen = !filterOffen;
@@ -61,6 +78,52 @@
   const anzahlV = $derived(imFilter.filter((e) => e.zeile.status === 'vorhanden').length);
   const bekannt = $derived(new Set(gruppen.flatMap((g) => g.kategorien.map((k) => k.id))));
   const ohneZuordnung = $derived(sichtbar.filter((e) => !bekannt.has(e.artikel.kategorieId)));
+
+  type GruppeAnsicht = { k: Kategorie; ober: Oberkategorie; zeigeOber: boolean; eintraege: ListenEintrag[] };
+  /** Alle Kategorien in der Reihenfolge dieses Ladens (eigene Reihenfolge, sonst Standard). */
+  const alleKategorien = $derived(
+    wendeReihenfolgeAn(gruppen.flatMap((g) => g.kategorien.map((k) => ({ id: k.id, k, ober: g.ober }))), eigeneReihenfolge),
+  );
+  const sichtbareGruppen = $derived.by(() => {
+    const aus: GruppeAnsicht[] = [];
+    let vorherOber = '';
+    for (const { k, ober } of alleKategorien) {
+      const eintraege = sichtbar.filter((e) => e.artikel.kategorieId === k.id).sort((a, b) => name(a.artikel.name, b.artikel.name));
+      if (eintraege.length === 0) continue;
+      aus.push({ k, ober, zeigeOber: ober.id !== vorherOber, eintraege });
+      vorherOber = ober.id;
+    }
+    return aus;
+  });
+  // Bei einer Suche sind alle Gruppen offen, damit Treffer sichtbar sind.
+  const istOffen = (id: string) => !!schluessel || standardOffen !== ausnahmen.has(id);
+  const alleOffen = $derived(sichtbareGruppen.length > 0 && sichtbareGruppen.every((g) => istOffen(g.k.id)));
+  function umschaltenGruppe(id: string) {
+    const n = new Set(ausnahmen);
+    if (n.has(id)) n.delete(id);
+    else n.add(id);
+    ausnahmen = n;
+  }
+  function alleUmschalten() {
+    standardOffen = !alleOffen;
+    ausnahmen = new Set();
+  }
+
+  // Gruppen verschieben: nur eingeklappte, 1 Sekunde halten und ziehen. Die Reihenfolge gilt für diesen Laden.
+  const gz = new Ziehen({
+    elemente: '.kliste .kgruppe[data-id]',
+    ids: () => sichtbareGruppen.map((g) => g.k.id),
+    onAbsetzen: async (neu) => {
+      try {
+        await setzeKategorieReihenfolge(db, liste.id, ordneTeilmenge(alleKategorien.map((x) => x.id), neu));
+        zeigeToast('Reihenfolge für ' + liste.name + ' gespeichert');
+      } catch (e) {
+        zeigeToast(e instanceof Error ? e.message : 'Verschieben hat nicht geklappt.');
+      }
+      await laden();
+    },
+    onHalten: () => {},
+  });
 
   const name = (a: string, b: string) => a.localeCompare(b, 'de-CH');
   const inKategorie = (id: string) => sichtbar.filter((e) => e.artikel.kategorieId === id).sort((a, b) => name(a.artikel.name, b.artikel.name));
@@ -153,14 +216,14 @@
 </div>
 
 {#snippet zeile(e: ListenEintrag)}
-  <div class="row">
+  <div class="row" data-artikel={e.artikel.id}>
     {#if tab === 'b'}
       <button class="chk" aria-label="{e.artikel.name} abhaken" onclick={() => umschalten(e)}><Icon name="check" /></button>
     {:else}
       <button class="chk plus" aria-label="{e.artikel.name} auf die Liste setzen" onclick={() => umschalten(e)}><Icon name="plus" /></button>
     {/if}
     <button class="rmain rbtn" onclick={() => (sheet = { typ: 'detail', eintrag: e })} aria-label="{e.artikel.name} bearbeiten">
-      <div class="rname"><Markiert text={e.artikel.name} suche={filterOffen ? filter : ''} /></div>
+      <div class="rname">{#if fokusId === e.artikel.id}<span><mark>{e.artikel.name}</mark></span>{:else}<Markiert text={e.artikel.name} suche={filterOffen ? filter : ''} />{/if}</div>
       <div class="rsub">{menge(e)}{#if e.artikel.prioritaet > 0}<span class="stars" aria-label="{e.artikel.prioritaet} Sterne"> · {'★'.repeat(e.artikel.prioritaet)}</span>{/if}{#if e.preis !== null}<span class="rpreis"> · {e.preis.toFixed(2)}</span>{/if}{#if e.artikel.notiz} · {e.artikel.notiz}{/if}</div>
     </button>
     <button class="rdots" aria-label="Menü für {e.artikel.name}" aria-haspopup="menu" onclick={(ev) => menueOeffnen(ev, e)}><Icon name="dots" size={20} /></button>
@@ -173,22 +236,47 @@
   </p>
 {/if}
 
-{#each gruppen as g (g.ober.id)}
-  {@const mitInhalt = g.kategorien.filter((k) => sichtbar.some((e) => e.artikel.kategorieId === k.id))}
-  {#if mitInhalt.length}
-    <div class="ober">{g.ober.name}</div>
-    {#each mitInhalt as k (k.id)}
-      {@const eigene = inKategorie(k.id)}
-      <div class="chead"><span class="ctog"><i class="dot" style="--ch:{k.farbe}"></i>{k.name} <span class="cn">{eigene.length}</span></span></div>
-      {#each eigene as e (e.artikel.id)}{@render zeile(e)}{/each}
-    {/each}
-  {/if}
-{/each}
-
-{#if ohneZuordnung.length}
-  <div class="ober">Weitere</div>
-  {#each ohneZuordnung as e (e.artikel.id)}{@render zeile(e)}{/each}
+{#if sichtbareGruppen.length > 0 || ohneZuordnung.length > 0}
+  <div class="alleleiste"><button type="button" class="alle" onclick={alleUmschalten}>{alleOffen ? 'Alle zuklappen' : 'Alle aufklappen'}</button></div>
 {/if}
+
+<div class="kliste">
+  {#each sichtbareGruppen as g (g.k.id)}
+    {@const offen = istOffen(g.k.id)}
+    <div class="kgruppe" class:gehoben={gz.gehobenId === g.k.id} data-id={g.k.id} data-gruppe="k" style={gz.stil(g.k.id)}>
+      {#if g.zeigeOber && !gz.gehobenId}<div class="ober">{g.ober.name}</div>{/if}
+      <button
+        type="button"
+        class="chead"
+        class:zu={!offen}
+        aria-expanded={offen}
+        onclick={() => gz.klick(() => umschaltenGruppe(g.k.id))}
+        onpointerdown={(e) => {
+          if (!offen) gz.beginn(e, g.k.id);
+        }}
+        onpointermove={gz.bewegen}
+        onpointerup={gz.ende}
+        onpointercancel={gz.abbruch}
+        onpointerleave={gz.verlassen}
+        oncontextmenu={(e) => e.preventDefault()}
+      >
+        <span class="ctog"><span class="chev"><Icon name="chevron" size={18} /></span><i class="dot" style="--ch:{g.k.farbe}"></i>{g.k.name} <span class="cn">{g.eintraege.length}</span></span>
+      </button>
+      {#if offen}
+        {#each g.eintraege as e (e.artikel.id)}{@render zeile(e)}{/each}
+      {/if}
+    </div>
+  {/each}
+  {#if gz.gehobenId}
+    <div class="kgruppe platzhalter" style="order:{gz.platz(gz.gehobenId)}" aria-hidden="true"></div>
+  {/if}
+  {#if ohneZuordnung.length}
+    <div class="kgruppe" style="order:9999">
+      <div class="ober">Weitere</div>
+      {#each ohneZuordnung as e (e.artikel.id)}{@render zeile(e)}{/each}
+    </div>
+  {/if}
+</div>
 
 {#if tab === 'b' && hatPreise}
   <div class="summenbar">Summe: CHF {summe.summe.toFixed(2)}{#if summe.ohnePreis > 0}{' '}<span>· {summe.ohnePreis} ohne Preis</span>{/if}</div>

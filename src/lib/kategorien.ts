@@ -224,3 +224,34 @@ export async function ladeKategorieBeispiele(db: ButlerDB, anzahl = 3): Promise<
   }
   return aus;
 }
+
+const reihenfolgeKey = (listeId: string) => `liste-kategorien:${listeId}`;
+
+/** Eigene Reihenfolge der Kategorien in einem Laden (leer: Standardreihenfolge). */
+export async function ladeKategorieReihenfolge(db: ButlerDB, listeId: string): Promise<string[]> {
+  const v = await holeMeta<unknown>(db, reihenfolgeKey(listeId));
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+}
+
+/** Speichert die Reihenfolge der Kategorien für einen Laden (gilt nur dort). */
+export async function setzeKategorieReihenfolge(db: ButlerDB, listeId: string, ids: string[]): Promise<void> {
+  const liste = await db.listen.get(listeId);
+  if (!liste || liste.geloeschtAm !== null) throw new Error('Die Liste gibt es nicht.');
+  if (new Set(ids).size !== ids.length) throw new Error('Die Reihenfolge enthält doppelte Einträge.');
+  await setzeMeta(db, reihenfolgeKey(listeId), ids);
+}
+
+/** Wendet die eigene Reihenfolge an: genannte Einträge zuerst in dieser Reihenfolge, die übrigen danach in Standardreihenfolge. */
+export function wendeReihenfolgeAn<T extends { id: string }>(standard: readonly T[], reihenfolge: readonly string[]): T[] {
+  const nachId = new Map(standard.map((x) => [x.id, x]));
+  const zuerst = reihenfolge.map((id) => nachId.get(id)).filter((x): x is T => !!x);
+  const benutzt = new Set(zuerst.map((x) => x.id));
+  return [...zuerst, ...standard.filter((x) => !benutzt.has(x.id))];
+}
+
+/** Ersetzt in `voll` die Plätze der Einträge aus `teil` durch deren neue Reihenfolge (die übrigen bleiben stehen). */
+export function ordneTeilmenge(voll: readonly string[], teil: readonly string[]): string[] {
+  const menge = new Set(teil);
+  let i = 0;
+  return voll.map((id) => (menge.has(id) ? (teil[i++] as string) : id));
+}

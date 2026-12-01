@@ -65,12 +65,14 @@ export class Ziehen {
     // Vor dem ersten Berühren anmelden, sonst darf der Browser das Scrollen nicht mehr stoppen.
     window.addEventListener('touchmove', this.sperreScrollen, { passive: false });
     const el = e.currentTarget as HTMLElement;
+    // Das bewegte Element ist das, was `data-id` trägt (kann ein Elternelement des berührten Knopfes sein).
+    const host = el.closest<HTMLElement>('[data-id]') ?? el;
     const pid = e.pointerId;
     this.timer = setTimeout(() => {
-      const r = el.getBoundingClientRect();
+      const r = host.getBoundingClientRect();
       this.griff = { x: this.start.x - r.left, y: this.start.y - r.top };
       this.schwebe = { x: r.left, y: r.top, w: r.width, h: r.height };
-      this.gruppe = el.dataset.gruppe ?? '';
+      this.gruppe = host.dataset.gruppe ?? '';
       this.vorschau = [...this.opt.ids()];
       this.gehobenId = id;
       this.schluckeKlick = true;
@@ -104,7 +106,8 @@ export class Ziehen {
       const r = el.getBoundingClientRect();
       const bx = Math.max(0, Math.min(s.x + s.w, r.right) - Math.max(s.x, r.left));
       const by = Math.max(0, Math.min(s.y + s.h, r.bottom) - Math.max(s.y, r.top));
-      const anteil = (bx * by) / (r.width * r.height);
+      // Anteil der Überdeckung, gemessen am kleineren der beiden Elemente (ein kleiner Kopf kann auch ein hohes Ziel treffen).
+      const anteil = (bx * by) / Math.min(r.width * r.height, s.w * s.h);
       if (id === this.gemiedenId && anteil < 0.15) this.gemiedenId = null;
       // Das eben verdrängte Element springt nicht gleich zurück, sondern erst bei deutlicher Überdeckung.
       const schwelle = id === this.gemiedenId ? 0.66 : 1 / 3;

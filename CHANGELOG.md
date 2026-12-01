@@ -2,6 +2,31 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.14.0.0 – Gruppen einklappen und verschieben, Suche springt zum Artikel (2026-12-01)
+
+Art: Funktion
+
+- **Gruppen (Kategorien) in der Artikelliste eines Ladens sind einklappbar.** Standard: alle eingeklappt, du siehst Farbpunkt, Name und Zahl je Gruppe. Tipp auf den Kopf klappt die Gruppe auf oder zu. Oben rechts steht «Alle aufklappen» bzw. «Alle zuklappen». Bei einer Suche in der Liste sind alle Gruppen offen, damit Treffer sichtbar sind. Die Überschriften der Oberkategorien bleiben als Trennung
+- **Gruppen verschieben:** eine eingeklappte Gruppe 1 Sekunde halten und ziehen, die anderen weichen ab etwa einem Drittel Überdeckung aus. **Die Reihenfolge gilt für diesen Laden allein** (so wie du durch den Laden gehst), andere Läden behalten ihre. Aufgeklappte Gruppen lassen sich nicht verschieben
+- **Suche überall springt zum Artikel:** Tipp auf ein Suchergebnis (zum Beispiel «Araldit») öffnet den Laden, wechselt auf den richtigen Reiter (Einkauf oder Auswahl), klappt nur die Gruppe des Artikels auf, scrollt ihn in die Mitte und hinterlegt seinen Namen gelb. Vorher landete man nur irgendwo in der Liste
+- Die Halten-und-Ziehen-Steuerung erkennt jetzt auch Elemente, bei denen nur ein Teil (der Kopf) berührt wird und das Ganze (die Gruppe) verschoben wird. Die Überdeckung wird am kleineren der beiden Elemente gemessen, damit auch ein kleiner Kopf eine hohe, aufgeklappte Nachbargruppe treffen kann
+- Die Beschriftungen im Artikelblatt (Priorität, Kategorie, Läden, Preis) sehen jetzt wie die übrigen aus
+
+**Geprüft**
+
+- 93 automatische Tests (neu: Reihenfolge je Laden speichern, anwenden, Teilmengen einordnen), Typprüfung ohne Fehler
+- Browsertest in 380 px Breite mit deinen Daten (22 Prüfungen): alle Gruppen eingeklappt, Köpfe und Überschriften, auf- und zuklappen, alle auf- und zuklappen, aufgeklappte Gruppe lässt sich nicht verschieben, Platzhalter, Nachbargruppen weichen sofort aus, Reihenfolge bleibt nach Neuladen und gilt nur im einen Laden, Suche nach «Araldit» (Name gelb hinterlegt, im sichtbaren Bereich, nur seine Gruppe offen) und nach einem Artikel aus der Auswahl (richtiger Reiter), keine Konsolenfehler
+- Alle früheren Browsertests laufen weiter durch. Sie klappen die Gruppen jetzt zuerst auf, weil die Standardansicht eingeklappt ist
+- Beim Testen gefunden und behoben: Beim Verschieben einer Gruppe weichen die anderen nicht aus, weil das berührte Element (Kopf) und das bewegte (Gruppe) verschieden sind
+- Auf GitHub: 0.13.0.0 und 0.13.0.1 sind hochgeladen, die Tags liegen auf origin
+
+**Nicht geprüft**
+
+- Halten und Ziehen der Gruppen mit dem Finger auf dem Handy (Maus im Test)
+- Eingeklappt als Standard bleibt bei jedem Öffnen eines Ladens gleich (der Zustand wird nicht gespeichert). Das ist ein Entscheid, den du in der Kontrolltafel (0.15.0.0) ändern kannst
+- Ausblenden einzelner Gruppen in einem Laden (kommt später, wie besprochen)
+- Safari, iOS und andere Browser
+
 ## 0.13.0.1 – Kacheln gleich gross, Schrift kleiner (2026-12-01)
 
 Art: Fehlerkorrektur

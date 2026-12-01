@@ -18,7 +18,7 @@
   import Toast from './components/Toast.svelte';
   import Willkommen from './components/Willkommen.svelte';
 
-  type Ansicht = { typ: 'start' } | { typ: 'rubrik'; rubrikId: string } | { typ: 'liste'; rubrikId: string; liste: Liste };
+  type Ansicht = { typ: 'start' } | { typ: 'rubrik'; rubrikId: string } | { typ: 'liste'; rubrikId: string; liste: Liste; fokusArtikelId?: string | null };
 
   let status = $state<'laedt' | 'fehler' | 'willkommen' | 'bereit'>('laedt');
   let fehlertext = $state('');
@@ -152,9 +152,9 @@
     ansicht = { typ: 'rubrik', rubrikId };
   };
   /** Aus der Suche zum Fundort springen: in die Liste, sonst in die Rubrik. */
-  function zumFundort(rubrikId: string, liste: Liste | null) {
+  function zumFundort(rubrikId: string, liste: Liste | null, artikelId: string | null = null) {
     sheet = null;
-    ansicht = liste ? { typ: 'liste', rubrikId, liste } : { typ: 'rubrik', rubrikId };
+    ansicht = liste ? { typ: 'liste', rubrikId, liste, fokusArtikelId: artikelId } : { typ: 'rubrik', rubrikId };
   }
 
   async function speichereTheme(t: Theme) {
@@ -200,7 +200,7 @@
   {:else if status === 'willkommen'}
     <Willkommen onFertig={willkommenFertig} />
   {:else if ansicht.typ === 'liste' && aktuelleRubrik}
-    {#key neuLadung}<ListeSeite rubrik={aktuelleRubrik} liste={ansicht.liste} onZurueck={() => zurRubrik(aktuelleRubrik.id)} />{/key}
+    {#key neuLadung}<ListeSeite rubrik={aktuelleRubrik} liste={ansicht.liste} fokusArtikelId={ansicht.fokusArtikelId ?? null} onZurueck={() => zurRubrik(aktuelleRubrik.id)} />{/key}
   {:else if ansicht.typ === 'rubrik' && aktuelleRubrik}
     {#key neuLadung}<RubrikSeite rubrik={aktuelleRubrik} onZurueck={zumStart} onOeffne={(l) => (ansicht = { typ: 'liste', rubrikId: l.rubrikId, liste: l })} onSuche={() => (sheet = 'suche')} />{/key}
   {:else}

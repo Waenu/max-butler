@@ -249,6 +249,7 @@ Risiken, die wir abfangen:
 - Browser-Unterstützung der Barcode-Erkennung, Lizenz und Abdeckung von Open Food Facts
 
 **Noch offen:**
+- **Sichtbarkeit nach Benutzer (Wunsch von Wänu, für später, braucht Anmeldung):** Legt Marianne oder Silvan einen Artikel an, ist er standardmässig **nur für den Anleger sichtbar**. Für alle nur auf ausdrücklichen Wunsch, über einen einfachen Schalter «Für alle sichtbar». Im Artikel steht dann eine Markierung (Fahne oder ähnlich). Das Datenmodell hat das Feld `sichtbarkeit` am Artikel schon (heute immer «gemeinsam»). Umsetzung zusammen mit Login und Sync, sonst gibt es nur einen Benutzer
 - Teillieferungen bei Bestellungen: wie oft, und braucht es sie?
 - Liste der Einstellungen im Einzelnen (Dienstag)
 - Randfälle der Freigabe (Artikel in zwei Rubriken mit unterschiedlicher Freigabe)
@@ -259,6 +260,7 @@ Risiken, die wir abfangen:
 Stand 2026-12-01. Das Repo ist `Waenu/max-butler`, die App läuft unter https://waenu.github.io/max-butler/ (Version 0.1.0.0 veröffentlicht, Tag `v0.1.0.0`).
 
 - **0.1.0.0 Grundgerüst** (veröffentlicht): PWA, Startscreen, Rubriken anlegen, lokale Datenbank mit dem Datenmodell, Einstellungen, Sicherung herunterladen und einspielen.
+- **0.14.0.0 Gruppen einklappen und verschieben**: Kategorien im Laden einklappbar (Standard zu), Reihenfolge je Laden, Suche springt zum Artikel.
 - **0.13.0.0 Läden bearbeiten**: Name, Farbe, anheften und löschen mit Rückgängig.
 - **0.12.0.0 Schnellmenü und Preise** (hochgeladen): ⋮-Menü pro Artikel, Preis je Laden, Vergleichsrechner, Summe je Laden.
 - **0.11.0.0 Läden sortieren** (hochgeladen): Sortier-Knopf (eigene, A–Z, Häufigkeit), Läden per Halten und Ziehen verschieben, bis zu 3 oben anheften.

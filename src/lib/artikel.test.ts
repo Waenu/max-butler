@@ -22,6 +22,10 @@ import { ButlerDB, holeMeta, setzeMeta } from './db';
 import {
   aendereKategorie,
   gruppiereKategorien,
+  ladeKategorieReihenfolge,
+  ordneTeilmenge,
+  setzeKategorieReihenfolge,
+  wendeReihenfolgeAn,
   ladeKategorieBeispiele,
   ladeKategorien,
   legeKategorieAn,
@@ -540,5 +544,27 @@ describe('Läden bearbeiten und löschen', () => {
     const info = await loescheListe(db, migros.id);
     await legeListeAn(db, shoppen.id, 'Migros');
     await expect(stelleListeWiederHer(db, migros.id, info.rubrikZeilenIds)).rejects.toThrow('schon');
+  });
+});
+
+describe('Kategorien-Reihenfolge je Laden', () => {
+  it('speichert die Reihenfolge nur für den einen Laden', async () => {
+    const { db, migros, coop } = await aufgebaut();
+    const ids = (await ladeKategorien(db)).kategorien.map((k) => k.id);
+    expect(await ladeKategorieReihenfolge(db, migros.id)).toEqual([]);
+    await setzeKategorieReihenfolge(db, migros.id, [ids[2]!, ids[0]!]);
+    expect(await ladeKategorieReihenfolge(db, migros.id)).toEqual([ids[2], ids[0]]);
+    expect(await ladeKategorieReihenfolge(db, coop.id)).toEqual([]);
+    await expect(setzeKategorieReihenfolge(db, migros.id, [ids[0]!, ids[0]!])).rejects.toThrow('doppelte');
+    await expect(setzeKategorieReihenfolge(db, 'gibtsnicht', [])).rejects.toThrow('gibt es nicht');
+  });
+
+  it('wendet die eigene Reihenfolge an und ordnet Teilmengen ein', () => {
+    const standard = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
+    expect(wendeReihenfolgeAn(standard, ['c', 'a']).map((x) => x.id)).toEqual(['c', 'a', 'b', 'd']);
+    expect(wendeReihenfolgeAn(standard, ['x', 'd']).map((x) => x.id)).toEqual(['d', 'a', 'b', 'c']); // Unbekanntes wird ignoriert
+    expect(wendeReihenfolgeAn(standard, []).map((x) => x.id)).toEqual(['a', 'b', 'c', 'd']);
+    // sichtbar sind b und d, sie tauschen die Plätze, a und c bleiben
+    expect(ordneTeilmenge(['a', 'b', 'c', 'd'], ['d', 'b'])).toEqual(['a', 'd', 'c', 'b']);
   });
 });

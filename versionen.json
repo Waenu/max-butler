@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.14.0.0",
+    "datum": "2026-12-01",
+    "titel": "Gruppen einklappen und verschieben, Suche springt zum Artikel",
+    "art": "Funktion",
+    "punkte": [
+      "Gruppen in der Artikelliste einklappbar, Standard alle eingeklappt, Alle auf- und zuklappen",
+      "Gruppen per Halten und Ziehen verschieben, Reihenfolge je Laden",
+      "Suche überall öffnet den Laden am Artikel: Reiter, Gruppe, gelb hinterlegt, gescrollt"
+    ],
+    "geprueft": [
+      "93 automatische Tests und Typprüfung ohne Fehler",
+      "Browsertest in 380 px (22 Prüfungen), keine Konsolenfehler",
+      "Frühere Browsertests laufen weiter durch"
+    ],
+    "nichtGeprueft": [
+      "Halten und Ziehen der Gruppen mit dem Finger",
+      "Ausblenden einzelner Gruppen (später)",
+      "Safari, iOS und andere Browser"
+    ]
+  },
+  {
     "version": "0.13.0.1",
     "datum": "2026-12-01",
     "titel": "Kacheln gleich gross, Schrift kleiner",
