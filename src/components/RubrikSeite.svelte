@@ -128,6 +128,7 @@
           <span class="lname">{#if u.gepinnt}<span class="pinicon" aria-label="angeheftet"><Icon name="pin" size={15} /></span>{/if}{u.liste.name}</span>
           <span class="lprev">{u.vorschau.length ? u.vorschau.join(', ') + (u.anzahl > u.vorschau.length ? ' …' : '') : 'Nichts auf der Liste'}</span>
         </span>
+        {#if u.summe > 0}<span class="lsum">{u.summe.toFixed(2)}</span>{/if}
         <span class="count" class:zero={u.anzahl === 0}>{u.anzahl}</span>
       </button>
     {/each}

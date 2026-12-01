@@ -1,0 +1,59 @@
+<script module lang="ts">
+  export type MenueAktion = 'abhaken' | 'anzahl' | 'preis' | 'prioritaet' | 'kategorie' | 'laeden' | 'notiz' | 'loeschen';
+</script>
+
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+
+  // Kleines Menü am rechten Rand, direkt unter dem ⋮ (oder darüber, wenn unten kein Platz ist).
+  let {
+    x,
+    y,
+    abgehakt,
+    onWahl,
+    onSchliessen,
+  }: {
+    /** Rechte Kante und Unterkante des ⋮-Knopfes. */
+    x: number;
+    y: number;
+    abgehakt: boolean;
+    onWahl: (a: MenueAktion) => void;
+    onSchliessen: () => void;
+  } = $props();
+
+  const EINTRAEGE: { id: MenueAktion; text: string }[] = [
+    { id: 'abhaken', text: '' },
+    { id: 'anzahl', text: 'Anzahl …' },
+    { id: 'preis', text: 'Preis …' },
+    { id: 'prioritaet', text: 'Priorität …' },
+    { id: 'kategorie', text: 'Kategorie …' },
+    { id: 'laeden', text: 'Verfügbar bei …' },
+    { id: 'notiz', text: 'Notiz …' },
+    { id: 'loeschen', text: 'Artikel löschen' },
+  ];
+
+  let menue: HTMLDivElement | undefined = $state();
+  // Die Stelle wird einmal beim Öffnen festgelegt.
+  let oben = $state(untrack(() => y));
+  let links = $state(untrack(() => Math.max(8, x - 230)));
+
+  onMount(() => {
+    if (!menue) return;
+    const h = menue.offsetHeight;
+    if (y + h > window.innerHeight - 8) oben = Math.max(8, y - 44 - h);
+    menue.querySelector<HTMLButtonElement>('button')?.focus();
+  });
+</script>
+
+<svelte:window onkeydown={(e) => { if (e.key === 'Escape') onSchliessen(); }} />
+
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+<div class="menuescrim" onclick={onSchliessen}>
+  <div bind:this={menue} class="menue" role="menu" tabindex="-1" style="top:{oben}px;left:{links}px" onclick={(e) => e.stopPropagation()}>
+    {#each EINTRAEGE as e (e.id)}
+      <button role="menuitem" class="mi" class:rot={e.id === 'loeschen'} onclick={() => onWahl(e.id)}>
+        {e.id === 'abhaken' ? (abgehakt ? 'Auf die Liste setzen' : 'Abhaken') : e.text}
+      </button>
+    {/each}
+  </div>
+</div>

@@ -2,6 +2,30 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.12.0.0 – Schnellmenü, Preise und Vergleichsrechner (2026-12-01)
+
+Art: Funktion
+
+- **Schnellmenü (⋮)** hinter jedem Artikel, am rechten Rand wie bei rShopping: Abhaken (in der Auswahl «Auf die Liste setzen»), Anzahl …, Preis …, Priorität …, Kategorie …, Verfügbar bei …, Notiz …, Artikel löschen. Jeder Eintrag öffnet nur das eine Feld und speichert sofort mit «Gespeichert» und «Rückgängig». Löschen ist ebenfalls rückgängig zu machen. Das Menü bleibt im Bildschirm (klappt nach oben, wenn unten kein Platz ist)
+- **Anzahl:** mit Minus- und Plus-Knopf und Einheit. **Priorität:** Tipp auf einen Stern speichert und schliesst, nochmals auf den gewählten Stern: keine Priorität
+- **Preis pro Artikel und Laden** (CHF), im Menü und im Artikelblatt («Preis in Migros»). Eingabe wie «7.50», auch als Rechnung wie «6*1.5». Der Preis steht unter dem Namen in der Liste
+- **Vergleichsrechner** im Preisblatt: zwei Angebote untereinander (Preis, Menge, Einheit). Es zeigt den Preis pro 100 g, 100 ml oder Stück, markiert das günstigste («17 % günstiger») und sagt beim anderen «20 % teurer». g und kg, ml und l werden umgerechnet. Gewicht gegen Volumen meldet «nicht vergleichbar». «Preis übernehmen» setzt den Preis eines Angebots ins Feld
+- **Summe:** Unter der Einkaufsliste steht «Summe: CHF …» (Preis × Anzahl der Artikel im Einkauf), dazu «· N ohne Preis». In der Läden-Liste steht die Summe bei jedem Laden. Abgehakte Artikel zählen nicht mit
+- Auf eine eigene Zahlentastatur wie bei rShopping verzichte ich bewusst: Das Handy zeigt für die Felder die Zahlentastatur mit Dezimalpunkt
+
+**Geprüft**
+
+- 88 automatische Tests (neu: Preis je Laden, ungültige Preise, Summe mit und ohne Preis, abgehakte Artikel, einzelne Felder ändern und rückgängig machen), Typprüfung ohne Fehler
+- Browsertest in 380 px Breite mit den 814 Artikeln (neu 32 Prüfungen): alle acht Menüeinträge und jede Aktion mit Rückgängig, Menü im Bildschirm, Escape, Plus-Knopf, Sterne, Notiz, Kategorie, Läden, Rechner (7.50 für 500 g gegen 8.10 für 650 g ergibt 1.50 und 1.25 pro 100 g, günstigste 17 %, teurere 20 %), kg gegen g, Gewicht gegen Volumen, Preis übernehmen, ungültiger Preis, Rechnung «6*1.5», Artikelblatt, Summe 10.00 bei Anzahl 2, Summe in der Läden-Liste, abhaken und löschen aus dem Menü, keine Konsolenfehler
+- Alle früheren Browsertests laufen weiter durch. Eine Schwelle im Test musste angepasst werden: Das Artikelblatt ist durch die Preiszeile höher (849 px statt unter 800 px) und scrollt
+
+**Nicht geprüft**
+
+- Das Menü und die Schnellblätter mit dem Finger auf dem Handy (Tastatur, Lage des Menüs am Bildschirmrand)
+- Preise in anderen Währungen (es gibt nur CHF, 2 Nachkommastellen)
+- Summe über mehrere Läden oder über die ganze Rubrik (gibt es noch nicht)
+- Safari, iOS und andere Browser
+
 ## 0.11.0.0 – Läden sortieren, verschieben und anheften (2026-12-01)
 
 Art: Funktion

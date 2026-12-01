@@ -9,7 +9,9 @@ import {
   ladeSuchArtikel,
   legeArtikelAn,
   legeArtikelUeberallAn,
+  aendereArtikelFeld,
   loescheArtikel,
+  setzePreis,
   speichereArtikel,
   stelleArtikelWiederHer,
   ordneListeZu,
@@ -445,5 +447,59 @@ describe('Läden ordnen und anheften', () => {
     await pinneListe(db, shoppen.id, migros.id, true);
     expect((await ladeListenGeordnet(db, shoppen.id)).listen.filter((x) => x.gepinnt)).toHaveLength(3);
     expect((await ladeListenUebersicht(db, shoppen.id)).filter((u) => u.gepinnt)).toHaveLength(3);
+  });
+});
+
+describe('Preise und Summe', () => {
+  async function fall() {
+    const f = await aufgebaut();
+    const a = await legeArtikelAn(f.db, { name: 'Mehl', anzahl: 2, einheitId: null, kategorieId: f.kategorieId, rubrikId: f.shoppen.id, listenIds: [f.migros.id, f.coop.id] });
+    const b = await legeArtikelAn(f.db, { name: 'Butter', anzahl: 1, einheitId: null, kategorieId: f.kategorieId, rubrikId: f.shoppen.id, listenIds: [f.migros.id] });
+    return { ...f, a, b };
+  }
+
+  it('speichert den Preis je Laden und zeigt ihn in der Liste', async () => {
+    const { db, shoppen, migros, coop, a } = await fall();
+    await setzePreis(db, a.id, migros.id, 1.2);
+    await setzePreis(db, a.id, coop.id, 1.15);
+    expect((await ladeListenInhalt(db, shoppen.id, migros.id)).find((e) => e.artikel.id === a.id)?.preis).toBe(1.2);
+    expect((await ladeListenInhalt(db, shoppen.id, coop.id)).find((e) => e.artikel.id === a.id)?.preis).toBe(1.15);
+    await setzePreis(db, a.id, migros.id, null);
+    expect((await ladeListenInhalt(db, shoppen.id, migros.id)).find((e) => e.artikel.id === a.id)?.preis).toBeNull();
+  });
+
+  it('lehnt ungültige Preise und falsche Läden ab', async () => {
+    const { db, reisen, migros, a } = await fall();
+    await expect(setzePreis(db, a.id, migros.id, -1)).rejects.toThrow('ungültig');
+    await expect(setzePreis(db, a.id, migros.id, Number.NaN)).rejects.toThrow('ungültig');
+    const adelboden = await legeListeAn(db, reisen.id, 'Adelboden');
+    await expect(setzePreis(db, a.id, adelboden.id, 1)).rejects.toThrow('gehört nicht');
+  });
+
+  it('rechnet die Summe je Laden aus Preis mal Anzahl und zählt Artikel ohne Preis', async () => {
+    const { db, shoppen, migros, a, b } = await fall();
+    await setzePreis(db, a.id, migros.id, 1.25); // 2 Stück
+    let u = (await ladeListenUebersicht(db, shoppen.id)).find((x) => x.liste.id === migros.id)!;
+    expect(u).toMatchObject({ summe: 2.5, ohnePreis: 1, anzahl: 2 });
+    await setzePreis(db, b.id, migros.id, 3.9);
+    u = (await ladeListenUebersicht(db, shoppen.id)).find((x) => x.liste.id === migros.id)!;
+    expect(u).toMatchObject({ summe: 6.4, ohnePreis: 0 });
+    // abgehakte Artikel zählen nicht mehr
+    await setzeStatus(db, shoppen.id, b.id, 'vorhanden', 'lokal', undefined, migros.id);
+    u = (await ladeListenUebersicht(db, shoppen.id)).find((x) => x.liste.id === migros.id)!;
+    expect(u.summe).toBe(2.5);
+  });
+
+  it('ändert einzelne Felder und stellt den vorherigen Stand wieder her', async () => {
+    const { db, shoppen, migros, coop, a } = await fall();
+    const zurueck = await aendereArtikelFeld(db, a.id, shoppen.id, { prioritaet: 4, notiz: 'Typ 550', anzahl: 3 });
+    expect(await db.artikel.get(a.id)).toMatchObject({ prioritaet: 4, notiz: 'Typ 550' });
+    expect((await ladeRubrikZeilen(db, shoppen.id)).get(a.id)?.anzahl).toBe(3);
+    expect((await ladeVorkommen(db, a.id))[0]!.listen.map((l) => l.id).sort()).toEqual([migros.id, coop.id].sort());
+    await zurueck();
+    expect(await db.artikel.get(a.id)).toMatchObject({ prioritaet: 0, notiz: null });
+    expect((await ladeRubrikZeilen(db, shoppen.id)).get(a.id)?.anzahl).toBe(2);
+    await expect(aendereArtikelFeld(db, a.id, shoppen.id, { name: ' ' })).rejects.toThrow('Namen');
+    await expect(aendereArtikelFeld(db, a.id, shoppen.id, { ziele: [{ rubrikId: shoppen.id, listenIds: [] }] })).rejects.toThrow('Mindestens');
   });
 });

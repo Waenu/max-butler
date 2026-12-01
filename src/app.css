@@ -166,3 +166,29 @@ mark { background: #ffe94d; color: #1a2130; border-radius: 3px; padding: 0 1px; 
 .stern { color: var(--muted); opacity: 0.55; }
 .stern.an { color: var(--accent); opacity: 1; }
 .wahlzeile .pfeil svg { transform: rotate(180deg); }
+
+/* Schnellmenü, Schnellblätter, Preisrechner */
+.menuescrim { position: fixed; inset: 0; z-index: 40; }
+.menue { position: fixed; width: 230px; background: var(--surface); border-radius: 14px; box-shadow: 0 12px 32px rgb(0 0 0 / 0.35); padding: 6px; display: flex; flex-direction: column; }
+.menue .mi { text-align: left; padding: 12px 14px; border-radius: 10px; font-weight: 600; min-height: 44px; }
+.menue .mi:hover, .menue .mi:focus-visible { background: var(--surface2); outline: none; }
+.menue .mi.rot { color: var(--err); margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; }
+.rdots { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; color: var(--muted); }
+.rdots:hover { background: var(--surface2); }
+.stepper { display: grid; grid-template-columns: 52px 1fr 52px; gap: 10px; align-items: center; margin-top: 6px; }
+.stepper .iconbtn { background: var(--surface2); width: 52px; height: 52px; font-size: 1.6rem; font-weight: 700; }
+.stepper .field { text-align: center; font-size: 1.3rem; font-weight: 700; }
+.sterne.gross .stern { font-size: 3rem; padding: 6px 10px; }
+.sterne.gross { justify-content: center; margin: 14px 0; }
+.angebot { display: grid; grid-template-columns: 22px minmax(0, 1.2fr) auto minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; margin-top: 10px; padding: 8px; border-radius: 12px; border: 1.5px solid var(--line); }
+.angebot.best { border-color: var(--ok); background: var(--ok-bg); }
+.angebot .field { padding: 10px 8px; min-width: 0; }
+.abuchstabe { font-weight: 800; color: var(--muted); }
+.afuer { color: var(--muted); font-size: 0.85rem; }
+.aergebnis { margin: 6px 4px 0; font-weight: 600; }
+.aergebnis.best { color: var(--ok); }
+.link { margin-left: 8px; color: var(--accent); font-weight: 700; text-decoration: underline; }
+.summenbar { position: sticky; bottom: 0; z-index: 4; margin: 12px -16px 0; padding: 12px 88px 12px 16px; background: var(--surface); border-top: 1px solid var(--line); font-weight: 700; font-variant-numeric: tabular-nums; }
+.summenbar span { color: var(--muted); font-weight: 600; }
+.lsum { color: var(--muted); font-size: calc(0.85rem * var(--skala)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rpreis { color: var(--fg); font-variant-numeric: tabular-nums; }

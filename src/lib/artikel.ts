@@ -2,6 +2,7 @@ import Dexie from 'dexie';
 import type { ButlerDB } from './db';
 import { ladeListenGeordnet } from './listen';
 import { normalisiereName, suchSchluessel } from './normalisieren';
+import { gesamtsumme } from './summe';
 import { jetzt, LOKALER_BENUTZER, neueId } from './rubriken';
 import type { SuchArtikel } from './suche';
 import type { Artikel, ArtikelRubrik, ArtikelStatus, Liste, Rubrik, Verlauf } from './types';
@@ -176,6 +177,8 @@ async function verbindeListe(db: ButlerDB, artikelId: string, listeId: string): 
 export interface ListenEintrag {
   artikel: Artikel;
   zeile: ArtikelRubrik;
+  /** Preis dieses Artikels in dieser Liste (CHF), falls erfasst. */
+  preis: number | null;
 }
 
 /** Alle Artikel einer Liste mit ihrem Status in der Rubrik. */
@@ -186,7 +189,7 @@ export async function ladeListenInhalt(db: ButlerDB, rubrikId: string, listeId: 
   const aus: ListenEintrag[] = [];
   artikel.forEach((a) => {
     const z = a ? zeilen.get(a.id) : undefined;
-    if (a && a.geloeschtAm === null && z) aus.push({ artikel: a, zeile: z });
+    if (a && a.geloeschtAm === null && z) aus.push({ artikel: a, zeile: z, preis: verbindungen.find((v) => v.artikelId === a.id)?.preis ?? null });
   });
   return aus;
 }
@@ -195,6 +198,9 @@ export interface ListenUebersicht {
   liste: Liste;
   gepinnt: boolean;
   anzahl: number;
+  /** Summe der Preise × Anzahl der Artikel im Einkauf (nur mit Preis) und wie viele noch keinen Preis haben. */
+  summe: number;
+  ohnePreis: number;
   vorschau: string[];
 }
 
@@ -207,11 +213,15 @@ export async function ladeListenUebersicht(db: ButlerDB, rubrikId: string, benut
   );
   const verbindungen = (await db.artikelListen.where('listeId').anyOf(listen.map((l) => l.id)).toArray()).filter((v) => v.geloeschtAm === null && benoetigt.has(v.artikelId));
   const ids = [...new Set(verbindungen.map((v) => v.artikelId))];
+  const mengen = new Map((await db.artikelRubriken.where('rubrikId').equals(rubrikId).toArray()).filter((z) => z.geloeschtAm === null).map((z) => [z.artikelId, z.anzahl]));
   const namen = new Map((await db.artikel.bulkGet(ids)).filter((a): a is Artikel => !!a && a.geloeschtAm === null).map((a) => [a.id, a.name]));
   return geordnet.map(({ liste, gepinnt }) => {
     const eigene = [...new Set(verbindungen.filter((v) => v.listeId === liste.id && namen.has(v.artikelId)).map((v) => v.artikelId))];
     const sortiert = eigene.map((id) => namen.get(id) as string).sort((a, b) => a.localeCompare(b, 'de-CH'));
-    return { liste, gepinnt, anzahl: eigene.length, vorschau: sortiert.slice(0, 3) };
+    const pos = gesamtsumme(
+      verbindungen.filter((v) => v.listeId === liste.id && namen.has(v.artikelId)).map((v) => ({ preis: v.preis, anzahl: mengen.get(v.artikelId) ?? 1 })),
+    );
+    return { liste, gepinnt, anzahl: eigene.length, summe: pos.summe, ohnePreis: pos.ohnePreis, vorschau: sortiert.slice(0, 3) };
   });
 }
 
@@ -356,4 +366,45 @@ export async function stelleArtikelWiederHer(db: ButlerDB, artikelId: string): P
   if (!a || a.geloeschtAm === null) return;
   if (await db.artikel.where('nameNorm').equals(a.nameNorm).filter((x) => x.geloeschtAm === null).first()) throw new Error('Einen Artikel mit diesem Namen gibt es inzwischen schon.');
   await db.artikel.update(artikelId, { geloeschtAm: null, geaendertAm: jetzt() });
+}
+
+/** Setzt den Preis (CHF) eines Artikels in einem Laden. `null` löscht ihn. */
+export async function setzePreis(db: ButlerDB, artikelId: string, listeId: string, preis: number | null): Promise<void> {
+  if (preis !== null && (!Number.isFinite(preis) || preis < 0 || preis > 1e6)) throw new Error('Der Preis ist ungültig.');
+  const v = await db.artikelListen.where('[artikelId+listeId]').equals([artikelId, listeId]).first();
+  if (!v || v.geloeschtAm !== null) throw new Error('Der Artikel gehört nicht zu diesem Laden.');
+  await db.artikelListen.update(v.id, { preis: preis === null ? null : Math.round(preis * 100) / 100, geaendertAm: jetzt() });
+}
+
+/** Der Artikel als vollständige Änderung, so wie er jetzt gespeichert ist. */
+async function aktuelleAenderung(db: ButlerDB, artikelId: string, rubrikId: string): Promise<ArtikelAenderung> {
+  const a = await db.artikel.get(artikelId);
+  const zeile = (await db.artikelRubriken.where('[artikelId+rubrikId]').equals([artikelId, rubrikId]).first()) ?? null;
+  if (!a || a.geloeschtAm !== null) throw new Error('Den Artikel gibt es nicht.');
+  if (!zeile || zeile.geloeschtAm !== null) throw new Error('Der Artikel gehört nicht zu dieser Rubrik.');
+  const vorkommen = await ladeVorkommen(db, artikelId);
+  return {
+    name: a.name,
+    kategorieId: a.kategorieId,
+    prioritaet: a.prioritaet,
+    notiz: a.notiz ?? '',
+    anzahl: zeile.anzahl,
+    einheitId: zeile.einheitId,
+    ziele: vorkommen.map((v) => ({ rubrikId: v.rubrik.id, listenIds: v.listen.map((l) => l.id) })),
+  };
+}
+
+/**
+ * Ändert einzelne Felder eines Artikels (Schnellmenü) und gibt eine Funktion zurück, die den vorherigen Stand wiederherstellt.
+ * Es gelten dieselben Prüfungen wie beim Speichern des ganzen Artikels.
+ */
+export async function aendereArtikelFeld(
+  db: ButlerDB,
+  artikelId: string,
+  rubrikId: string,
+  teil: Partial<ArtikelAenderung>,
+): Promise<() => Promise<void>> {
+  const vorher = await aktuelleAenderung(db, artikelId, rubrikId);
+  await speichereArtikel(db, artikelId, rubrikId, { ...vorher, ...teil });
+  return () => speichereArtikel(db, artikelId, rubrikId, vorher);
 }

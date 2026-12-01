@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { ladeVorkommen, speichereArtikel, type ArtikelAenderung } from '../lib/artikel';
+  import { ladeVorkommen, setzePreis, speichereArtikel, type ArtikelAenderung } from '../lib/artikel';
   import { db } from '../lib/instanz';
   import { ladeKategorien } from '../lib/kategorien';
   import { ladeListen } from '../lib/listen';
@@ -9,6 +9,7 @@
   import Icon from './Icon.svelte';
   import KategorieWahl from './KategorieWahl.svelte';
   import LaedenWahl from './LaedenWahl.svelte';
+  import PreisBlatt from './PreisBlatt.svelte';
   import Sheet from './Sheet.svelte';
 
   // rubrik: Rubrik, aus der der Artikel geöffnet wurde (dort gilt die Menge).
@@ -17,6 +18,8 @@
     artikel,
     zeile,
     rubrik,
+    liste,
+    preis,
     onSchliessen,
     onFertig,
     onLoeschen,
@@ -24,6 +27,9 @@
     artikel: Artikel;
     zeile: ArtikelRubrik;
     rubrik: Rubrik;
+    /** Laden, aus dem der Artikel geöffnet wurde (dort gilt der Preis). */
+    liste: Liste;
+    preis: number | null;
     onSchliessen: () => void;
     /** Nach dem Schliessen; `rueckgaengig` stellt den Stand von vor dem Öffnen wieder her (null: nichts geändert). */
     onFertig: (rueckgaengig: null | (() => Promise<void>)) => Promise<void>;
@@ -33,6 +39,7 @@
   // Ids einmal festhalten: Rückgängig läuft noch, wenn das Blatt schon weg ist.
   const artikelId = untrack(() => artikel.id);
   const rubrikId = untrack(() => rubrik.id);
+  const listeId = untrack(() => liste.id);
   // Startwerte bewusst nur einmal übernommen, danach gehören die Felder dem Benutzer.
   let name = $state(untrack(() => artikel.name));
   let anzahl = $state<number | null>(untrack(() => zeile.anzahl));
@@ -47,7 +54,8 @@
   let fehler = $state('');
   let laeuft = $state(false);
   let frage = $state(false);
-  let wahl = $state<null | 'kategorie' | 'laeden'>(null);
+  let wahl = $state<null | 'kategorie' | 'laeden' | 'preis'>(null);
+  let preisAnzeige = $state<number | null>(untrack(() => preis));
   let geladen = $state(false);
 
   type Stand = { name: string; anzahl: number | null; einheitId: string; kategorieId: string; prioritaet: number; notiz: string; gewaehlt: string[] };
@@ -182,6 +190,12 @@
     </button>
     {#if entfernt.length}<p class="muted">Ohne Auswahl in «{rubrik.name}» verschwindet der Artikel dort.</p>{/if}
 
+    <p class="lbl2">Preis in {liste.name}</p>
+    <button type="button" class="wahlzeile" id="preisbutton" onclick={() => (wahl = 'preis')}>
+      <span class="wm"><span class="wv">{preisAnzeige === null ? 'Kein Preis' : `${preisAnzeige.toFixed(2)} CHF`}</span></span>
+      <span class="pfeil"><Icon name="back" size={18} /></span>
+    </button>
+
     <label class="lbl2" for="detnotiz">Notiz</label>
     <textarea id="detnotiz" class="field" rows="3" bind:value={notiz} placeholder="z.B. Marke, Grösse, Hinweis"></textarea>
 
@@ -218,6 +232,20 @@
       void ladeKat();
     }}
     onGeloescht={(id) => (kategorieId = id)}
+  />
+{:else if wahl === 'preis'}
+  <PreisBlatt
+    name={artikel.name}
+    {liste}
+    preis={preisAnzeige}
+    einheitId={einheitId || null}
+    onSchliessen={() => (wahl = null)}
+    onSpeichern={async (p) => {
+      await setzePreis(db, artikelId, listeId, p);
+      preisAnzeige = p;
+      stillGespeichert = true;
+      wahl = null;
+    }}
   />
 {:else if wahl === 'laeden'}
   <LaedenWahl {bloecke} {gewaehlt} onSchalten={umschalten} onSchliessen={() => (wahl = null)} />

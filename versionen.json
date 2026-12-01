@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.12.0.0",
+    "datum": "2026-12-01",
+    "titel": "Schnellmenü, Preise und Vergleichsrechner",
+    "art": "Funktion",
+    "punkte": [
+      "Schnellmenü (⋮) hinter jedem Artikel: Abhaken, Anzahl, Preis, Priorität, Kategorie, Läden, Notiz, Löschen, jeweils mit Rückgängig",
+      "Preis pro Artikel und Laden, auch im Artikelblatt",
+      "Vergleichsrechner mit Grundpreis und Umrechnung (g/kg, ml/l)",
+      "Summe je Liste und je Laden, Artikel ohne Preis werden gezählt"
+    ],
+    "geprueft": [
+      "88 automatische Tests und Typprüfung ohne Fehler",
+      "Browsertest in 380 px mit 814 Artikeln (32 Prüfungen), keine Konsolenfehler",
+      "Frühere Browsertests laufen weiter durch"
+    ],
+    "nichtGeprueft": [
+      "Menü und Schnellblätter mit dem Finger auf dem Handy",
+      "Summe über mehrere Läden",
+      "Safari, iOS und andere Browser"
+    ]
+  },
+  {
     "version": "0.11.0.0",
     "datum": "2026-12-01",
     "titel": "Läden sortieren, verschieben und anheften",
