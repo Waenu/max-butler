@@ -259,6 +259,7 @@ Risiken, die wir abfangen:
 Stand 2026-12-01. Das Repo ist `Waenu/max-butler`, die App läuft unter https://waenu.github.io/max-butler/ (Version 0.1.0.0 veröffentlicht, Tag `v0.1.0.0`).
 
 - **0.1.0.0 Grundgerüst** (veröffentlicht): PWA, Startscreen, Rubriken anlegen, lokale Datenbank mit dem Datenmodell, Einstellungen, Sicherung herunterladen und einspielen.
+- **0.20.0.0 Abgleich**: privates GitHub-Repo, eine Datei je Tabelle, Zusammenführen je Zeile über `geaendertAm`, Streifen und Token-Warnung (Anleitung: `docs/github-token-abgleich.md`).
 - **0.19.1.0 Preis pro Packung**: Packungsgrösse zum Preis, Grundpreis, Vergleich pro Stück in der Suche.
 - **0.19.0.0 Günstigster Laden**: Suche überall zeigt Preise je Laden, der günstigste ist grün.
 - **0.18.0.0 Bedienung**: «+» oben, Vorschläge beim Namen, Sortierer im Laden, feste Reiter, Kategorie-Auswahl als einklappbare Liste.

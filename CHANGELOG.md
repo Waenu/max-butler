@@ -2,6 +2,22 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.20.0.0 – Abgleich über ein privates GitHub-Repo (2026-12-01)
+
+Art: Neue Funktion
+
+- Neuer Reiter «Abgleich» in den Einstellungen: Repo, Token (nur einfügen, wird nie angezeigt) und Ablaufdatum von Hand. «Prüfen und einschalten» prüft den Zugang mit einer Leseanfrage, bevor etwas gespeichert wird
+- Je Tabelle eine Datei in `daten/` im Daten-Repo. Je Zeile gewinnt die spätere Änderung, gelöschte Einträge bleiben gelöscht. Sortierungen (Läden, Kategorien, Artikel) gehen mit, Gerätewerte (Name, Theme, Schrift, Anzeige) nicht. Nicht abgeglichen werden Fotos und die Anforderungen
+- Auslöser: App-Start, Rückkehr in die App, Netz wieder da, alle 30 Sekunden bei offener App und 4 Sekunden nach einer Änderung
+- Konfliktschutz über die Prüfsumme der Datei: bei 409 neu lesen, zusammenführen, erneut schreiben (höchstens 4 Versuche)
+- Neues Gerät: Auf GitHub liegen schon Daten, also gleicht das Gerät erst ab, wenn du wählst «GitHub-Daten übernehmen» (ersetzt lokal, Normalfall) oder «Zusammenführen». So entstehen keine doppelten Startrubriken
+- Streifen auf dem Startbildschirm nur bei Problemen: rot (Token abgelaufen, Rechte fehlen, Repo nicht gefunden) mit «Token erneuern», gelb (Vorwarnung 14 Tage, Ablaufdatum fehlt, keine Verbindung, Gerät noch nicht verbunden). Im Reiter steht der Zustand im Klartext mit dem Zeitpunkt der letzten Übertragung
+- Der Token liegt nur im `localStorage` dieses Geräts, nicht in der Datenbank, der Sicherung oder auf GitHub
+- Die App arbeitet bei jedem Fehler lokal weiter, nichts wird blockiert
+
+Geprüft: Typprüfung, 125 Tests (Zusammenführen, Konflikt, Fehlercodes 401/403/404/409, Netzfehler, Token nicht im Anfragetext), Browsertest mit zwei Geräten gegen eine Nachbildung der GitHub-Schnittstelle (Einrichten, falscher Token, Übernahme auf dem zweiten Gerät, automatisches Hochladen, spätere Änderung gewinnt, 401/403/offline, Token erneuern, Vorwarnung, Sicherung ohne Token).
+Nicht geprüft: die echte GitHub-Schnittstelle (nur nachgebaut, aus der Entwicklungsumgebung nicht erreichbar), echter Token und Ablauf, Abgleich zwischen echtem Handy und PC, Anfragelimits, leeres Repo ohne README (Anleitung verlangt eines), Menü-Namen bei GitHub.
+
 ## 0.19.1.3 – Summe je Laden standardmässig aus (2026-12-01)
 
 Art: Layout

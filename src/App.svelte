@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { zaehleBenoetigtProRubrik } from './lib/artikel';
   import { ladeAnzeige } from './lib/anzeige.svelte';
   import { holeMeta, setzeMeta } from './lib/db';
+  import { starteAbgleich } from './lib/abgleich/status.svelte';
   import { db } from './lib/instanz';
   import { aendereRubrik, ladeRubriken, legeRubrikAn, loescheRubrik, setzeReihenfolge, stelleRubrikWiederHer, zaehleRubrikInhalt, type VorlagenId } from './lib/rubriken';
   import { ersterStart, META } from './lib/seed';
@@ -92,6 +93,17 @@
   }
 
   onMount(laden);
+
+  // Abgleich mit GitHub (nur wenn eingerichtet). Holt er etwas, werden Rubriken und Zahlen neu gelesen, ohne die Ansicht zu wechseln.
+  $effect(() => {
+    if (status !== 'bereit') return;
+    return untrack(() => starteAbgleich(db, () => {
+      void (async () => {
+        rubriken = await ladeRubriken(db);
+        await ladeZahlen();
+      })();
+    }));
+  });
 
   async function willkommenFertig(n: string) {
     await ersterStart(db);

@@ -30,6 +30,8 @@ export interface FotoRecord {
 export interface MetaEintrag {
   key: string;
   value: unknown;
+  /** Zeitpunkt der letzten Änderung, für den Abgleich zwischen Geräten. */
+  geaendertAm?: string;
 }
 
 /** Tabellen mit Indizes. Alle IDs sind UUIDs (Text). Änderungen am Schema brauchen eine neue Version. */
@@ -73,12 +75,27 @@ export class ButlerDB extends Dexie {
   bestellPositionen!: Table<BestellPosition, string>;
   meta!: Table<MetaEintrag, string>;
   fotos!: Table<FotoRecord, string>;
+  /** Wird bei jeder Änderung einer Tabelle gerufen (Abgleich). */
+  beiAenderung: ((tabelle: TabellenName) => void) | null = null;
 
   constructor(name = 'max-butler') {
     super(name);
     this.version(1).stores(TABELLEN_SCHEMA);
     // Version 2: Fotos. Die Tabelle gehört nicht zu TABELLEN_SCHEMA, damit sie nicht in die Sicherung kommt.
     this.version(2).stores({ ...TABELLEN_SCHEMA, fotos: 'id' });
+    // Jede Änderung meldet sich beim Abgleich (er legt `beiAenderung` fest). Der Abgleich selbst schaltet die Meldung ab.
+    for (const name of [...TABELLEN_NAMEN]) {
+      const t = this.table(name);
+      t.hook('creating', () => {
+        this.beiAenderung?.(name);
+      });
+      t.hook('updating', () => {
+        this.beiAenderung?.(name);
+      });
+      t.hook('deleting', () => {
+        this.beiAenderung?.(name);
+      });
+    }
   }
 }
 
@@ -88,5 +105,5 @@ export async function holeMeta<T>(db: ButlerDB, key: string): Promise<T | undefi
 }
 
 export async function setzeMeta(db: ButlerDB, key: string, value: unknown): Promise<void> {
-  await db.meta.put({ key, value });
+  await db.meta.put({ key, value, geaendertAm: new Date().toISOString() });
 }

@@ -16,7 +16,7 @@ Die App speichert ihre Daten auf dem Gerät (offline nutzbar). Damit Handy und P
 
 ## 2. Einrichten (einmal)
 
-1. Auf GitHub ein **neues Repo** anlegen, Name zum Beispiel `max-butler-daten`, Sichtbarkeit **Private**. Leer lassen (kein README nötig).
+1. Auf GitHub ein **neues Repo** anlegen, Name zum Beispiel `max-butler-daten`, Sichtbarkeit **Private**. Haken bei **Add a README file** setzen (ein ganz leeres Repo ist ungeprüft, mit README geht es sicher).
 2. Einen **Token** erzeugen:
    1. Auf GitHub oben rechts auf das Profilbild, dann **Settings**.
    2. Links ganz unten **Developer settings**.
@@ -27,7 +27,8 @@ Die App speichert ihre Daten auf dem Gerät (offline nutzbar). Damit Handy und P
    7. **Permissions, Repository permissions:** **Contents** auf **Read and write**. Alles andere bleibt auf «No access» (Metadata ist automatisch lesbar).
    8. **Generate token.** Den Token **jetzt kopieren**. GitHub zeigt ihn nur einmal.
 3. In der App unter Einstellungen den Token **einfügen** (nicht abtippen) und das **Ablaufdatum von Hand eintragen**. Das ist nötig: Die App kann das Datum nicht selbst lesen (siehe Abschnitt 6).
-4. Auf dem zweiten Gerät (PC oder Handy) ebenso: denselben Token einfügen. Das Kopieren geht am PC per Zwischenablage, auf das Handy zum Beispiel über eine Nachricht an dich selbst (danach die Nachricht löschen).
+4. Das **erste** Gerät (mit deinen Daten) lädt beim Einschalten alles hoch.
+5. Auf dem zweiten Gerät (PC oder Handy) ebenso den Token einfügen. Es gleicht erst ab, wenn du **«GitHub-Daten übernehmen»** wählst (ersetzt die Daten dieses Geräts, so entstehen keine doppelten Startrubriken). Das Kopieren geht am PC per Zwischenablage, auf das Handy zum Beispiel über eine Nachricht an dich selbst (danach die Nachricht löschen).
 
 ## 3. Sicherheit
 

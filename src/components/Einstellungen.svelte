@@ -10,6 +10,8 @@
   import { fotoStatistik, loescheAlleFotos } from '../lib/fotos';
   import { db } from '../lib/instanz';
   import { APP_VERSION } from '../lib/version';
+  import { abgleich } from '../lib/abgleich/status.svelte';
+  import AbgleichPanel from './AbgleichPanel.svelte';
   import Sheet from './Sheet.svelte';
 
   let {
@@ -43,13 +45,15 @@
     ['bordeaux', 'hsl(350 52% 40%)', 'Bordeaux'],
   ];
 
-  type Reiter = 'allgemein' | 'laeden' | 'artikel' | 'knoepfe';
-  let reiter = $state<Reiter>('allgemein');
+  type Reiter = 'allgemein' | 'laeden' | 'artikel' | 'knoepfe' | 'abgleich';
+  let reiter = $state<Reiter>(untrack(() => abgleich.zeigeReiter) ? 'abgleich' : 'allgemein');
+  abgleich.zeigeReiter = false;
   const REITER: [Reiter, string][] = [
     ['allgemein', 'Allgemein'],
     ['laeden', 'Läden'],
     ['artikel', 'Artikel'],
     ['knoepfe', 'Knöpfe'],
+    ['abgleich', 'Abgleich'],
   ];
   type Schalter = { key: Exclude<keyof Anzeige, 'vorschau'>; titel: string; text: string };
   const LAEDEN: Schalter[] = [
@@ -233,12 +237,14 @@
       {/if}
     {/if}
     {#if meldung}<p class="ok">{meldung}</p>{/if}
+  {:else if reiter === 'abgleich'}
+    <AbgleichPanel />
   {:else}
     <p class="muted" style="margin-top:0">Welche Knöpfe in den Kopfzeilen stehen. Die Einstellungen selbst bleiben immer erreichbar.</p>
     {@render schalterZeilen(KNOEPFE)}
   {/if}
 
-  {#if reiter !== 'allgemein'}
+  {#if reiter !== 'allgemein' && reiter !== 'abgleich'}
     <button class="btn zweit" type="button" onclick={() => setzeAnzeigeZurueck(db)}>Alles auf Standard zurücksetzen</button>
   {/if}
   <p class="foot">Max Butler {APP_VERSION}</p>

@@ -2,6 +2,7 @@
   import type { Rubrik } from '../lib/types';
   import { anzeige } from '../lib/anzeige.svelte';
   import { einpassen } from '../lib/einpassen';
+  import AbgleichStreifen from './AbgleichStreifen.svelte';
   import Butler from './Butler.svelte';
   import Icon from './Icon.svelte';
 
@@ -175,6 +176,7 @@
   {/if}
   <button class="iconbtn" onclick={onEinstellungen} aria-label="Einstellungen"><Icon name="sliders" /></button>
 </header>
+<AbgleichStreifen onTippen={onEinstellungen} />
 
 {#if begruessung}
   <div class="hero">
