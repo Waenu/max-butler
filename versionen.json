@@ -1,5 +1,28 @@
 [
   {
+    "version": "0.8.0.0",
+    "datum": "2026-12-01",
+    "titel": "Artikel bearbeiten",
+    "art": "Funktion",
+    "punkte": [
+      "Tipp auf den Namen öffnet das Blatt «Artikel»: Name, Anzahl und Einheit, Kategorie, Priorität (Sterne), Notiz",
+      "Läden und Listen aller Rubriken zuordnen oder entfernen, mindestens ein Laden bleibt Pflicht",
+      "Priorität pro Artikel, in der Liste sichtbar mit Menge und Notiz",
+      "Artikel löschen mit Rückfrage und Rückgängig",
+      "Behoben: Wiederaufnehmen eines entfernten Artikels über die Suche"
+    ],
+    "geprueft": [
+      "71 automatische Tests und Typprüfung ohne Fehler",
+      "Browsertest in 380 px Breite mit 814 Artikeln (19 Prüfungen), keine Konsolenfehler",
+      "Regressionstests von 0.3.0.0 bis 0.7.0.0 bestanden"
+    ],
+    "nichtGeprueft": [
+      "Echtes Android-Handy (Tastatur im Blatt, Scrollen)",
+      "Eigene Kategorien anlegen und verschieben (kommt in 0.9.0.0)",
+      "Safari, iOS und andere Browser"
+    ]
+  },
+  {
     "version": "0.7.0.0",
     "datum": "2026-12-01",
     "titel": "Kacheln verschieben",

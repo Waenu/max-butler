@@ -2,6 +2,31 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.8.0.0 – Artikel bearbeiten (2026-12-01)
+
+Art: Funktion
+
+- Tipp auf den Namen eines Artikels in einer Liste öffnet das Blatt «Artikel» (das Häkchen links bleibt zum Abhaken)
+- Änderbar: Name (bleibt eindeutig), Anzahl und Einheit (gelten für die Rubrik, aus der du kommst), Kategorie (farbige Kacheln), Priorität mit 1 bis 5 Sternen (nochmals auf den gewählten Stern tippen setzt zurück), Notiz
+- «Wo gibt es den Artikel?»: Läden und Listen aller Rubriken zum An- und Abhaken, auch neue Rubriken. Wird in einer Rubrik der letzte Laden abgewählt, verschwindet der Artikel dort (mit Hinweis), seine Daten in den anderen Rubriken bleiben. Mindestens ein Laden bleibt Pflicht
+- Priorität gilt pro Artikel. In der Liste stehen unter dem Namen Menge, Sterne und Notiz
+- Artikel löschen mit Rückfrage und Rückgängig (weich: bleibt in der Datenbank und in der Sicherung)
+- Behoben: Wird ein Artikel aus einer Rubrik entfernt und später über die Suche wieder aufgenommen, geht das jetzt (die frühere Zuordnung wird wieder belebt)
+
+**Geprüft**
+
+- 71 automatische Tests (neu: Name, Priorität, Notiz, Menge, Läden über mehrere Rubriken, Entfernen und Wiederaufnahme ohne doppelte Zeilen, Prüfungen vor dem Schreiben, weich löschen und zurückholen), Typprüfung ohne Fehler
+- Browsertest in 380 px Breite mit den 814 Artikeln (19 Prüfungen): Öffnen per Tipp, Kategorie wechseln, Menge, Sterne, Notiz, Umbenennen, Zuordnung zu Coop und zu Adelboden (Reisen), Fundorte in der Suche, Entfernen aus Shoppen mit Hinweis, Wiederaufnahme über «+», Speichern gesperrt ohne Laden, doppelter Name abgelehnt, Löschen und Rückgängig, keine Konsolenfehler
+- Regressionstests von 0.3.0.0 bis 0.7.0.0 bestanden
+- Auf GitHub: Pushes bis 0.6.0.0 angekommen, die Tags bis v0.5.0.0 liegen auf origin. Die Läufe auf GitHub sind von mir nicht geprüft
+
+**Nicht geprüft**
+
+- Echtes Android-Handy (Tastatur im Blatt, Scrollen bei langem Blatt)
+- Mehrere Artikel gleichzeitig bearbeiten oder Massenänderungen (gibt es noch nicht)
+- Eigene Kategorien anlegen, umbenennen oder verschieben (kommt in 0.9.0.0)
+- Safari, iOS und andere Browser
+
 ## 0.7.0.0 – Kacheln verschieben (2026-12-01)
 
 Art: Funktion

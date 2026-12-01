@@ -1,12 +1,13 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { ladeListenInhalt, setzeStatus, type ListenEintrag } from '../lib/artikel';
+  import { ladeListenInhalt, loescheArtikel, setzeStatus, stelleArtikelWiederHer, type ListenEintrag } from '../lib/artikel';
   import { db } from '../lib/instanz';
   import { gruppiereKategorien, ladeKategorien, type KategorieGruppe } from '../lib/kategorien';
   import { suchSchluessel } from '../lib/normalisieren';
   import { LOKALER_BENUTZER } from '../lib/rubriken';
   import { zeigeToast } from '../lib/toast.svelte';
-  import type { Liste, Rubrik } from '../lib/types';
+  import type { Artikel, Liste, Rubrik } from '../lib/types';
+  import ArtikelDetail from './ArtikelDetail.svelte';
   import Icon from './Icon.svelte';
   import NeuerArtikel from './NeuerArtikel.svelte';
   import SuchSheet from './SuchSheet.svelte';
@@ -21,7 +22,7 @@
   let filterOffen = $state(false);
   let filter = $state('');
   let filterFeld: HTMLInputElement | undefined = $state();
-  let sheet = $state<null | { typ: 'suche' } | { typ: 'neu'; name: string }>(null);
+  let sheet = $state<null | { typ: 'suche' } | { typ: 'neu'; name: string } | { typ: 'detail'; eintrag: ListenEintrag }>(null);
 
   async function laden() {
     eintraege = await ladeListenInhalt(db, rubrik.id, liste.id);
@@ -57,6 +58,20 @@
     const einheit = e.zeile.einheitId ? einheiten.get(e.zeile.einheitId) : '';
     return `${e.zeile.anzahl}${einheit ? ' ' + einheit : ''}`;
   };
+
+  async function artikelLoeschen(a: Artikel) {
+    await loescheArtikel(db, a.id);
+    sheet = null;
+    await laden();
+    zeigeToast(`${a.name} gelöscht`, async () => {
+      try {
+        await stelleArtikelWiederHer(db, a.id);
+      } catch (e) {
+        zeigeToast(e instanceof Error ? e.message : 'Wiederherstellen hat nicht geklappt.');
+      }
+      await laden();
+    });
+  }
 
   async function umschalten(e: ListenEintrag) {
     const vorher = e.zeile.status;
@@ -97,10 +112,10 @@
     {:else}
       <button class="chk plus" aria-label="{e.artikel.name} auf die Liste setzen" onclick={() => umschalten(e)}><Icon name="plus" /></button>
     {/if}
-    <div class="rmain">
+    <button class="rmain rbtn" onclick={() => (sheet = { typ: 'detail', eintrag: e })} aria-label="{e.artikel.name} bearbeiten">
       <div class="rname">{e.artikel.name}</div>
-      <div class="rsub">{menge(e)}</div>
-    </div>
+      <div class="rsub">{menge(e)}{#if e.artikel.prioritaet > 0}<span class="stars" aria-label="{e.artikel.prioritaet} Sterne"> · {'★'.repeat(e.artikel.prioritaet)}</span>{/if}{#if e.artikel.notiz} · {e.artikel.notiz}{/if}</div>
+    </button>
   </div>
 {/snippet}
 
@@ -133,6 +148,18 @@
 
 {#if sheet?.typ === 'suche'}
   <SuchSheet {rubrik} {liste} onSchliessen={() => (sheet = null)} onGeaendert={laden} onNeu={(n) => (sheet = { typ: 'neu', name: n })} />
+{:else if sheet?.typ === 'detail'}
+  <ArtikelDetail
+    artikel={sheet.eintrag.artikel}
+    zeile={sheet.eintrag.zeile}
+    {rubrik}
+    onSchliessen={() => (sheet = null)}
+    onFertig={async () => {
+      sheet = null;
+      await laden();
+    }}
+    onLoeschen={artikelLoeschen}
+  />
 {:else if sheet?.typ === 'neu'}
   <NeuerArtikel
     vorgabe={{ rubrikId: rubrik.id, listeId: liste.id }}

@@ -9,6 +9,9 @@ import {
   ladeSuchArtikel,
   legeArtikelAn,
   legeArtikelUeberallAn,
+  loescheArtikel,
+  speichereArtikel,
+  stelleArtikelWiederHer,
   ordneListeZu,
   setzeStatus,
   zaehleBenoetigtProRubrik,
@@ -217,5 +220,87 @@ describe('Übersicht, Zähler, Suche', () => {
     expect(such.find((s) => s.name === 'Brot')?.haeufigkeit).toBe(3);
     expect(such.find((s) => s.name === 'Butter')?.haeufigkeit).toBe(1);
     expect(such.find((s) => s.name === 'Brot')?.zuletzt).toBeGreaterThan(0);
+  });
+});
+
+describe('speichereArtikel', () => {
+  async function basisFall() {
+    const f = await aufgebaut();
+    const coop = f.coop;
+    const adelboden = await legeListeAn(f.db, f.reisen.id, 'Adelboden');
+    const a = await legeArtikelAn(f.db, { name: 'Mehl', anzahl: 1, einheitId: null, kategorieId: f.kategorieId, rubrikId: f.shoppen.id, listenIds: [f.migros.id] });
+    const aenderung = (p: Partial<Parameters<typeof speichereArtikel>[3]> = {}) => ({
+      name: 'Mehl',
+      kategorieId: f.kategorieId,
+      prioritaet: 0,
+      notiz: '',
+      anzahl: 1,
+      einheitId: null,
+      ziele: [
+        { rubrikId: f.shoppen.id, listenIds: [f.migros.id] },
+        { rubrikId: f.reisen.id, listenIds: [] },
+      ],
+      ...p,
+    });
+    return { ...f, coop, adelboden, a, aenderung };
+  }
+
+  it('ändert Name, Priorität, Notiz und Menge', async () => {
+    const { db, shoppen, a, aenderung } = await basisFall();
+    await speichereArtikel(db, a.id, shoppen.id, aenderung({ name: 'weissmehl', prioritaet: 3, notiz: ' Typ 550 ', anzahl: 2.5 }));
+    const neu = await db.artikel.get(a.id);
+    expect(neu).toMatchObject({ name: 'Weissmehl', nameNorm: 'weissmehl', prioritaet: 3, notiz: 'Typ 550' });
+    const zeilen = await ladeRubrikZeilen(db, shoppen.id);
+    expect(zeilen.get(a.id)?.anzahl).toBe(2.5);
+  });
+
+  it('ordnet Läden zu und entfernt sie, auch über Rubriken hinweg', async () => {
+    const { db, shoppen, reisen, migros, coop, adelboden, a, aenderung } = await basisFall();
+    await speichereArtikel(db, a.id, shoppen.id, aenderung({ ziele: [{ rubrikId: shoppen.id, listenIds: [migros.id, coop.id] }, { rubrikId: reisen.id, listenIds: [adelboden.id] }] }));
+    expect((await ladeVorkommen(db, a.id)).map((v) => v.rubrik.name).sort()).toEqual(['Reisen', 'Shoppen']);
+    expect((await ladeListenInhalt(db, shoppen.id, coop.id)).length).toBe(1);
+    // aus Shoppen ganz raus, nur noch Reisen
+    await speichereArtikel(db, a.id, shoppen.id, aenderung({ ziele: [{ rubrikId: shoppen.id, listenIds: [] }, { rubrikId: reisen.id, listenIds: [adelboden.id] }] }));
+    expect((await ladeVorkommen(db, a.id)).map((v) => v.rubrik.name)).toEqual(['Reisen']);
+    expect((await ladeListenInhalt(db, shoppen.id, migros.id)).length).toBe(0);
+    // wieder in Shoppen aufnehmen: keine doppelten Zeilen
+    await speichereArtikel(db, a.id, shoppen.id, aenderung({ ziele: [{ rubrikId: shoppen.id, listenIds: [coop.id] }, { rubrikId: reisen.id, listenIds: [adelboden.id] }] }));
+    expect((await ladeVorkommen(db, a.id)).map((v) => v.rubrik.name).sort()).toEqual(['Reisen', 'Shoppen']);
+    expect((await ladeListenInhalt(db, shoppen.id, coop.id)).length).toBe(1);
+    expect((await ladeListenInhalt(db, shoppen.id, migros.id)).length).toBe(0);
+    expect(await db.artikelRubriken.where('artikelId').equals(a.id).count()).toBe(2);
+  });
+
+  it('«In Rubrik» klappt auch nach dem Entfernen wieder (fuegeZuRubrikHinzu belebt die alte Zeile)', async () => {
+    const { db, shoppen, reisen, migros, adelboden, a, aenderung } = await basisFall();
+    await speichereArtikel(db, a.id, shoppen.id, aenderung({ ziele: [{ rubrikId: shoppen.id, listenIds: [] }, { rubrikId: reisen.id, listenIds: [adelboden.id] }] }));
+    await fuegeZuRubrikHinzu(db, a.id, shoppen.id, [migros.id]);
+    expect((await ladeListenInhalt(db, shoppen.id, migros.id)).length).toBe(1);
+    expect(await db.artikelRubriken.where('artikelId').equals(a.id).count()).toBe(2);
+  });
+
+  it('prüft vor dem Schreiben und ändert bei Fehlern nichts', async () => {
+    const { db, shoppen, migros, a, aenderung, kategorieId } = await basisFall();
+    await legeArtikelAn(db, { name: 'Butter', anzahl: 1, einheitId: null, kategorieId, rubrikId: shoppen.id, listenIds: [migros.id] });
+    await expect(speichereArtikel(db, a.id, shoppen.id, aenderung({ name: ' ' }))).rejects.toThrow('Namen');
+    await expect(speichereArtikel(db, a.id, shoppen.id, aenderung({ name: 'BUTTER' }))).rejects.toThrow('schon');
+    await expect(speichereArtikel(db, a.id, shoppen.id, aenderung({ anzahl: 0 }))).rejects.toThrow('Anzahl');
+    await expect(speichereArtikel(db, a.id, shoppen.id, aenderung({ kategorieId: 'x' }))).rejects.toThrow('Kategorie');
+    await expect(speichereArtikel(db, a.id, shoppen.id, aenderung({ prioritaet: 6 }))).rejects.toThrow('Priorität');
+    await expect(speichereArtikel(db, a.id, shoppen.id, aenderung({ ziele: [{ rubrikId: shoppen.id, listenIds: [] }] }))).rejects.toThrow('Mindestens');
+    expect((await db.artikel.get(a.id))?.name).toBe('Mehl');
+    await speichereArtikel(db, a.id, shoppen.id, aenderung({ name: 'MEHL' }));
+  });
+
+  it('löscht weich und holt zurück, wenn der Name frei ist', async () => {
+    const { db, shoppen, migros, a, kategorieId } = await basisFall();
+    await loescheArtikel(db, a.id);
+    expect(await ladeListenInhalt(db, shoppen.id, migros.id)).toHaveLength(0);
+    expect((await ladeSuchArtikel(db)).some((x) => x.id === a.id)).toBe(false);
+    await stelleArtikelWiederHer(db, a.id);
+    expect(await ladeListenInhalt(db, shoppen.id, migros.id)).toHaveLength(1);
+    await loescheArtikel(db, a.id);
+    await legeArtikelAn(db, { name: 'Mehl', anzahl: 1, einheitId: null, kategorieId, rubrikId: shoppen.id, listenIds: [migros.id] });
+    await expect(stelleArtikelWiederHer(db, a.id)).rejects.toThrow('schon');
   });
 });

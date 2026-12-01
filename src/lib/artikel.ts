@@ -146,13 +146,13 @@ export async function fuegeZuRubrikHinzu(
   if (!artikel || artikel.geloeschtAm !== null) throw new Error('Den Artikel gibt es nicht.');
   const listen = await db.listen.bulkGet(listenIds);
   if (listen.some((l) => !l || l.rubrikId !== rubrikId || l.geloeschtAm !== null)) throw new Error('Ungültiger Laden oder ungültige Liste.');
-  if (await db.artikelRubriken.where('[artikelId+rubrikId]').equals([artikelId, rubrikId]).first()) throw new Error('Der Artikel ist in dieser Rubrik schon vorhanden.');
+  const alt = await db.artikelRubriken.where('[artikelId+rubrikId]').equals([artikelId, rubrikId]).first();
+  if (alt && alt.geloeschtAm === null) throw new Error('Der Artikel ist in dieser Rubrik schon vorhanden.');
   const t = jetzt();
   await db.transaction('rw', [db.artikelRubriken, db.artikelListen, db.anforderungen, db.verlauf], async () => {
-    await db.artikelRubriken.add({ ...basis(), artikelId, rubrikId, status: 'benoetigt', anzahl, einheitId: artikel.standardEinheitId, zuletztGekauftVon: null, zuletztGekauftAm: null });
-    for (const listeId of listenIds) {
-      await db.artikelListen.add({ ...basis(), artikelId, listeId, preis: null, gang: null, bestand: null, mindestbestand: null, bestandGeprueftAm: null });
-    }
+    if (alt) await db.artikelRubriken.update(alt.id, { geloeschtAm: null, geaendertAm: t, status: 'benoetigt', anzahl, einheitId: artikel.standardEinheitId });
+    else await db.artikelRubriken.add({ ...basis(), artikelId, rubrikId, status: 'benoetigt', anzahl, einheitId: artikel.standardEinheitId, zuletztGekauftVon: null, zuletztGekauftAm: null });
+    for (const listeId of listenIds) await verbindeListe(db, artikelId, listeId);
     await db.anforderungen.add({ ...basis(), artikelId, rubrikId, benutzerId, zeitpunkt: t });
     await db.verlauf.add({ ...basis(), artikelId, rubrikId, listeId: listenIds[0] ?? null, benutzerId, aktion: 'benoetigt', zeitpunkt: t, anzahl });
   });
@@ -163,8 +163,14 @@ export async function ordneListeZu(db: ButlerDB, artikelId: string, rubrikId: st
   const liste = await db.listen.get(listeId);
   if (!liste || liste.rubrikId !== rubrikId || liste.geloeschtAm !== null) throw new Error('Ungültiger Laden oder ungültige Liste.');
   if (!(await db.artikelRubriken.where('[artikelId+rubrikId]').equals([artikelId, rubrikId]).first())) throw new Error('Der Artikel gehört nicht zu dieser Rubrik.');
-  if (await db.artikelListen.where('[artikelId+listeId]').equals([artikelId, listeId]).first()) return;
-  await db.artikelListen.add({ ...basis(), artikelId, listeId, preis: null, gang: null, bestand: null, mindestbestand: null, bestandGeprueftAm: null });
+  await verbindeListe(db, artikelId, listeId);
+}
+
+/** Verbindet einen Artikel mit einer Liste; eine früher entfernte Verbindung wird wieder aufgenommen. */
+async function verbindeListe(db: ButlerDB, artikelId: string, listeId: string): Promise<void> {
+  const alt = await db.artikelListen.where('[artikelId+listeId]').equals([artikelId, listeId]).first();
+  if (!alt) await db.artikelListen.add({ ...basis(), artikelId, listeId, preis: null, gang: null, bestand: null, mindestbestand: null, bestandGeprueftAm: null });
+  else if (alt.geloeschtAm !== null) await db.artikelListen.update(alt.id, { geloeschtAm: null, geaendertAm: jetzt() });
 }
 
 export interface ListenEintrag {
@@ -257,4 +263,95 @@ export async function ladeVorkommen(db: ButlerDB, artikelId: string): Promise<Vo
 /** Status je Artikel in einer Rubrik. */
 export async function ladeRubrikZeilen(db: ButlerDB, rubrikId: string): Promise<Map<string, ArtikelRubrik>> {
   return new Map((await db.artikelRubriken.where('rubrikId').equals(rubrikId).toArray()).filter((z) => z.geloeschtAm === null).map((z) => [z.artikelId, z]));
+}
+
+export interface ArtikelAenderung {
+  name: string;
+  kategorieId: string;
+  prioritaet: number;
+  notiz: string;
+  /** Menge in der Rubrik, aus der der Artikel geöffnet wurde. */
+  anzahl: number;
+  einheitId: string | null;
+  /** Alle Rubriken mit den gewählten Listen; eine Rubrik ohne Listen heisst: Artikel dort entfernen. */
+  ziele: Ziel[];
+}
+
+/**
+ * Speichert Name, Kategorie, Priorität, Notiz, Menge und die Zuordnung zu Läden und Rubriken.
+ * Prüft alles vor dem Schreiben. Mindestens ein Laden bleibt Pflicht. Der Status bleibt unverändert,
+ * ausser in einer Rubrik, die neu dazukommt (dort steht der Artikel auf «benötigt»).
+ */
+export async function speichereArtikel(db: ButlerDB, artikelId: string, mengeRubrikId: string, p: ArtikelAenderung, benutzerId: string = LOKALER_BENUTZER): Promise<void> {
+  const artikel = await db.artikel.get(artikelId);
+  if (!artikel || artikel.geloeschtAm !== null) throw new Error('Den Artikel gibt es nicht.');
+  const name = normalisiereName(p.name);
+  if (!name) throw new Error('Bitte einen Namen eingeben.');
+  if (!(p.anzahl > 0)) throw new Error('Die Anzahl muss grösser als 0 sein.');
+  if (!p.kategorieId || !(await db.kategorien.get(p.kategorieId))) throw new Error('Bitte eine Kategorie wählen.');
+  if (!Number.isInteger(p.prioritaet) || p.prioritaet < 0 || p.prioritaet > 5) throw new Error('Die Priorität geht von 0 bis 5 Sternen.');
+  const schluessel = suchSchluessel(name);
+  const gleicher = await db.artikel.where('nameNorm').equals(schluessel).filter((a) => a.geloeschtAm === null && a.id !== artikelId).first();
+  if (gleicher) throw new Error('Diesen Artikel gibt es schon.');
+  if (new Set(p.ziele.map((z) => z.rubrikId)).size !== p.ziele.length) throw new Error('Ungültiger Laden oder ungültige Liste.');
+  if (!p.ziele.some((z) => z.listenIds.length > 0)) throw new Error('Mindestens ein Laden oder eine Liste ist nötig.');
+  const listenProRubrik = new Map<string, Liste[]>();
+  for (const z of p.ziele) {
+    const rubrik = await db.rubriken.get(z.rubrikId);
+    if (!rubrik || rubrik.geloeschtAm !== null) throw new Error('Die Rubrik gibt es nicht.');
+    const listen = (await db.listen.where('rubrikId').equals(z.rubrikId).toArray()).filter((l) => l.geloeschtAm === null);
+    if (z.listenIds.some((id) => !listen.some((l) => l.id === id))) throw new Error('Ungültiger Laden oder ungültige Liste.');
+    listenProRubrik.set(z.rubrikId, listen);
+  }
+  const t = jetzt();
+  await db.transaction('rw', [db.artikel, db.artikelRubriken, db.artikelListen, db.anforderungen, db.verlauf], async () => {
+    await db.artikel.update(artikelId, {
+      name,
+      nameNorm: schluessel,
+      kategorieId: p.kategorieId,
+      prioritaet: p.prioritaet as Artikel['prioritaet'],
+      notiz: p.notiz.trim() || null,
+      geaendertAm: t,
+    });
+    for (const z of p.ziele) {
+      for (const liste of listenProRubrik.get(z.rubrikId) ?? []) {
+        const alt = await db.artikelListen.where('[artikelId+listeId]').equals([artikelId, liste.id]).first();
+        const will = z.listenIds.includes(liste.id);
+        if (will) await verbindeListe(db, artikelId, liste.id);
+        else if (alt && alt.geloeschtAm === null) await db.artikelListen.update(alt.id, { geloeschtAm: t, geaendertAm: t });
+      }
+      const zeile = await db.artikelRubriken.where('[artikelId+rubrikId]').equals([artikelId, z.rubrikId]).first();
+      const live = !!zeile && zeile.geloeschtAm === null;
+      if (z.listenIds.length > 0) {
+        if (!zeile) {
+          await db.artikelRubriken.add({ ...basis(), artikelId, rubrikId: z.rubrikId, status: 'benoetigt', anzahl: p.anzahl, einheitId: p.einheitId, zuletztGekauftVon: null, zuletztGekauftAm: null });
+        } else if (!live) {
+          await db.artikelRubriken.update(zeile.id, { geloeschtAm: null, geaendertAm: t, status: 'benoetigt', anzahl: p.anzahl, einheitId: p.einheitId });
+        } else if (z.rubrikId === mengeRubrikId) {
+          await db.artikelRubriken.update(zeile.id, { anzahl: p.anzahl, einheitId: p.einheitId, geaendertAm: t });
+        }
+        if (!live) {
+          await db.anforderungen.add({ ...basis(), artikelId, rubrikId: z.rubrikId, benutzerId, zeitpunkt: t });
+          await db.verlauf.add({ ...basis(), artikelId, rubrikId: z.rubrikId, listeId: z.listenIds[0] ?? null, benutzerId, aktion: 'benoetigt', zeitpunkt: t, anzahl: p.anzahl });
+        }
+      } else if (live && zeile) {
+        await db.artikelRubriken.update(zeile.id, { geloeschtAm: t, geaendertAm: t });
+      }
+    }
+  });
+}
+
+/** Löscht einen Artikel weich (er verschwindet überall, bleibt aber in der Datenbank und lässt sich zurückholen). */
+export async function loescheArtikel(db: ButlerDB, artikelId: string): Promise<void> {
+  const a = await db.artikel.get(artikelId);
+  if (!a || a.geloeschtAm !== null) throw new Error('Den Artikel gibt es nicht.');
+  const t = jetzt();
+  await db.artikel.update(artikelId, { geloeschtAm: t, geaendertAm: t });
+}
+
+export async function stelleArtikelWiederHer(db: ButlerDB, artikelId: string): Promise<void> {
+  const a = await db.artikel.get(artikelId);
+  if (!a || a.geloeschtAm === null) return;
+  if (await db.artikel.where('nameNorm').equals(a.nameNorm).filter((x) => x.geloeschtAm === null).first()) throw new Error('Einen Artikel mit diesem Namen gibt es inzwischen schon.');
+  await db.artikel.update(artikelId, { geloeschtAm: null, geaendertAm: jetzt() });
 }

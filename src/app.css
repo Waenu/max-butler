@@ -134,3 +134,9 @@ html[data-schrift='sehrgross'] .tile .tn, html[data-schrift='gross'] .tile .tn {
 .tile.gehoben { position: relative; z-index: 5; box-shadow: 0 14px 30px rgb(0 0 0 / 0.3); touch-action: none; transition: none; }
 .tile.ziel { outline: 3px dashed var(--accent); outline-offset: 3px; }
 .hinweis { color: var(--muted); font-size: 0.8rem; text-align: center; margin-top: 16px; }
+.rbtn { text-align: left; background: none; width: 100%; }
+.sterne { display: flex; gap: 6px; margin-bottom: 8px; }
+.stern { font-size: 1.9rem; line-height: 1; padding: 4px 6px; color: var(--line); }
+.stern.an { color: var(--accent); }
+.stars { color: var(--accent); letter-spacing: 0.05em; }
+textarea.field { resize: vertical; font: inherit; }

@@ -259,6 +259,7 @@ Risiken, die wir abfangen:
 Stand 2026-12-01. Das Repo ist `Waenu/max-butler`, die App läuft unter https://waenu.github.io/max-butler/ (Version 0.1.0.0 veröffentlicht, Tag `v0.1.0.0`).
 
 - **0.1.0.0 Grundgerüst** (veröffentlicht): PWA, Startscreen, Rubriken anlegen, lokale Datenbank mit dem Datenmodell, Einstellungen, Sicherung herunterladen und einspielen.
+- **0.8.0.0 Artikel bearbeiten**: Tipp auf den Namen öffnet das Blatt (Name, Menge, Kategorie, Priorität pro Artikel, Notiz, Läden aller Rubriken, löschen mit Rückgängig).
 - **0.7.0.0 Kacheln verschieben**: Kachel 1 Sekunde halten, loslassen = bearbeiten, ziehen = verschieben.
 - **0.6.0.0 Kacheln bearbeiten** (hochgeladen): langer Druck auf eine Kachel zum Umbenennen, Umfärben und Löschen (weich, mit Rückgängig), Einkaufswagen für Shoppen, grössere Symbole.
 - **0.5.0.0 Schrift und Dunkelmodus** (hochgeladen): Knopf «AAA» (drei Stufen) und Hell/Dunkel-Schalter auf dem Startbildschirm.
@@ -266,4 +267,4 @@ Stand 2026-12-01. Das Repo ist `Waenu/max-butler`, die App läuft unter https://
 - **0.3.0.0 Suche überall** (hochgeladen): Lupe am Start und auf der Rubrikseite, Treffer zeigen die Fundorte in allen Rubriken. Der rShopping-Import verarbeitet Einkaufen, Reisen und ToDo zusammen.
 - **0.2.0.0 Läden und Artikel** (veröffentlicht, Tag `v0.2.0.0`): Läden einer Rubrik, Artikel mit Pflichtfeldern, Sofort-Suche, Einkauf/Auswahl, Abhaken gilt überall, Rückgängig, 15 Startkategorien in 4 Oberkategorien (Auswahl als Kacheln).
 - **rShopping-Import:** Die Sicherungsdatei von rShopping (SQLite) lässt sich mit `scripts/rshopping_zu_sicherung.py` in eine Max-Butler-Sicherung umwandeln. Das war der Ersatz für die ursprünglich geplante Text-/CSV-Erfassung (Phase 5). Die erzeugte Datei enthält persönliche Daten und gehört nicht ins Repo.
-- **Noch offen** (nach Konzept): Kategorien verwalten (0.3), Artikel-Details, Läden anpinnen und verschieben (Wunsch von Wänu: Griff mit drei waagrechten Strichen pro Laden, Verschieben per Finger, als Option), Preis und Summe, Bestellungen, Lager, Fotos, Barcode, Anmeldung und Abgleich mit Marianne.
+- **Noch offen** (nach Konzept): Kategorien verwalten, Läden anpinnen und verschieben (Wunsch von Wänu: Griff mit drei waagrechten Strichen pro Laden, Verschieben per Finger, als Option), Preis und Summe, Bestellungen, Lager, Fotos, Barcode, Anmeldung und Abgleich mit Marianne.
