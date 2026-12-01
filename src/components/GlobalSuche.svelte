@@ -2,11 +2,13 @@
   import { onMount } from 'svelte';
   import { ladeSuchArtikel, ladeVorkommen, type SuchEintrag, type Vorkommen } from '../lib/artikel';
   import { db } from '../lib/instanz';
-  import { sucheArtikel } from '../lib/suche';
+  import { normalisiereName } from '../lib/normalisieren';
+  import { kannNeuAnlegen, sucheArtikel } from '../lib/suche';
+  import Icon from './Icon.svelte';
   import type { Liste } from '../lib/types';
   import Sheet from './Sheet.svelte';
 
-  let { onSchliessen, onOeffne }: { onSchliessen: () => void; onOeffne: (rubrikId: string, liste: Liste | null) => void } = $props();
+  let { onSchliessen, onOeffne, onNeu }: { onSchliessen: () => void; onOeffne: (rubrikId: string, liste: Liste | null) => void; onNeu: (name: string) => void } = $props();
 
   let alle = $state.raw<SuchEintrag[]>([]);
   let vorkommen = $state.raw<Map<string, Vorkommen[]>>(new Map());
@@ -19,6 +21,8 @@
   });
 
   const treffer = $derived(sucheArtikel(alle, eingabe, 15));
+  const neuMoeglich = $derived(kannNeuAnlegen(alle, eingabe));
+  const sauber = $derived(normalisiereName(eingabe));
 
   // Für die sichtbaren Treffer nachladen, wo der Artikel überall steht.
   $effect(() => {
@@ -42,6 +46,7 @@
     <p class="muted">Tippe los. Du siehst sofort, in welcher Rubrik und in welchem Laden der Artikel steht.</p>
   {:else if treffer.length === 0}
     <p class="muted">Keine Treffer.</p>
+    {#if neuMoeglich}<button class="addrow" onclick={() => onNeu(sauber)}><Icon name="plus" />«{sauber}» hinzufügen</button>{/if}
   {:else}
     {#each treffer as t (t.artikel.id)}
       <div class="res gsres">
@@ -55,5 +60,6 @@
         </div>
       </div>
     {/each}
+    {#if neuMoeglich}<button class="addrow" onclick={() => onNeu(sauber)}><Icon name="plus" />«{sauber}» hinzufügen</button>{/if}
   {/if}
 </Sheet>

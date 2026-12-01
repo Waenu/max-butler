@@ -8,6 +8,7 @@ import {
   ladeVorkommen,
   ladeSuchArtikel,
   legeArtikelAn,
+  legeArtikelUeberallAn,
   ordneListeZu,
   setzeStatus,
   zaehleBenoetigtProRubrik,
@@ -93,6 +94,37 @@ describe('legeArtikelAn', () => {
     await legeArtikelAn(db, ok);
     await expect(legeArtikelAn(db, { ...ok, name: 'BUTTER' })).rejects.toThrow('schon');
     expect(await db.artikel.count()).toBe(1);
+  });
+});
+
+describe('legeArtikelUeberallAn', () => {
+  it('legt einen Artikel einmal an und ordnet ihn in mehreren Rubriken zu', async () => {
+    const { db, shoppen, reisen, migros, kategorieId } = await aufgebaut();
+    const adelboden = await legeListeAn(db, reisen.id, 'Adelboden');
+    const a = await legeArtikelUeberallAn(db, {
+      name: 'milch',
+      anzahl: 1,
+      einheitId: null,
+      kategorieId,
+      ziele: [
+        { rubrikId: shoppen.id, listenIds: [migros.id] },
+        { rubrikId: reisen.id, listenIds: [adelboden.id] },
+      ],
+    });
+    expect(await db.artikel.count()).toBe(1);
+    expect(await db.artikelRubriken.where('artikelId').equals(a.id).count()).toBe(2);
+    expect(await ladeListenInhalt(db, shoppen.id, migros.id)).toHaveLength(1);
+    expect(await ladeListenInhalt(db, reisen.id, adelboden.id)).toHaveLength(1);
+    expect((await ladeVorkommen(db, a.id)).map((v) => v.rubrik.id).sort()).toEqual([shoppen.id, reisen.id].sort());
+  });
+
+  it('verlangt mindestens eine Liste und prüft die Zuordnung zur Rubrik', async () => {
+    const { db, shoppen, reisen, migros, kategorieId } = await aufgebaut();
+    const ok = { name: 'Butter', anzahl: 1, einheitId: null, kategorieId };
+    await expect(legeArtikelUeberallAn(db, { ...ok, ziele: [] })).rejects.toThrow('Mindestens');
+    await expect(legeArtikelUeberallAn(db, { ...ok, ziele: [{ rubrikId: shoppen.id, listenIds: [] }] })).rejects.toThrow('Mindestens');
+    await expect(legeArtikelUeberallAn(db, { ...ok, ziele: [{ rubrikId: reisen.id, listenIds: [migros.id] }] })).rejects.toThrow('Ungültig');
+    expect(await db.artikel.count()).toBe(0);
   });
 });
 

@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { ladeListenInhalt, setzeStatus, type ListenEintrag } from '../lib/artikel';
   import { db } from '../lib/instanz';
   import { gruppiereKategorien, ladeKategorien, type KategorieGruppe } from '../lib/kategorien';
+  import { suchSchluessel } from '../lib/normalisieren';
   import { LOKALER_BENUTZER } from '../lib/rubriken';
   import { zeigeToast } from '../lib/toast.svelte';
   import type { Liste, Rubrik } from '../lib/types';
@@ -17,6 +18,9 @@
   let gruppen = $state.raw<KategorieGruppe[]>([]);
   let einheiten = $state.raw<Map<string, string>>(new Map());
   let geladen = $state(false);
+  let filterOffen = $state(false);
+  let filter = $state('');
+  let filterFeld: HTMLInputElement | undefined = $state();
   let sheet = $state<null | { typ: 'suche' } | { typ: 'neu'; name: string }>(null);
 
   async function laden() {
@@ -28,10 +32,22 @@
   }
   onMount(laden);
 
+  async function filterUmschalten() {
+    filterOffen = !filterOffen;
+    filter = '';
+    if (filterOffen) {
+      await tick();
+      filterFeld?.focus();
+    }
+  }
+
   const status = $derived(tab === 'b' ? 'benoetigt' : 'vorhanden');
-  const sichtbar = $derived(eintraege.filter((e) => e.zeile.status === status));
-  const anzahlB = $derived(eintraege.filter((e) => e.zeile.status === 'benoetigt').length);
-  const anzahlV = $derived(eintraege.filter((e) => e.zeile.status === 'vorhanden').length);
+  const schluessel = $derived(filterOffen ? suchSchluessel(filter) : '');
+  // Die Lupe in der Liste sucht nur in dieser Liste (beide Reiter bleiben gezählt).
+  const imFilter = $derived(schluessel ? eintraege.filter((e) => e.artikel.nameNorm.includes(schluessel)) : eintraege);
+  const sichtbar = $derived(imFilter.filter((e) => e.zeile.status === status));
+  const anzahlB = $derived(imFilter.filter((e) => e.zeile.status === 'benoetigt').length);
+  const anzahlV = $derived(imFilter.filter((e) => e.zeile.status === 'vorhanden').length);
   const bekannt = $derived(new Set(gruppen.flatMap((g) => g.kategorien.map((k) => k.id))));
   const ohneZuordnung = $derived(sichtbar.filter((e) => !bekannt.has(e.artikel.kategorieId)));
 
@@ -60,8 +76,14 @@
     <div class="t1">{liste.name}</div>
     <div class="t2">{rubrik.name.toUpperCase()}</div>
   </div>
-  <button class="iconbtn" onclick={() => (sheet = { typ: 'suche' })} aria-label="Artikel suchen"><Icon name="search" /></button>
+  <button class="iconbtn" onclick={filterUmschalten} aria-label="In dieser Liste suchen" aria-pressed={filterOffen}><Icon name={filterOffen ? 'close' : 'search'} /></button>
 </header>
+
+{#if filterOffen}
+  <div class="filterzeile">
+    <input bind:this={filterFeld} class="field" type="search" placeholder="Nur in {liste.name} suchen" autocomplete="off" aria-label="In dieser Liste suchen" bind:value={filter} />
+  </div>
+{/if}
 
 <div class="tabs" role="tablist">
   <button role="tab" aria-selected={tab === 'b'} onclick={() => (tab = 'b')}>{rubrik.bezeichnungBenoetigt} <span class="n">{anzahlB}</span></button>
@@ -84,7 +106,7 @@
 
 {#if geladen && sichtbar.length === 0}
   <p class="empty">
-    {#if eintraege.length === 0}Noch keine Artikel. Tippe auf «+», um den ersten anzulegen.{:else if tab === 'b'}Nichts auf der Liste.{:else}Hier ist nichts.{/if}
+    {#if schluessel}Kein Treffer in {liste.name}.{:else if eintraege.length === 0}Noch keine Artikel. Tippe auf «+», um den ersten anzulegen.{:else if tab === 'b'}Nichts auf der Liste.{:else}Hier ist nichts.{/if}
   </p>
 {/if}
 
@@ -113,8 +135,7 @@
   <SuchSheet {rubrik} {liste} onSchliessen={() => (sheet = null)} onGeaendert={laden} onNeu={(n) => (sheet = { typ: 'neu', name: n })} />
 {:else if sheet?.typ === 'neu'}
   <NeuerArtikel
-    {rubrik}
-    {liste}
+    vorgabe={{ rubrikId: rubrik.id, listeId: liste.id }}
     name={sheet.name}
     onSchliessen={() => (sheet = null)}
     onFertig={async () => {

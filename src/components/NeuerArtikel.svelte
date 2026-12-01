@@ -1,21 +1,22 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { legeArtikelAn } from '../lib/artikel';
+  import { legeArtikelUeberallAn } from '../lib/artikel';
   import { db } from '../lib/instanz';
   import { gruppiereKategorien, ladeKategorien, type KategorieGruppe } from '../lib/kategorien';
   import { ladeListen } from '../lib/listen';
   import { normalisiereName } from '../lib/normalisieren';
+  import { ladeRubriken } from '../lib/rubriken';
   import { zeigeToast } from '../lib/toast.svelte';
   import type { EinheitRecord, Liste, Rubrik } from '../lib/types';
   import Sheet from './Sheet.svelte';
 
+  // vorgabe: Rubrik (und Liste), die schon angehakt ist. Ohne Liste ist nichts vorgewählt.
   let {
-    rubrik,
-    liste,
+    vorgabe,
     name: startName,
     onSchliessen,
     onFertig,
-  }: { rubrik: Rubrik; liste: Liste; name: string; onSchliessen: () => void; onFertig: () => Promise<void> } = $props();
+  }: { vorgabe: { rubrikId: string; listeId?: string }; name: string; onSchliessen: () => void; onFertig: () => Promise<void> } = $props();
 
   // Startwert bewusst nur einmal übernommen, danach gehört das Feld dem Benutzer.
   let name = $state(untrack(() => startName));
@@ -24,7 +25,7 @@
   let kategorieId = $state('');
   let gewaehlt = $state<string[]>([]);
   let gruppen = $state.raw<KategorieGruppe[]>([]);
-  let listen = $state.raw<Liste[]>([]);
+  let bloecke = $state.raw<{ rubrik: Rubrik; listen: Liste[] }[]>([]);
   let einheiten = $state.raw<EinheitRecord[]>([]);
   let fehler = $state('');
   let laeuft = $state(false);
@@ -32,9 +33,12 @@
   onMount(async () => {
     const k = await ladeKategorien(db);
     gruppen = gruppiereKategorien(k.ober, k.kategorien);
-    listen = await ladeListen(db, rubrik.id);
+    const alleRubriken = await ladeRubriken(db);
+    const geladen = await Promise.all(alleRubriken.map(async (r) => ({ rubrik: r, listen: await ladeListen(db, r.id) })));
+    // Die Rubrik, aus der man kommt, steht zuoberst.
+    bloecke = geladen.filter((b) => b.listen.length > 0).sort((a, b) => Number(b.rubrik.id === vorgabe.rubrikId) - Number(a.rubrik.id === vorgabe.rubrikId));
     einheiten = (await db.einheiten.toArray()).filter((e) => e.geloeschtAm === null).sort((a, b) => a.name.localeCompare(b.name, 'de-CH'));
-    gewaehlt = [liste.id];
+    gewaehlt = vorgabe.listeId ? [vorgabe.listeId] : [];
   });
 
   const gueltig = $derived(name.trim().length > 0 && !!kategorieId && gewaehlt.length > 0 && !!anzahl && anzahl > 0);
@@ -48,13 +52,12 @@
     fehler = '';
     laeuft = true;
     try {
-      await legeArtikelAn(db, {
+      await legeArtikelUeberallAn(db, {
         name,
         anzahl: Number(anzahl),
         einheitId: einheitId || null,
         kategorieId,
-        rubrikId: rubrik.id,
-        listenIds: gewaehlt,
+        ziele: bloecke.map((b) => ({ rubrikId: b.rubrik.id, listenIds: b.listen.filter((l) => gewaehlt.includes(l.id)).map((l) => l.id) })),
       });
       zeigeToast(`${normalisiereName(name)} hinzugefügt`);
       await onFertig();
@@ -97,12 +100,16 @@
       </div>
     {/each}
 
-    <p class="lbl2">{rubrik.bezeichnungListe}, wo es den Artikel gibt (mindestens einer)</p>
-    {#each listen as l (l.id)}
-      <label class="chkline">
-        <input type="checkbox" checked={gewaehlt.includes(l.id)} onchange={() => umschalten(l.id)} />{l.name}
-      </label>
+    <p class="lbl2">Wo gibt es den Artikel? (mindestens eine Auswahl)</p>
+    {#each bloecke as b (b.rubrik.id)}
+      <div class="cglabel">{b.rubrik.name} · {b.rubrik.bezeichnungListe}</div>
+      {#each b.listen as l (l.id)}
+        <label class="chkline">
+          <input type="checkbox" checked={gewaehlt.includes(l.id)} onchange={() => umschalten(l.id)} />{l.name}
+        </label>
+      {/each}
     {/each}
+    {#if bloecke.length === 0}<p class="muted">Lege zuerst einen Laden oder eine Liste an.</p>{/if}
 
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
     <button class="btn" type="submit" disabled={!gueltig || laeuft}>Speichern</button>

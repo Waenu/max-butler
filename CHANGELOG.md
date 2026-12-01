@@ -2,6 +2,28 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.4.0.0 – Artikel überall hinzufügen (2026-12-01)
+
+Art: Funktion
+
+- Globale Lupe (Start, Rubrikseite): Ohne Treffer, und auch unter den Treffern, steht «+ «Name» hinzufügen»
+- Das Formular «Neuer Artikel» zeigt alle Läden und Listen, gruppiert nach Rubrik (Shoppen · Läden, Reisen · Listen, ToDo · Listen). Mindestens eine Auswahl ist Pflicht. Der Artikel wird einmal angelegt (global) und steht in jeder gewählten Rubrik auf «benötigt»
+- Aus einer Liste heraus ist deren Laden schon angehakt, aus der Rubrikseite steht die Rubrik zuoberst
+- Lupe in der Kopfzeile eines Ladens filtert nur diese Liste (beide Reiter, Zähler passen sich an). Das «+» unten rechts sucht weiterhin in allen Artikeln und legt neue an
+
+**Geprüft**
+
+- 61 automatische Tests (neu: Artikel in mehreren Rubriken anlegen, Pflichtfelder und falsche Zuordnung), Typprüfung ohne Fehler
+- Browsertest in Handybreite mit der echten Datenmenge (814 Artikel): «+ hinzufügen» ohne Treffer, Name vorausgefüllt, Gruppen Shoppen/Reisen/ToDo, Speichern gesperrt ohne Kategorie oder Liste, Anlegen in Migros und Adelboden, Kacheln 105 und 8, Fundorte in 2 Rubriken, Coop-Filter zeigt keinen Artikel aus der Migros, Filter zeigt nur passende, «+» sucht weiter überall, keine Konsolenfehler
+- Regressionstest von 0.3.0.0 bestanden
+- Workflows von 0.3.0.0: Push ist auf origin angekommen, die Läufe auf GitHub sind von mir nicht geprüft
+
+**Nicht geprüft**
+
+- Echtes Android-Handy (Touch, Tastatur, Scrollen)
+- Zeitpunkt nach dem Speichern: Kacheln zählen auf dem Startbildschirm kurz verzögert um (im Test nach ca. 0,5 s richtig)
+- Safari, iOS und andere Browser
+
 ## 0.3.0.0 – Suche überall (2026-12-01)
 
 Art: Funktion

@@ -7,6 +7,7 @@
   import { ersterStart, META } from './lib/seed';
   import type { Liste, Rubrik } from './lib/types';
   import Einstellungen, { type Theme } from './components/Einstellungen.svelte';
+  import NeuerArtikel from './components/NeuerArtikel.svelte';
   import GlobalSuche from './components/GlobalSuche.svelte';
   import ListeSeite from './components/ListeSeite.svelte';
   import NeueRubrik from './components/NeueRubrik.svelte';
@@ -27,6 +28,8 @@
   let zahlen = $state.raw<Record<string, number>>({});
   let ansicht = $state<Ansicht>({ typ: 'start' });
   let sheet = $state<null | 'einstellungen' | 'neueRubrik' | 'suche'>(null);
+  let neuerName = $state<string | null>(null);
+  let neuLadung = $state(0);
 
   const aktuelleRubrik = $derived.by(() => {
     const a = ansicht;
@@ -138,9 +141,9 @@
   {:else if status === 'willkommen'}
     <Willkommen onFertig={willkommenFertig} />
   {:else if ansicht.typ === 'liste' && aktuelleRubrik}
-    <ListeSeite rubrik={aktuelleRubrik} liste={ansicht.liste} onZurueck={() => zurRubrik(aktuelleRubrik.id)} />
+    {#key neuLadung}<ListeSeite rubrik={aktuelleRubrik} liste={ansicht.liste} onZurueck={() => zurRubrik(aktuelleRubrik.id)} />{/key}
   {:else if ansicht.typ === 'rubrik' && aktuelleRubrik}
-    <RubrikSeite rubrik={aktuelleRubrik} onZurueck={zumStart} onOeffne={(l) => (ansicht = { typ: 'liste', rubrikId: l.rubrikId, liste: l })} onSuche={() => (sheet = 'suche')} />
+    {#key neuLadung}<RubrikSeite rubrik={aktuelleRubrik} onZurueck={zumStart} onOeffne={(l) => (ansicht = { typ: 'liste', rubrikId: l.rubrikId, liste: l })} onSuche={() => (sheet = 'suche')} />{/key}
   {:else}
     <Start
       {rubriken}
@@ -155,7 +158,14 @@
   {/if}
 
   {#if sheet === 'suche'}
-    <GlobalSuche onSchliessen={() => (sheet = null)} onOeffne={zumFundort} />
+    <GlobalSuche
+      onSchliessen={() => (sheet = null)}
+      onOeffne={zumFundort}
+      onNeu={(n) => {
+        sheet = null;
+        neuerName = n;
+      }}
+    />
   {:else if sheet === 'neueRubrik'}
     <NeueRubrik onSchliessen={() => (sheet = null)} onErstellen={rubrikErstellen} />
   {:else if sheet === 'einstellungen'}
@@ -170,6 +180,19 @@
       onBegruessung={speichereBegruessung}
       onEingespielt={laden}
       onSchliessen={() => (sheet = null)}
+    />
+  {/if}
+
+  {#if neuerName !== null}
+    <NeuerArtikel
+      vorgabe={{ rubrikId: aktuelleRubrik?.id ?? '' }}
+      name={neuerName}
+      onSchliessen={() => (neuerName = null)}
+      onFertig={async () => {
+        neuerName = null;
+        await ladeZahlen();
+        neuLadung++;
+      }}
     />
   {/if}
 

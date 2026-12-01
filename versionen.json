@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.4.0.0",
+    "datum": "2026-12-01",
+    "titel": "Artikel überall hinzufügen",
+    "art": "Funktion",
+    "punkte": [
+      "Globale Lupe: «+ Name hinzufügen» direkt aus der Suche, auch ohne Treffer",
+      "Neuer Artikel mit Läden und Listen aller Rubriken, gruppiert nach Rubrik. Der Artikel ist global und steht in jeder gewählten Rubrik auf «benötigt»",
+      "Lupe in einem Laden filtert nur diese Liste, das «+» sucht weiterhin in allen Artikeln"
+    ],
+    "geprueft": [
+      "61 automatische Tests und Typprüfung ohne Fehler",
+      "Browsertest in Handybreite mit 814 Artikeln: Hinzufügen in zwei Rubriken, Pflichtfelder, Coop-Filter, «+» global, keine Konsolenfehler",
+      "Regressionstest von 0.3.0.0 bestanden"
+    ],
+    "nichtGeprueft": [
+      "Echtes Android-Handy (Touch, Tastatur, Scrollen)",
+      "Safari, iOS und andere Browser"
+    ]
+  },
+  {
     "version": "0.3.0.0",
     "datum": "2026-12-01",
     "titel": "Suche überall",

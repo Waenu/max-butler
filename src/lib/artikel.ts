@@ -21,18 +21,40 @@ export interface NeuerArtikel {
   besitzerId?: string;
 }
 
+export interface Ziel {
+  rubrikId: string;
+  listenIds: string[];
+}
+
+export interface NeuerArtikelUeberall extends Omit<NeuerArtikel, 'rubrikId' | 'listenIds'> {
+  ziele: Ziel[];
+}
+
 /**
  * Legt einen Artikel an. Pflicht: Name, Anzahl grösser 0, Kategorie, mindestens eine Liste der Rubrik.
  * Der Artikel steht danach in dieser Rubrik auf «benötigt» (Einkauf).
  */
 export async function legeArtikelAn(db: ButlerDB, p: NeuerArtikel): Promise<Artikel> {
+  const { rubrikId, listenIds, ...rest } = p;
+  return legeArtikelUeberallAn(db, { ...rest, ziele: [{ rubrikId, listenIds }] });
+}
+
+/**
+ * Legt einen Artikel einmal (global) an und ordnet ihn in mehreren Rubriken zu, je mit Status «benötigt».
+ * Beispiel: «Milch» in der Migros (Shoppen) und in Adelboden (Reisen).
+ */
+export async function legeArtikelUeberallAn(db: ButlerDB, p: NeuerArtikelUeberall): Promise<Artikel> {
   const name = normalisiereName(p.name);
   if (!name) throw new Error('Bitte einen Namen eingeben.');
   if (!(p.anzahl > 0)) throw new Error('Die Anzahl muss grösser als 0 sein.');
   if (!p.kategorieId || !(await db.kategorien.get(p.kategorieId))) throw new Error('Bitte eine Kategorie wählen.');
-  if (p.listenIds.length === 0) throw new Error('Mindestens ein Laden oder eine Liste ist nötig.');
-  const listen = await db.listen.bulkGet(p.listenIds);
-  if (listen.some((l) => !l || l.rubrikId !== p.rubrikId || l.geloeschtAm !== null)) throw new Error('Ungültiger Laden oder ungültige Liste.');
+  const ziele = p.ziele.filter((z) => z.listenIds.length > 0);
+  if (ziele.length === 0) throw new Error('Mindestens ein Laden oder eine Liste ist nötig.');
+  if (new Set(ziele.map((z) => z.rubrikId)).size !== ziele.length) throw new Error('Ungültiger Laden oder ungültige Liste.');
+  for (const z of ziele) {
+    const listen = await db.listen.bulkGet(z.listenIds);
+    if (listen.some((l) => !l || l.rubrikId !== z.rubrikId || l.geloeschtAm !== null)) throw new Error('Ungültiger Laden oder ungültige Liste.');
+  }
   const schluessel = suchSchluessel(name);
   if (await db.artikel.where('nameNorm').equals(schluessel).filter((a) => a.geloeschtAm === null).first()) {
     throw new Error('Diesen Artikel gibt es schon.');
@@ -55,12 +77,14 @@ export async function legeArtikelAn(db: ButlerDB, p: NeuerArtikel): Promise<Arti
   };
   await db.transaction('rw', [db.artikel, db.artikelRubriken, db.artikelListen, db.anforderungen, db.verlauf], async () => {
     await db.artikel.add(artikel);
-    await db.artikelRubriken.add({ ...basis(), artikelId: artikel.id, rubrikId: p.rubrikId, status: 'benoetigt', anzahl: p.anzahl, einheitId: p.einheitId, zuletztGekauftVon: null, zuletztGekauftAm: null });
-    for (const listeId of p.listenIds) {
-      await db.artikelListen.add({ ...basis(), artikelId: artikel.id, listeId, preis: null, gang: null, bestand: null, mindestbestand: null, bestandGeprueftAm: null });
+    for (const { rubrikId, listenIds } of ziele) {
+      await db.artikelRubriken.add({ ...basis(), artikelId: artikel.id, rubrikId, status: 'benoetigt', anzahl: p.anzahl, einheitId: p.einheitId, zuletztGekauftVon: null, zuletztGekauftAm: null });
+      for (const listeId of listenIds) {
+        await db.artikelListen.add({ ...basis(), artikelId: artikel.id, listeId, preis: null, gang: null, bestand: null, mindestbestand: null, bestandGeprueftAm: null });
+      }
+      await db.anforderungen.add({ ...basis(), artikelId: artikel.id, rubrikId, benutzerId: besitzerId, zeitpunkt: t });
+      await db.verlauf.add({ ...basis(), artikelId: artikel.id, rubrikId, listeId: listenIds[0] ?? null, benutzerId: besitzerId, aktion: 'benoetigt', zeitpunkt: t, anzahl: p.anzahl });
     }
-    await db.anforderungen.add({ ...basis(), artikelId: artikel.id, rubrikId: p.rubrikId, benutzerId: besitzerId, zeitpunkt: t });
-    await db.verlauf.add({ ...basis(), artikelId: artikel.id, rubrikId: p.rubrikId, listeId: p.listenIds[0] ?? null, benutzerId: besitzerId, aktion: 'benoetigt', zeitpunkt: t, anzahl: p.anzahl });
   });
   return artikel;
 }
