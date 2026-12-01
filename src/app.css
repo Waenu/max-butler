@@ -254,3 +254,6 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 /* Farbe eines Ladens: Quadrat (Kategorien bleiben rund) */
 .lquad { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: hsl(var(--ch, 40) 58% 50%); margin-right: 8px; flex: none; vertical-align: middle; }
 .t1 .lquad { width: 14px; height: 14px; margin-right: 9px; vertical-align: -1px; }
+
+/* Suchergebnis: Laden mit dem günstigsten Preis grün */
+.vladen.guenstig { background: var(--ok-bg); color: var(--ok); font-weight: 700; border-radius: 6px; padding: 1px 6px; }

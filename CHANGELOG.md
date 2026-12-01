@@ -2,6 +2,27 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.19.0.0 – Günstigster Laden (2026-12-01)
+
+Art: Funktion
+
+- **Suche überall:** Hat ein Artikel in mindestens zwei Läden einen Preis, steht der Preis hinter dem Laden («Coop 3.50, Migros 2.90») und der **Laden mit dem günstigsten Preis ist grün hinterlegt** (Hinweis «günstigster Preis»). Bei gleichem Tiefstpreis sind alle grün. Mit nur einem Preis oder lauter gleichen Preisen wird nichts hervorgehoben, weil es nichts zu vergleichen gibt
+- Das Datenmodell liefert die Preise je Laden beim Artikel mit (`Vorkommen.preise`), und `guenstigsteListen` entscheidet über die Hervorhebung
+- `KONZEPT.md` hat einen neuen Abschnitt 20 mit den Regeln für mehrere Benutzer (deine Entscheide von heute). Die Reihenfolge der Sync-Versionen verschiebt sich um eins: Konto wird 0.20.0.0
+
+**Geprüft**
+
+- 107 automatische Tests (neu: Preise je Laden, günstigster Laden ab zwei Preisen, gleiche Tiefstpreise, alle gleich viel), Typprüfung ohne Fehler
+- Browsertest in 380 px Breite mit deinen Daten (9 Prüfungen): ohne Preise nichts grün, mit einem Preis nichts grün, mit Coop 3.50 und Migros 2.90 ist nur «Migros 2.90» grün (grüner Text auf grünem Grund), Hinweis beim Darüberfahren, die Reisen-Zeile ohne Preise bleibt unberührt, Tipp öffnet den Laden am Artikel, keine Konsolenfehler
+- Auf GitHub: 0.18.1.0 ist hochgeladen
+
+**Nicht geprüft**
+
+- Die Anzeige bei sehr vielen Läden mit Preisen in einer Zeile (die Zeile bricht um)
+- Der Vergleich über verschiedene Rubriken hinweg (er gilt über alle Läden des Artikels, auch Reisen und Shoppen gemeinsam)
+- Das Hervorheben an anderen Stellen (zum Beispiel in der Läden-Auswahl des Artikelblatts), das gibt es noch nicht
+- Safari, iOS und andere Browser
+
 ## 0.18.1.0 – Auswahl-Knöpfe, Quadrate für Läden, «Laden hinzufügen» (2026-12-01)
 
 Art: funktionelle Änderung

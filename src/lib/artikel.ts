@@ -259,6 +259,25 @@ export interface Vorkommen {
   rubrik: Rubrik;
   zeile: ArtikelRubrik;
   listen: Liste[];
+  /** Preis (CHF) des Artikels je Liste, falls erfasst. */
+  preise: Record<string, number | null>;
+}
+
+/**
+ * Die Listen (Läden) mit dem günstigsten Preis für diesen Artikel. Verglichen wird erst, wenn mindestens
+ * zwei Läden einen Preis haben und die Preise nicht alle gleich sind. Gleiche Tiefstpreise zählen alle.
+ */
+export function guenstigsteListen(vorkommen: readonly Vorkommen[]): Set<string> {
+  const preise: [string, number][] = [];
+  for (const v of vorkommen) for (const l of v.listen) {
+    const p = v.preise[l.id];
+    if (typeof p === 'number' && Number.isFinite(p)) preise.push([l.id, p]);
+  }
+  if (preise.length < 2) return new Set();
+  const min = Math.min(...preise.map(([, p]) => p));
+  const max = Math.max(...preise.map(([, p]) => p));
+  if (min === max) return new Set();
+  return new Set(preise.filter(([, p]) => p === min).map(([id]) => id));
 }
 
 /** Wo steht ein Artikel überall? Je Rubrik mit Status und den Listen (Läden), in denen er vorkommt. */
@@ -272,6 +291,7 @@ export async function ladeVorkommen(db: ButlerDB, artikelId: string): Promise<Vo
       rubrik,
       zeile: zeilen.find((z) => z.rubrikId === rubrik.id) as ArtikelRubrik,
       listen: listen.filter((l) => l.rubrikId === rubrik.id).sort((a, b) => a.name.localeCompare(b.name, 'de-CH')),
+      preise: Object.fromEntries(verbindungen.map((v) => [v.listeId, v.preis])),
     }))
     .sort((a, b) => a.rubrik.position - b.rubrik.position);
 }

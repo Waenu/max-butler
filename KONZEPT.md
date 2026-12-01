@@ -259,6 +259,7 @@ Risiken, die wir abfangen:
 Stand 2026-12-01. Das Repo ist `Waenu/max-butler`, die App läuft unter https://waenu.github.io/max-butler/ (Version 0.1.0.0 veröffentlicht, Tag `v0.1.0.0`).
 
 - **0.1.0.0 Grundgerüst** (veröffentlicht): PWA, Startscreen, Rubriken anlegen, lokale Datenbank mit dem Datenmodell, Einstellungen, Sicherung herunterladen und einspielen.
+- **0.19.0.0 Günstigster Laden**: Suche überall zeigt Preise je Laden, der günstigste ist grün.
 - **0.18.0.0 Bedienung**: «+» oben, Vorschläge beim Namen, Sortierer im Laden, feste Reiter, Kategorie-Auswahl als einklappbare Liste.
 - **0.17.0.0 Warenkorb**: mittlerer Status mit eigenem Reiter, Zur Kasse, ausschaltbar.
 - **0.16.0.0 Fotos**: Option, aufnehmen oder Galerie, auf 1000 px verkleinert, nicht in der Sicherung.
@@ -278,3 +279,31 @@ Stand 2026-12-01. Das Repo ist `Waenu/max-butler`, die App läuft unter https://
 - **0.2.0.0 Läden und Artikel** (veröffentlicht, Tag `v0.2.0.0`): Läden einer Rubrik, Artikel mit Pflichtfeldern, Sofort-Suche, Einkauf/Auswahl, Abhaken gilt überall, Rückgängig, 15 Startkategorien in 4 Oberkategorien (Auswahl als Kacheln).
 - **rShopping-Import:** Die Sicherungsdatei von rShopping (SQLite) lässt sich mit `scripts/rshopping_zu_sicherung.py` in eine Max-Butler-Sicherung umwandeln. Das war der Ersatz für die ursprünglich geplante Text-/CSV-Erfassung (Phase 5). Die erzeugte Datei enthält persönliche Daten und gehört nicht ins Repo.
 - **Noch offen** (nach Konzept): Kategorien verwalten, Läden anpinnen und verschieben (Wunsch von Wänu: Griff mit drei waagrechten Strichen pro Laden, Verschieben per Finger, als Option), Preis und Summe, Bestellungen, Lager, Fotos, Barcode, Anmeldung und Abgleich mit Marianne.
+
+## 20. Mehrere Benutzer: Regeln (Entscheide von Wänu, 2026-12-01)
+
+Gilt ab dem Sync mit Marianne (Supabase, Anmeldung per E-Mail-Code). Die Regeln stehen **in der Datenbank** (Row Level Security), nicht nur in der App, und werden mit zwei simulierten Benutzern getestet.
+
+**Bausteine**
+
+| Baustein | Gehört | Sichtbar | Pro Person |
+|---|---|---|---|
+| Rubrik | dem Anleger | beide, ausser «nur für mich» | aktiv oder ausgegraut |
+| Laden (Liste) | dem Anleger | beide, ausser «nur für mich» | aktiv oder ausgegraut |
+| Artikel | dem Anleger | die bestehenden 814 Artikel von Wänu: für beide. Neue: nur für den Anleger, «für alle» auf Wunsch (Fahne im Artikel) | – |
+| Zuordnung Artikel → Laden | jedem für sich | nur für den, der sie macht | persönlich |
+| Status (benötigt, Warenkorb, vorhanden) | je Artikel und Rubrik | **gemeinsam** (Warenkorb gemeinsam), «wer braucht es» steht dabei | – |
+| Preis | Artikel in einem Laden | für beide gleich (Annahme zu «Preis zu Laden») | – |
+| Kategorie | dem Anleger | für beide, in der eigenen Auswahl ausgrauen; **privat** erst später | – |
+
+**Regel «wer sieht einen Artikel in einem Laden»:** (1) der Artikel ist für ihn sichtbar, (2) **er selbst** hat ihn diesem Laden zugeordnet, (3) Laden und Rubrik sind für ihn sichtbar und nicht ausgegraut, (4) der Status passt zum Reiter.
+
+**Entscheide**
+1. **Marianne beginnt mit leeren Läden.** Tippt sie «Milch» und es gibt Milch schon, wählt sie den vorhandenen Artikel (Vorschlag beim Namen), sonst legt sie einen neuen an. Ihre Ansicht eines Ladens ist leer, bis sie zuordnet. Sie darf alles hinzufügen, was nicht privat ist.
+2. **Bedarf geht nicht verloren:** Braucht Marianne etwas, das bei Wänu in keinem Laden steht, erscheint es in der Zeile **«Ohne Laden»** der aktiven Rubrik.
+3. **Ausgrauen:** Ein ausgegrauter Eintrag (Rubrik oder Laden) wird mit einem **Tipp aktiviert**. Das Ausgrauen steht im Blatt «Bearbeiten» («Für mich ausgrauen»), weil der lange Druck dort schon bearbeitet und verschiebt.
+4. **Vorgaben:** Rubriken und Läden sind standardmässig für beide sichtbar (für den anderen ausgegraut), mit dem Schalter «nur für mich». Artikel sind standardmässig nur für den Anleger sichtbar.
+5. **Löschen:** Wänu darf alles löschen, Marianne nur ihre eigenen Einträge (Rubriken, Läden, Artikel). Fremde Rubriken und Läden kann sie nur ausgrauen.
+6. Ein nicht privater Artikel in einer fremden, ausgegrauten Rubrik (zum Beispiel «Schuhe» in Mariannes «Mode») erscheint beim anderen **in keiner Liste**, nur als Vorschlag beim Namen.
+
+**Reihenfolge der Sync-Versionen:** 0.20.0.0 Konto (Anmelden per E-Mail-Code), 0.21.0.0 Hochladen, 0.22.0.0 Abgleich in beide Richtungen mit Realtime und Warteschlange, 0.23.0.0 Rechte und Sichtbarkeit nach diesem Abschnitt, 0.24.0.0 Fotos in der Wolke.

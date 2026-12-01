@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { ladeSuchArtikel, ladeVorkommen, type SuchEintrag, type Vorkommen } from '../lib/artikel';
+  import { guenstigsteListen, ladeSuchArtikel, ladeVorkommen, type SuchEintrag, type Vorkommen } from '../lib/artikel';
   import { db } from '../lib/instanz';
   import { normalisiereName } from '../lib/normalisieren';
   import { warenkorbName } from '../lib/rubriken';
@@ -51,12 +51,14 @@
     {#if neuMoeglich}<button class="addrow" onclick={() => onNeu(sauber)}><Icon name="plus" />«{sauber}» hinzufügen</button>{/if}
   {:else}
     {#each treffer as t (t.artikel.id)}
+      {@const alle = vorkommen.get(t.artikel.id) ?? []}
+      {@const guenstig = guenstigsteListen(alle)}
       <div class="res gsres">
         <div class="rmain">
           <div class="rname"><Markiert text={t.artikel.name} suche={eingabe} /></div>
-          {#each vorkommen.get(t.artikel.id) ?? [] as v (v.rubrik.id)}
+          {#each alle as v (v.rubrik.id)}
             <button class="vk" onclick={() => onOeffne(v.rubrik.id, v.listen[0] ?? null, t.artikel.id)}>
-              <b>{v.rubrik.name}</b> · {v.zeile.status === 'benoetigt' ? v.rubrik.bezeichnungBenoetigt : v.zeile.status === 'imWarenkorb' ? warenkorbName(v.rubrik) : v.rubrik.bezeichnungVorhanden}{v.listen.length ? ' · ' + v.listen.map((l) => l.name).join(', ') : ''}
+              <b>{v.rubrik.name}</b> · {v.zeile.status === 'benoetigt' ? v.rubrik.bezeichnungBenoetigt : v.zeile.status === 'imWarenkorb' ? warenkorbName(v.rubrik) : v.rubrik.bezeichnungVorhanden}{#if v.listen.length}{' · '}{#each v.listen as l, i (l.id)}{#if i > 0}{', '}{/if}<span class="vladen" class:guenstig={guenstig.has(l.id)} title={guenstig.has(l.id) ? 'günstigster Preis' : undefined}>{l.name}{#if v.preise[l.id] != null}{' '}{v.preise[l.id]!.toFixed(2)}{/if}</span>{/each}{/if}
             </button>
           {/each}
         </div>

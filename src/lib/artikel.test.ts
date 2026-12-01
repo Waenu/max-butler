@@ -10,6 +10,7 @@ import {
   legeArtikelAn,
   legeArtikelUeberallAn,
   aendereArtikelFeld,
+  guenstigsteListen,
   loescheArtikel,
   setzePreis,
   setzeStatusMehrere,
@@ -673,5 +674,41 @@ describe('Warenkorb (mittlerer Status)', () => {
     expect(warenkorbName({ symbol: 'case' })).toBe('Eingepackt');
     expect(warenkorbName({ symbol: 'todo' })).toBe('In Arbeit');
     expect(warenkorbName({ symbol: 'list' })).toBe('Unterwegs');
+  });
+});
+
+describe('Günstigster Laden', () => {
+  async function fall() {
+    const f = await aufgebaut();
+    const a = await legeArtikelAn(f.db, { name: 'Milch', anzahl: 1, einheitId: null, kategorieId: f.kategorieId, rubrikId: f.shoppen.id, listenIds: [f.migros.id, f.coop.id] });
+    const landi = await legeListeAn(f.db, f.shoppen.id, 'Landi');
+    await ordneListeZu(f.db, a.id, f.shoppen.id, landi.id);
+    return { ...f, a, landi };
+  }
+
+  it('liefert die Preise je Laden mit', async () => {
+    const { db, a, migros, coop } = await fall();
+    await setzePreis(db, a.id, migros.id, 1.75);
+    const v = (await ladeVorkommen(db, a.id))[0]!;
+    expect(v.preise[migros.id]).toBe(1.75);
+    expect(v.preise[coop.id]).toBeNull();
+  });
+
+  it('hebt den Laden mit dem tiefsten Preis hervor, erst ab zwei Preisen', async () => {
+    const { db, a, migros, coop, landi } = await fall();
+    expect(guenstigsteListen(await ladeVorkommen(db, a.id)).size).toBe(0); // keine Preise
+    await setzePreis(db, a.id, migros.id, 1.75);
+    expect(guenstigsteListen(await ladeVorkommen(db, a.id)).size).toBe(0); // nur ein Preis: kein Vergleich
+    await setzePreis(db, a.id, coop.id, 1.6);
+    expect([...guenstigsteListen(await ladeVorkommen(db, a.id))]).toEqual([coop.id]);
+    await setzePreis(db, a.id, landi.id, 1.6); // gleicher Tiefstpreis: beide
+    expect([...guenstigsteListen(await ladeVorkommen(db, a.id))].sort()).toEqual([coop.id, landi.id].sort());
+  });
+
+  it('hebt nichts hervor, wenn alle Läden gleich viel verlangen', async () => {
+    const { db, a, migros, coop } = await fall();
+    await setzePreis(db, a.id, migros.id, 2);
+    await setzePreis(db, a.id, coop.id, 2);
+    expect(guenstigsteListen(await ladeVorkommen(db, a.id)).size).toBe(0);
   });
 });

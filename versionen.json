@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.19.0.0",
+    "datum": "2026-12-01",
+    "titel": "Günstigster Laden",
+    "art": "Funktion",
+    "punkte": [
+      "Suche überall: Preise hinter den Läden, der günstigste Laden ist grün hinterlegt (ab zwei Preisen)",
+      "Regeln für mehrere Benutzer in KONZEPT.md festgehalten"
+    ],
+    "geprueft": [
+      "107 automatische Tests und Typprüfung ohne Fehler",
+      "Browsertest in 380 px (9 Prüfungen), keine Konsolenfehler"
+    ],
+    "nichtGeprueft": [
+      "Sehr viele Läden mit Preisen in einer Zeile",
+      "Hervorheben an anderen Stellen",
+      "Safari, iOS und andere Browser"
+    ]
+  },
+  {
     "version": "0.18.1.0",
     "datum": "2026-12-01",
     "titel": "Auswahl-Knöpfe, Quadrate für Läden, «Laden hinzufügen»",
