@@ -2,6 +2,29 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.16.0.0 – Fotos bei Artikeln (2026-12-01)
+
+Art: Funktion
+
+- **Fotos sind eine Option** (Einstellungen → Artikel → «Fotos bei Artikeln», Vorgabe aus). Ist sie aus, ändert sich nichts und es wird kein Platz gebraucht
+- **Foto aufnehmen** (Rückkamera des Handys) oder **aus der Galerie wählen**. Das Foto wird sofort auf dem Gerät auf höchstens 1000 Pixel Kantenlänge verkleinert (JPEG, meist unter 150 KB; die Drehung der Kamera wird berücksichtigt). Ein neues Foto ersetzt das alte, «Foto entfernen» löscht es
+- **Wo man es sieht:** als kleine Miniatur vor dem Namen in der Liste (Tipp darauf öffnet das Foto), im Artikelblatt als Zeile «Foto» mit Miniatur, im Schnellmenü (⋮) als «Foto …»
+- **Einstellungen** zeigen die Zahl der Fotos und den Platz («3 Fotos, zusammen 241 KB») und haben «Alle Fotos löschen» mit Rückfrage
+- **Fotos sind nicht in der Sicherungsdatei** (sie wäre sonst riesig). Sie liegen nur auf diesem Gerät. Löschst du die App-Daten, sind sie weg. Die Datenbank bekommt dafür eine zusätzliche Tabelle, bestehende Daten bleiben unberührt
+
+**Geprüft**
+
+- 100 automatische Tests (neu: Zielgrösse, speichern, ersetzen, entfernen, alle löschen, Fotos nicht in der Sicherung), Typprüfung ohne Fehler
+- Browsertest in 380 px Breite mit einem 1600 × 1200 Testbild (21 Prüfungen): Vorgabe aus, einschalten, Foto aus der Galerie wird auf 1000 × 750 verkleinert, Aufnehmen nutzt die Rückkamera, Miniatur in der Liste, Artikelblatt, Ersetzen, die Sicherung (16 Tabellen, 1551 KB) enthält keine Fotos, Zahl und Platz in den Einstellungen, alle löschen mit Rückfrage, einzeln entfernen, keine Konsolenfehler
+- Alle früheren Browsertests laufen weiter durch
+
+**Nicht geprüft**
+
+- **Die Kamera des Handys.** Im Test habe ich nur die Galerie-Auswahl mit einer Datei nachgestellt. Ob Android bei «Foto aufnehmen» die Kamera öffnet und ein echtes Handyfoto (4000 × 3000, gedreht) richtig verkleinert, zeigt nur dein Handy
+- Viele Fotos (die Zeit zum Laden der Miniaturen bei hunderten Fotos)
+- Das Speichern bei sehr knappem Speicher des Handys
+- Safari, iOS und andere Browser
+
 ## 0.15.0.0 – Kontrolltafel mit Schaltern (2026-12-01)
 
 Art: Funktion

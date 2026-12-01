@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { bereinigeAnzeige, STANDARD_ANZEIGE } from './anzeigeKern';
 
 describe('bereinigeAnzeige', () => {
-  it('nimmt ohne Gespeichertes die Vorgaben: alles an, nur die Vorschauzeile aus', () => {
+  it('nimmt ohne Gespeichertes die Vorgaben: alles an, nur Vorschauzeile und Fotos aus', () => {
     expect(bereinigeAnzeige(undefined)).toEqual(STANDARD_ANZEIGE);
     expect(bereinigeAnzeige(null)).toEqual(STANDARD_ANZEIGE);
     expect(STANDARD_ANZEIGE.vorschau).toBe('aus');
-    expect(Object.entries(STANDARD_ANZEIGE).filter(([k, v]) => k !== 'vorschau' && v !== true)).toEqual([]);
+    expect(STANDARD_ANZEIGE.fotos).toBe(false);
+    expect(Object.entries(STANDARD_ANZEIGE).filter(([k, v]) => k !== 'vorschau' && k !== 'fotos' && v !== true)).toEqual([]);
   });
 
   it('übernimmt gültige Werte und füllt Fehlendes auf', () => {

@@ -18,6 +18,8 @@ import {
   setzeStatus,
   zaehleBenoetigtProRubrik,
 } from './artikel';
+import { erstelleSicherung } from './backup';
+import { entferneFoto, fotoStatistik, ladeFotoBlob, loescheAlleFotos, speichereFoto, zielGroesse } from './fotos';
 import { ButlerDB, holeMeta, setzeMeta } from './db';
 import {
   aendereKategorie,
@@ -566,5 +568,54 @@ describe('Kategorien-Reihenfolge je Laden', () => {
     expect(wendeReihenfolgeAn(standard, []).map((x) => x.id)).toEqual(['a', 'b', 'c', 'd']);
     // sichtbar sind b und d, sie tauschen die Plätze, a und c bleiben
     expect(ordneTeilmenge(['a', 'b', 'c', 'd'], ['d', 'b'])).toEqual(['a', 'd', 'c', 'b']);
+  });
+});
+
+describe('Fotos', () => {
+  const bild = (n: number) => ({ blob: new Blob([new Uint8Array(n)], { type: 'image/jpeg' }), breite: 800, hoehe: 600 });
+  async function fall() {
+    const f = await aufgebaut();
+    const a = await legeArtikelAn(f.db, { name: 'Mehl', anzahl: 1, einheitId: null, kategorieId: f.kategorieId, rubrikId: f.shoppen.id, listenIds: [f.migros.id] });
+    return { ...f, a };
+  }
+
+  it('rechnet die Zielgrösse: längste Kante höchstens 1000, nie vergrössern', () => {
+    expect(zielGroesse(4000, 3000)).toEqual({ breite: 1000, hoehe: 750 });
+    expect(zielGroesse(3000, 4000)).toEqual({ breite: 750, hoehe: 1000 });
+    expect(zielGroesse(800, 600)).toEqual({ breite: 800, hoehe: 600 });
+    expect(zielGroesse(1, 5000)).toEqual({ breite: 1, hoehe: 1000 });
+  });
+
+  it('speichert, lädt, ersetzt und entfernt das Foto eines Artikels', async () => {
+    const { db, a } = await fall();
+    const id1 = await speichereFoto(db, a.id, bild(1000));
+    expect((await db.artikel.get(a.id))?.fotoRef).toBe(id1);
+    expect((await ladeFotoBlob(db, id1))?.size).toBe(1000);
+    const id2 = await speichereFoto(db, a.id, bild(500));
+    expect(id2).not.toBe(id1);
+    expect(await ladeFotoBlob(db, id1)).toBeNull(); // altes Foto ist weg
+    expect(await fotoStatistik(db)).toEqual({ anzahl: 1, bytes: 500 });
+    await entferneFoto(db, a.id);
+    expect((await db.artikel.get(a.id))?.fotoRef).toBeNull();
+    expect(await fotoStatistik(db)).toEqual({ anzahl: 0, bytes: 0 });
+  });
+
+  it('lehnt ein Foto für einen unbekannten Artikel ab und löscht alle Fotos auf Wunsch', async () => {
+    const { db, a, shoppen, migros, kategorieId } = await fall();
+    await expect(speichereFoto(db, 'gibtsnicht', bild(10))).rejects.toThrow('gibt es nicht');
+    const b = await legeArtikelAn(db, { name: 'Butter', anzahl: 1, einheitId: null, kategorieId, rubrikId: shoppen.id, listenIds: [migros.id] });
+    await speichereFoto(db, a.id, bild(100));
+    await speichereFoto(db, b.id, bild(200));
+    expect(await loescheAlleFotos(db)).toBe(2);
+    expect((await db.artikel.get(a.id))?.fotoRef).toBeNull();
+    expect((await db.artikel.get(b.id))?.fotoRef).toBeNull();
+    expect(await fotoStatistik(db)).toEqual({ anzahl: 0, bytes: 0 });
+  });
+
+  it('nimmt die Fotos nicht in die Sicherung auf', async () => {
+    const { db, a } = await fall();
+    await speichereFoto(db, a.id, bild(100));
+    const s = await erstelleSicherung(db, '0.16.0.0');
+    expect(Object.keys(s.tabellen)).not.toContain('fotos');
   });
 });

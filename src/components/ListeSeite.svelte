@@ -12,6 +12,8 @@
   import { Ziehen } from '../lib/ziehen.svelte';
   import ArtikelDetail from './ArtikelDetail.svelte';
   import ArtikelMenue, { type MenueAktion } from './ArtikelMenue.svelte';
+  import FotoBild from './FotoBild.svelte';
+  import FotoBlatt from './FotoBlatt.svelte';
   import Icon from './Icon.svelte';
   import KategorieWahl from './KategorieWahl.svelte';
   import Markiert from './Markiert.svelte';
@@ -39,7 +41,7 @@
   let filterOffen = $state(false);
   let filter = $state('');
   let filterFeld: HTMLInputElement | undefined = $state();
-  let sheet = $state<null | { typ: 'suche' } | { typ: 'neu'; name: string } | { typ: 'detail' | 'anzahl' | 'preis' | 'prio' | 'notiz' | 'laeden' | 'kat'; eintrag: ListenEintrag }>(null);
+  let sheet = $state<null | { typ: 'suche' } | { typ: 'neu'; name: string } | { typ: 'detail' | 'anzahl' | 'preis' | 'prio' | 'notiz' | 'laeden' | 'kat' | 'foto'; eintrag: ListenEintrag }>(null);
   let menue = $state.raw<null | { eintrag: ListenEintrag; x: number; y: number }>(null);
 
   async function laden() {
@@ -228,6 +230,9 @@
     {:else}
       <button class="chk plus" aria-label="{e.artikel.name} auf die Liste setzen" onclick={() => umschalten(e)}><Icon name="plus" /></button>
     {/if}
+    {#if anzeige.fotos && e.artikel.fotoRef}
+      <button class="rfoto" aria-label="Foto von {e.artikel.name}" onclick={() => (sheet = { typ: 'foto', eintrag: e })}><FotoBild ref={e.artikel.fotoRef} groesse={44} alt="" /></button>
+    {/if}
     <button class="rmain rbtn" onclick={() => (sheet = { typ: 'detail', eintrag: e })} aria-label="{e.artikel.name} bearbeiten">
       <div class="rname">{#if fokusId === e.artikel.id}<span><mark>{e.artikel.name}</mark></span>{:else}<Markiert text={e.artikel.name} suche={filterOffen ? filter : ''} />{/if}</div>
       <div class="rsub">{menge(e)}{#if anzeige.sterne && e.artikel.prioritaet > 0}<span class="stars" aria-label="{e.artikel.prioritaet} Sterne"> · {'★'.repeat(e.artikel.prioritaet)}</span>{/if}{#if anzeige.preis && e.preis !== null}<span class="rpreis"> · {e.preis.toFixed(2)}</span>{/if}{#if anzeige.notiz && e.artikel.notiz} · {e.artikel.notiz}{/if}</div>
@@ -295,7 +300,7 @@
 </div>
 
 {#if menue}
-  <ArtikelMenue x={menue.x} y={menue.y} abgehakt={menue.eintrag.zeile.status === 'vorhanden'} onWahl={menueWahl} onSchliessen={() => (menue = null)} />
+  <ArtikelMenue x={menue.x} y={menue.y} mitFoto={anzeige.fotos} abgehakt={menue.eintrag.zeile.status === 'vorhanden'} onWahl={menueWahl} onSchliessen={() => (menue = null)} />
 {/if}
 
 {#if sheet?.typ === 'suche'}
@@ -336,6 +341,20 @@
 {:else if sheet?.typ === 'preis'}
   {@const e = sheet.eintrag}
   <PreisBlatt name={e.artikel.name} {liste} preis={e.preis} einheitId={e.zeile.einheitId} onSchliessen={() => (sheet = null)} onSpeichern={(preis) => preisSpeichern(e, preis)} />
+{:else if sheet?.typ === 'foto'}
+  {@const e = sheet.eintrag}
+  <FotoBlatt
+    artikelId={e.artikel.id}
+    name={e.artikel.name}
+    fotoRef={e.artikel.fotoRef}
+    onSchliessen={() => {
+      sheet = null;
+      void laden();
+    }}
+    onGeaendert={async () => {
+      await laden();
+    }}
+  />
 {:else if sheet?.typ === 'laeden'}
   {@const e = sheet.eintrag}
   <SchnellLaeden artikelId={e.artikel.id} rubrikId={rubrik.id} onSchliessen={() => (sheet = null)} onSpeichern={(ziele) => schnell(e, { ziele })} />

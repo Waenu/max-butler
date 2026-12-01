@@ -1,6 +1,6 @@
 /**
  * Schalter der Kontrolltafel (Einstellungen). Sie ändern nur, was angezeigt wird, nie die Daten.
- * Alles ist standardmässig an, ausser der Vorschauzeile unter den Läden.
+ * Alles ist standardmässig an, ausser der Vorschauzeile unter den Läden und den Fotos.
  */
 export type VorschauModus = 'aus' | 'laufschrift' | 'wechselnd';
 export const VORSCHAU_MODI: readonly VorschauModus[] = ['aus', 'laufschrift', 'wechselnd'];
@@ -24,6 +24,8 @@ export interface Anzeige {
   summenzeile: boolean;
   /** Gruppen (Kategorien) in der Artikelliste sind beim Öffnen eingeklappt. */
   gruppenZu: boolean;
+  /** Artikel können ein Foto haben (benötigt Platz auf dem Gerät). */
+  fotos: boolean;
   knopfSortieren: boolean;
   knopfListenSuche: boolean;
   knopfSucheUeberall: boolean;
@@ -41,6 +43,7 @@ export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   notiz: true,
   summenzeile: true,
   gruppenZu: true,
+  fotos: false,
   knopfSortieren: true,
   knopfListenSuche: true,
   knopfSucheUeberall: true,

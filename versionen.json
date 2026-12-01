@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.16.0.0",
+    "datum": "2026-12-01",
+    "titel": "Fotos bei Artikeln",
+    "art": "Funktion",
+    "punkte": [
+      "Fotos als Option (Vorgabe aus): aufnehmen oder aus der Galerie, auf dem Gerät auf 1000 Pixel verkleinert",
+      "Miniatur in der Liste, Zeile im Artikelblatt, Eintrag im Schnellmenü",
+      "Einstellungen zeigen Zahl und Platz der Fotos, alle löschen mit Rückfrage",
+      "Fotos sind nicht in der Sicherungsdatei"
+    ],
+    "geprueft": [
+      "100 automatische Tests und Typprüfung ohne Fehler",
+      "Browsertest in 380 px mit Testbild (21 Prüfungen), keine Konsolenfehler",
+      "Frühere Browsertests laufen weiter durch"
+    ],
+    "nichtGeprueft": [
+      "Die Kamera des Handys (nur Galerie-Auswahl mit Datei nachgestellt)",
+      "Viele Fotos",
+      "Safari, iOS und andere Browser"
+    ]
+  },
+  {
     "version": "0.15.0.0",
     "datum": "2026-12-01",
     "titel": "Kontrolltafel mit Schaltern",

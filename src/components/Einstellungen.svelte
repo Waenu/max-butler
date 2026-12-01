@@ -3,10 +3,11 @@
 </script>
 
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { erstelleSicherung, pruefeSicherung, sicherungsDateiname, spieleSicherungEin, type Sicherung } from '../lib/backup';
   import { anzeige, setzeAnzeige, setzeAnzeigeZurueck } from '../lib/anzeige.svelte';
   import { VORSCHAU_MODI, type Anzeige, type VorschauModus } from '../lib/anzeigeKern';
+  import { fotoStatistik, loescheAlleFotos } from '../lib/fotos';
   import { db } from '../lib/instanz';
   import { APP_VERSION } from '../lib/version';
   import Sheet from './Sheet.svelte';
@@ -70,6 +71,21 @@
     { key: 'knopfSchrift', titel: 'Schriftgrösse', text: 'Knopf «AAA» auf dem Startbildschirm.' },
     { key: 'knopfDunkel', titel: 'Hell und Dunkel', text: 'Knopf für den Wechsel zwischen hellem und dunklem Modus auf dem Startbildschirm.' },
   ];
+  // Fotos: Platzbedarf anzeigen und alle löschen können.
+  let fotoInfo = $state({ anzahl: 0, bytes: 0 });
+  let fotosLoeschenFrage = $state(false);
+  const groesse = (b: number) => (b < 1024 * 1024 ? `${Math.max(0, Math.round(b / 1024))} KB` : `${(b / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`);
+  async function ladeFotoInfo() {
+    fotoInfo = await fotoStatistik(db);
+  }
+  onMount(ladeFotoInfo);
+  async function alleFotosLoeschen() {
+    await loescheAlleFotos(db);
+    fotosLoeschenFrage = false;
+    await ladeFotoInfo();
+    meldung = 'Alle Fotos wurden gelöscht.';
+  }
+
   const VORSCHAU_TEXT: Record<VorschauModus, string> = { aus: 'Aus', laufschrift: 'Laufschrift', wechselnd: 'Wechselnd' };
 
   // Startwert bewusst nur einmal übernommen, danach gehört das Feld dem Benutzer.
@@ -197,6 +213,25 @@
   {:else if reiter === 'artikel'}
     <p class="muted" style="margin-top:0">Die Schalter ändern nur die Anzeige, nie deine Daten.</p>
     {@render schalterZeilen(ARTIKEL)}
+
+    <p class="lbl">Fotos</p>
+    <div class="einrow">
+      <span class="et"><b>Fotos bei Artikeln</b><span>Ein Artikel kann ein Foto haben (aufnehmen oder aus der Galerie). Fotos werden verkleinert, liegen nur auf diesem Gerät und sind nicht in der Sicherung.</span></span>
+      <button class="tog" role="switch" aria-checked={anzeige.fotos} aria-label="Fotos bei Artikeln" onclick={() => setzeAnzeige(db, 'fotos', !anzeige.fotos)}></button>
+    </div>
+    <p class="muted">{fotoInfo.anzahl} {fotoInfo.anzahl === 1 ? 'Foto' : 'Fotos'}, zusammen {groesse(fotoInfo.bytes)}.</p>
+    {#if fotoInfo.anzahl > 0}
+      {#if !fotosLoeschenFrage}
+        <button class="btn zweit" type="button" onclick={() => (fotosLoeschenFrage = true)}>Alle Fotos löschen …</button>
+      {:else}
+        <div class="warnbox" role="alert">
+          Alle {fotoInfo.anzahl} Fotos löschen? Das lässt sich nicht rückgängig machen.
+          <button class="btn danger" type="button" onclick={alleFotosLoeschen}>Ja, alle löschen</button>
+          <button class="btn zweit" type="button" onclick={() => (fotosLoeschenFrage = false)}>Abbrechen</button>
+        </div>
+      {/if}
+    {/if}
+    {#if meldung}<p class="ok">{meldung}</p>{/if}
   {:else}
     <p class="muted" style="margin-top:0">Welche Knöpfe in den Kopfzeilen stehen. Die Einstellungen selbst bleiben immer erreichbar.</p>
     {@render schalterZeilen(KNOEPFE)}

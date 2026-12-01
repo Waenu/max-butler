@@ -2,7 +2,7 @@
 
 Listen, Artikel und Vorräte für zwei Personen, als installierbare Web-App (PWA) für Android.
 
-**Stand:** Version 0.15.0.0 (Kontrolltafel mit Schaltern, Läden bearbeiten, Schnellmenü, Preise und Vergleichsrechner, Läden sortieren, Artikel bearbeiten, Kategorien verwalten, Suche, Schriftgrösse, Dunkelmodus, nur lokal). Die Daten liegen im Browser (IndexedDB) auf dem Gerät. Eine Sicherung als Datei lässt sich in den Einstellungen herunterladen und wieder einspielen.
+**Stand:** Version 0.16.0.0 (Fotos bei Artikeln, Kontrolltafel mit Schaltern, Läden bearbeiten, Schnellmenü, Preise und Vergleichsrechner, Läden sortieren, Artikel bearbeiten, Kategorien verwalten, Suche, Schriftgrösse, Dunkelmodus, nur lokal). Die Daten liegen im Browser (IndexedDB) auf dem Gerät. Eine Sicherung als Datei lässt sich in den Einstellungen herunterladen und wieder einspielen.
 
 **Von rShopping umziehen:** Die Sicherungsdateien von rShopping (`.rShopping`, je Liste eine Datei) wandelt `scripts/rshopping_zu_sicherung.py` in eine einzige Sicherung für Max Butler um, auch mehrere Dateien auf einmal. Hilfe: `python3 -I scripts/rshopping_zu_sicherung.py --help`. Die erzeugte Datei enthält persönliche Daten und gehört nicht ins Repository.
 

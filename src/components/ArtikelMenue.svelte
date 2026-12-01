@@ -1,5 +1,5 @@
 <script module lang="ts">
-  export type MenueAktion = 'abhaken' | 'anzahl' | 'preis' | 'prioritaet' | 'kategorie' | 'laeden' | 'notiz' | 'loeschen';
+  export type MenueAktion = 'abhaken' | 'anzahl' | 'preis' | 'prioritaet' | 'kategorie' | 'laeden' | 'notiz' | 'foto' | 'loeschen';
 </script>
 
 <script lang="ts">
@@ -10,6 +10,7 @@
     x,
     y,
     abgehakt,
+    mitFoto = false,
     onWahl,
     onSchliessen,
   }: {
@@ -17,6 +18,8 @@
     x: number;
     y: number;
     abgehakt: boolean;
+    /** Eintrag «Foto …» anzeigen (nur wenn Fotos in den Einstellungen an sind). */
+    mitFoto?: boolean;
     onWahl: (a: MenueAktion) => void;
     onSchliessen: () => void;
   } = $props();
@@ -29,6 +32,7 @@
     { id: 'kategorie', text: 'Kategorie …' },
     { id: 'laeden', text: 'Verfügbar bei …' },
     { id: 'notiz', text: 'Notiz …' },
+    { id: 'foto', text: 'Foto …' },
     { id: 'loeschen', text: 'Artikel löschen' },
   ];
 
@@ -50,7 +54,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div class="menuescrim" onclick={onSchliessen}>
   <div bind:this={menue} class="menue" role="menu" tabindex="-1" style="top:{oben}px;left:{links}px" onclick={(e) => e.stopPropagation()}>
-    {#each EINTRAEGE as e (e.id)}
+    {#each EINTRAEGE.filter((x) => x.id !== 'foto' || mitFoto) as e (e.id)}
       <button role="menuitem" class="mi" class:rot={e.id === 'loeschen'} onclick={() => onWahl(e.id)}>
         {e.id === 'abhaken' ? (abgehakt ? 'Auf die Liste setzen' : 'Abhaken') : e.text}
       </button>

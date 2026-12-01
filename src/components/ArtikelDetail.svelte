@@ -6,6 +6,9 @@
   import { ladeListen } from '../lib/listen';
   import { ladeRubriken } from '../lib/rubriken';
   import type { Artikel, ArtikelRubrik, EinheitRecord, Kategorie, Liste, Rubrik } from '../lib/types';
+  import { anzeige } from '../lib/anzeige.svelte';
+  import FotoBild from './FotoBild.svelte';
+  import FotoBlatt from './FotoBlatt.svelte';
   import Icon from './Icon.svelte';
   import KategorieWahl from './KategorieWahl.svelte';
   import LaedenWahl from './LaedenWahl.svelte';
@@ -54,7 +57,8 @@
   let fehler = $state('');
   let laeuft = $state(false);
   let frage = $state(false);
-  let wahl = $state<null | 'kategorie' | 'laeden' | 'preis'>(null);
+  let wahl = $state<null | 'kategorie' | 'laeden' | 'preis' | 'foto'>(null);
+  let fotoRef = $state<string | null>(untrack(() => artikel.fotoRef));
   let preisAnzeige = $state<number | null>(untrack(() => preis));
   let geladen = $state(false);
 
@@ -190,6 +194,15 @@
     </button>
     {#if entfernt.length}<p class="muted">Ohne Auswahl in «{rubrik.name}» verschwindet der Artikel dort.</p>{/if}
 
+    {#if anzeige.fotos}
+      <p class="lbl2">Foto</p>
+      <button type="button" class="wahlzeile" id="fotobutton" onclick={() => (wahl = 'foto')}>
+        {#if fotoRef}<FotoBild ref={fotoRef} groesse={40} alt="" />{/if}
+        <span class="wm"><span class="wv">{fotoRef ? 'Foto ansehen oder ändern' : 'Kein Foto'}</span></span>
+        <span class="pfeil"><Icon name="back" size={18} /></span>
+      </button>
+    {/if}
+
     <p class="lbl2">Preis in {liste.name}</p>
     <button type="button" class="wahlzeile" id="preisbutton" onclick={() => (wahl = 'preis')}>
       <span class="wm"><span class="wv">{preisAnzeige === null ? 'Kein Preis' : `${preisAnzeige.toFixed(2)} CHF`}</span></span>
@@ -232,6 +245,17 @@
       void ladeKat();
     }}
     onGeloescht={(id) => (kategorieId = id)}
+  />
+{:else if wahl === 'foto'}
+  <FotoBlatt
+    artikelId={artikelId}
+    name={artikel.name}
+    {fotoRef}
+    onSchliessen={() => (wahl = null)}
+    onGeaendert={async (r) => {
+      fotoRef = r;
+      stillGespeichert = true;
+    }}
   />
 {:else if wahl === 'preis'}
   <PreisBlatt

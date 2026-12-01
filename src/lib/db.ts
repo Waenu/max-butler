@@ -17,6 +17,16 @@ import type {
   Verlauf,
 } from './types';
 
+/** Foto eines Artikels, auf dem Gerät verkleinert (JPEG). Liegt bewusst nicht in der Sicherung (zu gross). */
+export interface FotoRecord {
+  id: string;
+  blob: Blob;
+  breite: number;
+  hoehe: number;
+  bytes: number;
+  erstelltAm: string;
+}
+
 export interface MetaEintrag {
   key: string;
   value: unknown;
@@ -62,10 +72,13 @@ export class ButlerDB extends Dexie {
   bestellungen!: Table<Bestellung, string>;
   bestellPositionen!: Table<BestellPosition, string>;
   meta!: Table<MetaEintrag, string>;
+  fotos!: Table<FotoRecord, string>;
 
   constructor(name = 'max-butler') {
     super(name);
     this.version(1).stores(TABELLEN_SCHEMA);
+    // Version 2: Fotos. Die Tabelle gehört nicht zu TABELLEN_SCHEMA, damit sie nicht in die Sicherung kommt.
+    this.version(2).stores({ ...TABELLEN_SCHEMA, fotos: 'id' });
   }
 }
 
