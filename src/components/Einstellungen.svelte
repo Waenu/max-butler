@@ -5,6 +5,8 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { erstelleSicherung, pruefeSicherung, sicherungsDateiname, spieleSicherungEin, type Sicherung } from '../lib/backup';
+  import { anzeige, setzeAnzeige, setzeAnzeigeZurueck } from '../lib/anzeige.svelte';
+  import { VORSCHAU_MODI, type Anzeige, type VorschauModus } from '../lib/anzeigeKern';
   import { db } from '../lib/instanz';
   import { APP_VERSION } from '../lib/version';
   import Sheet from './Sheet.svelte';
@@ -39,6 +41,36 @@
     ['blau', 'hsl(214 62% 44%)', 'Blau'],
     ['bordeaux', 'hsl(350 52% 40%)', 'Bordeaux'],
   ];
+
+  type Reiter = 'allgemein' | 'laeden' | 'artikel' | 'knoepfe';
+  let reiter = $state<Reiter>('allgemein');
+  const REITER: [Reiter, string][] = [
+    ['allgemein', 'Allgemein'],
+    ['laeden', 'Läden'],
+    ['artikel', 'Artikel'],
+    ['knoepfe', 'Knöpfe'],
+  ];
+  type Schalter = { key: Exclude<keyof Anzeige, 'vorschau'>; titel: string; text: string };
+  const LAEDEN: Schalter[] = [
+    { key: 'zaehler', titel: 'Zähler', text: 'Die Zahl der Artikel steht hinter jedem Laden.' },
+    { key: 'ladenSumme', titel: 'Summe je Laden', text: 'Die Summe der Preise steht hinter jedem Laden, wenn Preise erfasst sind.' },
+  ];
+  const ARTIKEL: Schalter[] = [
+    { key: 'gruppenZu', titel: 'Gruppen eingeklappt', text: 'Die Kategorien in einem Laden sind beim Öffnen eingeklappt.' },
+    { key: 'menue', titel: 'Weitere Optionen', text: 'Hinter jedem Artikel steht ein ⋮ mit den Schnellaktionen.' },
+    { key: 'sterne', titel: 'Prioritäten anzeigen', text: 'Die Sterne stehen in der Liste unter dem Namen.' },
+    { key: 'preis', titel: 'Preis anzeigen', text: 'Der Preis steht in der Liste unter dem Namen.' },
+    { key: 'notiz', titel: 'Notiz anzeigen', text: 'Die Notiz steht in der Liste unter dem Namen.' },
+    { key: 'summenzeile', titel: 'Gesamtsumme', text: 'Unter der Einkaufsliste steht die Summe, wenn Preise erfasst sind.' },
+  ];
+  const KNOEPFE: Schalter[] = [
+    { key: 'knopfSortieren', titel: 'Sortieren', text: 'Knopf zum Umschalten der Reihenfolge der Läden.' },
+    { key: 'knopfListenSuche', titel: 'Hier suchen', text: 'Knopf zum Durchsuchen der Artikel eines Ladens.' },
+    { key: 'knopfSucheUeberall', titel: 'Suche überall', text: 'Knopf zum Durchsuchen aller Artikel auf dem Startbildschirm und bei den Läden.' },
+    { key: 'knopfSchrift', titel: 'Schriftgrösse', text: 'Knopf «AAA» auf dem Startbildschirm.' },
+    { key: 'knopfDunkel', titel: 'Hell und Dunkel', text: 'Knopf für den Wechsel zwischen hellem und dunklem Modus auf dem Startbildschirm.' },
+  ];
+  const VORSCHAU_TEXT: Record<VorschauModus, string> = { aus: 'Aus', laufschrift: 'Laufschrift', wechselnd: 'Wechselnd' };
 
   // Startwert bewusst nur einmal übernommen, danach gehört das Feld dem Benutzer.
   let neuerName = $state(untrack(() => name));
@@ -96,46 +128,82 @@
   const datumVon = (s: Sicherung) => (s.erstelltAm ? new Date(s.erstelltAm).toLocaleString('de-CH') : 'unbekanntem Datum');
 </script>
 
+{#snippet schalterZeilen(liste: Schalter[])}
+  {#each liste as z (z.key)}
+    <div class="einrow">
+      <span class="et"><b>{z.titel}</b><span>{z.text}</span></span>
+      <button class="tog" role="switch" aria-checked={anzeige[z.key]} aria-label={z.titel} onclick={() => setzeAnzeige(db, z.key, !anzeige[z.key])}></button>
+    </div>
+  {/each}
+{/snippet}
+
 <Sheet titel="Einstellungen" {onSchliessen}>
-  <label class="lbl" for="meinname">Dein Name</label>
-  <input id="meinname" class="field" bind:value={neuerName} maxlength="40" onchange={() => neuerName.trim() && onName(neuerName.trim())} />
-
-  <p class="lbl">Darstellung</p>
-  <div class="seg">
-    <button aria-pressed={theme === 'system'} onclick={() => onTheme('system')}>System</button>
-    <button aria-pressed={theme === 'light'} onclick={() => onTheme('light')}>Hell</button>
-    <button aria-pressed={theme === 'dark'} onclick={() => onTheme('dark')}>Dunkel</button>
-  </div>
-
-  <p class="lbl">Akzentfarbe</p>
-  <div class="swatches">
-    {#each AKZENTE as [id, farbe, label] (id)}
-      <button class="sw" style="background:{farbe}" aria-pressed={akzent === id} aria-label={label} onclick={() => onAkzent(id)}></button>
+  <div class="tabs" role="tablist">
+    {#each REITER as [id, text] (id)}
+      <button role="tab" aria-selected={reiter === id} onclick={() => (reiter = id)}>{text}</button>
     {/each}
   </div>
 
-  <p class="lbl">Anzeige</p>
-  <div class="setrow">
-    <span>Begrüssung mit Butler</span>
-    <button class="tog" role="switch" aria-checked={begruessung} aria-label="Begrüssung" onclick={() => onBegruessung(!begruessung)}></button>
-  </div>
+  {#if reiter === 'allgemein'}
+    <label class="lbl" for="meinname">Dein Name</label>
+    <input id="meinname" class="field" bind:value={neuerName} maxlength="40" onchange={() => neuerName.trim() && onName(neuerName.trim())} />
 
-  <p class="lbl">Daten</p>
-  <p class="muted" style="margin-top:0">Deine Daten liegen nur auf diesem Gerät. Lade regelmässig eine Sicherung herunter.</p>
-  <button class="btn zweit" onclick={herunterladen}>Sicherung herunterladen</button>
-  <label class="btn zweit" style="cursor:pointer">
-    Sicherung einspielen
-    <input type="file" accept="application/json,.json" onchange={dateiGewaehlt} style="display:none" />
-  </label>
-  {#if wartet}
-    <div class="warnbox" role="alert">
-      Die Sicherung vom {datumVon(wartet)} (Version {wartet.version}) ersetzt alle Daten auf diesem Gerät.
-      <button class="btn" onclick={einspielen}>Ja, ersetzen</button>
-      <button class="btn zweit" onclick={() => (wartet = null)}>Abbrechen</button>
+    <p class="lbl">Darstellung</p>
+    <div class="seg">
+      <button aria-pressed={theme === 'system'} onclick={() => onTheme('system')}>System</button>
+      <button aria-pressed={theme === 'light'} onclick={() => onTheme('light')}>Hell</button>
+      <button aria-pressed={theme === 'dark'} onclick={() => onTheme('dark')}>Dunkel</button>
     </div>
-  {/if}
-  {#if meldung}<p class="ok">{meldung}</p>{/if}
-  {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
 
+    <p class="lbl">Akzentfarbe</p>
+    <div class="swatches">
+      {#each AKZENTE as [id, farbe, label] (id)}
+        <button class="sw" style="background:{farbe}" aria-pressed={akzent === id} aria-label={label} onclick={() => onAkzent(id)}></button>
+      {/each}
+    </div>
+
+    <p class="lbl">Anzeige</p>
+    <div class="einrow">
+      <span class="et"><b>Begrüssung mit Butler</b><span>Datum und Gruss auf dem Startbildschirm.</span></span>
+      <button class="tog" role="switch" aria-checked={begruessung} aria-label="Begrüssung" onclick={() => onBegruessung(!begruessung)}></button>
+    </div>
+
+    <p class="lbl">Daten</p>
+    <p class="muted" style="margin-top:0">Deine Daten liegen nur auf diesem Gerät. Lade regelmässig eine Sicherung herunter.</p>
+    <button class="btn zweit" onclick={herunterladen}>Sicherung herunterladen</button>
+    <label class="btn zweit" style="cursor:pointer">
+      Sicherung einspielen
+      <input type="file" accept="application/json,.json" onchange={dateiGewaehlt} style="display:none" />
+    </label>
+    {#if wartet}
+      <div class="warnbox" role="alert">
+        Die Sicherung vom {datumVon(wartet)} (Version {wartet.version}) ersetzt alle Daten auf diesem Gerät.
+        <button class="btn" onclick={einspielen}>Ja, ersetzen</button>
+        <button class="btn zweit" onclick={() => (wartet = null)}>Abbrechen</button>
+      </div>
+    {/if}
+    {#if meldung}<p class="ok">{meldung}</p>{/if}
+    {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
+  {:else if reiter === 'laeden'}
+    <p class="muted" style="margin-top:0">Die Schalter ändern nur die Anzeige, nie deine Daten.</p>
+    <p class="lbl">Zeile unter dem Namen</p>
+    <p class="muted" style="margin-top:0">Zeigt, was in diesem Laden benötigt wird.</p>
+    <div class="seg" role="group" aria-label="Vorschauzeile">
+      {#each VORSCHAU_MODI as m (m)}
+        <button aria-pressed={anzeige.vorschau === m} onclick={() => setzeAnzeige(db, 'vorschau', m)}>{VORSCHAU_TEXT[m]}</button>
+      {/each}
+    </div>
+    {@render schalterZeilen(LAEDEN)}
+  {:else if reiter === 'artikel'}
+    <p class="muted" style="margin-top:0">Die Schalter ändern nur die Anzeige, nie deine Daten.</p>
+    {@render schalterZeilen(ARTIKEL)}
+  {:else}
+    <p class="muted" style="margin-top:0">Welche Knöpfe in den Kopfzeilen stehen. Die Einstellungen selbst bleiben immer erreichbar.</p>
+    {@render schalterZeilen(KNOEPFE)}
+  {/if}
+
+  {#if reiter !== 'allgemein'}
+    <button class="btn zweit" type="button" onclick={() => setzeAnzeigeZurueck(db)}>Alles auf Standard zurücksetzen</button>
+  {/if}
   <p class="foot">Max Butler {APP_VERSION}</p>
 </Sheet>

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte';
   import { aendereArtikelFeld, ladeListenInhalt, loescheArtikel, setzePreis, setzeStatus, stelleArtikelWiederHer, type ArtikelAenderung, type ListenEintrag } from '../lib/artikel';
+  import { anzeige } from '../lib/anzeige.svelte';
   import { db } from '../lib/instanz';
   import { gruppiereKategorien, ladeKategorieReihenfolge, ladeKategorien, ordneTeilmenge, setzeKategorieReihenfolge, wendeReihenfolgeAn, type KategorieGruppe } from '../lib/kategorien';
   import { suchSchluessel } from '../lib/normalisieren';
@@ -31,7 +32,7 @@
   let gruppen = $state.raw<KategorieGruppe[]>([]);
   let eigeneReihenfolge = $state.raw<string[]>([]);
   // Gruppen sind standardmässig eingeklappt. `ausnahmen` kehrt den Standard für einzelne Gruppen um.
-  let standardOffen = $state(false);
+  let standardOffen = $state(untrack(() => !anzeige.gruppenZu));
   let ausnahmen = $state.raw<Set<string>>(new Set());
   let einheiten = $state.raw<Map<string, string>>(new Map());
   let geladen = $state(false);
@@ -42,10 +43,13 @@
   let menue = $state.raw<null | { eintrag: ListenEintrag; x: number; y: number }>(null);
 
   async function laden() {
-    eintraege = await ladeListenInhalt(db, rubrik.id, liste.id);
+    // Die Ids vorher festhalten: Verlässt man die Seite während des Ladens, sind `rubrik` und `liste` schon weg.
+    const rubrikId = rubrik.id;
+    const listeId = liste.id;
+    eintraege = await ladeListenInhalt(db, rubrikId, listeId);
     const k = await ladeKategorien(db);
     gruppen = gruppiereKategorien(k.ober, k.kategorien);
-    eigeneReihenfolge = await ladeKategorieReihenfolge(db, liste.id);
+    eigeneReihenfolge = await ladeKategorieReihenfolge(db, listeId);
     einheiten = new Map((await db.einheiten.toArray()).map((e) => [e.id, e.name]));
     geladen = true;
   }
@@ -201,7 +205,9 @@
     <div class="t1">{liste.name}</div>
     <div class="t2">{rubrik.name.toUpperCase()}</div>
   </div>
-  <button class="iconbtn" onclick={filterUmschalten} aria-label="In dieser Liste suchen" aria-pressed={filterOffen}><Icon name={filterOffen ? 'close' : 'search'} /></button>
+  {#if anzeige.knopfListenSuche}
+    <button class="iconbtn" onclick={filterUmschalten} aria-label="In dieser Liste suchen" aria-pressed={filterOffen}><Icon name={filterOffen ? 'close' : 'search'} /></button>
+  {/if}
 </header>
 
 {#if filterOffen}
@@ -224,9 +230,11 @@
     {/if}
     <button class="rmain rbtn" onclick={() => (sheet = { typ: 'detail', eintrag: e })} aria-label="{e.artikel.name} bearbeiten">
       <div class="rname">{#if fokusId === e.artikel.id}<span><mark>{e.artikel.name}</mark></span>{:else}<Markiert text={e.artikel.name} suche={filterOffen ? filter : ''} />{/if}</div>
-      <div class="rsub">{menge(e)}{#if e.artikel.prioritaet > 0}<span class="stars" aria-label="{e.artikel.prioritaet} Sterne"> · {'★'.repeat(e.artikel.prioritaet)}</span>{/if}{#if e.preis !== null}<span class="rpreis"> · {e.preis.toFixed(2)}</span>{/if}{#if e.artikel.notiz} · {e.artikel.notiz}{/if}</div>
+      <div class="rsub">{menge(e)}{#if anzeige.sterne && e.artikel.prioritaet > 0}<span class="stars" aria-label="{e.artikel.prioritaet} Sterne"> · {'★'.repeat(e.artikel.prioritaet)}</span>{/if}{#if anzeige.preis && e.preis !== null}<span class="rpreis"> · {e.preis.toFixed(2)}</span>{/if}{#if anzeige.notiz && e.artikel.notiz} · {e.artikel.notiz}{/if}</div>
     </button>
-    <button class="rdots" aria-label="Menü für {e.artikel.name}" aria-haspopup="menu" onclick={(ev) => menueOeffnen(ev, e)}><Icon name="dots" size={20} /></button>
+    {#if anzeige.menue}
+      <button class="rdots" aria-label="Menü für {e.artikel.name}" aria-haspopup="menu" onclick={(ev) => menueOeffnen(ev, e)}><Icon name="dots" size={20} /></button>
+    {/if}
   </div>
 {/snippet}
 
@@ -278,7 +286,7 @@
   {/if}
 </div>
 
-{#if tab === 'b' && hatPreise}
+{#if anzeige.summenzeile && tab === 'b' && hatPreise}
   <div class="summenbar">Summe: CHF {summe.summe.toFixed(2)}{#if summe.ohnePreis > 0}{' '}<span>· {summe.ohnePreis} ohne Preis</span>{/if}</div>
 {/if}
 

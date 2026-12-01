@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { zaehleBenoetigtProRubrik } from './lib/artikel';
+  import { ladeAnzeige } from './lib/anzeige.svelte';
   import { holeMeta, setzeMeta } from './lib/db';
   import { db } from './lib/instanz';
   import { aendereRubrik, ladeRubriken, legeRubrikAn, loescheRubrik, setzeReihenfolge, stelleRubrikWiederHer, zaehleRubrikInhalt, type VorlagenId } from './lib/rubriken';
@@ -71,6 +72,7 @@
       begruessung = (await holeMeta<boolean>(db, META.begruessung)) ?? true;
       schrift = (await holeMeta<Schrift>(db, META.schrift)) ?? 'normal';
       darstellungAnwenden();
+      await ladeAnzeige(db);
       const gespeichert = await holeMeta<string>(db, META.name);
       if (!gespeichert) {
         status = 'willkommen';

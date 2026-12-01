@@ -2,6 +2,31 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.15.0.0 – Kontrolltafel mit Schaltern (2026-12-01)
+
+Art: Funktion
+
+- **Einstellungen als Kontrolltafel** mit vier Reitern: **Allgemein** (Name, Hell/Dunkel, Akzentfarbe, Begrüssung, Sicherung), **Läden**, **Artikel**, **Knöpfe**. Jeder Schalter hat eine kurze Erklärung. Die Schalter ändern nur die Anzeige, nie die Daten. «Alles auf Standard zurücksetzen» unten. Die Wahl bleibt gespeichert
+- **Läden:** Zeile unter dem Laden-Namen mit drei Möglichkeiten: **Aus** (Vorgabe), **Laufschrift** (alle benötigten Artikel laufen durch, nur wenn der Text nicht in die Zeile passt und nur, solange sie im Bild ist, bei «weniger Bewegung» des Handys steht sie still) oder **Wechselnd** (alle 2 Sekunden der nächste Artikel, versetzt je Zeile). Dazu Schalter für den Zähler und die Summe je Laden
+- **Artikel:** Gruppen eingeklappt, ⋮-Menü, Prioritätssterne, Preis, Notiz und Gesamtsumme in der Liste sind einzeln abschaltbar. Der Tipp auf den Namen öffnet weiter den Artikel
+- **Knöpfe:** Sortieren, Hier suchen, Suche überall, Schriftgrösse «AAA» und Hell/Dunkel sind einzeln abschaltbar. Die Einstellungen bleiben immer erreichbar
+- **Vorgabe:** alles an wie bisher, nur die Zeile unter den Läden ist aus (die frühere Vorschau mit den ersten drei Namen gibt es nicht mehr). Die Schalter gelten für alle Rubriken gemeinsam
+- Behoben (zeigte sich im schnellen Test): Verlässt man eine Läden- oder Artikelseite, während sie noch lädt, gab es einen Fehler in der Konsole
+
+**Geprüft**
+
+- 96 automatische Tests (neu: Vorgaben, gültige und ungültige gespeicherte Schalter), Typprüfung ohne Fehler
+- Browsertest in 380 px Breite mit deinen Daten (27 Prüfungen): vier Reiter, Vorgaben, Laufschrift läuft (11 Zeilen, danach 7 nur bei zu langem Text) und zeigt alle 35 Namen von Adelboden, wechselnd ändert sich nach 2,5 Sekunden, Zähler aus, Gruppen eingeklappt aus, Sterne, ⋮ und Notiz aus, Namen antippen öffnet weiter den Artikel, Knöpfe auf Start und bei den Läden verschwinden, bleiben nach Neuladen, Zurücksetzen, keine Konsolenfehler
+- Alle früheren Browsertests laufen weiter durch
+- Auf GitHub: 0.14.0.0 ist hochgeladen, der Tag `v0.14.0.0` liegt auf origin
+
+**Nicht geprüft**
+
+- Die Laufschrift und das Wechseln auf dem Handy (Akku, Ruhe in der Liste, Lesbarkeit). Meine Empfehlung bleibt «Aus», bis du es gesehen hast
+- Wirkung der Schalter bei eingespielter Sicherung einer älteren Version (fehlende Schalter bekommen die Vorgabe, getestet nur im Unit-Test)
+- «Namen antippen zum Bearbeiten» und «Neue Artikel sind benötigt» aus rShopping gibt es bewusst nicht
+- Safari, iOS und andere Browser
+
 ## 0.14.0.0 – Gruppen einklappen und verschieben, Suche springt zum Artikel (2026-12-01)
 
 Art: Funktion

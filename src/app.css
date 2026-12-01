@@ -195,3 +195,24 @@ mark { background: #ffe94d; color: #1a2130; border-radius: 3px; padding: 0 1px; 
 .ldot { width: 11px; height: 11px; margin-right: 7px; }
 .farbe.keine { display: grid; place-items: center; font-weight: 800; color: var(--muted); --th: 0; background: var(--surface2); border-color: var(--line); }
 .farbe.keine[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--fg); }
+
+/* Vorschauzeile unter dem Laden: Laufschrift und wechselnd */
+.vorschau { display: block; overflow: hidden; }
+.vorschau .lauf { display: inline-flex; white-space: nowrap; }
+.vorschau .lauf > span { padding-right: 2.5em; flex: none; }
+.vorschau .lauf.an { animation: lauf var(--dauer, 20s) linear infinite; }
+@keyframes lauf { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.vorschau .wechsel { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: einblenden 0.35s ease; }
+@keyframes einblenden { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .vorschau .lauf.an { animation: none; }
+  .vorschau .lauf { display: block; overflow: hidden; text-overflow: ellipsis; }
+  .vorschau .lauf > span:last-child { display: none; }
+  .vorschau .wechsel { animation: none; }
+}
+.einrow { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.einrow .et { flex: 1; min-width: 0; }
+.einrow .et b { display: block; font-weight: 600; }
+.einrow .et span { display: block; color: var(--muted); font-size: 0.85rem; }
+.einrow .tog { flex: none; }
+.vorschau .lauf.passt > span { padding-right: 0; }

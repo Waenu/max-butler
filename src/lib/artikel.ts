@@ -198,6 +198,8 @@ export interface ListenUebersicht {
   liste: Liste;
   gepinnt: boolean;
   anzahl: number;
+  /** Alle Artikel im Einkauf dieses Ladens, alphabetisch (für die Vorschauzeile). */
+  namen: string[];
   /** Summe der Preise × Anzahl der Artikel im Einkauf (nur mit Preis) und wie viele noch keinen Preis haben. */
   summe: number;
   ohnePreis: number;
@@ -221,7 +223,7 @@ export async function ladeListenUebersicht(db: ButlerDB, rubrikId: string, benut
     const pos = gesamtsumme(
       verbindungen.filter((v) => v.listeId === liste.id && namen.has(v.artikelId)).map((v) => ({ preis: v.preis, anzahl: mengen.get(v.artikelId) ?? 1 })),
     );
-    return { liste, gepinnt, anzahl: eigene.length, summe: pos.summe, ohnePreis: pos.ohnePreis, vorschau: sortiert.slice(0, 3) };
+    return { liste, gepinnt, anzahl: eigene.length, namen: sortiert, summe: pos.summe, ohnePreis: pos.ohnePreis, vorschau: sortiert.slice(0, 3) };
   });
 }
 

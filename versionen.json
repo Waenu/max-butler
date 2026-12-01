@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.15.0.0",
+    "datum": "2026-12-01",
+    "titel": "Kontrolltafel mit Schaltern",
+    "art": "Funktion",
+    "punkte": [
+      "Einstellungen mit Reitern Allgemein, Läden, Artikel, Knöpfe und Schaltern mit Erklärung",
+      "Zeile unter dem Laden: Aus, Laufschrift oder Wechselnd",
+      "Artikelanzeige (⋮, Sterne, Preis, Notiz, Summe, Gruppen eingeklappt) und Knöpfe einzeln abschaltbar",
+      "Alles auf Standard zurücksetzen"
+    ],
+    "geprueft": [
+      "96 automatische Tests und Typprüfung ohne Fehler",
+      "Browsertest in 380 px (27 Prüfungen), keine Konsolenfehler",
+      "Frühere Browsertests laufen weiter durch"
+    ],
+    "nichtGeprueft": [
+      "Laufschrift und Wechseln auf dem Handy (Akku, Lesbarkeit)",
+      "Eingespielte Sicherung einer älteren Version",
+      "Safari, iOS und andere Browser"
+    ]
+  },
+  {
     "version": "0.14.0.0",
     "datum": "2026-12-01",
     "titel": "Gruppen einklappen und verschieben, Suche springt zum Artikel",

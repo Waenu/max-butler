@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Rubrik } from '../lib/types';
+  import { anzeige } from '../lib/anzeige.svelte';
   import { einpassen } from '../lib/einpassen';
   import Butler from './Butler.svelte';
   import Icon from './Icon.svelte';
@@ -163,9 +164,15 @@
 
 <header class="bar">
   <span class="wordmark"><Icon name="bow" size={26} />Max Butler</span>
+  {#if anzeige.knopfSchrift}
   <button class="aaa" onclick={onSchrift} aria-label="Schriftgrösse ändern, jetzt: {schriftStufe}"><span class="a1" class:an={schriftStufe === 'normal'}>A</span><span class="a2" class:an={schriftStufe === 'gross'}>A</span><span class="a3" class:an={schriftStufe === 'sehr gross'}>A</span></button>
+  {/if}
+  {#if anzeige.knopfDunkel}
   <button class="iconbtn" onclick={onDunkel} aria-label={dunkel ? 'Hellen Modus einschalten' : 'Dunklen Modus einschalten'}><Icon name={dunkel ? 'sun' : 'moon'} /></button>
+  {/if}
+  {#if anzeige.knopfSucheUeberall}
   <button class="iconbtn" onclick={onSuche} aria-label="Suche überall"><Icon name="search" /></button>
+  {/if}
   <button class="iconbtn" onclick={onEinstellungen} aria-label="Einstellungen"><Icon name="sliders" /></button>
 </header>
 

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { ladeListenUebersicht, type ListenUebersicht } from '../lib/artikel';
+  import { anzeige } from '../lib/anzeige.svelte';
   import { db } from '../lib/instanz';
   import {
     ladeSortierung,
@@ -21,6 +22,7 @@
   import Icon from './Icon.svelte';
   import LadenOptionen from './LadenOptionen.svelte';
   import NeueListe from './NeueListe.svelte';
+  import Vorschau from './Vorschau.svelte';
 
   let { rubrik, onZurueck, onOeffne, onSuche }: { rubrik: Rubrik; onZurueck: () => void; onOeffne: (l: Liste) => void; onSuche: () => void } = $props();
 
@@ -34,8 +36,10 @@
   const SORT_KURZ: Record<Sortierung, string> = { handisch: 'EIGENE', alphabet: 'A–Z', haeufigkeit: 'HÄUFIGKEIT' };
 
   async function laden() {
-    const u = await ladeListenUebersicht(db, rubrik.id);
-    sortierung = await ladeSortierung(db, rubrik.id);
+    // Die Id vorher festhalten: Verlässt man die Seite während des Ladens, ist `rubrik` schon weg.
+    const rubrikId = rubrik.id;
+    const u = await ladeListenUebersicht(db, rubrikId);
+    sortierung = await ladeSortierung(db, rubrikId);
     uebersicht = u;
     geladen = true;
   }
@@ -111,10 +115,14 @@
     <div class="t1">{rubrik.name}</div>
     <div class="t2">{rubrik.bezeichnungListe.toUpperCase()} · {SORT_KURZ[sortierung]}</div>
   </div>
+  {#if anzeige.knopfSortieren}
   <button class="iconbtn sortbtn" onclick={sortierWeiter} aria-label="Sortierung: {SORT_TEXT[sortierung]}. Tippen zum Wechseln">
     {#if sortierung === 'handisch'}<Icon name="lines" />{:else if sortierung === 'alphabet'}<span class="sorttext">A–Z</span>{:else}<span class="sorttext">123</span>{/if}
   </button>
+  {/if}
+  {#if anzeige.knopfSucheUeberall}
   <button class="iconbtn" onclick={onSuche} aria-label="Suche überall"><Icon name="search" /></button>
+  {/if}
   <button class="iconbtn" onclick={() => (neu = true)} aria-label="{rubrik.bezeichnungListe} hinzufügen"><Icon name="plus" /></button>
 </header>
 
@@ -144,10 +152,10 @@
       >
         <span class="lmain">
           <span class="lname">{#if u.liste.farbe}<i class="dot ldot" style="--ch:{u.liste.farbe}" aria-hidden="true"></i>{/if}{#if u.gepinnt}<span class="pinicon" aria-label="angeheftet"><Icon name="pin" size={15} /></span>{/if}{u.liste.name}</span>
-          <span class="lprev">{u.vorschau.length ? u.vorschau.join(', ') + (u.anzahl > u.vorschau.length ? ' …' : '') : 'Nichts auf der Liste'}</span>
+          {#if anzeige.vorschau !== 'aus'}<Vorschau namen={u.namen} modus={anzeige.vorschau} />{/if}
         </span>
-        {#if u.summe > 0}<span class="lsum">{u.summe.toFixed(2)}</span>{/if}
-        <span class="count" class:zero={u.anzahl === 0}>{u.anzahl}</span>
+        {#if anzeige.ladenSumme && u.summe > 0}<span class="lsum">{u.summe.toFixed(2)}</span>{/if}
+        {#if anzeige.zaehler}<span class="count" class:zero={u.anzahl === 0}>{u.anzahl}</span>{/if}
       </button>
     {/each}
     {#if z.gehobenId}

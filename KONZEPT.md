@@ -251,7 +251,6 @@ Risiken, die wir abfangen:
 **Noch offen:**
 - **Sichtbarkeit nach Benutzer (Wunsch von Wänu, für später, braucht Anmeldung):** Legt Marianne oder Silvan einen Artikel an, ist er standardmässig **nur für den Anleger sichtbar**. Für alle nur auf ausdrücklichen Wunsch, über einen einfachen Schalter «Für alle sichtbar». Im Artikel steht dann eine Markierung (Fahne oder ähnlich). Das Datenmodell hat das Feld `sichtbarkeit` am Artikel schon (heute immer «gemeinsam»). Umsetzung zusammen mit Login und Sync, sonst gibt es nur einen Benutzer
 - Teillieferungen bei Bestellungen: wie oft, und braucht es sie?
-- Liste der Einstellungen im Einzelnen (Dienstag)
 - Randfälle der Freigabe (Artikel in zwei Rubriken mit unterschiedlicher Freigabe)
 - GitHub-Verbindung: wird am Dienstag mit Wänu geklärt, bis dahin nur lokale Arbeit ohne Repo
 
@@ -260,6 +259,7 @@ Risiken, die wir abfangen:
 Stand 2026-12-01. Das Repo ist `Waenu/max-butler`, die App läuft unter https://waenu.github.io/max-butler/ (Version 0.1.0.0 veröffentlicht, Tag `v0.1.0.0`).
 
 - **0.1.0.0 Grundgerüst** (veröffentlicht): PWA, Startscreen, Rubriken anlegen, lokale Datenbank mit dem Datenmodell, Einstellungen, Sicherung herunterladen und einspielen.
+- **0.15.0.0 Kontrolltafel**: Einstellungen mit Schaltern für Anzeige und Knöpfe, Vorschauzeile unter den Läden (aus, Laufschrift, wechselnd).
 - **0.14.0.0 Gruppen einklappen und verschieben**: Kategorien im Laden einklappbar (Standard zu), Reihenfolge je Laden, Suche springt zum Artikel.
 - **0.13.0.0 Läden bearbeiten**: Name, Farbe, anheften und löschen mit Rückgängig.
 - **0.12.0.0 Schnellmenü und Preise** (hochgeladen): ⋮-Menü pro Artikel, Preis je Laden, Vergleichsrechner, Summe je Laden.
