@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.11.0.0",
+    "datum": "2026-12-01",
+    "titel": "Läden sortieren, verschieben und anheften",
+    "art": "Funktion",
+    "punkte": [
+      "Sortier-Knopf: eigene Reihenfolge, A–Z, nach Häufigkeit, Anzeige im Knopf, in der Meldung und unter dem Titel",
+      "Läden halten und ziehen, die eigene Reihenfolge gilt bis zum nächsten Druck auf den Knopf",
+      "Bis zu 3 Läden oben anheften, in jedem Modus oben"
+    ],
+    "geprueft": [
+      "84 automatische Tests und Typprüfung ohne Fehler",
+      "Browsertest in 380 px (25 Prüfungen): Modi, Ziehen, Anheften, Neuladen, keine Konsolenfehler",
+      "Frühere Browsertests laufen weiter durch"
+    ],
+    "nichtGeprueft": [
+      "Halten und Ziehen der Läden mit dem Finger",
+      "Häufigkeit mit echter Benutzung",
+      "Safari, iOS und andere Browser"
+    ]
+  },
+  {
     "version": "0.10.0.0",
     "datum": "2026-12-01",
     "titel": "Kategorien verwalten, Artikelblatt kurz",

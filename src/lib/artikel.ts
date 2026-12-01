@@ -1,6 +1,6 @@
 import Dexie from 'dexie';
 import type { ButlerDB } from './db';
-import { ladeListen } from './listen';
+import { ladeListenGeordnet } from './listen';
 import { normalisiereName, suchSchluessel } from './normalisieren';
 import { jetzt, LOKALER_BENUTZER, neueId } from './rubriken';
 import type { SuchArtikel } from './suche';
@@ -193,23 +193,25 @@ export async function ladeListenInhalt(db: ButlerDB, rubrikId: string, listeId: 
 
 export interface ListenUebersicht {
   liste: Liste;
+  gepinnt: boolean;
   anzahl: number;
   vorschau: string[];
 }
 
 /** Läden-Liste einer Rubrik mit Zähler (was auf der Liste steht) und Vorschau der ersten Namen. */
 export async function ladeListenUebersicht(db: ButlerDB, rubrikId: string, benutzerId: string = LOKALER_BENUTZER): Promise<ListenUebersicht[]> {
-  const listen = await ladeListen(db, rubrikId, benutzerId);
+  const geordnet = (await ladeListenGeordnet(db, rubrikId, benutzerId)).listen;
+  const listen = geordnet.map((x) => x.liste);
   const benoetigt = new Set(
     (await db.artikelRubriken.where('rubrikId').equals(rubrikId).toArray()).filter((z) => z.status === 'benoetigt' && z.geloeschtAm === null).map((z) => z.artikelId),
   );
   const verbindungen = (await db.artikelListen.where('listeId').anyOf(listen.map((l) => l.id)).toArray()).filter((v) => v.geloeschtAm === null && benoetigt.has(v.artikelId));
   const ids = [...new Set(verbindungen.map((v) => v.artikelId))];
   const namen = new Map((await db.artikel.bulkGet(ids)).filter((a): a is Artikel => !!a && a.geloeschtAm === null).map((a) => [a.id, a.name]));
-  return listen.map((liste) => {
+  return geordnet.map(({ liste, gepinnt }) => {
     const eigene = [...new Set(verbindungen.filter((v) => v.listeId === liste.id && namen.has(v.artikelId)).map((v) => v.artikelId))];
     const sortiert = eigene.map((id) => namen.get(id) as string).sort((a, b) => a.localeCompare(b, 'de-CH'));
-    return { liste, anzahl: eigene.length, vorschau: sortiert.slice(0, 3) };
+    return { liste, gepinnt, anzahl: eigene.length, vorschau: sortiert.slice(0, 3) };
   });
 }
 

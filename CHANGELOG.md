@@ -2,6 +2,30 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.11.0.0 – Läden sortieren, verschieben und anheften (2026-12-01)
+
+Art: Funktion
+
+- **Sortier-Knopf** in der Kopfzeile der Läden-Seite. Er zeigt den aktuellen Modus: drei Striche = eigene Reihenfolge, «A–Z» = alphabetisch, «123» = nach Häufigkeit. Jeder Tipp schaltet weiter (eigene → A–Z → Häufigkeit → eigene), eine Meldung nennt den Modus, und unter dem Titel steht er auch («LÄDEN · A–Z»). Die Wahl gilt je Rubrik
+- **Nach Häufigkeit** ist die Vorgabe. Gezählt werden die Einträge im Verlauf je Laden (anlegen, abhaken, rückgängig). Bei Gleichstand ist es alphabetisch, bei neuen Daten ohne Verlauf also zuerst A–Z
+- **Verschieben:** Zeile 1 Sekunde halten und ziehen, wie bei den Kacheln (Platzhalter, die nächste Zeile weicht ab etwa einem Drittel Überdeckung aus). Danach gilt «eigene Reihenfolge», bis der Sortier-Knopf einen anderen Modus wählt. Wählst du später wieder «eigene», kommt deine verschobene Reihenfolge zurück
+- **Anheften:** Zeile halten und loslassen ohne Ziehen öffnet die Optionen, dort «Oben anheften» bzw. «Nicht mehr oben anheften». Bis zu 3 pro Rubrik stehen immer oben, in jedem Modus, mit einer Pinnnadel. Verschoben wird nur innerhalb der Angehefteten bzw. der übrigen
+- Datenmodell: Pins und eigene Reihenfolge liegen in der bereits vorhandenen Tabelle der persönlichen Reihenfolge (pro Benutzer)
+
+**Geprüft**
+
+- 84 automatische Tests (neu: Sortiermodi, Häufigkeit, eigene Reihenfolge bleibt und kommt zurück, Pins mit Grenze 3 in jedem Modus), Typprüfung ohne Fehler
+- Browsertest in 380 px Breite mit den 14 Läden aus der Datei (25 Prüfungen): Vorgabe, drei Modi mit Anzeige und Meldung, Halten und Ziehen mit Platzhalter, unter einem Drittel passiert nichts, danach weicht die Nachbarzeile aus, Reihenfolge bleibt nach Neuladen, eigene Reihenfolge kommt nach A–Z und Häufigkeit zurück, anheften bis 3, das vierte wird abgelehnt, Angeheftete oben in A–Z, ungeheftete verdrängen keine angehefteten, lösen, Pins bleiben nach Neuladen, kurzer Tipp öffnet den Laden, keine Konsolenfehler
+- Alle früheren Browsertests laufen weiter durch
+- Auf GitHub: 0.10.0.0 ist hochgeladen, der Tag `v0.10.0.0` liegt auf origin
+
+**Nicht geprüft**
+
+- Halten und Ziehen der Läden mit dem Finger auf dem Handy (nur mit der Maus; bei den Kacheln hat es funktioniert)
+- Zählung nach Häufigkeit mit echter Benutzung über längere Zeit (die importierten Daten haben keinen Verlauf)
+- Läden umbenennen oder löschen (gibt es noch nicht)
+- Safari, iOS und andere Browser
+
 ## 0.10.0.0 – Kategorien verwalten, Artikelblatt kurz (2026-12-01)
 
 Art: Funktion

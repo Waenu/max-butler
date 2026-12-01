@@ -30,7 +30,7 @@ import {
   stelleKategorieWiederHer,
   zaehleKategorieArtikel,
 } from './kategorien';
-import { ladeListen, legeListeAn } from './listen';
+import { ladeListen, ladeListenGeordnet, ladeSortierung, legeListeAn, naechsteSortierung, pinneListe, setzeListenReihenfolge, setzeSortierung } from './listen';
 import { META } from './meta';
 import { ladeRubriken } from './rubriken';
 import { ersterStart } from './seed';
@@ -73,13 +73,13 @@ describe('Startkategorien', () => {
 });
 
 describe('Listen', () => {
-  it('normalisiert, lehnt Doppelte ab und hält die Reihenfolge', async () => {
+  it('normalisiert, lehnt Doppelte ab und ordnet ohne Benutzung alphabetisch', async () => {
     const { db, shoppen, reisen } = await aufgebaut();
     await legeListeAn(db, shoppen.id, 'landi & volg');
     await expect(legeListeAn(db, shoppen.id, 'MIGROS')).rejects.toThrow('schon');
     await expect(legeListeAn(db, shoppen.id, '  ')).rejects.toThrow('Namen');
     await legeListeAn(db, reisen.id, 'Migros'); // gleicher Name in anderer Rubrik ist erlaubt
-    expect((await ladeListen(db, shoppen.id)).map((l) => l.name)).toEqual(['Migros', 'Coop', 'Landi & volg']);
+    expect((await ladeListen(db, shoppen.id)).map((l) => l.name)).toEqual(['Coop', 'Landi & volg', 'Migros']);
   });
 });
 
@@ -377,5 +377,73 @@ describe('Kategorien verwalten', () => {
     await db.artikel.update(ids.Zucker!, { prioritaet: 5 });
     const bsp = await ladeKategorieBeispiele(db, 3);
     expect(bsp.get(kategorieId)).toEqual(['Zucker', 'Anis', 'Brot']);
+  });
+});
+
+describe('Läden ordnen und anheften', () => {
+  async function laeden() {
+    const f = await aufgebaut();
+    const aldi = await legeListeAn(f.db, f.shoppen.id, 'Aldi');
+    const lidl = await legeListeAn(f.db, f.shoppen.id, 'Lidl');
+    const namen = async () => (await ladeListen(f.db, f.shoppen.id)).map((l) => l.name);
+    return { ...f, aldi, lidl, namen };
+  }
+
+  it('ordnet standardmässig nach Häufigkeit, bei Gleichstand alphabetisch', async () => {
+    const { db, shoppen, migros, coop, lidl, namen } = await laeden();
+    expect(await ladeSortierung(db, shoppen.id)).toBe('haeufigkeit');
+    const alphabet = (await namen()).slice().sort((a, b) => a.localeCompare(b, 'de-CH'));
+    expect(await namen()).toEqual(alphabet);
+    // Lidl wird am häufigsten gebraucht, dann Migros
+    const a = await legeArtikelAn(db, { name: 'Mehl', anzahl: 1, einheitId: null, kategorieId: (await ladeKategorien(db)).kategorien[0]!.id, rubrikId: shoppen.id, listenIds: [lidl.id, migros.id] });
+    await setzeStatus(db, shoppen.id, a.id, 'vorhanden', 'lokal', undefined, lidl.id);
+    await setzeStatus(db, shoppen.id, a.id, 'benoetigt', 'lokal', undefined, lidl.id);
+    await setzeStatus(db, shoppen.id, a.id, 'vorhanden', 'lokal', undefined, lidl.id);
+    expect((await namen())[0]).toBe('Lidl');
+    expect(coop.name.length).toBeGreaterThan(0);
+  });
+
+  it('schaltet die Sortierung weiter und merkt sie je Rubrik', async () => {
+    const { db, shoppen, reisen, namen } = await laeden();
+    expect(naechsteSortierung('handisch')).toBe('alphabet');
+    expect(naechsteSortierung('alphabet')).toBe('haeufigkeit');
+    expect(naechsteSortierung('haeufigkeit')).toBe('handisch');
+    await setzeSortierung(db, shoppen.id, 'alphabet');
+    expect(await ladeSortierung(db, shoppen.id)).toBe('alphabet');
+    expect(await ladeSortierung(db, reisen.id)).toBe('haeufigkeit');
+    expect(await namen()).toEqual((await namen()).slice().sort((a, b) => a.localeCompare(b, 'de-CH')));
+  });
+
+  it('eigene Reihenfolge gilt, bis ein anderer Modus gewählt wird, und kommt danach zurück', async () => {
+    const { db, shoppen, namen } = await laeden();
+    const alle = await ladeListen(db, shoppen.id);
+    const umgekehrt = alle.map((l) => l.id).reverse();
+    await setzeListenReihenfolge(db, shoppen.id, umgekehrt);
+    expect(await ladeSortierung(db, shoppen.id)).toBe('handisch');
+    expect((await ladeListen(db, shoppen.id)).map((l) => l.id)).toEqual(umgekehrt);
+    await setzeSortierung(db, shoppen.id, 'alphabet');
+    expect(await namen()).toEqual((await namen()).slice().sort((a, b) => a.localeCompare(b, 'de-CH')));
+    await setzeSortierung(db, shoppen.id, 'handisch');
+    expect((await ladeListen(db, shoppen.id)).map((l) => l.id)).toEqual(umgekehrt);
+    await expect(setzeListenReihenfolge(db, shoppen.id, umgekehrt.slice(1))).rejects.toThrow('Reihenfolge');
+  });
+
+  it('heftet bis zu drei Läden oben an, in jedem Modus', async () => {
+    const { db, shoppen, migros, coop, aldi, lidl } = await laeden();
+    await pinneListe(db, shoppen.id, lidl.id, true);
+    await pinneListe(db, shoppen.id, aldi.id, true);
+    await pinneListe(db, shoppen.id, coop.id, true);
+    await expect(pinneListe(db, shoppen.id, migros.id, true)).rejects.toThrow('höchstens 3');
+    await pinneListe(db, shoppen.id, lidl.id, true); // schon angeheftet: kein Fehler
+    for (const modus of ['alphabet', 'haeufigkeit', 'handisch'] as const) {
+      await setzeSortierung(db, shoppen.id, modus);
+      const g = (await ladeListenGeordnet(db, shoppen.id)).listen;
+      expect(g.slice(0, 3).every((x) => x.gepinnt)).toBe(true);
+      expect(g.slice(3).every((x) => !x.gepinnt)).toBe(true);
+    }
+    await pinneListe(db, shoppen.id, aldi.id, false);
+    await pinneListe(db, shoppen.id, migros.id, true);
+    expect((await ladeListenGeordnet(db, shoppen.id)).listen.filter((x) => x.gepinnt)).toHaveLength(3);
+    expect((await ladeListenUebersicht(db, shoppen.id)).filter((u) => u.gepinnt)).toHaveLength(3);
   });
 });
