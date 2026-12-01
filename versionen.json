@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.13.0.1",
+    "datum": "2026-12-01",
+    "titel": "Kacheln gleich gross, Schrift kleiner",
+    "art": "Fehlerkorrektur",
+    "punkte": [
+      "Alle Kacheln gleich gross, lange Namen werden verkleinert statt mitten im Wort umbrochen",
+      "Schriftstufen kleiner: normal 90 %, gross 100 %, sehr gross 110 %",
+      "Kachelname mit kleinerer Grundgrösse"
+    ],
+    "geprueft": [
+      "91 automatische Tests und Typprüfung ohne Fehler",
+      "Browsertest in 360 px: gleich grosse Kacheln auf allen Stufen, «BESTAND» in einer Zeile, sehr langer Name, keine Konsolenfehler",
+      "Frühere Browsertests laufen weiter durch"
+    ],
+    "nichtGeprueft": [
+      "Ob die neuen Grössen auf deinem Handy passen",
+      "Safari, iOS und andere Browser"
+    ]
+  },
+  {
     "version": "0.13.0.0",
     "datum": "2026-12-01",
     "titel": "Läden bearbeiten",

@@ -40,9 +40,9 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 /* Schriftgrösse: die Stufe skaliert nur die Texte in den Kacheln und in den Läden und Listen (Variable --skala). Kopfzeile und Begrüssung bleiben. */
-:root { --skala: 1; }
-html[data-schrift='gross'] { --skala: 1.1; }
-html[data-schrift='sehrgross'] { --skala: 1.22; }
+:root { --skala: 0.9; }
+html[data-schrift='gross'] { --skala: 1; }
+html[data-schrift='sehrgross'] { --skala: 1.1; }
 body { margin: 0; background: var(--page); color: var(--fg); font: 1rem/1.4 var(--font-ui); }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -77,9 +77,9 @@ h1, h2, p { margin: 0; }
 .hl { flex: 1; min-width: 0; }
 .butler { width: clamp(140px, 42vw, 184px); height: auto; flex: none; margin-right: -4px; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.tile { min-width: 0; aspect-ratio: 1 / 1; border-radius: 22px; background: hsl(var(--th) var(--kachel-s) var(--kachel-l)); color: hsl(var(--th) 60% var(--kachel-ic)); display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 16px; text-align: left; }
-.tile .tb { display: flex; flex-direction: column; gap: 2px; }
-.tile .tn { overflow-wrap: anywhere; font-family: var(--font-display); font-size: calc(1.5rem * var(--skala)); font-weight: 600; color: var(--fg); line-height: 1.1; }
+.tile { min-width: 0; min-height: 0; overflow: hidden; aspect-ratio: 1 / 1; border-radius: 22px; background: hsl(var(--th) var(--kachel-s) var(--kachel-l)); color: hsl(var(--th) 60% var(--kachel-ic)); display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 16px; text-align: left; }
+.tile .tb { display: flex; flex-direction: column; gap: 2px; min-width: 0; width: 100%; }
+.tile .tn { display: block; overflow-wrap: normal; word-break: normal; hyphens: manual; font-family: var(--font-display); font-size: calc(1.45rem * var(--skala)); font-weight: 600; color: var(--fg); line-height: 1.1; }
 .tile .tc { font-size: calc(0.85rem * var(--skala)); color: hsl(var(--th) 25% var(--kachel-tx)); }
 .tile.add { background: transparent; border: 1.5px dashed var(--line); align-items: center; justify-content: center; color: var(--muted); gap: 6px; text-align: center; }
 .foot { color: var(--muted); font-size: 0.8rem; margin-top: 22px; }

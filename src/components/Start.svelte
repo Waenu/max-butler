@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Rubrik } from '../lib/types';
+  import { einpassen } from '../lib/einpassen';
   import Butler from './Butler.svelte';
   import Icon from './Icon.svelte';
 
@@ -201,7 +202,7 @@
       aria-label="{r.name}, {n > 0 ? `${n} Artikel` : 'noch leer'}. 1 Sekunde halten zum Bearbeiten oder Verschieben"
     >
       <Icon name={r.symbol === 'bag' ? 'cart' : r.symbol} size={52} />
-      <span class="tb"><span class="tn">{r.name}</span><span class="tc">{n > 0 ? `${n} Artikel` : 'Noch leer'}</span></span>
+      <span class="tb"><span class="tn" use:einpassen={`${r.name}|${schriftStufe}`}>{r.name}</span><span class="tc">{n > 0 ? `${n} Artikel` : 'Noch leer'}</span></span>
     </button>
   {/each}
   {#if gehobenId}

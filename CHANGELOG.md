@@ -2,6 +2,26 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.13.0.1 – Kacheln gleich gross, Schrift kleiner (2026-12-01)
+
+Art: Fehlerkorrektur
+
+- **Alle Kacheln gleich gross.** Eine Rubrik mit langem Namen (auf dem Handyfoto «BESTAND» bei «sehr gross») machte ihre Kachel höher, weil das Wort mitten drin umbrochen wurde («BESTAN/D»). Jetzt bleibt jede Kachel quadratisch. Die Schrift des Namens wird so weit verkleinert, dass das Wort in die Kachel passt (nicht unter 14 px). Nur ein extrem langes Wort («Sonderangebotsaktionen») darf zuletzt noch umbrochen werden
+- **Schrift kleiner:** Die Stufen waren auch in der kleinsten Stufe zu gross. Jetzt: normal 90 %, gross 100 %, sehr gross 110 % der Grundgrösse (vorher 100 %, 110 %, 122 %), und der Kachelname hat eine kleinere Grundgrösse (Shoppen: 20,9 / 23,2 / 25,5 px statt 24 / 26,4 / 29,3 px). Das gilt auch für die Texte in den Läden und Listen, weil sie dieselbe Stufe nutzen. Die Abstände zwischen den Stufen sind gleich geblieben
+
+**Geprüft**
+
+- 91 automatische Tests, Typprüfung ohne Fehler
+- Browsertest in 360 px Breite: mit der Rubrik «BESTAND» und mit einem sehr langen Namen sind alle Kacheln auf allen drei Stufen gleich gross (158 × 158), «BESTAND» steht in einer Zeile, die Schrift liegt bei 20,9 / 23,2 / 25,5 px, kein Name ragt über den Rand, keine Konsolenfehler
+- Die früheren Browsertests zu Schrift, Läden und Kacheln laufen weiter durch (Erwartungswerte der Schriftgrössen angepasst)
+- Auf GitHub: 0.13.0.0 ist hochgeladen, der Tag `v0.13.0.0` liegt auf origin
+
+**Nicht geprüft**
+
+- Ob die neuen Grössen für dich passen, das zeigt nur dein Handy (ich habe nach unten angepasst, wie du gesagt hast)
+- Kacheln bei Schrifteinstellungen des Handys, die über die der App hinausgehen
+- Safari, iOS und andere Browser
+
 ## 0.13.0.0 – Läden bearbeiten (2026-12-01)
 
 Art: Funktion
