@@ -155,9 +155,19 @@
     zeile={sheet.eintrag.zeile}
     {rubrik}
     onSchliessen={() => (sheet = null)}
-    onFertig={async () => {
+    onFertig={async (rueckgaengig) => {
       sheet = null;
       await laden();
+      if (rueckgaengig) {
+        zeigeToast('Gespeichert', async () => {
+          try {
+            await rueckgaengig();
+          } catch (e) {
+            zeigeToast(e instanceof Error ? e.message : 'Rückgängig hat nicht geklappt.');
+          }
+          await laden();
+        });
+      }
     }}
     onLoeschen={artikelLoeschen}
   />

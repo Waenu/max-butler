@@ -1,5 +1,28 @@
 [
   {
+    "version": "0.10.0.0",
+    "datum": "2026-12-01",
+    "titel": "Kategorien verwalten, Artikelblatt kurz",
+    "art": "Funktion",
+    "punkte": [
+      "Kategorie und Läden hinter Buttons im Artikelblatt",
+      "Änderungen werden beim Schliessen automatisch gespeichert, mit Rückgängig",
+      "Kategorie-Auswahl mit Beispielartikeln, Bearbeiten (Name, Farbe, Gruppe, Löschen) und Verschieben per Halten und Ziehen",
+      "Neue Kategorien anlegen",
+      "Läden-Auswahl als Liste mit Häkchen"
+    ],
+    "geprueft": [
+      "80 automatische Tests und Typprüfung ohne Fehler",
+      "Browsertest in 380 px mit 814 Artikeln: Buttons, Auswahl, automatisches Speichern, Rückgängig, Kategorien bearbeiten, löschen, verschieben, keine Konsolenfehler",
+      "Frühere Browsertests laufen weiter durch"
+    ],
+    "nichtGeprueft": [
+      "Halten und Ziehen der Kategorien mit dem Finger",
+      "Speichern beim Wechsel in eine andere App",
+      "Safari, iOS und andere Browser"
+    ]
+  },
+  {
     "version": "0.9.0.0",
     "datum": "2026-12-01",
     "titel": "Feinschliff nach dem Handytest",

@@ -2,6 +2,32 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.10.0.0 – Kategorien verwalten, Artikelblatt kurz (2026-12-01)
+
+Art: Funktion
+
+- **Artikelblatt:** Kategorie und Läden stehen hinter je einem Button (Zeile mit Pfeil). Das Blatt ist wieder kurz (Name, Anzahl, Einheit, Priorität, Notiz). Dasselbe gilt für «Neuer Artikel»
+- **Automatisch speichern:** Änderungen im Artikelblatt werden beim Schliessen gespeichert (X, Tippen daneben, «Fertig», Escape). Es erscheint «Gespeichert» mit «Rückgängig» (stellt den Stand von vor dem Öffnen her). Geht die App in den Hintergrund, wird eine gültige Änderung still gespeichert. Ist etwas ungültig (Name leer oder doppelt, Anzahl 0, kein Laden), schliesst das Blatt nicht und zeigt den Fehler, dazu «Änderungen verwerfen». Ohne Änderung kommt keine Meldung
+- **Kategorie wählen:** eigenes Blatt, nach Oberkategorie gruppiert, 2 Kacheln pro Reihe. Unter dem Namen stehen klein die bekanntesten Artikel, zum Beispiel «Glace, Erbsen, …» (Priorität, dann Häufigkeit, dann Alphabet). Kurzer Tipp wählt aus
+- **Kategorie bearbeiten:** 1 Sekunde halten und loslassen: Name, Farbe, Oberkategorie, Löschen. Löschen fragt nach, die Artikel wechseln nach «Ohne Kategorie», «Rückgängig» bringt alles zurück. «Ohne Kategorie» ist fest, nur die Farbe lässt sich ändern. «+ Neue Kategorie» in jeder Gruppe
+- **Kategorien verschieben:** nach dem Halten ziehen, die Nachbarn weichen ab etwa einem Drittel Überdeckung aus (innerhalb einer Oberkategorie; in eine andere Gruppe über «Bearbeiten»)
+- **Läden wählen:** eigenes Blatt mit Häkchen, nach Rubrik gruppiert
+- Kontrast der leeren Sterne im dunklen Modus verbessert. Die Meldung unten blockiert keine Taps mehr. Escape schliesst nur das oberste Blatt
+
+**Geprüft**
+
+- 80 automatische Tests (neu: Kategorien anlegen, ändern, löschen und zurückholen, verschieben, Beispielartikel), Typprüfung ohne Fehler
+- Browsertest in 380 px Breite mit den 814 Artikeln (neu 26 Prüfungen): Neuer Artikel mit Buttons, Blatt ohne langes Scrollen, Beispielartikel in 23 Kategorien, Auswahl per Tipp, Läden-Auswahl, automatisches Speichern mit «Gespeichert», Rückgängig (Kategorie, Anzahl, Läden), leerer Name hält das Blatt offen, Verwerfen, kein Hinweis ohne Änderung, Kategorie umbenennen, Farbe, doppelter Name, löschen und Rückgängig, neue Kategorie, Platzhalter, Nachbar weicht aus, Reihenfolge bleibt nach Neuladen, keine Konsolenfehler
+- Alle früheren Browsertests laufen weiter durch (angepasst auf die neuen Buttons)
+- Beim Testen gefunden und behoben: «Rückgängig» nach dem automatischen Speichern schlug fehl, weil das Blatt schon weg war
+
+**Nicht geprüft**
+
+- Halten und Ziehen der Kategorien mit dem Finger auf dem Handy (nur mit der Maus; bei den Kacheln hat es funktioniert)
+- Speichern beim Wechsel in eine andere App (der Hintergrund-Zweig ist nicht im Browsertest enthalten)
+- Oberkategorien selbst bearbeiten (kommt später)
+- Safari, iOS und andere Browser
+
 ## 0.9.0.0 – Feinschliff nach dem Handytest (2026-12-01)
 
 Art: Funktion

@@ -1,7 +1,10 @@
 import { holeMeta, setzeMeta, type ButlerDB } from './db';
 import { META } from './meta';
-import { jetzt, neueId } from './rubriken';
+import { normalisiereName, suchSchluessel } from './normalisieren';
+import { jetzt, KACHEL_FARBEN, neueId } from './rubriken';
 import type { Kategorie, Oberkategorie } from './types';
+
+export { KACHEL_FARBEN };
 
 export interface StandardKategorie {
   name: string;
@@ -96,4 +99,128 @@ export function gruppiereKategorien(ober: Oberkategorie[], kategorien: Kategorie
     gruppen.push({ ober: { id: 'ohne-oberkategorie', erstelltAm: t, geaendertAm: t, geloeschtAm: null, name: 'Weitere', position: 9999 }, kategorien: lose });
   }
   return gruppen.filter((g) => g.kategorien.length > 0);
+}
+
+const istFarbton = (f: string) => /^\d{1,3}$/.test(f) && Number(f) <= 360;
+const geschuetzt = (k: Kategorie) => k.name === OHNE_KATEGORIE;
+
+async function holeKategorie(db: ButlerDB, id: string): Promise<Kategorie> {
+  const k = await db.kategorien.get(id);
+  if (!k || k.geloeschtAm !== null) throw new Error('Die Kategorie gibt es nicht.');
+  return k;
+}
+
+async function pruefeName(db: ButlerDB, name: string, ausser: string | null): Promise<string> {
+  const sauber = normalisiereName(name);
+  if (!sauber) throw new Error('Bitte einen Namen eingeben.');
+  const schluessel = suchSchluessel(sauber);
+  const alle = (await db.kategorien.toArray()).filter((k) => k.geloeschtAm === null && k.id !== ausser);
+  if (alle.some((k) => suchSchluessel(k.name) === schluessel)) throw new Error('Eine Kategorie mit diesem Namen gibt es schon.');
+  return sauber;
+}
+
+/** Legt eine Kategorie am Ende einer Oberkategorie an. */
+export async function legeKategorieAn(db: ButlerDB, name: string, oberkategorieId: string, farbe: string): Promise<Kategorie> {
+  const sauber = await pruefeName(db, name, null);
+  if (!istFarbton(farbe)) throw new Error('Unbekannte Farbe.');
+  const ober = await db.oberkategorien.get(oberkategorieId);
+  if (!ober || ober.geloeschtAm !== null) throw new Error('Die Oberkategorie gibt es nicht.');
+  const t = jetzt();
+  const position = (await db.kategorien.toArray()).reduce((m, k) => Math.max(m, k.position), -1) + 1;
+  const k: Kategorie = { id: neueId(), erstelltAm: t, geaendertAm: t, geloeschtAm: null, farbe, oberkategorieId, name: sauber, position };
+  await db.kategorien.add(k);
+  return k;
+}
+
+/** Ändert Name, Farbe und/oder Oberkategorie. «Ohne Kategorie» ist fest, nur ihre Farbe ändert sich. */
+export async function aendereKategorie(db: ButlerDB, id: string, a: { name?: string; farbe?: string; oberkategorieId?: string }): Promise<void> {
+  const k = await holeKategorie(db, id);
+  const neu: Partial<Kategorie> = { geaendertAm: jetzt() };
+  if (a.name !== undefined && a.name !== k.name) {
+    if (geschuetzt(k)) throw new Error('Diese Kategorie ist fest vorgegeben, nur die Farbe lässt sich ändern.');
+    neu.name = await pruefeName(db, a.name, id);
+  }
+  if (a.farbe !== undefined) {
+    if (!istFarbton(a.farbe)) throw new Error('Unbekannte Farbe.');
+    neu.farbe = a.farbe;
+  }
+  if (a.oberkategorieId !== undefined && a.oberkategorieId !== k.oberkategorieId) {
+    if (geschuetzt(k)) throw new Error('Diese Kategorie ist fest vorgegeben, nur die Farbe lässt sich ändern.');
+    const ober = await db.oberkategorien.get(a.oberkategorieId);
+    if (!ober || ober.geloeschtAm !== null) throw new Error('Die Oberkategorie gibt es nicht.');
+    neu.oberkategorieId = a.oberkategorieId;
+    neu.position = (await db.kategorien.toArray()).reduce((m, x) => Math.max(m, x.position), -1) + 1;
+  }
+  await db.kategorien.update(id, neu);
+}
+
+/** Wie viele Artikel eine Kategorie hat, für die Rückfrage vor dem Löschen. */
+export async function zaehleKategorieArtikel(db: ButlerDB, id: string): Promise<number> {
+  return (await db.artikel.toArray()).filter((a) => a.geloeschtAm === null && a.kategorieId === id).length;
+}
+
+/**
+ * Löscht eine Kategorie (weich). Ihre Artikel wechseln nach «Ohne Kategorie».
+ * Gibt die betroffenen Artikel zurück, damit «Rückgängig» sie wieder zuordnen kann.
+ */
+export async function loescheKategorie(db: ButlerDB, id: string): Promise<string[]> {
+  const k = await holeKategorie(db, id);
+  if (geschuetzt(k)) throw new Error('«Ohne Kategorie» lässt sich nicht löschen.');
+  const ohne = (await db.kategorien.toArray()).find((x) => x.geloeschtAm === null && x.name === OHNE_KATEGORIE);
+  if (!ohne) throw new Error('Die Kategorie «Ohne Kategorie» fehlt.');
+  const t = jetzt();
+  const betroffen = (await db.artikel.toArray()).filter((a) => a.geloeschtAm === null && a.kategorieId === id).map((a) => a.id);
+  await db.transaction('rw', [db.kategorien, db.artikel], async () => {
+    for (const aid of betroffen) await db.artikel.update(aid, { kategorieId: ohne.id, geaendertAm: t });
+    await db.kategorien.update(id, { geloeschtAm: t, geaendertAm: t });
+  });
+  return betroffen;
+}
+
+export async function stelleKategorieWiederHer(db: ButlerDB, id: string, artikelIds: string[]): Promise<void> {
+  const k = await db.kategorien.get(id);
+  if (!k || k.geloeschtAm === null) return;
+  const schluessel = suchSchluessel(k.name);
+  if ((await db.kategorien.toArray()).some((x) => x.geloeschtAm === null && suchSchluessel(x.name) === schluessel)) throw new Error('Eine Kategorie mit diesem Namen gibt es inzwischen schon.');
+  const t = jetzt();
+  await db.transaction('rw', [db.kategorien, db.artikel], async () => {
+    await db.kategorien.update(id, { geloeschtAm: null, geaendertAm: t });
+    for (const aid of artikelIds) {
+      const a = await db.artikel.get(aid);
+      if (a && a.geloeschtAm === null) await db.artikel.update(aid, { kategorieId: id, geaendertAm: t });
+    }
+  });
+}
+
+/**
+ * Setzt die Reihenfolge der Kategorien einer Oberkategorie. `ids` sind alle ihre Kategorien in neuer Reihenfolge.
+ * Die vorhandenen Positionen werden neu verteilt, damit die anderen Gruppen unverändert bleiben.
+ */
+export async function setzeKategorienReihenfolge(db: ButlerDB, oberkategorieId: string, ids: string[]): Promise<void> {
+  const gruppe = (await db.kategorien.toArray()).filter((k) => k.geloeschtAm === null && k.oberkategorieId === oberkategorieId);
+  if (ids.length !== gruppe.length || new Set(ids).size !== ids.length || gruppe.some((k) => !ids.includes(k.id))) throw new Error('Die Reihenfolge passt nicht zur Gruppe.');
+  const positionen = gruppe.map((k) => k.position).sort((a, b) => a - b);
+  const t = jetzt();
+  await db.transaction('rw', db.kategorien, async () => {
+    for (const [i, id] of ids.entries()) await db.kategorien.update(id, { position: positionen[i] as number, geaendertAm: t });
+  });
+}
+
+/** Die bekanntesten Artikel je Kategorie als Beispiele: Priorität, dann Häufigkeit im Verlauf, dann Alphabet. */
+export async function ladeKategorieBeispiele(db: ButlerDB, anzahl = 3): Promise<Map<string, string[]>> {
+  const haeufig = new Map<string, number>();
+  for (const v of await db.verlauf.toArray()) haeufig.set(v.artikelId, (haeufig.get(v.artikelId) ?? 0) + 1);
+  const proKategorie = new Map<string, { name: string; prio: number; h: number }[]>();
+  for (const a of await db.artikel.toArray()) {
+    if (a.geloeschtAm !== null) continue;
+    const liste = proKategorie.get(a.kategorieId) ?? [];
+    liste.push({ name: a.name, prio: a.prioritaet, h: haeufig.get(a.id) ?? 0 });
+    proKategorie.set(a.kategorieId, liste);
+  }
+  const aus = new Map<string, string[]>();
+  for (const [id, liste] of proKategorie) {
+    liste.sort((x, y) => y.prio - x.prio || y.h - x.h || x.name.localeCompare(y.name, 'de-CH'));
+    aus.set(id, liste.slice(0, anzahl).map((x) => x.name));
+  }
+  return aus;
 }

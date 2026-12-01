@@ -17,7 +17,19 @@ import {
   zaehleBenoetigtProRubrik,
 } from './artikel';
 import { ButlerDB, holeMeta, setzeMeta } from './db';
-import { gruppiereKategorien, ladeKategorien, OHNE_KATEGORIE, STANDARD_KATEGORIEN } from './kategorien';
+import {
+  aendereKategorie,
+  gruppiereKategorien,
+  ladeKategorieBeispiele,
+  ladeKategorien,
+  legeKategorieAn,
+  loescheKategorie,
+  OHNE_KATEGORIE,
+  setzeKategorienReihenfolge,
+  STANDARD_KATEGORIEN,
+  stelleKategorieWiederHer,
+  zaehleKategorieArtikel,
+} from './kategorien';
 import { ladeListen, legeListeAn } from './listen';
 import { META } from './meta';
 import { ladeRubriken } from './rubriken';
@@ -302,5 +314,68 @@ describe('speichereArtikel', () => {
     await loescheArtikel(db, a.id);
     await legeArtikelAn(db, { name: 'Mehl', anzahl: 1, einheitId: null, kategorieId, rubrikId: shoppen.id, listenIds: [migros.id] });
     await expect(stelleArtikelWiederHer(db, a.id)).rejects.toThrow('schon');
+  });
+});
+
+describe('Kategorien verwalten', () => {
+  it('legt Kategorien an und hält Namen eindeutig', async () => {
+    const { db } = await aufgebaut();
+    const { ober, kategorien } = await ladeKategorien(db);
+    const k = await legeKategorieAn(db, 'konserven', ober[0]!.id, '60');
+    expect(k).toMatchObject({ name: 'Konserven', farbe: '60', oberkategorieId: ober[0]!.id });
+    expect(k.position).toBeGreaterThan(Math.max(...kategorien.map((x) => x.position)));
+    await expect(legeKategorieAn(db, 'KONSERVEN', ober[0]!.id, '60')).rejects.toThrow('schon');
+    await expect(legeKategorieAn(db, ' ', ober[0]!.id, '60')).rejects.toThrow('Namen');
+    await expect(legeKategorieAn(db, 'Neu', ober[0]!.id, 'rot')).rejects.toThrow('Farbe');
+    await expect(legeKategorieAn(db, 'Neu', 'gibtsnicht', '60')).rejects.toThrow('Oberkategorie');
+  });
+
+  it('ändert Name, Farbe und Oberkategorie, «Ohne Kategorie» nur die Farbe', async () => {
+    const { db } = await aufgebaut();
+    const { ober, kategorien } = await ladeKategorien(db);
+    const k = kategorien[0]!;
+    await aendereKategorie(db, k.id, { name: 'brot & mehl', farbe: '10', oberkategorieId: ober[1]!.id });
+    expect((await db.kategorien.get(k.id))).toMatchObject({ name: 'Brot & mehl', farbe: '10', oberkategorieId: ober[1]!.id });
+    await expect(aendereKategorie(db, kategorien[1]!.id, { name: 'brot & mehl' })).rejects.toThrow('schon');
+    const ohne = kategorien.find((x) => x.name === OHNE_KATEGORIE)!;
+    await aendereKategorie(db, ohne.id, { farbe: '300' });
+    await expect(aendereKategorie(db, ohne.id, { name: 'Anderes' })).rejects.toThrow('fest');
+    await expect(aendereKategorie(db, ohne.id, { oberkategorieId: ober[0]!.id })).rejects.toThrow('fest');
+  });
+
+  it('löscht weich, schiebt Artikel nach «Ohne Kategorie» und holt alles zurück', async () => {
+    const { db, shoppen, migros, kategorieId } = await aufgebaut();
+    const a = await legeArtikelAn(db, { name: 'Mehl', anzahl: 1, einheitId: null, kategorieId, rubrikId: shoppen.id, listenIds: [migros.id] });
+    expect(await zaehleKategorieArtikel(db, kategorieId)).toBe(1);
+    const betroffen = await loescheKategorie(db, kategorieId);
+    expect(betroffen).toEqual([a.id]);
+    const ohne = (await ladeKategorien(db)).kategorien.find((x) => x.name === OHNE_KATEGORIE)!;
+    expect((await db.artikel.get(a.id))?.kategorieId).toBe(ohne.id);
+    expect((await ladeKategorien(db)).kategorien.some((x) => x.id === kategorieId)).toBe(false);
+    await stelleKategorieWiederHer(db, kategorieId, betroffen);
+    expect((await db.artikel.get(a.id))?.kategorieId).toBe(kategorieId);
+    await expect(loescheKategorie(db, ohne.id)).rejects.toThrow('nicht löschen');
+  });
+
+  it('verschiebt innerhalb einer Gruppe, ohne die anderen Gruppen zu berühren', async () => {
+    const { db } = await aufgebaut();
+    const { ober, kategorien } = await ladeKategorien(db);
+    const gruppe = kategorien.filter((k) => k.oberkategorieId === ober[0]!.id);
+    const andere = kategorien.filter((k) => k.oberkategorieId !== ober[0]!.id).map((k) => [k.id, k.position]);
+    const neu = [gruppe[2]!.id, ...gruppe.filter((k) => k.id !== gruppe[2]!.id).map((k) => k.id)];
+    await setzeKategorienReihenfolge(db, ober[0]!.id, neu);
+    const nachher = await ladeKategorien(db);
+    expect(nachher.kategorien.filter((k) => k.oberkategorieId === ober[0]!.id).map((k) => k.id)).toEqual(neu);
+    expect(nachher.kategorien.filter((k) => k.oberkategorieId !== ober[0]!.id).map((k) => [k.id, k.position])).toEqual(andere);
+    await expect(setzeKategorienReihenfolge(db, ober[0]!.id, neu.slice(1))).rejects.toThrow('Reihenfolge');
+  });
+
+  it('wählt Beispielartikel nach Priorität und Alphabet', async () => {
+    const { db, shoppen, migros, kategorieId } = await aufgebaut();
+    const ids: Record<string, string> = {};
+    for (const n of ['Zucker', 'Brot', 'Mehl', 'Anis', 'Reis']) ids[n] = (await legeArtikelAn(db, { name: n, anzahl: 1, einheitId: null, kategorieId, rubrikId: shoppen.id, listenIds: [migros.id] })).id;
+    await db.artikel.update(ids.Zucker!, { prioritaet: 5 });
+    const bsp = await ladeKategorieBeispiele(db, 3);
+    expect(bsp.get(kategorieId)).toEqual(['Zucker', 'Anis', 'Brot']);
   });
 });

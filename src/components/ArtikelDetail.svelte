@@ -1,14 +1,18 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { ladeVorkommen, speichereArtikel } from '../lib/artikel';
+  import { ladeVorkommen, speichereArtikel, type ArtikelAenderung } from '../lib/artikel';
   import { db } from '../lib/instanz';
-  import { gruppiereKategorien, ladeKategorien, type KategorieGruppe } from '../lib/kategorien';
+  import { ladeKategorien } from '../lib/kategorien';
   import { ladeListen } from '../lib/listen';
   import { ladeRubriken } from '../lib/rubriken';
-  import type { Artikel, ArtikelRubrik, EinheitRecord, Liste, Rubrik } from '../lib/types';
+  import type { Artikel, ArtikelRubrik, EinheitRecord, Kategorie, Liste, Rubrik } from '../lib/types';
+  import Icon from './Icon.svelte';
+  import KategorieWahl from './KategorieWahl.svelte';
+  import LaedenWahl from './LaedenWahl.svelte';
   import Sheet from './Sheet.svelte';
 
   // rubrik: Rubrik, aus der der Artikel geöffnet wurde (dort gilt die Menge).
+  // Änderungen werden beim Schliessen automatisch gespeichert, es gibt keinen Speichern-Knopf.
   let {
     artikel,
     zeile,
@@ -21,10 +25,14 @@
     zeile: ArtikelRubrik;
     rubrik: Rubrik;
     onSchliessen: () => void;
-    onFertig: () => Promise<void>;
+    /** Nach dem Schliessen; `rueckgaengig` stellt den Stand von vor dem Öffnen wieder her (null: nichts geändert). */
+    onFertig: (rueckgaengig: null | (() => Promise<void>)) => Promise<void>;
     onLoeschen: (a: Artikel) => Promise<void>;
   } = $props();
 
+  // Ids einmal festhalten: Rückgängig läuft noch, wenn das Blatt schon weg ist.
+  const artikelId = untrack(() => artikel.id);
+  const rubrikId = untrack(() => rubrik.id);
   // Startwerte bewusst nur einmal übernommen, danach gehören die Felder dem Benutzer.
   let name = $state(untrack(() => artikel.name));
   let anzahl = $state<number | null>(untrack(() => zeile.anzahl));
@@ -33,57 +41,109 @@
   let prioritaet = $state<number>(untrack(() => artikel.prioritaet));
   let notiz = $state(untrack(() => artikel.notiz ?? ''));
   let gewaehlt = $state<string[]>([]);
-  let gruppen = $state.raw<KategorieGruppe[]>([]);
+  let kategorien = $state.raw<Kategorie[]>([]);
   let bloecke = $state.raw<{ rubrik: Rubrik; listen: Liste[] }[]>([]);
   let einheiten = $state.raw<EinheitRecord[]>([]);
   let fehler = $state('');
   let laeuft = $state(false);
   let frage = $state(false);
+  let wahl = $state<null | 'kategorie' | 'laeden'>(null);
+  let geladen = $state(false);
+
+  type Stand = { name: string; anzahl: number | null; einheitId: string; kategorieId: string; prioritaet: number; notiz: string; gewaehlt: string[] };
+  const stand = (): Stand => ({ name, anzahl, einheitId, kategorieId, prioritaet, notiz, gewaehlt: [...gewaehlt].sort() });
+  let anfang: Stand | null = null;
+  let stillGespeichert = false;
+  const geaendert = () => !!anfang && JSON.stringify(stand()) !== JSON.stringify(anfang);
+
+  async function ladeKat() {
+    kategorien = (await ladeKategorien(db)).kategorien;
+  }
 
   onMount(async () => {
-    const k = await ladeKategorien(db);
-    gruppen = gruppiereKategorien(k.ober, k.kategorien);
+    await ladeKat();
     const alle = await ladeRubriken(db);
-    const geladen = await Promise.all(alle.map(async (r) => ({ rubrik: r, listen: await ladeListen(db, r.id) })));
-    bloecke = geladen.filter((b) => b.listen.length > 0).sort((a, b) => Number(b.rubrik.id === rubrik.id) - Number(a.rubrik.id === rubrik.id));
+    const g = await Promise.all(alle.map(async (r) => ({ rubrik: r, listen: await ladeListen(db, r.id) })));
+    bloecke = g.filter((b) => b.listen.length > 0).sort((a, b) => Number(b.rubrik.id === rubrik.id) - Number(a.rubrik.id === rubrik.id));
     einheiten = (await db.einheiten.toArray()).filter((e) => e.geloeschtAm === null).sort((a, b) => a.name.localeCompare(b.name, 'de-CH'));
-    gewaehlt = (await ladeVorkommen(db, artikel.id)).flatMap((v) => v.listen.map((l) => l.id));
+    gewaehlt = (await ladeVorkommen(db, artikelId)).flatMap((v) => v.listen.map((l) => l.id));
+    anfang = stand();
+    geladen = true;
   });
 
-  const gueltig = $derived(name.trim().length > 0 && !!kategorieId && !!anzahl && anzahl > 0 && gewaehlt.length > 0);
-  /** Rubriken, aus denen der Artikel beim Speichern verschwindet (vorher dabei, jetzt kein Laden mehr gewählt). */
-  const entfernt = $derived(bloecke.filter((b) => b.listen.length > 0 && !b.listen.some((l) => gewaehlt.includes(l.id)) && b.rubrik.id === rubrik.id));
+  const kategorie = $derived(kategorien.find((k) => k.id === kategorieId) ?? null);
+  const alleListen = $derived(bloecke.flatMap((b) => b.listen));
+  const laedenText = $derived.by(() => {
+    const namen = alleListen.filter((l) => gewaehlt.includes(l.id)).map((l) => l.name);
+    if (namen.length === 0) return 'Nichts gewählt';
+    return namen.length <= 2 ? namen.join(', ') : `${namen.slice(0, 2).join(', ')} +${namen.length - 2}`;
+  });
+  const entfernt = $derived(bloecke.filter((b) => b.rubrik.id === rubrik.id && !b.listen.some((l) => gewaehlt.includes(l.id))));
+
+  const alsAenderung = (s: Stand): ArtikelAenderung => ({
+    name: s.name,
+    kategorieId: s.kategorieId,
+    prioritaet: s.prioritaet,
+    notiz: s.notiz,
+    anzahl: Number(s.anzahl),
+    einheitId: s.einheitId || null,
+    ziele: bloecke.map((b) => ({ rubrikId: b.rubrik.id, listenIds: b.listen.filter((l) => s.gewaehlt.includes(l.id)).map((l) => l.id) })),
+  });
 
   function umschalten(id: string) {
     gewaehlt = gewaehlt.includes(id) ? gewaehlt.filter((x) => x !== id) : [...gewaehlt, id];
   }
   const stern = (n: number) => (prioritaet === n ? 0 : n);
 
-  async function speichern(e: SubmitEvent) {
-    e.preventDefault();
+  /** Speichert und schliesst. Bei einem Fehler bleibt das Blatt offen und zeigt ihn. */
+  async function schliessen() {
+    if (wahl) return;
+    if (!geladen || !anfang) {
+      onSchliessen();
+      return;
+    }
+    if (!geaendert()) {
+      if (stillGespeichert) await onFertig(null);
+      else onSchliessen();
+      return;
+    }
     fehler = '';
     laeuft = true;
+    const vorher = anfang;
     try {
-      await speichereArtikel(db, artikel.id, rubrik.id, {
-        name,
-        kategorieId,
-        prioritaet,
-        notiz,
-        anzahl: Number(anzahl),
-        einheitId: einheitId || null,
-        ziele: bloecke.map((b) => ({ rubrikId: b.rubrik.id, listenIds: b.listen.filter((l) => gewaehlt.includes(l.id)).map((l) => l.id) })),
+      await speichereArtikel(db, artikelId, rubrikId, alsAenderung(stand()));
+      await onFertig(async () => {
+        await speichereArtikel(db, artikelId, rubrikId, alsAenderung(vorher));
       });
-      await onFertig();
     } catch (err) {
       fehler = err instanceof Error ? err.message : 'Das hat nicht geklappt.';
     } finally {
       laeuft = false;
     }
   }
+
+  /** Geht die App in den Hintergrund, wird eine gültige Änderung still gespeichert. */
+  async function beimVerstecken() {
+    if (document.visibilityState !== 'hidden' || !geladen || !geaendert() || laeuft) return;
+    try {
+      await speichereArtikel(db, artikelId, rubrikId, alsAenderung(stand()));
+      anfang = stand();
+      stillGespeichert = true;
+    } catch {
+      /* ungültig: bleibt offen, der Fehler erscheint beim Schliessen */
+    }
+  }
+
+  function formAbsenden(e: SubmitEvent) {
+    e.preventDefault();
+    void schliessen();
+  }
 </script>
 
-<Sheet titel="Artikel" {onSchliessen}>
-  <form class="form" onsubmit={speichern}>
+<svelte:document onvisibilitychange={beimVerstecken} />
+
+<Sheet titel="Artikel" onSchliessen={schliessen}>
+  <form class="form" onsubmit={formAbsenden}>
     <label class="lbl2" for="detname">Name</label>
     <input id="detname" class="field" bind:value={name} autocapitalize="sentences" autocomplete="off" />
 
@@ -109,33 +169,27 @@
     </div>
 
     <p class="lbl2">Kategorie</p>
-    {#each gruppen as g (g.ober.id)}
-      <div class="cglabel">{g.ober.name}</div>
-      <div class="cgroup">
-        {#each g.kategorien as k (k.id)}
-          <button type="button" class="cc" style="--ch:{k.farbe}" aria-pressed={kategorieId === k.id} onclick={() => (kategorieId = k.id)}>
-            <i class="dot" style="--ch:{k.farbe}"></i>{k.name}
-          </button>
-        {/each}
-      </div>
-    {/each}
+    <button type="button" class="wahlzeile" id="katbutton" onclick={() => (wahl = 'kategorie')}>
+      <i class="dot" style="--ch:{kategorie?.farbe ?? '200'}"></i>
+      <span class="wm"><span class="wv">{kategorie?.name ?? 'Bitte wählen'}</span></span>
+      <span class="pfeil"><Icon name="back" size={18} /></span>
+    </button>
+
+    <p class="lbl2">Läden</p>
+    <button type="button" class="wahlzeile" id="laedenbutton" onclick={() => (wahl = 'laeden')}>
+      <span class="wm"><span class="wv">{laedenText}</span></span>
+      <span class="pfeil"><Icon name="back" size={18} /></span>
+    </button>
+    {#if entfernt.length}<p class="muted">Ohne Auswahl in «{rubrik.name}» verschwindet der Artikel dort.</p>{/if}
 
     <label class="lbl2" for="detnotiz">Notiz</label>
     <textarea id="detnotiz" class="field" rows="3" bind:value={notiz} placeholder="z.B. Marke, Grösse, Hinweis"></textarea>
 
-    <p class="lbl2">Wo gibt es den Artikel? (mindestens eine Auswahl)</p>
-    {#each bloecke as b (b.rubrik.id)}
-      <div class="cglabel">{b.rubrik.name} · {b.rubrik.bezeichnungListe}</div>
-      {#each b.listen as l (l.id)}
-        <label class="chkline">
-          <input type="checkbox" checked={gewaehlt.includes(l.id)} onchange={() => umschalten(l.id)} />{l.name}
-        </label>
-      {/each}
-    {/each}
-    {#if entfernt.length}<p class="muted">Ohne Auswahl in «{rubrik.name}» verschwindet der Artikel dort.</p>{/if}
-
-    {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
-    <button class="btn" type="submit" disabled={!gueltig || laeuft}>Speichern</button>
+    {#if fehler}
+      <p class="fehler" role="alert">{fehler}</p>
+      <button class="btn zweit" type="button" onclick={onSchliessen}>Änderungen verwerfen</button>
+    {/if}
+    <button class="btn" type="submit" disabled={laeuft}>Fertig</button>
   </form>
 
   <div class="gefahr">
@@ -150,3 +204,21 @@
     {/if}
   </div>
 </Sheet>
+
+{#if wahl === 'kategorie'}
+  <KategorieWahl
+    gewaehlt={kategorieId}
+    onWaehlen={(id) => {
+      kategorieId = id;
+      wahl = null;
+      void ladeKat();
+    }}
+    onSchliessen={() => {
+      wahl = null;
+      void ladeKat();
+    }}
+    onGeloescht={(id) => (kategorieId = id)}
+  />
+{:else if wahl === 'laeden'}
+  <LaedenWahl {bloecke} {gewaehlt} onSchalten={umschalten} onSchliessen={() => (wahl = null)} />
+{/if}
