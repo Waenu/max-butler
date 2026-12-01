@@ -89,3 +89,46 @@ export function aehnlicheNamen<T extends SuchArtikel>(artikel: readonly T[], nam
     return k !== key && levenshtein(k, key) <= maxDistanz;
   });
 }
+
+export interface Abschnitt {
+  text: string;
+  treffer: boolean;
+}
+
+/**
+ * Teilt einen Namen in Abschnitte, damit der gefundene Teil hervorgehoben werden kann.
+ * Gross/Klein und Umlaute zählen wie in der Suche gleich. Ein Treffer am Wortanfang gilt vor einem mitten im Wort.
+ */
+export function markiere(text: string, eingabe: string): Abschnitt[] {
+  const key = suchSchluessel(eingabe);
+  if (!key) return [{ text, treffer: false }];
+  let norm = '';
+  const ursprung: number[] = [];
+  const ende: number[] = [];
+  for (let i = 0; i < text.length; ) {
+    const ch = String.fromCodePoint(text.codePointAt(i) as number);
+    const n = ch.normalize('NFD').replace(/\p{M}+/gu, '').toLocaleLowerCase('de-CH');
+    for (const c of n) {
+      norm += c;
+      ursprung.push(i);
+      ende.push(i + ch.length);
+    }
+    i += ch.length;
+  }
+  let start = -1;
+  for (let i = norm.indexOf(key); i !== -1; i = norm.indexOf(key, i + 1)) {
+    if (start === -1) start = i;
+    if (i === 0 || /[\s\-/,.()]/.test(norm[i - 1] as string)) {
+      start = i;
+      break;
+    }
+  }
+  if (start === -1) return [{ text, treffer: false }];
+  const von = ursprung[start] as number;
+  const bis = ende[start + key.length - 1] as number;
+  return [
+    { text: text.slice(0, von), treffer: false },
+    { text: text.slice(von, bis), treffer: true },
+    { text: text.slice(bis), treffer: false },
+  ].filter((a) => a.text !== '');
+}

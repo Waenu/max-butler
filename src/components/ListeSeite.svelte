@@ -9,6 +9,7 @@
   import type { Artikel, Liste, Rubrik } from '../lib/types';
   import ArtikelDetail from './ArtikelDetail.svelte';
   import Icon from './Icon.svelte';
+  import Markiert from './Markiert.svelte';
   import NeuerArtikel from './NeuerArtikel.svelte';
   import SuchSheet from './SuchSheet.svelte';
 
@@ -113,7 +114,7 @@
       <button class="chk plus" aria-label="{e.artikel.name} auf die Liste setzen" onclick={() => umschalten(e)}><Icon name="plus" /></button>
     {/if}
     <button class="rmain rbtn" onclick={() => (sheet = { typ: 'detail', eintrag: e })} aria-label="{e.artikel.name} bearbeiten">
-      <div class="rname">{e.artikel.name}</div>
+      <div class="rname"><Markiert text={e.artikel.name} suche={filterOffen ? filter : ''} /></div>
       <div class="rsub">{menge(e)}{#if e.artikel.prioritaet > 0}<span class="stars" aria-label="{e.artikel.prioritaet} Sterne"> · {'★'.repeat(e.artikel.prioritaet)}</span>{/if}{#if e.artikel.notiz} · {e.artikel.notiz}{/if}</div>
     </button>
   </div>
@@ -121,7 +122,7 @@
 
 {#if geladen && sichtbar.length === 0}
   <p class="empty">
-    {#if schluessel}Kein Treffer in {liste.name}.{:else if eintraege.length === 0}Noch keine Artikel. Tippe auf «+», um den ersten anzulegen.{:else if tab === 'b'}Nichts auf der Liste.{:else}Hier ist nichts.{/if}
+    {#if schluessel}Kein Treffer unter «{tab === 'b' ? rubrik.bezeichnungBenoetigt : rubrik.bezeichnungVorhanden}»{#if (tab === 'b' ? anzahlV : anzahlB) > 0}, aber {tab === 'b' ? anzahlV : anzahlB} unter «{tab === 'b' ? rubrik.bezeichnungVorhanden : rubrik.bezeichnungBenoetigt}»{/if}.{:else if eintraege.length === 0}Noch keine Artikel. Tippe auf «+», um den ersten anzulegen.{:else if tab === 'b'}Nichts auf der Liste.{:else}Hier ist nichts.{/if}
   </p>
 {/if}
 

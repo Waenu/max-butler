@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aehnlicheNamen, existiertGenau, kannNeuAnlegen, sucheArtikel, type SuchArtikel } from './suche';
+import { aehnlicheNamen, existiertGenau, kannNeuAnlegen, markiere, sucheArtikel, type SuchArtikel } from './suche';
 
 const a = (name: string, extra: Partial<SuchArtikel> = {}): SuchArtikel => ({
   id: name,
@@ -76,5 +76,24 @@ describe('aehnlicheNamen', () => {
   it('schliesst identische Namen aus und ignoriert sehr kurze Eingaben', () => {
     expect(aehnlicheNamen([a('Milch')], 'milch')).toEqual([]);
     expect(aehnlicheNamen([a('Ei')], 'E')).toEqual([]);
+  });
+});
+
+describe('markiere', () => {
+  it('hebt den Treffer hervor, ohne auf Gross/Klein zu achten', () => {
+    expect(markiere('Schokolade', 'sc')).toEqual([{ text: 'Sc', treffer: true }, { text: 'hokolade', treffer: false }]);
+    expect(markiere('Schokolade', 'LAD')).toEqual([{ text: 'Schoko', treffer: false }, { text: 'lad', treffer: true }, { text: 'e', treffer: false }]);
+  });
+  it('ignoriert Umlaute wie die Suche', () => {
+    expect(markiere('Äpfel', 'apf')).toEqual([{ text: 'Äpf', treffer: true }, { text: 'el', treffer: false }]);
+    expect(markiere('Brötchen', 'brot')).toEqual([{ text: 'Bröt', treffer: true }, { text: 'chen', treffer: false }]);
+  });
+  it('bevorzugt den Wortanfang', () => {
+    expect(markiere('Salz & Sauce', 'sa')).toEqual([{ text: 'Sa', treffer: true }, { text: 'lz & Sauce', treffer: false }]);
+    expect(markiere('Pasta Salz', 'sa')).toEqual([{ text: 'Pasta ', treffer: false }, { text: 'Sa', treffer: true }, { text: 'lz', treffer: false }]);
+  });
+  it('gibt den Text unverändert zurück, wenn nichts passt oder die Eingabe leer ist', () => {
+    expect(markiere('Mehl', 'xyz')).toEqual([{ text: 'Mehl', treffer: false }]);
+    expect(markiere('Mehl', '  ')).toEqual([{ text: 'Mehl', treffer: false }]);
   });
 });

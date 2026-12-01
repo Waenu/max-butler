@@ -36,32 +36,49 @@
   } = $props();
 
   // Kacheln: kurzer Tipp öffnet die Rubrik. 1 Sekunde halten hebt die Kachel an:
-  // loslassen ohne Bewegung öffnet «Rubrik bearbeiten», ziehen und loslassen verschiebt sie.
+  // loslassen ohne Bewegung öffnet «Rubrik bearbeiten», ziehen verschiebt sie.
+  // Beim Ziehen machen die anderen Kacheln Platz, sobald etwa ein Drittel überdeckt ist.
   const LANGER_DRUCK_MS = 1000;
+  const UEBERDECKUNG = 1 / 3;
   let druckTimer: ReturnType<typeof setTimeout> | undefined;
   let schluckeKlick = false;
   let start = { x: 0, y: 0 };
   let gehobenId = $state<string | null>(null);
-  let zielId = $state<string | null>(null);
-  let dx = $state(0);
-  let dy = $state(0);
+  let vorschau = $state<string[] | null>(null);
+  let schwebe = $state({ x: 0, y: 0, w: 0, h: 0 });
+  let griff = { x: 0, y: 0 };
   let bewegt = false;
+  let gemiedenId: string | null = null;
 
-  function kachelnImRaster(): { id: string; el: HTMLElement }[] {
-    return [...document.querySelectorAll<HTMLElement>('.grid .tile[data-id]')].map((el) => ({ id: el.dataset.id as string, el }));
+  const reihenfolge = $derived(vorschau ?? rubriken.map((r) => r.id));
+  const platz = (id: string) => reihenfolge.indexOf(id);
+
+  function sperreScrollen(e: TouchEvent) {
+    if (gehobenId && e.cancelable) e.preventDefault();
   }
+  function aufraeumen() {
+    window.removeEventListener('touchmove', sperreScrollen);
+    clearTimeout(druckTimer);
+    gehobenId = null;
+    vorschau = null;
+    gemiedenId = null;
+  }
+
   function druckBeginn(e: PointerEvent, id: string) {
     schluckeKlick = false;
     bewegt = false;
     start = { x: e.clientX, y: e.clientY };
     clearTimeout(druckTimer);
+    // Vor dem ersten Berühren anmelden, sonst darf der Browser das Scrollen nicht mehr stoppen.
+    window.addEventListener('touchmove', sperreScrollen, { passive: false });
     const el = e.currentTarget as HTMLElement;
     const pid = e.pointerId;
     druckTimer = setTimeout(() => {
+      const r = el.getBoundingClientRect();
+      griff = { x: start.x - r.left, y: start.y - r.top };
+      schwebe = { x: r.left, y: r.top, w: r.width, h: r.height };
+      vorschau = rubriken.map((x) => x.id);
       gehobenId = id;
-      zielId = id;
-      dx = 0;
-      dy = 0;
       schluckeKlick = true;
       navigator.vibrate?.(30);
       try {
@@ -71,64 +88,64 @@
       }
     }, LANGER_DRUCK_MS);
   }
+
   function druckBewegt(e: PointerEvent) {
     const mx = e.clientX - start.x;
     const my = e.clientY - start.y;
-    if (gehobenId) {
-      dx = mx;
-      dy = my;
-      if (Math.abs(mx) > 12 || Math.abs(my) > 12) bewegt = true;
-      // Ziel: die Kachel, deren Mitte dem Finger am nächsten ist.
-      let best: string | null = gehobenId;
-      let bestAbstand = Infinity;
-      for (const k of kachelnImRaster()) {
-        const r = k.el.getBoundingClientRect();
-        const abstand = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
-        if (abstand < bestAbstand) {
-          bestAbstand = abstand;
-          best = k.id;
-        }
+    if (!gehobenId) {
+      if (Math.abs(mx) > 10 || Math.abs(my) > 10) {
+        clearTimeout(druckTimer);
+        window.removeEventListener('touchmove', sperreScrollen);
       }
-      zielId = best;
-    } else if (Math.abs(mx) > 10 || Math.abs(my) > 10) {
-      clearTimeout(druckTimer);
+      return;
     }
+    if (Math.abs(mx) > 12 || Math.abs(my) > 12) bewegt = true;
+    schwebe = { ...schwebe, x: e.clientX - griff.x, y: e.clientY - griff.y };
+    // Welche andere Kachel ist am stärksten überdeckt?
+    let bestId: string | null = null;
+    let bestAnteil = 0;
+    for (const el of document.querySelectorAll<HTMLElement>('.grid .tile[data-id]')) {
+      const id = el.dataset.id as string;
+      if (id === gehobenId) continue;
+      const r = el.getBoundingClientRect();
+      const bx = Math.max(0, Math.min(schwebe.x + schwebe.w, r.right) - Math.max(schwebe.x, r.left));
+      const by = Math.max(0, Math.min(schwebe.y + schwebe.h, r.bottom) - Math.max(schwebe.y, r.top));
+      const anteil = (bx * by) / (r.width * r.height);
+      if (id === gemiedenId && anteil < 0.15) gemiedenId = null;
+      // Die eben verdrängte Kachel springt nicht gleich zurück, sondern erst bei deutlicher Überdeckung.
+      const schwelle = id === gemiedenId ? 0.66 : UEBERDECKUNG;
+      if (anteil >= schwelle && anteil > bestAnteil) {
+        bestAnteil = anteil;
+        bestId = id;
+      }
+    }
+    if (bestId && vorschau) {
+      const ids = vorschau.filter((x) => x !== gehobenId);
+      ids.splice(vorschau.indexOf(bestId), 0, gehobenId);
+      vorschau = ids;
+      gemiedenId = bestId;
+    }
+  }
+
+  function absetzen() {
+    const id = gehobenId;
+    const neu = vorschau;
+    const alt = rubriken.map((r) => r.id);
+    aufraeumen();
+    if (!id || !neu) return;
+    if (neu.join() !== alt.join()) onReihenfolge(neu);
+    else if (!bewegt) onBearbeiten(id);
+    // Der Klick nach dem Loslassen kommt sofort; danach darf wieder normal getippt werden.
+    setTimeout(() => (schluckeKlick = false), 50);
   }
   function druckEnde() {
-    clearTimeout(druckTimer);
-    if (gehobenId) {
-      const id = gehobenId;
-      const ziel = zielId;
-      gehobenId = null;
-      zielId = null;
-      dx = 0;
-      dy = 0;
-      if (bewegt && ziel && ziel !== id) {
-        const ids = rubriken.map((r) => r.id).filter((x) => x !== id);
-        const index = rubriken.findIndex((r) => r.id === ziel);
-        ids.splice(index, 0, id);
-        onReihenfolge(ids);
-      } else if (!bewegt) {
-        onBearbeiten(id);
-      }
-      // Der Klick nach dem Loslassen kommt sofort; danach darf wieder normal getippt werden.
-      setTimeout(() => (schluckeKlick = false), 50);
-    }
+    if (gehobenId) absetzen();
+    else aufraeumen();
   }
+  // Nimmt der Browser die Berührung doch an sich (Scrollen), gilt die bisherige Vorschau als abgesetzt.
   function druckAbbruch() {
-    clearTimeout(druckTimer);
-    gehobenId = null;
-    zielId = null;
-    dx = 0;
-    dy = 0;
-  }
-  // Auf dem Handy würde der Browser sonst scrollen, sobald der Finger sich bewegt.
-  function blockiereScrollen(node: HTMLElement) {
-    const f = (e: TouchEvent) => {
-      if (gehobenId) e.preventDefault();
-    };
-    node.addEventListener('touchmove', f, { passive: false });
-    return { destroy: () => node.removeEventListener('touchmove', f) };
+    if (gehobenId) absetzen();
+    else aufraeumen();
   }
   function tipp(id: string) {
     if (schluckeKlick) {
@@ -145,7 +162,7 @@
 
 <header class="bar">
   <span class="wordmark"><Icon name="bow" size={26} />Max Butler</span>
-  <button class="aaa" onclick={onSchrift} aria-label="Schriftgrösse ändern, jetzt: {schriftStufe}"><i><span class="k">A</span><span>A</span><span class="g">A</span></i></button>
+  <button class="aaa" onclick={onSchrift} aria-label="Schriftgrösse ändern, jetzt: {schriftStufe}"><span class="a1" class:an={schriftStufe === 'normal'}>A</span><span class="a2" class:an={schriftStufe === 'gross'}>A</span><span class="a3" class:an={schriftStufe === 'sehr gross'}>A</span></button>
   <button class="iconbtn" onclick={onDunkel} aria-label={dunkel ? 'Hellen Modus einschalten' : 'Dunklen Modus einschalten'}><Icon name={dunkel ? 'sun' : 'moon'} /></button>
   <button class="iconbtn" onclick={onSuche} aria-label="Suche überall"><Icon name="search" /></button>
   <button class="iconbtn" onclick={onEinstellungen} aria-label="Einstellungen"><Icon name="sliders" /></button>
@@ -170,10 +187,8 @@
     <button
       class="tile"
       class:gehoben={gehobenId === r.id}
-      class:ziel={gehobenId !== null && zielId === r.id && gehobenId !== r.id}
       data-id={r.id}
-      style="--th:{r.farbe ?? '40'};{gehobenId === r.id ? `transform: translate(${dx}px, ${dy}px) scale(1.05)` : ''}"
-      use:blockiereScrollen
+      style="--th:{r.farbe ?? '40'};order:{platz(r.id)};{gehobenId === r.id ? `position:fixed;left:${schwebe.x}px;top:${schwebe.y}px;width:${schwebe.w}px;height:${schwebe.h}px;margin:0` : ''}"
       onclick={() => tipp(r.id)}
       onpointerdown={(e) => druckBeginn(e, r.id)}
       onpointermove={druckBewegt}
@@ -189,7 +204,10 @@
       <span class="tb"><span class="tn">{r.name}</span><span class="tc">{n > 0 ? `${n} Artikel` : 'Noch leer'}</span></span>
     </button>
   {/each}
-  <button class="tile add" onclick={onNeu}>
+  {#if gehobenId}
+    <div class="tile platzhalter" style="order:{platz(gehobenId)}" aria-hidden="true"></div>
+  {/if}
+  <button class="tile add" style="order:1000" onclick={onNeu}>
     <Icon name="plus" size={36} />
     <span>Rubrik hinzufügen</span>
   </button>

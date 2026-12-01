@@ -8,6 +8,7 @@
   import { zeigeToast } from '../lib/toast.svelte';
   import type { ArtikelRubrik, Liste, Rubrik } from '../lib/types';
   import Icon from './Icon.svelte';
+  import Markiert from './Markiert.svelte';
   import Sheet from './Sheet.svelte';
 
   let {
@@ -84,7 +85,7 @@
       {@const z = zeilen.get(t.artikel.id)}
       <div class="res">
         <div class="rmain">
-          <div class="rname">{t.artikel.name}</div>
+          <div class="rname"><Markiert text={t.artikel.name} suche={eingabe} /></div>
           <div class="rsub">{!z ? 'in dieser Rubrik noch nicht' : z.status === 'benoetigt' ? 'schon auf der Liste' : z.status === 'bestellt' ? 'unterwegs' : 'nicht auf der Liste'}</div>
         </div>
         {#if !z}

@@ -6,6 +6,7 @@
   import { kannNeuAnlegen, sucheArtikel } from '../lib/suche';
   import Icon from './Icon.svelte';
   import type { Liste } from '../lib/types';
+  import Markiert from './Markiert.svelte';
   import Sheet from './Sheet.svelte';
 
   let { onSchliessen, onOeffne, onNeu }: { onSchliessen: () => void; onOeffne: (rubrikId: string, liste: Liste | null) => void; onNeu: (name: string) => void } = $props();
@@ -51,7 +52,7 @@
     {#each treffer as t (t.artikel.id)}
       <div class="res gsres">
         <div class="rmain">
-          <div class="rname">{t.artikel.name}</div>
+          <div class="rname"><Markiert text={t.artikel.name} suche={eingabe} /></div>
           {#each vorkommen.get(t.artikel.id) ?? [] as v (v.rubrik.id)}
             <button class="vk" onclick={() => onOeffne(v.rubrik.id, v.listen[0] ?? null)}>
               <b>{v.rubrik.name}</b> · {v.zeile.status === 'benoetigt' ? v.rubrik.bezeichnungBenoetigt : v.rubrik.bezeichnungVorhanden}{v.listen.length ? ' · ' + v.listen.map((l) => l.name).join(', ') : ''}

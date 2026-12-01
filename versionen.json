@@ -1,5 +1,28 @@
 [
   {
+    "version": "0.9.0.0",
+    "datum": "2026-12-01",
+    "titel": "Feinschliff nach dem Handytest",
+    "art": "Funktion",
+    "punkte": [
+      "Schriftgrösse skaliert nur Kacheln, Läden und Artikellisten, und weniger stark (+10 %, +22 %)",
+      "AAA zeigt das gewählte A fett, die Zeichen selbst wachsen nicht mit",
+      "Suchtreffer sind gelb hinterlegt",
+      "Kacheln verschieben: Platzhalter, Nachbarn weichen ab etwa 1/3 Überdeckung aus",
+      "Kachelfarben im hellen Modus deutlich sichtbar"
+    ],
+    "geprueft": [
+      "75 automatische Tests und Typprüfung ohne Fehler",
+      "Browsertests in 360 und 380 px: Schrift, AAA, Hervorhebung, Verschieben mit Platz machen, Farbe im hellen Modus, keine Konsolenfehler",
+      "Frühere Browsertests laufen weiter durch"
+    ],
+    "nichtGeprueft": [
+      "Verschieben mit dem Finger auf dem Handy (am alten Ort gelandet, Ursache nicht gesehen)",
+      "Kachelfarben im dunklen Modus nur über die Werte, nicht als Bild",
+      "Safari, iOS und andere Browser"
+    ]
+  },
+  {
     "version": "0.8.0.0",
     "datum": "2026-12-01",
     "titel": "Artikel bearbeiten",

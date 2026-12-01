@@ -2,6 +2,28 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.9.0.0 – Feinschliff nach dem Handytest (2026-12-01)
+
+Art: Funktion
+
+- **Schriftgrösse:** «AAA» skaliert nur noch die Texte in den Kacheln, in den Läden und in den Artikellisten, und kleiner als vorher (gross +10 %, sehr gross +22 %; vorher +18 % und +38 % auf alles). Kopfzeile, Begrüssung, Datum und Titel der Seiten bleiben gleich
+- **AAA-Zeichen:** Es zeigt drei A in drei Grössen, das gewählte ist fett, die anderen sind normal. Die Zeichen selbst wachsen nicht mehr mit. «Max Butler» in der Kopfzeile bricht nicht mehr um
+- **Suche:** Der gefundene Teil ist gelb hinterlegt (Suche überall, «+»-Suche, Lupe in der Liste). Umlaute und Gross/Klein zählen wie bei der Suche. Die Lupe in der Liste weist darauf hin, wenn der Treffer im anderen Reiter liegt
+- **Kacheln verschieben:** Die gehobene Kachel folgt dem Finger, an ihrer Stelle bleibt ein gestrichelter Platzhalter. Ab etwa einem Drittel Überdeckung machen die anderen Kacheln sofort Platz, und die Kachel bleibt dort liegen, wo der Platzhalter ist. Nimmt der Browser die Berührung doch an sich, gilt die bisherige Anordnung als abgesetzt statt zurückzuspringen
+- **Kachelfarben:** Die gewählte Farbe ist jetzt auch im hellen Modus deutlich sichtbar (Kachel kräftiger eingefärbt, Symbol und Text passend). Die Farbpunkte in «Rubrik bearbeiten» zeigen die Kachelfarbe
+
+**Geprüft**
+
+- 75 automatische Tests (neu: Hervorhebung mit Umlauten, Gross/Klein, Wortanfang), Typprüfung ohne Fehler
+- Browsertest in 360 und 380 px Breite: Kopfzeilentexte gleich gross auf allen Stufen, Kachel +10 % und +22 %, Läden und Artikelnamen skaliert, Seitentitel unverändert, AAA-Zeichen gleich gross und gewähltes fett, Hervorhebung gelb in drei Suchen, Platzhalter beim Anheben, unter 1/3 Überdeckung bleibt alles, ab etwa 1/3 weicht die Nachbarkachel sofort aus, Reihenfolge bleibt nach Neuladen, Farbe Grün im hellen Modus (Farbton 150, Sättigung 0,63), keine Konsolenfehler
+- Alle früheren Browsertests laufen weiter durch
+
+**Nicht geprüft**
+
+- **Verschieben mit dem Finger auf dem Handy.** Dein Handytest hat gezeigt, dass die Kachel am alten Ort landete. Die Ursache habe ich nicht gesehen. Ich vermute, dass der Browser die Berührung als Scrollen übernommen hat. Das ist jetzt anders aufgefangen, aber nur mit der Maus nachgestellt
+- Farbwirkung im dunklen Modus (ich habe die Werte geändert, aber nur im hellen Modus als Bild angesehen)
+- Safari, iOS und andere Browser
+
 ## 0.8.0.0 – Artikel bearbeiten (2026-12-01)
 
 Art: Funktion
