@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.19.1.2",
+    "datum": "2026-12-01",
+    "titel": "Token-Anleitung ergänzt",
+    "art": "Text",
+    "punkte": [
+      "Ablaufdatum wird von Hand eingetragen, der Browser kann es nicht lesen",
+      "Prüfung per billiger Leseanfrage, auch ohne Datum",
+      "Drei Zustände (grün, gelb, rot) und Knopf «Token erneuern»",
+      "Letzte erfolgreiche Übertragung anzeigen"
+    ],
+    "geprueft": [
+      "Typprüfung und Tests unverändert",
+      "Inhalt aus dem Projekt Tschentomat übernommen, von mir nicht selbst nachgeprüft"
+    ],
+    "nichtGeprueft": [
+      "Token ohne Ablauf",
+      "Anfragelimits",
+      "Erreichbarkeit der Schnittstelle",
+      "Menü-Namen bei GitHub"
+    ]
+  },
+  {
     "version": "0.19.1.1",
     "datum": "2026-12-01",
     "titel": "Anleitung zum Token",

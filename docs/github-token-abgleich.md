@@ -1,8 +1,10 @@
 # Abgleich über ein privates GitHub-Repo: Token, Ablauf, Erneuerung
 
-Stand: 2026-12-01. Gilt für Max Butler und lässt sich 1:1 für Tschentomat übernehmen.
+Stand: 2026-12-01. Gilt für Max Butler und für Tschentomat.
 
-**Wichtig:** Ich konnte die aktuellen Bildschirme von GitHub nicht ansehen. Die Namen der Menüpunkte unten stammen aus meinem Wissen und können sich geändert haben. Was nicht verifiziert ist, steht im Abschnitt «Offen und ungeprüft».
+**Herkunft der Ergänzungen:** Die Punkte zum Ablaufdatum, zur Prüfung des Tokens, zur Anzeige mit drei Zuständen und zum Testen kommen aus dem Projekt Tschentomat, wo der Token-Ablauf am 2026-12-01 gebaut und geprüft wurde. Sie sind unten als «geprüft bei Tschentomat» markiert.
+
+**Wichtig:** Die Namen der Menüpunkte bei GitHub in Abschnitt 2 stammen aus meinem Wissen und sind für Max Butler nicht an den aktuellen Bildschirmen geprüft. Was nicht verifiziert ist, steht im Abschnitt «Offen und ungeprüft».
 
 ## 1. Worum es geht
 
@@ -24,7 +26,7 @@ Die App speichert ihre Daten auf dem Gerät (offline nutzbar). Damit Handy und P
    6. **Repository access:** **Only select repositories**, dann nur `max-butler-daten` wählen.
    7. **Permissions, Repository permissions:** **Contents** auf **Read and write**. Alles andere bleibt auf «No access» (Metadata ist automatisch lesbar).
    8. **Generate token.** Den Token **jetzt kopieren**. GitHub zeigt ihn nur einmal.
-3. In der App unter Einstellungen den Token **einfügen** (nicht abtippen) und das **Ablaufdatum** eintragen.
+3. In der App unter Einstellungen den Token **einfügen** (nicht abtippen) und das **Ablaufdatum von Hand eintragen**. Das ist nötig: Die App kann das Datum nicht selbst lesen (siehe Abschnitt 6).
 4. Auf dem zweiten Gerät (PC oder Handy) ebenso: denselben Token einfügen. Das Kopieren geht am PC per Zwischenablage, auf das Handy zum Beispiel über eine Nachricht an dich selbst (danach die Nachricht löschen).
 
 ## 3. Sicherheit
@@ -38,8 +40,13 @@ Die App speichert ihre Daten auf dem Gerät (offline nutzbar). Damit Handy und P
 
 - **Die App öffnet sich ganz normal** und arbeitet mit den lokalen Daten weiter. Nichts geht verloren, nichts wird blockiert.
 - Nur der **Abgleich steht still**. Änderungen bleiben auf dem Gerät als «noch nicht gesendet» markiert.
-- Die App zeigt es **deutlich**: roter Punkt in der Kopfzeile, ein Streifen «Der Abgleich ist gestoppt: Dein Token ist abgelaufen. Tippe hier, um ihn zu erneuern.» und der Zustand im Klartext in den Einstellungen.
-- **14 Tage vor Ablauf** meldet die App: «Dein Token läuft in 12 Tagen ab.» Dafür braucht sie das Ablaufdatum (entweder von GitHub mitgeliefert oder von dir beim Einrichten eingetragen).
+- Die App zeigt es **deutlich** mit einem Streifen in **drei Zuständen**:
+  - **grün:** alles in Ordnung, Zeitpunkt der letzten erfolgreichen Übertragung.
+  - **gelb:** Vorwarnung («Dein Token läuft in 12 Tagen ab») oder fehlendes Datum («Trage das Ablaufdatum ein»).
+  - **rot:** «Der Abgleich ist gestoppt: Dein Token ist abgelaufen. Tippe hier, um ihn zu erneuern.» Der Knopf **«Token erneuern»** führt direkt zum Eingabefeld.
+- Dazu der Zustand im Klartext in den Einstellungen.
+- **14 Tage vor Ablauf** meldet die App die Vorwarnung. Das geht **nur mit dem von Hand eingetragenen Datum**. Hat der Nutzer es nie eingetragen, zeigt die App den gelben Hinweis «Trage das Ablaufdatum ein».
+- **Ob der Token noch gilt**, prüft die App unabhängig vom Datum mit einer **billigen Leseanfrage** (zum Beispiel auf eine Datei im Daten-Repo). So erscheint der rote Streifen auch dann, wenn nie ein Datum eingetragen wurde. Die Bedeutung der Antworten steht in Abschnitt 4a. (geprüft bei Tschentomat)
 
 ### Token erneuern (Schritte)
 
@@ -63,20 +70,26 @@ Tipp: Eine **Kalender-Erinnerung zwei Wochen vor dem Ablaufdatum** anlegen.
 ## 5. Anforderungen an die App (für die Entwicklung)
 
 1. Die App darf **nie** wegen eines Abgleichfehlers blockieren oder Daten verlieren. Lokal ist immer die Arbeitskopie.
-2. Abgleich-Anzeige: grün (abgeglichen), grau (offline oder wartet), rot (Fehler). In den Einstellungen im Klartext mit Zeitpunkt.
-3. Bei 401: Streifen mit Anleitung «Token erneuern», Eingabefeld für den neuen Token und das neue Ablaufdatum.
-4. Warnung 14 Tage vor Ablauf, sobald das Datum bekannt ist.
+2. Anzeige mit drei Zuständen (grün, gelb, rot) als Streifen, dazu in den Einstellungen im Klartext. Bei Geräten, die miteinander abgleichen (zum Beispiel Max Butler zwischen Handy und PC): **den Zeitpunkt der letzten erfolgreichen Übertragung merken und anzeigen**. Bei Anwendungen ohne Abgleich zwischen Geräten (zum Beispiel Tschentomat mit stündlichen GitHub-Actions): den **letzten Lauf der Workflows** abfragen.
+3. Bei 401: roter Streifen mit dem Knopf «Token erneuern», der direkt zum Eingabefeld für den neuen Token und das neue Ablaufdatum führt.
+4. Vorwarnung 14 Tage vor Ablauf (gelb), nur mit dem von Hand eingetragenen Datum. Ohne Datum der gelbe Hinweis «Trage das Ablaufdatum ein». Zusätzlich die billige Leseanfrage, die einen abgelaufenen Token auch ohne Datum erkennt.
 5. Änderungen während einer Störung bleiben als «noch nicht gesendet» erhalten. Nach der Behebung werden sie gesendet und mit dem Stand der Gegenseite zusammengeführt (Zeitstempel je Zeile, die spätere Änderung gewinnt, gelöschte Einträge bleiben als gelöscht erhalten).
 6. Konflikt (409): neu lesen, zusammenführen, erneut schreiben, höchstens einige Male, dann Meldung.
 7. Den Token **nie** in Meldungen, Protokollen, Sicherungsdateien oder der Adresszeile anzeigen oder speichern. Die Sicherungsdatei enthält ihn nicht.
 8. Abgleich nur beim Öffnen, beim Zurückkehren in die App, nach Änderungen (mit kurzer Wartezeit) und alle paar Sekunden, solange die App offen ist. Nicht öfter, damit das Anfragelimit von GitHub nicht erreicht wird.
-9. Prüfungen: Die GitHub-Schnittstelle wird für Tests nachgebaut (Prüfsummen, Fehlercodes 401, 403, 404, 409). Den echten Abgleich zwischen zwei Geräten prüft Wänu mit der echten Verbindung.
+9. Prüfungen: Die GitHub-Antworten (200, 401, 403, 404, 409 und gegebenenfalls die Workflow-Läufe) werden für Tests nachgebaut. Den echten Token und die echten Läufe oder den echten Abgleich zwischen zwei Geräten kann nur der Besitzer prüfen.
 
-## 6. Offen und ungeprüft
+## 6. Geklärt und offen
+
+**Geklärt (bei Tschentomat geprüft, 2026-12-01)**
+
+- **Das Ablaufdatum liest der Browser nicht selbst.** GitHub schickt es im Header `Github-Authentication-Token-Expiration`, aber dieser Header steht nicht in `Access-Control-Expose-Headers`. JavaScript in der App sieht ihn deshalb nicht. Das Datum muss beim Speichern des Tokens **von Hand** eingetragen werden.
+- **Ob der Token noch gilt**, lässt sich mit einer billigen Leseanfrage prüfen (Antworten siehe 4a). Das braucht kein Datum.
+- **Eine E-Mail von GitHub vor dem Ablauf ist ungeprüft.** Die App verlässt sich nicht darauf.
+
+**Offen und ungeprüft (für Max Butler)**
 
 - Ob ein Fine-grained Token **ohne Ablauf** möglich ist, ist nicht geprüft. Auch dann wäre ein Ablaufdatum sinnvoll.
-- Ob GitHub das Ablaufdatum des Tokens bei jeder Anfrage mitliefert und der **Browser** es lesen darf (sonst trägt man es von Hand ein), ist nicht geprüft.
-- Ob GitHub vor dem Ablauf eine E-Mail schickt, ist nicht sicher. Die App verlässt sich nicht darauf.
 - Die genauen Anfragelimits und die Grösse der Dateien über die Schnittstelle sind nicht geprüft. Die Daten werden deshalb in mehrere kleine Dateien (eine je Tabelle) aufgeteilt.
 - Ob die GitHub-Schnittstelle aus der Entwicklungsumgebung erreichbar ist, ist ungeklärt. Bisher ging nur der Weg über Git.
 - Die Namen der Menüpunkte bei GitHub (siehe Abschnitt 2) können abweichen.

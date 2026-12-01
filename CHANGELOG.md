@@ -2,6 +2,23 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.19.1.2 – Token-Anleitung ergänzt (2026-12-01)
+
+Art: Text
+
+- `docs/github-token-abgleich.md` übernimmt die Ergänzungen aus dem Projekt Tschentomat (dort gebaut und geprüft): Das **Ablaufdatum liest der Browser nicht selbst** (der Header von GitHub ist für JavaScript nicht sichtbar), es wird von Hand eingetragen. Ob der Token noch gilt, prüft eine **billige Leseanfrage** und sie erkennt einen abgelaufenen Token auch ohne Datum. Die Vorwarnung 14 Tage vorher gibt es nur mit dem eingetragenen Datum, sonst einen gelben Hinweis «Trage das Ablaufdatum ein». Die Anzeige hat **drei Zustände** (grün, gelb, rot) und einen Knopf «Token erneuern». Bei Max Butler wird der Zeitpunkt der letzten erfolgreichen Übertragung angezeigt
+- Auf eine E-Mail von GitHub vor dem Ablauf verlässt sich die App nicht
+- Die App selbst ändert sich nicht
+
+**Geprüft**
+
+- Typprüfung und Tests unverändert (110 Tests, 0 Fehler). Die inhaltlichen Aussagen zum Header, zur Leseanfrage und zu den Antwortcodes stammen aus dem Projekt Tschentomat und sind von mir nicht selbst nachgeprüft
+
+**Nicht geprüft**
+
+- Alles, was die Anleitung als «offen» listet (Token ohne Ablauf, Anfragelimits, Erreichbarkeit der Schnittstelle, Menü-Namen)
+- Auf GitHub: 0.19.1.1 ist hochgeladen, diese Version wartet auf dein «push»
+
 ## 0.19.1.1 – Anleitung zum Token (2026-12-01)
 
 Art: Text
