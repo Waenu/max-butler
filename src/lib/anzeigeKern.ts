@@ -24,6 +24,8 @@ export interface Anzeige {
   summenzeile: boolean;
   /** Gruppen (Kategorien) in der Artikelliste sind beim Öffnen eingeklappt. */
   gruppenZu: boolean;
+  /** Mittlerer Status «Im Warenkorb» mit eigenem Reiter und «Zur Kasse». */
+  warenkorb: boolean;
   /** Artikel können ein Foto haben (benötigt Platz auf dem Gerät). */
   fotos: boolean;
   knopfSortieren: boolean;
@@ -43,6 +45,7 @@ export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   notiz: true,
   summenzeile: true,
   gruppenZu: true,
+  warenkorb: true,
   fotos: false,
   knopfSortieren: true,
   knopfListenSuche: true,

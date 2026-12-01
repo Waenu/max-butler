@@ -13,6 +13,7 @@ export interface Vorlage {
   text: string;
   bezeichnungBenoetigt: string;
   bezeichnungVorhanden: string;
+  bezeichnungWarenkorb: string;
   bezeichnungListe: string;
   symbol: Rubrik['symbol'];
   farbe: string;
@@ -20,11 +21,11 @@ export interface Vorlage {
 
 /** Bezeichnungen laut Konzept; jede Rubrik darf sie später umbenennen. */
 export const VORLAGEN: readonly Vorlage[] = [
-  { id: 'shoppen', name: 'Shoppen', text: 'Einkauf und Auswahl, die Listen heissen Läden', bezeichnungBenoetigt: 'Einkauf', bezeichnungVorhanden: 'Auswahl', bezeichnungListe: 'Läden', symbol: 'cart', farbe: '40' },
-  { id: 'reisen', name: 'Reisen', text: 'Packen und Auswahl', bezeichnungBenoetigt: 'Packen', bezeichnungVorhanden: 'Auswahl', bezeichnungListe: 'Listen', symbol: 'case', farbe: '205' },
-  { id: 'todo', name: 'ToDo', text: 'Offen und Erledigt', bezeichnungBenoetigt: 'Offen', bezeichnungVorhanden: 'Erledigt', bezeichnungListe: 'Listen', symbol: 'todo', farbe: '150' },
-  { id: 'lager', name: 'Lager', text: 'Nachkaufen und Bestand, die Listen heissen Lager', bezeichnungBenoetigt: 'Nachkaufen', bezeichnungVorhanden: 'Bestand', bezeichnungListe: 'Lager', symbol: 'box', farbe: '280' },
-  { id: 'leer', name: 'Leer', text: 'Neutrale Bezeichnungen, später anpassbar', bezeichnungBenoetigt: 'Liste', bezeichnungVorhanden: 'Auswahl', bezeichnungListe: 'Listen', symbol: 'list', farbe: '175' },
+  { id: 'shoppen', name: 'Shoppen', text: 'Einkauf und Auswahl, die Listen heissen Läden', bezeichnungBenoetigt: 'Einkauf', bezeichnungVorhanden: 'Auswahl', bezeichnungWarenkorb: 'Im Warenkorb', bezeichnungListe: 'Läden', symbol: 'cart', farbe: '40' },
+  { id: 'reisen', name: 'Reisen', text: 'Packen und Auswahl', bezeichnungBenoetigt: 'Packen', bezeichnungVorhanden: 'Auswahl', bezeichnungWarenkorb: 'Eingepackt', bezeichnungListe: 'Listen', symbol: 'case', farbe: '205' },
+  { id: 'todo', name: 'ToDo', text: 'Offen und Erledigt', bezeichnungBenoetigt: 'Offen', bezeichnungVorhanden: 'Erledigt', bezeichnungWarenkorb: 'In Arbeit', bezeichnungListe: 'Listen', symbol: 'todo', farbe: '150' },
+  { id: 'lager', name: 'Lager', text: 'Nachkaufen und Bestand, die Listen heissen Lager', bezeichnungBenoetigt: 'Nachkaufen', bezeichnungVorhanden: 'Bestand', bezeichnungWarenkorb: 'Unterwegs', bezeichnungListe: 'Lager', symbol: 'box', farbe: '280' },
+  { id: 'leer', name: 'Leer', text: 'Neutrale Bezeichnungen, später anpassbar', bezeichnungBenoetigt: 'Liste', bezeichnungVorhanden: 'Auswahl', bezeichnungWarenkorb: 'Unterwegs', bezeichnungListe: 'Listen', symbol: 'list', farbe: '175' },
 ];
 
 export const neueId = (): string => crypto.randomUUID();
@@ -61,6 +62,7 @@ export async function legeRubrikAn(
     name: sauber,
     bezeichnungBenoetigt: vorlage.bezeichnungBenoetigt,
     bezeichnungVorhanden: vorlage.bezeichnungVorhanden,
+    bezeichnungWarenkorb: vorlage.bezeichnungWarenkorb,
     bezeichnungListe: vorlage.bezeichnungListe,
     farbe: vorlage.farbe,
     symbol: vorlage.symbol,
@@ -141,4 +143,13 @@ export async function setzeReihenfolge(db: ButlerDB, ids: string[]): Promise<voi
   await db.transaction('rw', db.rubriken, async () => {
     for (const [position, id] of ids.entries()) await db.rubriken.update(id, { position, geaendertAm: t });
   });
+}
+
+/** Name des mittleren Status einer Rubrik. Ältere Rubriken ohne Feld bekommen einen Namen nach ihrem Symbol. */
+export function warenkorbName(r: Pick<Rubrik, 'bezeichnungWarenkorb' | 'symbol'>): string {
+  if (r.bezeichnungWarenkorb) return r.bezeichnungWarenkorb;
+  if (r.symbol === 'case') return 'Eingepackt';
+  if (r.symbol === 'todo') return 'In Arbeit';
+  if (r.symbol === 'bag' || r.symbol === 'cart') return 'Im Warenkorb';
+  return 'Unterwegs';
 }

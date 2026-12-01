@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.17.0.0",
+    "datum": "2026-12-01",
+    "titel": "Warenkorb",
+    "art": "Funktion",
+    "punkte": [
+      "Mittlerer Status «Im Warenkorb» mit eigenem Reiter, Name je Rubrik",
+      "Zur Kasse: alle Artikel des Ladens auf einmal abhaken, mit einem Rückgängig",
+      "Menü, Summe und Suche kennen den Warenkorb",
+      "Ausschaltbar in den Einstellungen"
+    ],
+    "geprueft": [
+      "104 automatische Tests und Typprüfung ohne Fehler",
+      "Browsertest in 380 px (25 Prüfungen), keine Konsolenfehler",
+      "Frühere Browsertests laufen weiter durch"
+    ],
+    "nichtGeprueft": [
+      "Ablauf im echten Laden mit dem Handy",
+      "Mehrere Personen am selben Warenkorb",
+      "Safari, iOS und andere Browser"
+    ]
+  },
+  {
     "version": "0.16.0.0",
     "datum": "2026-12-01",
     "titel": "Fotos bei Artikeln",

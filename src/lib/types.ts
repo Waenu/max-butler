@@ -24,6 +24,8 @@ export interface Rubrik extends Basis {
   name: string;
   bezeichnungBenoetigt: string;
   bezeichnungVorhanden: string;
+  /** Mittlerer Status («Im Warenkorb»). Fehlt bei älteren Daten, dann gilt `warenkorbName`. */
+  bezeichnungWarenkorb?: string;
   /** Wie die Listen dieser Rubrik heissen: «Laden», «Lager», «Ort» ... */
   bezeichnungListe: string;
   /** Farbton (0 bis 360) als Text, z.B. "40". */
@@ -90,7 +92,8 @@ export interface Artikel extends Basis {
   besitzerId: string;
 }
 
-export type ArtikelStatus = 'benoetigt' | 'bestellt' | 'vorhanden';
+/** benoetigt → imWarenkorb → vorhanden. «bestellt» ist für Online-Bestellungen (kommt später). */
+export type ArtikelStatus = 'benoetigt' | 'imWarenkorb' | 'bestellt' | 'vorhanden';
 
 /** Status gilt pro Rubrik: Abhaken macht den Artikel in allen Läden der Rubrik weg. */
 export interface ArtikelRubrik extends Basis {
@@ -137,7 +140,7 @@ export interface Verlauf extends Basis {
   rubrikId: string;
   listeId: string | null;
   benutzerId: string;
-  aktion: 'benoetigt' | 'gekauft' | 'bestellt' | 'erhalten' | 'rueckgaengig';
+  aktion: 'benoetigt' | 'warenkorb' | 'gekauft' | 'bestellt' | 'erhalten' | 'rueckgaengig';
   zeitpunkt: string;
   anzahl: number;
 }

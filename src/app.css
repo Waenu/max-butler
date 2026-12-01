@@ -224,3 +224,6 @@ mark { background: #ffe94d; color: #1a2130; border-radius: 3px; padding: 0 1px; 
 .fotogross { display: grid; place-items: center; margin: 4px 0 12px; }
 .fotogross .foto { width: 100% !important; max-width: 320px; height: auto !important; max-height: 320px; aspect-ratio: auto; object-fit: contain; }
 label.btn.aus { opacity: 0.5; pointer-events: none; }
+
+.kassenbar { position: sticky; bottom: 0; z-index: 4; margin: 12px -16px 0; padding: 10px 88px 10px 16px; background: var(--surface); border-top: 1px solid var(--line); }
+.kassenbar .btn { margin-top: 0; }

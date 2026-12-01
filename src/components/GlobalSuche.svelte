@@ -3,6 +3,7 @@
   import { ladeSuchArtikel, ladeVorkommen, type SuchEintrag, type Vorkommen } from '../lib/artikel';
   import { db } from '../lib/instanz';
   import { normalisiereName } from '../lib/normalisieren';
+  import { warenkorbName } from '../lib/rubriken';
   import { kannNeuAnlegen, sucheArtikel } from '../lib/suche';
   import Icon from './Icon.svelte';
   import type { Liste } from '../lib/types';
@@ -55,7 +56,7 @@
           <div class="rname"><Markiert text={t.artikel.name} suche={eingabe} /></div>
           {#each vorkommen.get(t.artikel.id) ?? [] as v (v.rubrik.id)}
             <button class="vk" onclick={() => onOeffne(v.rubrik.id, v.listen[0] ?? null, t.artikel.id)}>
-              <b>{v.rubrik.name}</b> · {v.zeile.status === 'benoetigt' ? v.rubrik.bezeichnungBenoetigt : v.rubrik.bezeichnungVorhanden}{v.listen.length ? ' · ' + v.listen.map((l) => l.name).join(', ') : ''}
+              <b>{v.rubrik.name}</b> · {v.zeile.status === 'benoetigt' ? v.rubrik.bezeichnungBenoetigt : v.zeile.status === 'imWarenkorb' ? warenkorbName(v.rubrik) : v.rubrik.bezeichnungVorhanden}{v.listen.length ? ' · ' + v.listen.map((l) => l.name).join(', ') : ''}
             </button>
           {/each}
         </div>

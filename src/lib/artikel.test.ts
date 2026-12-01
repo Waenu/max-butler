@@ -12,6 +12,7 @@ import {
   aendereArtikelFeld,
   loescheArtikel,
   setzePreis,
+  setzeStatusMehrere,
   speichereArtikel,
   stelleArtikelWiederHer,
   ordneListeZu,
@@ -40,7 +41,7 @@ import {
 } from './kategorien';
 import { aendereListe, loescheListe, stelleListeWiederHer, zaehleListeInhalt, ladeListen, ladeListenGeordnet, ladeSortierung, legeListeAn, naechsteSortierung, pinneListe, setzeListenReihenfolge, setzeSortierung } from './listen';
 import { META } from './meta';
-import { ladeRubriken } from './rubriken';
+import { ladeRubriken, warenkorbName } from './rubriken';
 import { ersterStart } from './seed';
 
 async function aufgebaut() {
@@ -617,5 +618,60 @@ describe('Fotos', () => {
     await speichereFoto(db, a.id, bild(100));
     const s = await erstelleSicherung(db, '0.16.0.0');
     expect(Object.keys(s.tabellen)).not.toContain('fotos');
+  });
+});
+
+describe('Warenkorb (mittlerer Status)', () => {
+  async function fall() {
+    const f = await aufgebaut();
+    const a = await legeArtikelAn(f.db, { name: 'Mehl', anzahl: 2, einheitId: null, kategorieId: f.kategorieId, rubrikId: f.shoppen.id, listenIds: [f.migros.id] });
+    const b = await legeArtikelAn(f.db, { name: 'Butter', anzahl: 1, einheitId: null, kategorieId: f.kategorieId, rubrikId: f.shoppen.id, listenIds: [f.migros.id] });
+    return { ...f, a, b };
+  }
+
+  it('benötigt → im Warenkorb → vorhanden, die Anforderung bleibt im Warenkorb bestehen', async () => {
+    const { db, shoppen, migros, a } = await fall();
+    expect(await db.anforderungen.where('artikelId').equals(a.id).count()).toBe(1);
+    await setzeStatus(db, shoppen.id, a.id, 'imWarenkorb', 'lokal', undefined, migros.id);
+    expect((await ladeRubrikZeilen(db, shoppen.id)).get(a.id)?.status).toBe('imWarenkorb');
+    expect(await db.anforderungen.where('artikelId').equals(a.id).count()).toBe(1);
+    expect((await db.verlauf.toArray()).filter((v) => v.artikelId === a.id).map((v) => v.aktion)).toContain('warenkorb');
+    await setzeStatus(db, shoppen.id, a.id, 'vorhanden', 'lokal', undefined, migros.id);
+    expect(await db.anforderungen.where('artikelId').equals(a.id).count()).toBe(0);
+    expect((await ladeRubrikZeilen(db, shoppen.id)).get(a.id)).toMatchObject({ status: 'vorhanden', zuletztGekauftVon: 'lokal' });
+  });
+
+  it('zählt im Warenkorb nicht mehr zu «benötigt»', async () => {
+    const { db, shoppen, migros, a, b } = await fall();
+    expect((await zaehleBenoetigtProRubrik(db))[shoppen.id]).toBe(2);
+    await setzeStatus(db, shoppen.id, a.id, 'imWarenkorb', 'lokal', undefined, migros.id);
+    expect((await zaehleBenoetigtProRubrik(db))[shoppen.id]).toBe(1);
+    expect((await ladeListenUebersicht(db, shoppen.id)).find((u) => u.liste.id === migros.id)?.anzahl).toBe(1);
+    expect(b.id).toBeTruthy();
+  });
+
+  it('Zur Kasse: alle auf vorhanden, und Rückgängig stellt jeden auf seinen früheren Stand', async () => {
+    const { db, shoppen, migros, a, b } = await fall();
+    await setzeStatus(db, shoppen.id, a.id, 'imWarenkorb', 'lokal', undefined, migros.id);
+    await setzeStatus(db, shoppen.id, b.id, 'imWarenkorb', 'lokal', undefined, migros.id);
+    const zurueck = await setzeStatusMehrere(db, shoppen.id, [a.id, b.id], 'vorhanden', 'lokal', migros.id);
+    const nach = await ladeRubrikZeilen(db, shoppen.id);
+    expect(nach.get(a.id)?.status).toBe('vorhanden');
+    expect(nach.get(b.id)?.status).toBe('vorhanden');
+    await zurueck();
+    const wieder = await ladeRubrikZeilen(db, shoppen.id);
+    expect(wieder.get(a.id)?.status).toBe('imWarenkorb');
+    expect(wieder.get(b.id)?.status).toBe('imWarenkorb');
+    await expect(setzeStatusMehrere(db, shoppen.id, [a.id, 'gibtsnicht'], 'vorhanden')).rejects.toThrow('gehört nicht');
+    expect((await ladeRubrikZeilen(db, shoppen.id)).get(a.id)?.status).toBe('imWarenkorb'); // nichts halb geändert
+  });
+
+  it('benennt den mittleren Status je Rubrik, auch bei älteren Rubriken ohne Feld', () => {
+    expect(warenkorbName({ bezeichnungWarenkorb: 'Eingepackt', symbol: 'case' })).toBe('Eingepackt');
+    expect(warenkorbName({ symbol: 'bag' })).toBe('Im Warenkorb');
+    expect(warenkorbName({ symbol: 'cart' })).toBe('Im Warenkorb');
+    expect(warenkorbName({ symbol: 'case' })).toBe('Eingepackt');
+    expect(warenkorbName({ symbol: 'todo' })).toBe('In Arbeit');
+    expect(warenkorbName({ symbol: 'list' })).toBe('Unterwegs');
   });
 });

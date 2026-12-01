@@ -1,14 +1,14 @@
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte';
-  import { aendereArtikelFeld, ladeListenInhalt, loescheArtikel, setzePreis, setzeStatus, stelleArtikelWiederHer, type ArtikelAenderung, type ListenEintrag } from '../lib/artikel';
+  import { aendereArtikelFeld, ladeListenInhalt, loescheArtikel, setzePreis, setzeStatus, setzeStatusMehrere, stelleArtikelWiederHer, type ArtikelAenderung, type ListenEintrag } from '../lib/artikel';
   import { anzeige } from '../lib/anzeige.svelte';
   import { db } from '../lib/instanz';
   import { gruppiereKategorien, ladeKategorieReihenfolge, ladeKategorien, ordneTeilmenge, setzeKategorieReihenfolge, wendeReihenfolgeAn, type KategorieGruppe } from '../lib/kategorien';
   import { suchSchluessel } from '../lib/normalisieren';
   import { gesamtsumme } from '../lib/summe';
-  import { LOKALER_BENUTZER } from '../lib/rubriken';
+  import { LOKALER_BENUTZER, warenkorbName } from '../lib/rubriken';
   import { zeigeToast } from '../lib/toast.svelte';
-  import type { Artikel, Kategorie, Liste, Oberkategorie, Rubrik } from '../lib/types';
+  import type { Artikel, ArtikelStatus, Kategorie, Liste, Oberkategorie, Rubrik } from '../lib/types';
   import { Ziehen } from '../lib/ziehen.svelte';
   import ArtikelDetail from './ArtikelDetail.svelte';
   import ArtikelMenue, { type MenueAktion } from './ArtikelMenue.svelte';
@@ -29,7 +29,7 @@
   // Kommt man aus der Suche, wird der gefundene Artikel geöffnet, angezeigt und gelb hinterlegt.
   let fokusId = $state<string | null>(untrack(() => fokusArtikelId));
 
-  let tab = $state<'b' | 'v'>('b');
+  let tab = $state<'b' | 'w' | 'v'>('b');
   let eintraege = $state.raw<ListenEintrag[]>([]);
   let gruppen = $state.raw<KategorieGruppe[]>([]);
   let eigeneReihenfolge = $state.raw<string[]>([]);
@@ -60,7 +60,7 @@
     if (!fokusId) return;
     const e = eintraege.find((x) => x.artikel.id === fokusId);
     if (!e) return;
-    tab = e.zeile.status === 'benoetigt' ? 'b' : 'v';
+    tab = reiterVon(e);
     ausnahmen = new Set([e.artikel.kategorieId]);
     await tick();
     document.querySelector(`[data-artikel="${fokusId}"]`)?.scrollIntoView({ block: 'center' });
@@ -75,13 +75,31 @@
     }
   }
 
-  const status = $derived(tab === 'b' ? 'benoetigt' : 'vorhanden');
+  // Ist der Warenkorb ausgeschaltet, gelten Artikel darin als «benötigt» (so gehen sie nicht verloren).
+  const statusVon = (e: ListenEintrag): ArtikelStatus => (e.zeile.status === 'imWarenkorb' && !anzeige.warenkorb ? 'benoetigt' : e.zeile.status);
+  const reiterVon = (e: ListenEintrag): 'b' | 'w' | 'v' => {
+    const st = statusVon(e);
+    return st === 'imWarenkorb' ? 'w' : st === 'vorhanden' ? 'v' : 'b';
+  };
+  const wkName = $derived(warenkorbName(rubrik));
+  // Ausgeschalteter Warenkorb: der Reiter «Warenkorb» ist weg, ein offener Reiter fällt auf «Einkauf» zurück.
+  $effect(() => {
+    if (!anzeige.warenkorb && tab === 'w') tab = 'b';
+  });
   const schluessel = $derived(filterOffen ? suchSchluessel(filter) : '');
   // Die Lupe in der Liste sucht nur in dieser Liste (beide Reiter bleiben gezählt).
   const imFilter = $derived(schluessel ? eintraege.filter((e) => e.artikel.nameNorm.includes(schluessel)) : eintraege);
-  const sichtbar = $derived(imFilter.filter((e) => e.zeile.status === status));
-  const anzahlB = $derived(imFilter.filter((e) => e.zeile.status === 'benoetigt').length);
-  const anzahlV = $derived(imFilter.filter((e) => e.zeile.status === 'vorhanden').length);
+  const sichtbar = $derived(imFilter.filter((e) => reiterVon(e) === tab));
+  const anzahlB = $derived(imFilter.filter((e) => reiterVon(e) === 'b').length);
+  const anzahlW = $derived(imFilter.filter((e) => reiterVon(e) === 'w').length);
+  const anzahlV = $derived(imFilter.filter((e) => reiterVon(e) === 'v').length);
+  const anderswo = $derived(
+    [
+      { k: 'b', n: anzahlB, t: rubrik.bezeichnungBenoetigt },
+      { k: 'w', n: anzahlW, t: wkName },
+      { k: 'v', n: anzahlV, t: rubrik.bezeichnungVorhanden },
+    ].filter((x) => x.k !== tab && x.n > 0 && (x.k !== 'w' || anzeige.warenkorb)),
+  );
   const bekannt = $derived(new Set(gruppen.flatMap((g) => g.kategorien.map((k) => k.id))));
   const ohneZuordnung = $derived(sichtbar.filter((e) => !bekannt.has(e.artikel.kategorieId)));
 
@@ -147,6 +165,8 @@
     menue = null;
     if (!e) return;
     if (a === 'abhaken') void umschalten(e);
+    else if (a === 'vorhanden') void aufStatus(e, 'vorhanden');
+    else if (a === 'zurueck') void aufStatus(e, 'benoetigt');
     else if (a === 'loeschen') void artikelLoeschen(e.artikel);
     else sheet = { typ: a === 'prioritaet' ? 'prio' : a === 'kategorie' ? 'kat' : a, eintrag: e };
   }
@@ -172,8 +192,8 @@
     zeigeToast(preis === null ? 'Preis gelöscht' : `Preis gespeichert: ${preis.toFixed(2)} CHF`);
   }
 
-  const summe = $derived(gesamtsumme(eintraege.filter((e) => e.zeile.status === 'benoetigt').map((e) => ({ preis: e.preis, anzahl: e.zeile.anzahl }))));
-  const hatPreise = $derived(eintraege.some((e) => e.zeile.status === 'benoetigt' && e.preis !== null));
+  const summe = $derived(gesamtsumme(eintraege.filter((e) => reiterVon(e) === tab).map((e) => ({ preis: e.preis, anzahl: e.zeile.anzahl }))));
+  const hatPreise = $derived(eintraege.some((e) => reiterVon(e) === tab && e.preis !== null));
 
   async function artikelLoeschen(a: Artikel) {
     await loescheArtikel(db, a.id);
@@ -189,16 +209,45 @@
     });
   }
 
-  async function umschalten(e: ListenEintrag) {
+  /** Setzt einen Artikel auf einen Status, mit Meldung und «Rückgängig». */
+  async function aufStatus(e: ListenEintrag, neu: ArtikelStatus) {
     const vorher = e.zeile.status;
-    const neu = vorher === 'benoetigt' ? 'vorhanden' : 'benoetigt';
     await setzeStatus(db, rubrik.id, e.artikel.id, neu, LOKALER_BENUTZER, undefined, liste.id);
     await laden();
-    zeigeToast(neu === 'vorhanden' ? `${e.artikel.name} abgehakt` : `${e.artikel.name} steht auf der Liste`, async () => {
+    const text = neu === 'imWarenkorb' ? `${e.artikel.name} → ${wkName}` : neu === 'vorhanden' ? `${e.artikel.name} abgehakt` : `${e.artikel.name} steht auf der Liste`;
+    zeigeToast(text, async () => {
       await setzeStatus(db, rubrik.id, e.artikel.id, vorher, LOKALER_BENUTZER, 'rueckgaengig', liste.id);
       await laden();
     });
   }
+  /** Das Symbol links: Einkauf → Warenkorb (oder direkt abhaken), Warenkorb → vorhanden, Auswahl → auf die Liste. */
+  async function umschalten(e: ListenEintrag) {
+    const t = reiterVon(e);
+    await aufStatus(e, t === 'b' ? (anzeige.warenkorb ? 'imWarenkorb' : 'vorhanden') : t === 'w' ? 'vorhanden' : 'benoetigt');
+  }
+
+  /** An der Kasse: alle Artikel im Warenkorb dieses Ladens sind vorhanden. */
+  async function kasse() {
+    const ids = eintraege.filter((e) => reiterVon(e) === 'w').map((e) => e.artikel.id);
+    if (ids.length === 0) return;
+    const zurueck = await setzeStatusMehrere(db, rubrik.id, ids, 'vorhanden', LOKALER_BENUTZER, liste.id);
+    await laden();
+    zeigeToast(`${ids.length} ${ids.length === 1 ? 'Artikel' : 'Artikel'} abgehakt`, async () => {
+      await zurueck();
+      await laden();
+    });
+  }
+
+  const ersterText = (e: ListenEintrag) => {
+    const t = reiterVon(e);
+    return t === 'b' ? (anzeige.warenkorb ? `In den ${wkName === 'Im Warenkorb' ? 'Warenkorb' : wkName} legen` : 'Abhaken') : t === 'w' ? 'Abhaken' : 'Auf die Liste setzen';
+  };
+  const zusatzEintraege = (e: ListenEintrag): { id: MenueAktion; text: string }[] => {
+    const t = reiterVon(e);
+    if (t === 'b' && anzeige.warenkorb) return [{ id: 'vorhanden', text: 'Direkt als vorhanden abhaken' }];
+    if (t === 'w') return [{ id: 'zurueck', text: 'Zurück auf die Liste' }];
+    return [];
+  };
 </script>
 
 <header class="bar">
@@ -220,12 +269,21 @@
 
 <div class="tabs" role="tablist">
   <button role="tab" aria-selected={tab === 'b'} onclick={() => (tab = 'b')}>{rubrik.bezeichnungBenoetigt} <span class="n">{anzahlB}</span></button>
+  {#if anzeige.warenkorb}
+    <button role="tab" aria-selected={tab === 'w'} onclick={() => (tab = 'w')}>{wkName} <span class="n">{anzahlW}</span></button>
+  {/if}
   <button role="tab" aria-selected={tab === 'v'} onclick={() => (tab = 'v')}>{rubrik.bezeichnungVorhanden} <span class="n">{anzahlV}</span></button>
 </div>
 
 {#snippet zeile(e: ListenEintrag)}
   <div class="row" data-artikel={e.artikel.id}>
-    {#if tab === 'b'}
+    {#if reiterVon(e) === 'b'}
+      {#if anzeige.warenkorb}
+        <button class="chk" aria-label="{e.artikel.name} → {wkName}" onclick={() => umschalten(e)}><Icon name="cart" size={20} /></button>
+      {:else}
+        <button class="chk" aria-label="{e.artikel.name} abhaken" onclick={() => umschalten(e)}><Icon name="check" /></button>
+      {/if}
+    {:else if reiterVon(e) === 'w'}
       <button class="chk" aria-label="{e.artikel.name} abhaken" onclick={() => umschalten(e)}><Icon name="check" /></button>
     {:else}
       <button class="chk plus" aria-label="{e.artikel.name} auf die Liste setzen" onclick={() => umschalten(e)}><Icon name="plus" /></button>
@@ -245,7 +303,7 @@
 
 {#if geladen && sichtbar.length === 0}
   <p class="empty">
-    {#if schluessel}Kein Treffer unter «{tab === 'b' ? rubrik.bezeichnungBenoetigt : rubrik.bezeichnungVorhanden}»{#if (tab === 'b' ? anzahlV : anzahlB) > 0}, aber {tab === 'b' ? anzahlV : anzahlB} unter «{tab === 'b' ? rubrik.bezeichnungVorhanden : rubrik.bezeichnungBenoetigt}»{/if}.{:else if eintraege.length === 0}Noch keine Artikel. Tippe auf «+», um den ersten anzulegen.{:else if tab === 'b'}Nichts auf der Liste.{:else}Hier ist nichts.{/if}
+    {#if schluessel}Kein Treffer unter «{tab === 'b' ? rubrik.bezeichnungBenoetigt : tab === 'w' ? wkName : rubrik.bezeichnungVorhanden}»{#if anderswo.length > 0}, aber {anderswo.map((a) => `${a.n} unter «${a.t}»`).join(' und ')}{/if}.{:else if eintraege.length === 0}Noch keine Artikel. Tippe auf «+», um den ersten anzulegen.{:else if tab === 'b'}Nichts auf der Liste.{:else if tab === 'w'}Noch nichts im Warenkorb.{:else}Hier ist nichts.{/if}
   </p>
 {/if}
 
@@ -291,8 +349,10 @@
   {/if}
 </div>
 
-{#if anzeige.summenzeile && tab === 'b' && hatPreise}
-  <div class="summenbar">Summe: CHF {summe.summe.toFixed(2)}{#if summe.ohnePreis > 0}{' '}<span>· {summe.ohnePreis} ohne Preis</span>{/if}</div>
+{#if tab === 'w' && anzahlW > 0}
+  <div class="kassenbar"><button class="btn" type="button" onclick={kasse}>Zur Kasse: alle {anzahlW} abhaken{hatPreise ? ` · CHF ${summe.summe.toFixed(2)}` : ''}</button></div>
+{:else if anzeige.summenzeile && tab !== 'v' && hatPreise}
+  <div class="summenbar">{tab === 'w' ? wkName : 'Summe'}: CHF {summe.summe.toFixed(2)}{#if summe.ohnePreis > 0}{' '}<span>· {summe.ohnePreis} ohne Preis</span>{/if}</div>
 {/if}
 
 <div class="fabwrap">
@@ -300,7 +360,7 @@
 </div>
 
 {#if menue}
-  <ArtikelMenue x={menue.x} y={menue.y} mitFoto={anzeige.fotos} abgehakt={menue.eintrag.zeile.status === 'vorhanden'} onWahl={menueWahl} onSchliessen={() => (menue = null)} />
+  <ArtikelMenue x={menue.x} y={menue.y} mitFoto={anzeige.fotos} ersterText={ersterText(menue.eintrag)} zusatz={zusatzEintraege(menue.eintrag)} onWahl={menueWahl} onSchliessen={() => (menue = null)} />
 {/if}
 
 {#if sheet?.typ === 'suche'}

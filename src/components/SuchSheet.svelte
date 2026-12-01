@@ -86,7 +86,7 @@
       <div class="res">
         <div class="rmain">
           <div class="rname"><Markiert text={t.artikel.name} suche={eingabe} /></div>
-          <div class="rsub">{!z ? 'in dieser Rubrik noch nicht' : z.status === 'benoetigt' ? 'schon auf der Liste' : z.status === 'bestellt' ? 'unterwegs' : 'nicht auf der Liste'}</div>
+          <div class="rsub">{!z ? 'in dieser Rubrik noch nicht' : z.status === 'benoetigt' ? 'schon auf der Liste' : z.status === 'imWarenkorb' ? 'schon im Warenkorb' : z.status === 'bestellt' ? 'unterwegs' : 'nicht auf der Liste'}</div>
         </div>
         {#if !z}
           <button class="mini" onclick={() => aufDieListe(t.artikel)}>In {rubrik.name}</button>

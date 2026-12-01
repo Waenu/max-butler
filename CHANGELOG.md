@@ -2,6 +2,31 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.17.0.0 – Warenkorb (2026-12-01)
+
+Art: Funktion
+
+- **Mittlerer Status «Im Warenkorb»:** Ein Artikel geht von «Einkauf» in den Warenkorb und von dort auf «vorhanden». Die Liste hat dafür einen dritten Reiter zwischen «Einkauf» und «Auswahl». Der Knopf links trägt im Einkauf ein Warenkorb-Symbol (legt in den Warenkorb), im Warenkorb ein Häkchen (hakt ab), in der Auswahl ein Plus
+- **Zur Kasse:** Im Warenkorb steht unten eine feste Zeile «Zur Kasse: alle 3 abhaken · CHF 12.50». Ein Tipp hakt alle Artikel dieses Ladens auf einmal ab, mit **einem** «Rückgängig» für alle. Die Summe zeigt, was im Korb liegt
+- **Menü (⋮):** Im Einkauf «In den Warenkorb legen» und «Direkt als vorhanden abhaken», im Warenkorb «Abhaken» und «Zurück auf die Liste»
+- **Der Reiter heisst je Rubrik anders:** Shoppen «Im Warenkorb», Reisen «Eingepackt», ToDo «In Arbeit», Lager und Leer «Unterwegs». Ältere Rubriken bekommen den Namen nach ihrem Symbol
+- **Zähler:** Die Zahl auf der Kachel und hinter den Läden zählt nur, was noch zu kaufen ist (im Warenkorb gilt nicht mehr). Die Suche zeigt «schon im Warenkorb» bzw. den Reiter beim Treffer
+- **Ausschaltbar:** Einstellungen → Artikel → «Warenkorb» (Vorgabe an). Aus: zwei Reiter wie früher, Abhaken geht direkt auf «vorhanden», Artikel, die gerade im Warenkorb liegen, stehen wieder im Einkauf und gehen nicht verloren
+- Datenmodell: neuer Status und ein neuer Verlaufseintrag «Warenkorb», ein optionales Feld für den Reiternamen je Rubrik. Bestehende Daten und Sicherungen bleiben gültig. Der Status «bestellt» bleibt für Online-Bestellungen reserviert
+
+**Geprüft**
+
+- 104 automatische Tests (neu: Status benötigt → Warenkorb → vorhanden, Anforderung bleibt im Warenkorb, Zähler, Zur Kasse und Rückgängig mehrerer Artikel, nichts halb geändert bei einem Fehler, Namen je Rubrik), Typprüfung ohne Fehler
+- Browsertest in 380 px Breite mit deinen Daten (25 Prüfungen): drei Reiter, Symbole, in den Warenkorb legen, Meldung, Kassenzeile mit Summe, Menüs, zurück auf die Liste, direkt abhaken, Rückgängig, drei in den Warenkorb und an die Kasse, Rückgängig der Kasse, Start-Kachel zählt 101 statt 104, Suche, «Eingepackt» bei Reisen, Warenkorb ausschalten (zwei Reiter, Artikel bleibt sichtbar, Abhaken direkt), keine Konsolenfehler
+- Alle früheren Browsertests laufen weiter durch (Menüerwartung angepasst: neun statt acht Einträge)
+
+**Nicht geprüft**
+
+- Der Ablauf im echten Laden mit dem Handy (Tippen im Gehen, Daumenreichweite der Kassenzeile)
+- Mehrere Personen am selben Warenkorb (das kommt mit dem Sync, dann wird auch geklärt, wessen Warenkorb es ist)
+- Artikel in mehreren Läden: der Status gilt für die ganze Rubrik, ein Artikel im Warenkorb von Coop liegt also auch bei Migros im Korb. So ist es auch beim Abhaken, es ist aber im Warenkorb ungewohnter
+- Safari, iOS und andere Browser
+
 ## 0.16.0.0 – Fotos bei Artikeln (2026-12-01)
 
 Art: Funktion

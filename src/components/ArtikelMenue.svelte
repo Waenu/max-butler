@@ -1,5 +1,5 @@
 <script module lang="ts">
-  export type MenueAktion = 'abhaken' | 'anzahl' | 'preis' | 'prioritaet' | 'kategorie' | 'laeden' | 'notiz' | 'foto' | 'loeschen';
+  export type MenueAktion = 'abhaken' | 'vorhanden' | 'zurueck' | 'anzahl' | 'preis' | 'prioritaet' | 'kategorie' | 'laeden' | 'notiz' | 'foto' | 'loeschen';
 </script>
 
 <script lang="ts">
@@ -9,7 +9,8 @@
   let {
     x,
     y,
-    abgehakt,
+    ersterText,
+    zusatz = [],
     mitFoto = false,
     onWahl,
     onSchliessen,
@@ -17,7 +18,10 @@
     /** Rechte Kante und Unterkante des ⋮-Knopfes. */
     x: number;
     y: number;
-    abgehakt: boolean;
+    /** Text des ersten Eintrags (je nach Reiter: «In den Warenkorb», «Abhaken», «Auf die Liste setzen»). */
+    ersterText: string;
+    /** Weitere Einträge direkt nach dem ersten (zum Beispiel «Als vorhanden abhaken»). */
+    zusatz?: { id: MenueAktion; text: string }[];
     /** Eintrag «Foto …» anzeigen (nur wenn Fotos in den Einstellungen an sind). */
     mitFoto?: boolean;
     onWahl: (a: MenueAktion) => void;
@@ -54,9 +58,9 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div class="menuescrim" onclick={onSchliessen}>
   <div bind:this={menue} class="menue" role="menu" tabindex="-1" style="top:{oben}px;left:{links}px" onclick={(e) => e.stopPropagation()}>
-    {#each EINTRAEGE.filter((x) => x.id !== 'foto' || mitFoto) as e (e.id)}
+    {#each [...EINTRAEGE.slice(0, 1), ...zusatz.map((z) => ({ id: z.id, text: z.text })), ...EINTRAEGE.slice(1).filter((x) => x.id !== 'foto' || mitFoto)] as e (e.id)}
       <button role="menuitem" class="mi" class:rot={e.id === 'loeschen'} onclick={() => onWahl(e.id)}>
-        {e.id === 'abhaken' ? (abgehakt ? 'Auf die Liste setzen' : 'Abhaken') : e.text}
+        {e.id === 'abhaken' ? ersterText : e.text}
       </button>
     {/each}
   </div>

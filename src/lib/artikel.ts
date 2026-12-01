@@ -117,6 +117,8 @@ export async function setzeStatus(
       if (!alte.some((a) => a.benutzerId === benutzerId)) {
         await db.anforderungen.add({ ...basis(), artikelId, rubrikId, benutzerId, zeitpunkt: t });
       }
+    } else if (status === 'imWarenkorb') {
+      // Im Warenkorb wird er noch gebraucht: die Anforderung bleibt bestehen.
     } else {
       await db.anforderungen.bulkDelete(alte.map((a) => a.id));
     }
@@ -126,7 +128,7 @@ export async function setzeStatus(
       rubrikId,
       listeId,
       benutzerId,
-      aktion: aktion ?? (status === 'benoetigt' ? 'benoetigt' : status === 'vorhanden' ? 'gekauft' : 'bestellt'),
+      aktion: aktion ?? (status === 'benoetigt' ? 'benoetigt' : status === 'imWarenkorb' ? 'warenkorb' : status === 'vorhanden' ? 'gekauft' : 'bestellt'),
       zeitpunkt: t,
       anzahl: zeile.anzahl,
     });
@@ -409,4 +411,28 @@ export async function aendereArtikelFeld(
   const vorher = await aktuelleAenderung(db, artikelId, rubrikId);
   await speichereArtikel(db, artikelId, rubrikId, { ...vorher, ...teil });
   return () => speichereArtikel(db, artikelId, rubrikId, vorher);
+}
+
+/**
+ * Setzt mehrere Artikel einer Rubrik auf einen Status (zum Beispiel «zur Kasse»: alle im Warenkorb sind vorhanden).
+ * Gibt eine Funktion zurück, die jeden Artikel auf seinen vorherigen Status zurücksetzt.
+ */
+export async function setzeStatusMehrere(
+  db: ButlerDB,
+  rubrikId: string,
+  artikelIds: string[],
+  status: ArtikelStatus,
+  benutzerId: string = LOKALER_BENUTZER,
+  listeId: string | null = null,
+): Promise<() => Promise<void>> {
+  const vorher = new Map<string, ArtikelStatus>();
+  for (const id of artikelIds) {
+    const z = await db.artikelRubriken.where('[artikelId+rubrikId]').equals([id, rubrikId]).first();
+    if (!z || z.geloeschtAm !== null) throw new Error('Der Artikel gehört nicht zu dieser Rubrik.');
+    vorher.set(id, z.status);
+  }
+  for (const id of artikelIds) await setzeStatus(db, rubrikId, id, status, benutzerId, undefined, listeId);
+  return async () => {
+    for (const [id, alt] of vorher) await setzeStatus(db, rubrikId, id, alt, benutzerId, 'rueckgaengig', listeId);
+  };
 }
