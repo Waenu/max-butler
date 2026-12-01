@@ -272,7 +272,7 @@
 <header class="bar">
   <button class="iconbtn" onclick={onZurueck} aria-label="Zurück"><Icon name="back" /></button>
   <div class="ttl">
-    <div class="t1">{liste.name}</div>
+    <div class="t1">{#if liste.farbe}<i class="lquad" style="--ch:{liste.farbe}" aria-hidden="true"></i>{/if}{liste.name}</div>
     <div class="t2">{rubrik.name.toUpperCase()}{artikelSort !== 'kategorie' ? ` · ${ARTIKEL_SORT_TEXT[artikelSort].toUpperCase()}` : ''}</div>
   </div>
   {#if anzeige.knopfSortieren}

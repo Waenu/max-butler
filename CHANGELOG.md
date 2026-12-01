@@ -2,6 +2,24 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.18.1.0 – Auswahl-Knöpfe, Quadrate für Läden, «Laden hinzufügen» (2026-12-01)
+
+Art: funktionelle Änderung
+
+- **Kategorie und Läden im Artikelblatt sind Knöpfe** mit nur dem Titel («Kategorie ›», «Läden ›»). Das zweite Feld darunter mit der Auswahl ist weg, die Auswahl siehst du erst nach dem Tippen. Preis und Foto sind gleich gestaltet und zeigen ihren kurzen Wert rechts im Knopf. Beim neuen Artikel zeigt ein Häkchen, dass die Kategorie gewählt ist, und eine Zahl, wie viele Läden gewählt sind
+- **Farbe eines Ladens als abgerundetes Quadrat** statt Kreis, in der Läden-Liste und vor dem Namen oben in der Kopfzeile des Ladens. Die Kategorien bleiben rund
+- **«Laden hinzufügen»** statt «Läden hinzufügen»: Die Überschrift, der Knopf oben, «Laden anlegen» und «Laden löschen» stehen in der Einzahl (bei Listen: «Liste»)
+
+**Geprüft**
+
+- 104 automatische Tests, Typprüfung ohne Fehler
+- Alle Browsertests laufen durch (Prüfungen zu den Knöpfen und zur Farbe der Läden angepasst)
+
+**Nicht geprüft**
+
+- Das Feld mit der Android-Vorschlagsleiste unter dem Namensfeld (auf deinem Handyfoto «EIGENE» mit dem Google-Symbol): Sie kommt von Android, nicht von der App. Das Feld hat schon «autocomplete=off»; ob die Leiste damit verschwindet, hängt von der Tastatur ab. Ich kann es hier nicht prüfen
+- Safari, iOS und andere Browser
+
 ## 0.18.0.0 – «+» oben, Vorschläge, Sortierer, feste Reiter, Kategorien als Liste (2026-12-01)
 
 Art: Funktion

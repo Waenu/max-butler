@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { MAX_PINS } from '../lib/listen';
-  import { KACHEL_FARBEN } from '../lib/rubriken';
+  import { einzahlListe, KACHEL_FARBEN } from '../lib/rubriken';
   import type { Liste } from '../lib/types';
   import Sheet from './Sheet.svelte';
 
@@ -77,7 +77,7 @@
 
   <div class="gefahr">
     {#if !frage}
-      <button class="btn danger" type="button" onclick={() => (frage = true)}>{bezeichnung === 'Läden' ? 'Laden' : 'Liste'} löschen …</button>
+      <button class="btn danger" type="button" onclick={() => (frage = true)}>{einzahlListe(bezeichnung)} löschen …</button>
     {:else}
       <div class="warnbox" role="alert">
         <p>

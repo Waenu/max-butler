@@ -150,16 +150,15 @@
       </div>
     </div>
 
-    <p class="lbl2">Kategorie (Pflicht)</p>
-    <button type="button" class="wahlzeile" id="katbutton" onclick={() => (wahl = 'kategorie')}>
-      <i class="dot" style="--ch:{kategorie?.farbe ?? '200'}"></i>
-      <span class="wm"><span class="wv">{kategorie?.name ?? 'Bitte wählen'}</span></span>
+    <button type="button" class="wahlknopf" id="katbutton" data-wert={kategorie?.name ?? ''} onclick={() => (wahl = 'kategorie')}>
+      <span class="wk-titel">Kategorie <small>(Pflicht)</small></span>
+      {#if kategorie}<span class="wk-ok" aria-label="gewählt"><Icon name="check" size={18} /></span>{/if}
       <span class="pfeil"><Icon name="back" size={18} /></span>
     </button>
 
-    <p class="lbl2">Läden (Pflicht, mindestens einer)</p>
-    <button type="button" class="wahlzeile" id="laedenbutton" onclick={() => (wahl = 'laeden')}>
-      <span class="wm"><span class="wv">{laedenText}</span></span>
+    <button type="button" class="wahlknopf" id="laedenbutton" data-wert={laedenText} onclick={() => (wahl = 'laeden')}>
+      <span class="wk-titel">Läden <small>(Pflicht, mindestens einer)</small></span>
+      {#if gewaehlt.length}<span class="wk-anzahl">{gewaehlt.length}</span>{/if}
       <span class="pfeil"><Icon name="back" size={18} /></span>
     </button>
 

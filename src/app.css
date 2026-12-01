@@ -239,3 +239,18 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 .vtext { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .vtext b { font-weight: 600; overflow-wrap: anywhere; }
 .vtext span { font-size: 0.82rem; color: var(--muted); }
+
+/* Auswahl-Knöpfe im Artikelblatt: nur der Titel, die Auswahl öffnet sich erst beim Tippen */
+.wahlknopf { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 10px; padding: 14px 16px; border-radius: 12px; background: var(--surface2); border: 1.5px solid var(--line); text-align: left; font-weight: 700; }
+.wahlknopf:hover { border-color: var(--accent); }
+.wahlknopf .wk-titel { flex: 1; min-width: 0; }
+.wahlknopf small { font-weight: 500; color: var(--muted); }
+.wahlknopf .wk-wert { color: var(--muted); font-weight: 600; font-size: 0.9rem; white-space: nowrap; }
+.wahlknopf .wk-ok { color: var(--ok); display: inline-flex; }
+.wahlknopf .wk-anzahl { background: var(--accent); color: var(--on-accent); border-radius: 12px; min-width: 24px; height: 24px; display: grid; place-items: center; font-size: 0.85rem; padding: 0 7px; }
+.wahlknopf .pfeil { color: var(--muted); flex: none; }
+.wahlknopf .pfeil svg { transform: rotate(180deg); }
+.wahlknopf .foto { width: 32px !important; height: 32px !important; }
+/* Farbe eines Ladens: Quadrat (Kategorien bleiben rund) */
+.lquad { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: hsl(var(--ch, 40) 58% 50%); margin-right: 8px; flex: none; vertical-align: middle; }
+.t1 .lquad { width: 14px; height: 14px; margin-right: 9px; vertical-align: -1px; }

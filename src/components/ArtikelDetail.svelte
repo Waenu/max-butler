@@ -180,32 +180,28 @@
       {/each}
     </div>
 
-    <p class="lbl2">Kategorie</p>
-    <button type="button" class="wahlzeile" id="katbutton" onclick={() => (wahl = 'kategorie')}>
-      <i class="dot" style="--ch:{kategorie?.farbe ?? '200'}"></i>
-      <span class="wm"><span class="wv">{kategorie?.name ?? 'Bitte wählen'}</span></span>
+    <button type="button" class="wahlknopf" id="katbutton" data-wert={kategorie?.name ?? ''} onclick={() => (wahl = 'kategorie')}>
+      <span class="wk-titel">Kategorie</span>
       <span class="pfeil"><Icon name="back" size={18} /></span>
     </button>
 
-    <p class="lbl2">Läden</p>
-    <button type="button" class="wahlzeile" id="laedenbutton" onclick={() => (wahl = 'laeden')}>
-      <span class="wm"><span class="wv">{laedenText}</span></span>
+    <button type="button" class="wahlknopf" id="laedenbutton" data-wert={laedenText} onclick={() => (wahl = 'laeden')}>
+      <span class="wk-titel">Läden</span>
       <span class="pfeil"><Icon name="back" size={18} /></span>
     </button>
     {#if entfernt.length}<p class="muted">Ohne Auswahl in «{rubrik.name}» verschwindet der Artikel dort.</p>{/if}
 
     {#if anzeige.fotos}
-      <p class="lbl2">Foto</p>
-      <button type="button" class="wahlzeile" id="fotobutton" onclick={() => (wahl = 'foto')}>
-        {#if fotoRef}<FotoBild ref={fotoRef} groesse={40} alt="" />{/if}
-        <span class="wm"><span class="wv">{fotoRef ? 'Foto ansehen oder ändern' : 'Kein Foto'}</span></span>
+      <button type="button" class="wahlknopf" id="fotobutton" onclick={() => (wahl = 'foto')}>
+        <span class="wk-titel">Foto</span>
+        {#if fotoRef}<FotoBild ref={fotoRef} groesse={32} alt="" />{:else}<span class="wk-wert">Kein Foto</span>{/if}
         <span class="pfeil"><Icon name="back" size={18} /></span>
       </button>
     {/if}
 
-    <p class="lbl2">Preis in {liste.name}</p>
-    <button type="button" class="wahlzeile" id="preisbutton" onclick={() => (wahl = 'preis')}>
-      <span class="wm"><span class="wv">{preisAnzeige === null ? 'Kein Preis' : `${preisAnzeige.toFixed(2)} CHF`}</span></span>
+    <button type="button" class="wahlknopf" id="preisbutton" onclick={() => (wahl = 'preis')}>
+      <span class="wk-titel">Preis in {liste.name}</span>
+      <span class="wk-wert">{preisAnzeige === null ? 'Kein Preis' : `${preisAnzeige.toFixed(2)} CHF`}</span>
       <span class="pfeil"><Icon name="back" size={18} /></span>
     </button>
 

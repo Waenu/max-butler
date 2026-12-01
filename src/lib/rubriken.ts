@@ -153,3 +153,11 @@ export function warenkorbName(r: Pick<Rubrik, 'bezeichnungWarenkorb' | 'symbol'>
   if (r.symbol === 'bag' || r.symbol === 'cart') return 'Im Warenkorb';
   return 'Unterwegs';
 }
+
+/** Einzahl der Listenbezeichnung einer Rubrik: «Läden» → «Laden», «Listen» → «Liste». */
+export function einzahlListe(bezeichnung: string): string {
+  const b = bezeichnung.trim();
+  if (b === 'Läden') return 'Laden';
+  if (b === 'Listen') return 'Liste';
+  return b;
+}

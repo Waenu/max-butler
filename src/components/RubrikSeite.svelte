@@ -3,6 +3,7 @@
   import { ladeListenUebersicht, type ListenUebersicht } from '../lib/artikel';
   import { anzeige } from '../lib/anzeige.svelte';
   import { db } from '../lib/instanz';
+  import { einzahlListe } from '../lib/rubriken';
   import {
     ladeSortierung,
     aendereListe,
@@ -123,14 +124,14 @@
   {#if anzeige.knopfSucheUeberall}
   <button class="iconbtn" onclick={onSuche} aria-label="Suche überall"><Icon name="search" /></button>
   {/if}
-  <button class="iconbtn" onclick={() => (neu = true)} aria-label="{rubrik.bezeichnungListe} hinzufügen"><Icon name="plus" /></button>
+  <button class="iconbtn" onclick={() => (neu = true)} aria-label="{einzahlListe(rubrik.bezeichnungListe)} hinzufügen"><Icon name="plus" /></button>
 </header>
 
 {#if geladen && uebersicht.length === 0}
   <div class="platz">
     <Icon name={rubrik.symbol} size={40} />
     <p>Noch keine {rubrik.bezeichnungListe}.</p>
-    <button class="btn" onclick={() => (neu = true)}>{rubrik.bezeichnungListe} anlegen</button>
+    <button class="btn" onclick={() => (neu = true)}>{einzahlListe(rubrik.bezeichnungListe)} anlegen</button>
   </div>
 {:else}
   <div class="lliste">
@@ -151,7 +152,7 @@
         oncontextmenu={(e) => e.preventDefault()}
       >
         <span class="lmain">
-          <span class="lname">{#if u.liste.farbe}<i class="dot ldot" style="--ch:{u.liste.farbe}" aria-hidden="true"></i>{/if}{#if u.gepinnt}<span class="pinicon" aria-label="angeheftet"><Icon name="pin" size={15} /></span>{/if}{u.liste.name}</span>
+          <span class="lname">{#if u.liste.farbe}<i class="lquad" style="--ch:{u.liste.farbe}" aria-hidden="true"></i>{/if}{#if u.gepinnt}<span class="pinicon" aria-label="angeheftet"><Icon name="pin" size={15} /></span>{/if}{u.liste.name}</span>
           {#if anzeige.vorschau !== 'aus'}<Vorschau namen={u.namen} modus={anzeige.vorschau} />{/if}
         </span>
         {#if anzeige.ladenSumme && u.summe > 0}<span class="lsum">{u.summe.toFixed(2)}</span>{/if}
@@ -166,7 +167,7 @@
 {/if}
 
 {#if neu}
-  <NeueListe titel="{rubrik.bezeichnungListe} hinzufügen" onSchliessen={() => (neu = false)} onErstellen={erstellen} />
+  <NeueListe titel="{einzahlListe(rubrik.bezeichnungListe)} hinzufügen" onSchliessen={() => (neu = false)} onErstellen={erstellen} />
 {/if}
 
 {#if bearbeite}

@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.18.1.0",
+    "datum": "2026-12-01",
+    "titel": "Auswahl-Knöpfe, Quadrate für Läden, «Laden hinzufügen»",
+    "art": "Funktionelle Änderung",
+    "punkte": [
+      "Kategorie und Läden im Artikelblatt als Knöpfe nur mit Titel",
+      "Farbe eines Ladens als Quadrat (Liste und Kopfzeile), Kategorien bleiben rund",
+      "«Laden hinzufügen» in der Einzahl"
+    ],
+    "geprueft": [
+      "104 automatische Tests und Typprüfung ohne Fehler",
+      "Alle Browsertests laufen durch"
+    ],
+    "nichtGeprueft": [
+      "Android-Vorschlagsleiste unter dem Namensfeld",
+      "Safari, iOS und andere Browser"
+    ]
+  },
+  {
     "version": "0.18.0.0",
     "datum": "2026-12-01",
     "titel": "«+» oben, Vorschläge, Sortierer, feste Reiter, Kategorien als Liste",
