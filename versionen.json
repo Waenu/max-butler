@@ -1,5 +1,21 @@
 [
   {
+    "version": "0.19.1.1",
+    "datum": "2026-12-01",
+    "titel": "Anleitung zum Token",
+    "art": "Text",
+    "punkte": [
+      "Neue Datei docs/github-token-abgleich.md: Token einrichten, Ablauf, Erneuern, Fehlerbilder, Anforderungen an die App"
+    ],
+    "geprueft": [
+      "Typprüfung und Tests unverändert"
+    ],
+    "nichtGeprueft": [
+      "Menü-Namen bei GitHub",
+      "Token ohne Ablauf, lesbares Ablaufdatum im Browser"
+    ]
+  },
+  {
     "version": "0.19.1.0",
     "datum": "2026-12-01",
     "titel": "Preis pro Packung",

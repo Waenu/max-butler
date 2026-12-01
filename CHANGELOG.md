@@ -2,6 +2,23 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.19.1.1 – Anleitung zum Token (2026-12-01)
+
+Art: Text
+
+- Neue Datei `docs/github-token-abgleich.md`: Einrichten des Zugangsschlüssels (Token) für den Abgleich über ein privates GitHub-Repo, Sicherheit, was beim Ablauf passiert, Erneuern in vier Schritten, Fehlerbilder (401, 403, 404, 409) und die Anforderungen an die App. Die Datei ist projektunabhängig und lässt sich für Tschentomat übernehmen
+- Die App selbst ändert sich nicht
+
+**Geprüft**
+
+- Typprüfung und Tests unverändert (110 Tests, 0 Fehler)
+
+**Nicht geprüft**
+
+- Die Menü-Namen bei GitHub in der Anleitung (aus meinem Wissen, nicht an den aktuellen Bildschirmen geprüft)
+- Ob ein Token ohne Ablauf möglich ist und ob der Browser das Ablaufdatum lesen darf
+- Auf GitHub: 0.19.1.0 ist hochgeladen, diese Version wartet auf dein «push»
+
 ## 0.19.1.0 – Preis pro Packung (2026-12-01)
 
 Art: funktionelle Änderung
