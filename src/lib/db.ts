@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie';
+import { istSyncMeta } from './abgleich/kern';
 import type {
   Anforderung,
   Artikel,
@@ -86,14 +87,16 @@ export class ButlerDB extends Dexie {
     // Jede Änderung meldet sich beim Abgleich (er legt `beiAenderung` fest). Der Abgleich selbst schaltet die Meldung ab.
     for (const name of [...TABELLEN_NAMEN]) {
       const t = this.table(name);
-      t.hook('creating', () => {
-        this.beiAenderung?.(name);
+      // Von der Tabelle «meta» gehen nur die abgeglichenen Schlüssel (Sortierungen) den Abgleich etwas an.
+      const meldet = (key: unknown) => name !== 'meta' || istSyncMeta(String(key));
+      t.hook('creating', (key, obj) => {
+        if (meldet(key ?? (obj as { key?: string }).key)) this.beiAenderung?.(name);
       });
-      t.hook('updating', () => {
-        this.beiAenderung?.(name);
+      t.hook('updating', (_mods, key) => {
+        if (meldet(key)) this.beiAenderung?.(name);
       });
-      t.hook('deleting', () => {
-        this.beiAenderung?.(name);
+      t.hook('deleting', (key) => {
+        if (meldet(key)) this.beiAenderung?.(name);
       });
     }
   }

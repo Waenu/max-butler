@@ -9,6 +9,12 @@ export const STANDARD_SORTIERUNG: Sortierung = 'haeufigkeit';
 export const SORTIERUNGEN: readonly Sortierung[] = ['handisch', 'alphabet', 'haeufigkeit'];
 export const MAX_PINS = 3;
 
+/** Meta-Schlüssel, wann ein Laden zuletzt geöffnet wurde (nur auf diesem Gerät). */
+export const ZULETZT_PRAEFIX = 'laden-zuletzt:';
+export async function merkeLadenGeoeffnet(db: ButlerDB, listeId: string): Promise<void> {
+  await setzeMeta(db, ZULETZT_PRAEFIX + listeId, new Date().toISOString());
+}
+
 const sortKey = (rubrikId: string) => `laeden-sortierung:${rubrikId}`;
 
 export async function ladeSortierung(db: ButlerDB, rubrikId: string): Promise<Sortierung> {

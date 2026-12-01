@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.23.0.0 – Suche öffnet den gewählten Laden, Läden sortieren (2026-12-02)
+
+Art: Neue Funktion
+
+- **Suche überall:** Jeder Laden im Ergebnis ist einzeln antippbar und öffnet genau diesen Laden (unterstrichen als Hinweis). Ein Tipp auf die Zeile daneben öffnet den **günstigsten** Laden, wenn Preise erfasst sind, sonst den ersten. Bisher öffnete jeder Tipp den ersten Laden der Liste
+- **«Wo gibt es den Artikel?»** hat einen Umschalter: «Wie in der Läden-Liste» (wie bisher), «A–Z» und «Zuletzt benutzt» (zuletzt geöffnete Läden zuerst, nie geöffnete am Schluss). Die Wahl bleibt auf dem Gerät gespeichert
+- «Zuletzt benutzt» heisst: der Laden wurde zuletzt geöffnet. Das merkt sich jedes Gerät für sich, es wird nicht abgeglichen
+- Der Abgleich wird von Änderungen an Gerätewerten (Anzeige, Theme, «zuletzt benutzt») nicht mehr ausgelöst, nur von Daten und den abgeglichenen Sortierungen
+
+Geprüft: Typprüfung, 131 Tests, alle Browsertests (smoke3 bis smoke24). Neu: Tipp auf den zweiten und den ersten Laden, Tipp neben den Namen ohne und mit Preisen (günstigster), die drei Sortierungen, Merken der Wahl nach Neuladen, «zuletzt geöffnet» zuoberst.
+Nicht geprüft: auf dem echten Handy (Treffsicherheit beim Tippen auf die Laden-Namen in der Suche), «zuletzt benutzt» im Sinn von «zuletzt gekauft» (gibt es nicht).
+
 ## 0.22.0.0 – Wischen zwischen Läden-Liste und Laden (2026-12-02)
 
 Art: Neue Funktion

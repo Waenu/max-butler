@@ -1,12 +1,11 @@
 import { TABELLEN_NAMEN, type ButlerDB, type MetaEintrag, type TabellenName } from '../db';
 import { AbgleichFehler, type Gegenstelle } from './github';
-import { fuehreZusammen, tabelleZuText, textZuTabelle, type Zeile } from './kern';
+import { fuehreZusammen, istSyncMeta, SYNC_META_PRAEFIXE, tabelleZuText, textZuTabelle, type Zeile } from './kern';
+
+export { SYNC_META_PRAEFIXE };
 
 /** Tabellen, die zwischen den Geräten abgeglichen werden. `anforderungen` wird hart gelöscht und bleibt auf dem Gerät. */
 export const SYNC_TABELLEN: TabellenName[] = TABELLEN_NAMEN.filter((n) => n !== 'anforderungen' && n !== 'meta');
-
-/** Meta-Schlüssel, die mitgehen (Sortierungen). Name, Theme, Schrift und Anzeige bleiben je Gerät. */
-export const SYNC_META_PRAEFIXE = ['laeden-sortierung:', 'liste-kategorien:', 'artikel-sortierung:'];
 
 const ORDNER = 'daten';
 const META_DATEI = 'meta';
@@ -19,7 +18,6 @@ export interface AbgleichErgebnis {
   gesendet: number;
 }
 
-const istSyncMeta = (key: string) => SYNC_META_PRAEFIXE.some((p) => key.startsWith(p));
 const metaZuZeile = (m: MetaEintrag): Zeile & { value: unknown } => ({ id: m.key, geaendertAm: m.geaendertAm, value: m.value });
 
 /** Führt eine Tabelle mit der Datei auf GitHub zusammen. Bei Konflikt (andere Prüfsumme) wird neu gelesen. */

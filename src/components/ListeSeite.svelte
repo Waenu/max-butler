@@ -8,6 +8,7 @@
   import { gesamtsumme } from '../lib/summe';
   import { holeMeta, setzeMeta } from '../lib/db';
   import { LOKALER_BENUTZER, warenkorbName } from '../lib/rubriken';
+  import { merkeLadenGeoeffnet } from '../lib/listen';
   import { zeigeToast } from '../lib/toast.svelte';
   import type { Artikel, ArtikelStatus, Kategorie, Liste, Oberkategorie, Rubrik } from '../lib/types';
   import { wischen } from '../lib/wischen';
@@ -72,6 +73,7 @@
     geladen = true;
   }
   onMount(async () => {
+    void merkeLadenGeoeffnet(db, liste.id);
     await laden();
     if (!fokusId) return;
     const e = eintraege.find((x) => x.artikel.id === fokusId);

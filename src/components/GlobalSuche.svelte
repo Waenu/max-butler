@@ -10,6 +10,9 @@
   import Markiert from './Markiert.svelte';
   import Sheet from './Sheet.svelte';
 
+  /** Tipp neben den Laden-Namen: der günstigste Laden, sonst der erste. */
+  const bester = (v: { listen: Liste[] }, guenstig: Set<string>): Liste | null => v.listen.find((l) => guenstig.has(l.id)) ?? v.listen[0] ?? null;
+
   let { onSchliessen, onOeffne, onNeu }: { onSchliessen: () => void; onOeffne: (rubrikId: string, liste: Liste | null, artikelId: string) => void; onNeu: (name: string) => void } = $props();
 
   let alle = $state.raw<SuchEintrag[]>([]);
@@ -60,9 +63,9 @@
         <div class="rmain">
           <div class="rname"><Markiert text={t.artikel.name} suche={eingabe} /></div>
           {#each alle as v (v.rubrik.id)}
-            <button class="vk" onclick={() => onOeffne(v.rubrik.id, v.listen[0] ?? null, t.artikel.id)}>
-              <b>{v.rubrik.name}</b> · {v.zeile.status === 'benoetigt' ? v.rubrik.bezeichnungBenoetigt : v.zeile.status === 'imWarenkorb' ? warenkorbName(v.rubrik) : v.rubrik.bezeichnungVorhanden}{#if v.listen.length}{' · '}{#each v.listen as l, i (l.id)}{#if i > 0}{', '}{/if}<span class="vladen" class:guenstig={guenstig.has(l.id)} title={guenstig.has(l.id) ? 'günstigster Preis' : undefined}>{l.name}{#if v.preise[l.id] != null}{' '}{v.preise[l.id]!.toFixed(2)}{#if vgl.grundpreise.get(l.id)}<small class="gp">{' · '}{vgl.grundpreise.get(l.id)!.wert.toFixed(2)} {vgl.grundpreise.get(l.id)!.basis}</small>{/if}{/if}</span>{/each}{/if}
-            </button>
+            <div class="vk" role="button" tabindex="0" onclick={() => onOeffne(v.rubrik.id, bester(v, guenstig), t.artikel.id)} onkeydown={(ev) => { if (ev.key === 'Enter') onOeffne(v.rubrik.id, bester(v, guenstig), t.artikel.id); }}>
+              <b>{v.rubrik.name}</b> · {v.zeile.status === 'benoetigt' ? v.rubrik.bezeichnungBenoetigt : v.zeile.status === 'imWarenkorb' ? warenkorbName(v.rubrik) : v.rubrik.bezeichnungVorhanden}{#if v.listen.length}{' · '}{#each v.listen as l, i (l.id)}{#if i > 0}{', '}{/if}<span class="vladen" role="button" tabindex="0" class:guenstig={guenstig.has(l.id)} title={guenstig.has(l.id) ? 'günstigster Preis' : '' + l.name + ' öffnen'} onclick={(ev) => { ev.stopPropagation(); onOeffne(v.rubrik.id, l, t.artikel.id); }} onkeydown={(ev) => { if (ev.key === 'Enter') { ev.stopPropagation(); onOeffne(v.rubrik.id, l, t.artikel.id); } }}>{l.name}{#if v.preise[l.id] != null}{' '}{v.preise[l.id]!.toFixed(2)}{#if vgl.grundpreise.get(l.id)}<small class="gp">{' · '}{vgl.grundpreise.get(l.id)!.wert.toFixed(2)} {vgl.grundpreise.get(l.id)!.basis}</small>{/if}{/if}</span>{/each}{/if}
+            </div>
           {/each}
         </div>
       </div>

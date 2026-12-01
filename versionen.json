@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.23.0.0",
+    "datum": "2026-12-02",
+    "titel": "Suche öffnet den gewählten Laden, Läden sortieren",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Suche: jeder Laden einzeln antippbar, daneben öffnet den günstigsten (sonst den ersten)",
+      "«Wo gibt es den Artikel?»: Läden nach Liste, A–Z oder zuletzt benutzt",
+      "Gerätewerte lösen den Abgleich nicht mehr aus"
+    ],
+    "geprueft": [
+      "Typprüfung, 131 Tests",
+      "Alle Browsertests smoke3 bis smoke24"
+    ],
+    "nichtGeprueft": [
+      "Treffsicherheit beim Tippen auf dem echten Handy"
+    ]
+  },
+  {
     "version": "0.22.0.0",
     "datum": "2026-12-02",
     "titel": "Wischen zwischen Läden-Liste und Laden",

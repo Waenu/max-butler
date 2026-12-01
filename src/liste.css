@@ -88,3 +88,4 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 /* Kopf der Artikelliste (Suchfeld und Reiter) bleibt beim Scrollen unter der Kopfzeile stehen */
 .kopfblock { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 104px); z-index: 4; background: var(--bg); padding-top: 2px; }
 .kopfblock .tabs { margin-bottom: 8px; }
+.vladen { cursor: pointer; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; padding: 3px 2px; margin: -3px 0; }
