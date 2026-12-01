@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.13.0.0",
+    "datum": "2026-12-01",
+    "titel": "Läden bearbeiten",
+    "art": "Funktion",
+    "punkte": [
+      "Laden halten und loslassen: Name ändern, Farbe, anheften, löschen",
+      "Farbpunkt vor dem Namen",
+      "Löschen mit Rückfrage (Zahl der Artikel) und Rückgängig, die Artikel bleiben erhalten"
+    ],
+    "geprueft": [
+      "91 automatische Tests und Typprüfung ohne Fehler",
+      "Browsertest in 380 px (16 Prüfungen), keine Konsolenfehler",
+      "Frühere Browsertests laufen weiter durch"
+    ],
+    "nichtGeprueft": [
+      "Halten und Ziehen der Läden mit dem Finger auf dem Handy",
+      "Löschen eines Ladens mit sehr vielen Artikeln",
+      "Safari, iOS und andere Browser"
+    ]
+  },
+  {
     "version": "0.12.0.0",
     "datum": "2026-12-01",
     "titel": "Schnellmenü, Preise und Vergleichsrechner",

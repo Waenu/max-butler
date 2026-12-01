@@ -4,20 +4,23 @@
   import { db } from '../lib/instanz';
   import {
     ladeSortierung,
+    aendereListe,
     legeListeAn,
-    MAX_PINS,
+    loescheListe,
     naechsteSortierung,
     pinneListe,
     setzeListenReihenfolge,
     setzeSortierung,
+    stelleListeWiederHer,
+    zaehleListeInhalt,
     type Sortierung,
   } from '../lib/listen';
   import { zeigeToast } from '../lib/toast.svelte';
   import type { Liste, Rubrik } from '../lib/types';
   import { Ziehen } from '../lib/ziehen.svelte';
   import Icon from './Icon.svelte';
+  import LadenOptionen from './LadenOptionen.svelte';
   import NeueListe from './NeueListe.svelte';
-  import Sheet from './Sheet.svelte';
 
   let { rubrik, onZurueck, onOeffne, onSuche }: { rubrik: Rubrik; onZurueck: () => void; onOeffne: (l: Liste) => void; onSuche: () => void } = $props();
 
@@ -25,8 +28,7 @@
   let sortierung = $state<Sortierung>('haeufigkeit');
   let geladen = $state(false);
   let neu = $state(false);
-  let bearbeite = $state.raw<null | ListenUebersicht>(null);
-  let pinFehler = $state('');
+  let bearbeite = $state.raw<null | { u: ListenUebersicht; inhalt: { artikel: number; nurHier: number } }>(null);
 
   const SORT_TEXT: Record<Sortierung, string> = { handisch: 'eigene Reihenfolge', alphabet: 'A–Z', haeufigkeit: 'nach Häufigkeit' };
   const SORT_KURZ: Record<Sortierung, string> = { handisch: 'EIGENE', alphabet: 'A–Z', haeufigkeit: 'HÄUFIGKEIT' };
@@ -55,9 +57,9 @@
       }
       await laden();
     },
-    onHalten: (id) => {
-      pinFehler = '';
-      bearbeite = uebersicht.find((u) => u.liste.id === id) ?? null;
+    onHalten: async (id) => {
+      const u = uebersicht.find((x) => x.liste.id === id);
+      if (u) bearbeite = { u, inhalt: await zaehleListeInhalt(db, id) };
     },
   });
 
@@ -68,16 +70,32 @@
     zeigeToast(`Sortierung: ${SORT_TEXT[n]}`);
   }
 
+  async function ladenSpeichern(name: string, farbe: string | null) {
+    if (!bearbeite) return;
+    await aendereListe(db, bearbeite.u.liste.id, { name, farbe });
+    bearbeite = null;
+    await laden();
+  }
   async function pinUmschalten() {
     if (!bearbeite) return;
-    pinFehler = '';
-    try {
-      await pinneListe(db, rubrik.id, bearbeite.liste.id, !bearbeite.gepinnt);
-      bearbeite = null;
+    await pinneListe(db, rubrik.id, bearbeite.u.liste.id, !bearbeite.u.gepinnt);
+    bearbeite = null;
+    await laden();
+  }
+  async function ladenLoeschen() {
+    if (!bearbeite) return;
+    const { liste } = bearbeite.u;
+    const info = await loescheListe(db, liste.id);
+    bearbeite = null;
+    await laden();
+    zeigeToast(`«${liste.name}» gelöscht`, async () => {
+      try {
+        await stelleListeWiederHer(db, liste.id, info.rubrikZeilenIds);
+      } catch (e) {
+        zeigeToast(e instanceof Error ? e.message : 'Wiederherstellen hat nicht geklappt.');
+      }
       await laden();
-    } catch (e) {
-      pinFehler = e instanceof Error ? e.message : 'Das hat nicht geklappt.';
-    }
+    });
   }
 
   async function erstellen(name: string) {
@@ -125,7 +143,7 @@
         oncontextmenu={(e) => e.preventDefault()}
       >
         <span class="lmain">
-          <span class="lname">{#if u.gepinnt}<span class="pinicon" aria-label="angeheftet"><Icon name="pin" size={15} /></span>{/if}{u.liste.name}</span>
+          <span class="lname">{#if u.liste.farbe}<i class="dot ldot" style="--ch:{u.liste.farbe}" aria-hidden="true"></i>{/if}{#if u.gepinnt}<span class="pinicon" aria-label="angeheftet"><Icon name="pin" size={15} /></span>{/if}{u.liste.name}</span>
           <span class="lprev">{u.vorschau.length ? u.vorschau.join(', ') + (u.anzahl > u.vorschau.length ? ' …' : '') : 'Nichts auf der Liste'}</span>
         </span>
         {#if u.summe > 0}<span class="lsum">{u.summe.toFixed(2)}</span>{/if}
@@ -136,7 +154,7 @@
       <div class="lrow platzhalter" style="order:{z.platz(z.gehobenId)}" aria-hidden="true"></div>
     {/if}
   </div>
-  <p class="hinweis">Halten: anheften oder verschieben. Oben können {MAX_PINS} angeheftet sein.</p>
+  <p class="hinweis">Halten: bearbeiten oder verschieben. Oben können 3 angeheftet sein.</p>
 {/if}
 
 {#if neu}
@@ -144,12 +162,15 @@
 {/if}
 
 {#if bearbeite}
-  <Sheet titel={bearbeite.liste.name} onSchliessen={() => (bearbeite = null)}>
-    <p class="muted">
-      {bearbeite.gepinnt ? 'Dieser Eintrag ist oben angeheftet.' : 'Dieser Eintrag ist nicht angeheftet.'}
-      {anzahlPins} von {MAX_PINS} sind oben angeheftet.
-    </p>
-    {#if pinFehler}<p class="fehler" role="alert">{pinFehler}</p>{/if}
-    <button class="btn" type="button" onclick={pinUmschalten}>{bearbeite.gepinnt ? 'Nicht mehr oben anheften' : 'Oben anheften'}</button>
-  </Sheet>
+  <LadenOptionen
+    liste={bearbeite.u.liste}
+    gepinnt={bearbeite.u.gepinnt}
+    anzahlPins={anzahlPins}
+    bezeichnung={rubrik.bezeichnungListe}
+    inhalt={bearbeite.inhalt}
+    onSchliessen={() => (bearbeite = null)}
+    onSpeichern={ladenSpeichern}
+    onPin={pinUmschalten}
+    onLoeschen={ladenLoeschen}
+  />
 {/if}

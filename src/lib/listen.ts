@@ -1,6 +1,6 @@
 import { holeMeta, setzeMeta, type ButlerDB } from './db';
 import { normalisiereName, suchSchluessel } from './normalisieren';
-import { jetzt, LOKALER_BENUTZER, neueId } from './rubriken';
+import { jetzt, KACHEL_FARBEN, LOKALER_BENUTZER, neueId } from './rubriken';
 import type { BenutzerListe, Liste } from './types';
 
 /** Reihenfolge der Läden: eigene (von Hand verschoben), alphabetisch oder nach Häufigkeit der Benutzung. */
@@ -133,4 +133,84 @@ export async function legeListeAn(
     await db.benutzerListen.add({ id: neueId(), erstelltAm: t, geaendertAm: t, geloeschtAm: null, benutzerId, listeId: liste.id, gepinnt: false, position });
   });
   return liste;
+}
+
+async function holeListe(db: ButlerDB, id: string): Promise<Liste> {
+  const l = await db.listen.get(id);
+  if (!l || l.geloeschtAm !== null) throw new Error('Die Liste gibt es nicht.');
+  return l;
+}
+
+/** Ändert Name und/oder Farbe einer Liste. Der Name bleibt in der Rubrik eindeutig. */
+export async function aendereListe(db: ButlerDB, id: string, a: { name?: string; farbe?: string | null }): Promise<void> {
+  const l = await holeListe(db, id);
+  const neu: Partial<Liste> = { geaendertAm: jetzt() };
+  if (a.name !== undefined) {
+    const sauber = normalisiereName(a.name);
+    if (!sauber) throw new Error('Bitte einen Namen eingeben.');
+    const key = suchSchluessel(sauber);
+    const andere = (await db.listen.where('rubrikId').equals(l.rubrikId).toArray()).filter((x) => x.geloeschtAm === null && x.id !== id);
+    if (andere.some((x) => suchSchluessel(x.name) === key)) throw new Error('Das gibt es in dieser Rubrik schon.');
+    neu.name = sauber;
+  }
+  if (a.farbe !== undefined) {
+    if (a.farbe !== null && !KACHEL_FARBEN.some((f) => f.farbe === a.farbe)) throw new Error('Unbekannte Farbe.');
+    neu.farbe = a.farbe;
+  }
+  await db.listen.update(id, neu);
+}
+
+/** Artikel in einer Liste und davon die, die in der Rubrik in keiner anderen Liste stehen (sie würden mit der Liste verschwinden). */
+export async function zaehleListeInhalt(db: ButlerDB, listeId: string): Promise<{ artikel: number; nurHier: number }> {
+  const l = await holeListe(db, listeId);
+  const nurHier = await artikelNurInListe(db, l);
+  const artikel = (await db.artikelListen.where('listeId').equals(listeId).toArray()).filter((v) => v.geloeschtAm === null).length;
+  return { artikel, nurHier: nurHier.length };
+}
+
+/** Zeilen (Artikel in der Rubrik), die nur durch diese Liste in der Rubrik stehen. */
+async function artikelNurInListe(db: ButlerDB, l: Liste): Promise<string[]> {
+  const meine = (await db.artikelListen.where('listeId').equals(l.id).toArray()).filter((v) => v.geloeschtAm === null);
+  const andereListen = new Set((await db.listen.where('rubrikId').equals(l.rubrikId).toArray()).filter((x) => x.geloeschtAm === null && x.id !== l.id).map((x) => x.id));
+  const aus: string[] = [];
+  for (const v of meine) {
+    const verbindungen = (await db.artikelListen.where('artikelId').equals(v.artikelId).toArray()).filter((x) => x.geloeschtAm === null && andereListen.has(x.listeId));
+    if (verbindungen.length === 0) aus.push(v.artikelId);
+  }
+  return aus;
+}
+
+/**
+ * Löscht eine Liste (weich). Artikel, die in der Rubrik nur in dieser Liste standen, verschwinden aus der Rubrik,
+ * bleiben aber als Artikel (und in anderen Rubriken) erhalten. Die Rückgabe dient «Rückgängig».
+ */
+export async function loescheListe(db: ButlerDB, listeId: string): Promise<{ rubrikZeilenIds: string[] }> {
+  const l = await holeListe(db, listeId);
+  const nurHier = await artikelNurInListe(db, l);
+  const t = jetzt();
+  const zeilenIds: string[] = [];
+  await db.transaction('rw', [db.listen, db.artikelRubriken], async () => {
+    for (const artikelId of nurHier) {
+      const z = await db.artikelRubriken.where('[artikelId+rubrikId]').equals([artikelId, l.rubrikId]).first();
+      if (z && z.geloeschtAm === null) {
+        await db.artikelRubriken.update(z.id, { geloeschtAm: t, geaendertAm: t });
+        zeilenIds.push(z.id);
+      }
+    }
+    await db.listen.update(listeId, { geloeschtAm: t, geaendertAm: t });
+  });
+  return { rubrikZeilenIds: zeilenIds };
+}
+
+export async function stelleListeWiederHer(db: ButlerDB, listeId: string, rubrikZeilenIds: string[]): Promise<void> {
+  const l = await db.listen.get(listeId);
+  if (!l || l.geloeschtAm === null) return;
+  const key = suchSchluessel(l.name);
+  const andere = (await db.listen.where('rubrikId').equals(l.rubrikId).toArray()).filter((x) => x.geloeschtAm === null);
+  if (andere.some((x) => suchSchluessel(x.name) === key)) throw new Error('Eine Liste mit diesem Namen gibt es inzwischen schon.');
+  const t = jetzt();
+  await db.transaction('rw', [db.listen, db.artikelRubriken], async () => {
+    await db.listen.update(listeId, { geloeschtAm: null, geaendertAm: t });
+    for (const id of rubrikZeilenIds) await db.artikelRubriken.update(id, { geloeschtAm: null, geaendertAm: t });
+  });
 }

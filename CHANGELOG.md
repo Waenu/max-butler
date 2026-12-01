@@ -2,6 +2,27 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.13.0.0 – Läden bearbeiten (2026-12-01)
+
+Art: Funktion
+
+- **Laden halten und loslassen** öffnet die Optionen: Name ändern (bleibt in der Rubrik eindeutig), Farbe (neun Farben oder keine, als Farbpunkt vor dem Namen), Oben anheften (wie bisher, bis zu 3) und Laden löschen. Halten und ziehen verschiebt wie bisher
+- **Löschen** fragt nach und nennt die Zahl der Artikel im Laden und davon die, die in der Rubrik sonst nirgends stehen (sie verschwinden aus der Rubrik, bleiben aber als Artikel und in anderen Rubriken erhalten). «Rückgängig» bringt den Laden mit allen Artikeln zurück. Der Name darf beim Zurückholen nicht inzwischen vergeben sein
+- Datenmodell: neues optionales Feld für die Farbe der Liste. Bestehende Daten und Sicherungen bleiben gültig
+
+**Geprüft**
+
+- 91 automatische Tests (neu: umbenennen, Farbe, doppelter Name, weich löschen mit und ohne Artikel nur in diesem Laden, zurückholen, Name vergeben), Typprüfung ohne Fehler
+- Browsertest in 380 px Breite mit den 14 Läden (16 Prüfungen): Optionen öffnen, doppelter Name, Umbenennen, Farbpunkt, Farbe bleibt nach Neuladen, Farbe entfernen, Rückfrage mit Zahlen, Löschen (13 statt 14 Läden), Artikel bleiben auffindbar, Rückgängig bringt den Laden mit allen 17 Artikeln zurück, keine Konsolenfehler
+- Frühere Browsertests laufen weiter durch
+- Auf GitHub: 0.12.0.0 ist hochgeladen, der Tag `v0.12.0.0` liegt auf origin
+
+**Nicht geprüft**
+
+- Halten, Loslassen und Ziehen der Läden mit dem Finger auf dem Handy (Maus im Test; die Steuerung ist dieselbe wie bei den Kacheln und Kategorien)
+- Löschen eines Ladens mit sehr vielen Artikeln (getestet mit 52)
+- Safari, iOS und andere Browser
+
 ## 0.12.0.0 – Schnellmenü, Preise und Vergleichsrechner (2026-12-01)
 
 Art: Funktion

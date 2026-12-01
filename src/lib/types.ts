@@ -55,6 +55,8 @@ export interface Kategorie extends Basis {
 export interface Liste extends Basis {
   rubrikId: string;
   name: string;
+  /** Farbton (0 bis 360) als Text für den Farbpunkt vor dem Namen. Fehlt bei älteren Daten. */
+  farbe?: string | null;
   /** Abhaken öffnet eine Bestellung statt «gekauft» (Konzept 11a). */
   onlineHaendler: boolean;
   /** Entwurf (Konzept 12a): Die Liste ist ein Lagerort mit Bestand pro Artikel. */

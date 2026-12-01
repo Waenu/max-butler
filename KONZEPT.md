@@ -259,7 +259,8 @@ Risiken, die wir abfangen:
 Stand 2026-12-01. Das Repo ist `Waenu/max-butler`, die App läuft unter https://waenu.github.io/max-butler/ (Version 0.1.0.0 veröffentlicht, Tag `v0.1.0.0`).
 
 - **0.1.0.0 Grundgerüst** (veröffentlicht): PWA, Startscreen, Rubriken anlegen, lokale Datenbank mit dem Datenmodell, Einstellungen, Sicherung herunterladen und einspielen.
-- **0.12.0.0 Schnellmenü und Preise** (gebaut und geprüft): ⋮-Menü pro Artikel, Preis je Laden, Vergleichsrechner, Summe je Laden.
+- **0.13.0.0 Läden bearbeiten**: Name, Farbe, anheften und löschen mit Rückgängig.
+- **0.12.0.0 Schnellmenü und Preise** (hochgeladen): ⋮-Menü pro Artikel, Preis je Laden, Vergleichsrechner, Summe je Laden.
 - **0.11.0.0 Läden sortieren** (hochgeladen): Sortier-Knopf (eigene, A–Z, Häufigkeit), Läden per Halten und Ziehen verschieben, bis zu 3 oben anheften.
 - **0.10.0.0 Kategorien verwalten** (hochgeladen): Kategorie und Läden hinter Buttons im Artikelblatt, automatisches Speichern, Kategorien bearbeiten, löschen, anlegen und verschieben, Beispielartikel.
 - **0.9.0.0 Feinschliff nach dem Handytest** (hochgeladen): Schriftstufen nur für Kacheln und Listen, gelbe Hervorhebung in der Suche, Kacheln machen beim Ziehen Platz, kräftigere Kachelfarben.

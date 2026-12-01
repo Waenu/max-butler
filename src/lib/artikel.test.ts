@@ -32,7 +32,7 @@ import {
   stelleKategorieWiederHer,
   zaehleKategorieArtikel,
 } from './kategorien';
-import { ladeListen, ladeListenGeordnet, ladeSortierung, legeListeAn, naechsteSortierung, pinneListe, setzeListenReihenfolge, setzeSortierung } from './listen';
+import { aendereListe, loescheListe, stelleListeWiederHer, zaehleListeInhalt, ladeListen, ladeListenGeordnet, ladeSortierung, legeListeAn, naechsteSortierung, pinneListe, setzeListenReihenfolge, setzeSortierung } from './listen';
 import { META } from './meta';
 import { ladeRubriken } from './rubriken';
 import { ersterStart } from './seed';
@@ -501,5 +501,44 @@ describe('Preise und Summe', () => {
     expect((await ladeRubrikZeilen(db, shoppen.id)).get(a.id)?.anzahl).toBe(2);
     await expect(aendereArtikelFeld(db, a.id, shoppen.id, { name: ' ' })).rejects.toThrow('Namen');
     await expect(aendereArtikelFeld(db, a.id, shoppen.id, { ziele: [{ rubrikId: shoppen.id, listenIds: [] }] })).rejects.toThrow('Mindestens');
+  });
+});
+
+describe('Läden bearbeiten und löschen', () => {
+  it('benennt um, setzt die Farbe und hält den Namen eindeutig', async () => {
+    const { db, shoppen, reisen, migros, coop } = await aufgebaut();
+    await aendereListe(db, migros.id, { name: 'migros city', farbe: '150' });
+    expect(await db.listen.get(migros.id)).toMatchObject({ name: 'Migros city', farbe: '150' });
+    await expect(aendereListe(db, migros.id, { name: 'COOP' })).rejects.toThrow('schon');
+    await expect(aendereListe(db, migros.id, { name: ' ' })).rejects.toThrow('Namen');
+    await expect(aendereListe(db, migros.id, { farbe: '999' })).rejects.toThrow('Farbe');
+    await aendereListe(db, migros.id, { farbe: null });
+    expect((await db.listen.get(migros.id))?.farbe).toBeNull();
+    await aendereListe(db, coop.id, { name: 'Coop' }); // gleicher Name wie vorher ist erlaubt
+    expect(shoppen.id).not.toBe(reisen.id);
+  });
+
+  it('löscht weich: Artikel nur in dieser Liste verschwinden aus der Rubrik, andere bleiben, Rückgängig holt alles zurück', async () => {
+    const { db, shoppen, migros, coop, kategorieId } = await aufgebaut();
+    const beide = await legeArtikelAn(db, { name: 'Milch', anzahl: 1, einheitId: null, kategorieId, rubrikId: shoppen.id, listenIds: [migros.id, coop.id] });
+    const nurMigros = await legeArtikelAn(db, { name: 'Brot', anzahl: 1, einheitId: null, kategorieId, rubrikId: shoppen.id, listenIds: [migros.id] });
+    expect(await zaehleListeInhalt(db, migros.id)).toEqual({ artikel: 2, nurHier: 1 });
+    const info = await loescheListe(db, migros.id);
+    expect((await ladeListen(db, shoppen.id)).map((l) => l.id)).toEqual([coop.id]);
+    expect((await ladeListenInhalt(db, shoppen.id, coop.id)).map((e) => e.artikel.id)).toEqual([beide.id]);
+    expect((await ladeVorkommen(db, nurMigros.id))).toHaveLength(0);
+    expect((await ladeVorkommen(db, beide.id))[0]!.listen.map((l) => l.id)).toEqual([coop.id]);
+    expect(await db.artikel.get(nurMigros.id)).toMatchObject({ geloeschtAm: null }); // der Artikel selbst bleibt
+    await stelleListeWiederHer(db, migros.id, info.rubrikZeilenIds);
+    expect((await ladeListen(db, shoppen.id)).map((l) => l.id).sort()).toEqual([migros.id, coop.id].sort());
+    expect((await ladeListenInhalt(db, shoppen.id, migros.id)).map((e) => e.artikel.id).sort()).toEqual([beide.id, nurMigros.id].sort());
+    await expect(loescheListe(db, 'gibtsnicht')).rejects.toThrow('gibt es nicht');
+  });
+
+  it('holt eine Liste nicht zurück, wenn der Name inzwischen vergeben ist', async () => {
+    const { db, shoppen, migros } = await aufgebaut();
+    const info = await loescheListe(db, migros.id);
+    await legeListeAn(db, shoppen.id, 'Migros');
+    await expect(stelleListeWiederHer(db, migros.id, info.rubrikZeilenIds)).rejects.toThrow('schon');
   });
 });

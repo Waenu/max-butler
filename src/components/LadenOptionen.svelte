@@ -1,0 +1,93 @@
+<script lang="ts">
+  import { untrack } from 'svelte';
+  import { MAX_PINS } from '../lib/listen';
+  import { KACHEL_FARBEN } from '../lib/rubriken';
+  import type { Liste } from '../lib/types';
+  import Sheet from './Sheet.svelte';
+
+  // Optionen eines Ladens (halten und loslassen): Name, Farbe, anheften, löschen.
+  let {
+    liste,
+    gepinnt,
+    anzahlPins,
+    bezeichnung,
+    inhalt,
+    onSchliessen,
+    onSpeichern,
+    onPin,
+    onLoeschen,
+  }: {
+    liste: Liste;
+    gepinnt: boolean;
+    anzahlPins: number;
+    /** Wie die Listen dieser Rubrik heissen («Läden», «Listen» …). */
+    bezeichnung: string;
+    inhalt: { artikel: number; nurHier: number };
+    onSchliessen: () => void;
+    onSpeichern: (name: string, farbe: string | null) => Promise<void>;
+    onPin: () => Promise<void>;
+    onLoeschen: () => Promise<void>;
+  } = $props();
+
+  // Startwerte bewusst nur einmal übernommen, danach gehören die Felder dem Benutzer.
+  let name = $state(untrack(() => liste.name));
+  let farbe = $state<string | null>(untrack(() => liste.farbe ?? null));
+  let fehler = $state('');
+  let laeuft = $state(false);
+  let frage = $state(false);
+
+  async function ausfuehren(f: () => Promise<void>) {
+    fehler = '';
+    laeuft = true;
+    try {
+      await f();
+    } catch (err) {
+      fehler = err instanceof Error ? err.message : 'Das hat nicht geklappt.';
+    } finally {
+      laeuft = false;
+    }
+  }
+  function speichern(e: SubmitEvent) {
+    e.preventDefault();
+    void ausfuehren(() => onSpeichern(name, farbe));
+  }
+</script>
+
+<Sheet titel={liste.name} {onSchliessen}>
+  <form onsubmit={speichern}>
+    <label class="lbl" for="ladenname">Name</label>
+    <input id="ladenname" class="field" bind:value={name} maxlength="60" autocomplete="off" />
+
+    <p class="lbl">Farbe</p>
+    <div class="farben">
+      <button type="button" class="farbe keine" aria-label="Keine Farbe" aria-pressed={farbe === null} onclick={() => (farbe = null)}>–</button>
+      {#each KACHEL_FARBEN as f (f.farbe)}
+        <button type="button" class="farbe" style="--th:{f.farbe}" aria-label={f.name} aria-pressed={farbe === f.farbe} onclick={() => (farbe = f.farbe)}></button>
+      {/each}
+    </div>
+
+    {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
+    <button class="btn" type="submit" disabled={!name.trim() || laeuft}>Speichern</button>
+  </form>
+
+  <div class="gefahr">
+    <p class="muted">{gepinnt ? 'Oben angeheftet.' : 'Nicht angeheftet.'} {anzahlPins} von {MAX_PINS} sind oben angeheftet.</p>
+    <button class="btn zweit" type="button" disabled={laeuft} onclick={() => ausfuehren(onPin)}>{gepinnt ? 'Nicht mehr oben anheften' : 'Oben anheften'}</button>
+  </div>
+
+  <div class="gefahr">
+    {#if !frage}
+      <button class="btn danger" type="button" onclick={() => (frage = true)}>{bezeichnung === 'Läden' ? 'Laden' : 'Liste'} löschen …</button>
+    {:else}
+      <div class="warnbox" role="alert">
+        <p>
+          «{liste.name}» löschen? Darin stehen {inhalt.artikel} {inhalt.artikel === 1 ? 'Artikel' : 'Artikel'}.
+          {#if inhalt.nurHier > 0}{inhalt.nurHier} davon {inhalt.nurHier === 1 ? 'gibt' : 'geben'} es in dieser Rubrik nirgends sonst und {inhalt.nurHier === 1 ? 'verschwindet' : 'verschwinden'} hier.{:else}Alle stehen auch in anderen Läden.{/if}
+          Die Artikel selbst bleiben erhalten. Du kannst es gleich danach rückgängig machen.
+        </p>
+        <button class="btn danger" type="button" disabled={laeuft} onclick={() => ausfuehren(onLoeschen)}>Ja, löschen</button>
+        <button class="btn zweit" type="button" onclick={() => (frage = false)}>Abbrechen</button>
+      </div>
+    {/if}
+  </div>
+</Sheet>
