@@ -132,3 +132,13 @@ export async function stelleRubrikWiederHer(db: ButlerDB, id: string): Promise<v
   if ((await ladeRubriken(db)).some((x) => suchSchluessel(x.name) === suchSchluessel(r.name))) throw new Error('Eine Rubrik mit diesem Namen gibt es schon.');
   await db.rubriken.update(id, { geloeschtAm: null, geaendertAm: jetzt() });
 }
+
+/** Setzt die Reihenfolge der Kacheln. `ids` enthält alle sichtbaren Rubriken in der neuen Reihenfolge. */
+export async function setzeReihenfolge(db: ButlerDB, ids: string[]): Promise<void> {
+  const sichtbar = await ladeRubriken(db);
+  if (ids.length !== sichtbar.length || new Set(ids).size !== ids.length || sichtbar.some((r) => !ids.includes(r.id))) throw new Error('Die Reihenfolge passt nicht zu den Rubriken.');
+  const t = jetzt();
+  await db.transaction('rw', db.rubriken, async () => {
+    for (const [position, id] of ids.entries()) await db.rubriken.update(id, { position, geaendertAm: t });
+  });
+}

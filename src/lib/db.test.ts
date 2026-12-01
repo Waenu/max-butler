@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { erstelleSicherung, pruefeSicherung, sicherungsDateiname, spieleSicherungEin } from './backup';
 import { ButlerDB, holeMeta, setzeMeta } from './db';
-import { aendereRubrik, ladeRubriken, legeRubrikAn, loescheRubrik, stelleRubrikWiederHer, VORLAGEN, zaehleRubrikInhalt } from './rubriken';
+import { aendereRubrik, ladeRubriken, legeRubrikAn, loescheRubrik, setzeReihenfolge, stelleRubrikWiederHer, VORLAGEN, zaehleRubrikInhalt } from './rubriken';
 import { ersterStart, META } from './seed';
 
 const neueDb = () => new ButlerDB('test-' + crypto.randomUUID());
@@ -139,5 +139,24 @@ describe('Rubrik bearbeiten und löschen', () => {
     await loescheRubrik(db, reisen!.id);
     await legeRubrikAn(db, 'Reisen', 'reisen');
     await expect(stelleRubrikWiederHer(db, reisen!.id)).rejects.toThrow('schon');
+  });
+});
+
+describe('setzeReihenfolge', () => {
+  it('speichert die neue Reihenfolge der Kacheln', async () => {
+    const db = neueDb();
+    await ersterStart(db);
+    const [a, b, c] = await ladeRubriken(db);
+    await setzeReihenfolge(db, [c!.id, a!.id, b!.id]);
+    expect((await ladeRubriken(db)).map((r) => r.name)).toEqual(['ToDo', 'Shoppen', 'Reisen']);
+  });
+
+  it('lehnt unvollständige oder doppelte Listen ab', async () => {
+    const db = neueDb();
+    await ersterStart(db);
+    const [a, b] = await ladeRubriken(db);
+    await expect(setzeReihenfolge(db, [a!.id, b!.id])).rejects.toThrow('Reihenfolge');
+    await expect(setzeReihenfolge(db, [a!.id, a!.id, b!.id])).rejects.toThrow('Reihenfolge');
+    expect((await ladeRubriken(db)).map((r) => r.name)).toEqual(['Shoppen', 'Reisen', 'ToDo']);
   });
 });

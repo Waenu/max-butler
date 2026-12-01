@@ -2,6 +2,26 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.7.0.0 – Kacheln verschieben (2026-12-01)
+
+Art: Funktion
+
+- Kachel 1 Sekunde halten (vorher 0,5 s): sie hebt sich an und vibriert kurz. Loslassen ohne Bewegung öffnet «Rubrik bearbeiten», Ziehen auf eine andere Kachel und Loslassen verschiebt sie. Die Reihenfolge bleibt gespeichert
+- Die Zielkachel wird beim Ziehen gestrichelt markiert. Ein kurzes Halten (unter 1 s) löst nichts aus, ein kurzer Tipp öffnet die Rubrik
+- Hinweistext unter den Kacheln
+
+**Geprüft**
+
+- 66 automatische Tests (neu: Reihenfolge speichern, falsche Listen ablehnen), Typprüfung ohne Fehler
+- Browsertest in 360 px Breite (19 Prüfungen): 0,6 s Halten löst nichts aus, nach 1 s ist die Kachel angehoben, Zielkachel markiert, verschoben, kein Bearbeiten nach dem Verschieben, Reihenfolge bleibt nach Neuladen, Bearbeiten, Umbenennen, Farbe, Löschen und Rückgängig wie in 0.6.0.0, keine Konsolenfehler
+- Regressionstest von 0.5.0.0 bestanden
+
+**Nicht geprüft**
+
+- Verschieben mit dem Finger auf einem echten Android-Handy: im Test nur mit der Maus. Ob der Browser das Scrollen beim Ziehen wirklich unterdrückt (das ist per Code vorgesehen), zeigt erst das Handy
+- Verschieben bei sehr vielen Kacheln (Scrollen während des Ziehens)
+- Safari, iOS und andere Browser
+
 ## 0.6.0.0 – Kacheln bearbeiten (2026-12-01)
 
 Art: Funktion

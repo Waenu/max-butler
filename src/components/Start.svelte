@@ -11,6 +11,7 @@
     onOeffnen,
     onNeu,
     onBearbeiten,
+    onReihenfolge,
     onSuche,
     onEinstellungen,
     dunkel,
@@ -25,6 +26,7 @@
     onOeffnen: (id: string) => void;
     onNeu: () => void;
     onBearbeiten: (id: string) => void;
+    onReihenfolge: (ids: string[]) => void;
     onSuche: () => void;
     onEinstellungen: () => void;
     dunkel: boolean;
@@ -33,27 +35,104 @@
     schriftStufe: string;
   } = $props();
 
-  // Langer Druck (ca. 0,5 s) auf eine Kachel öffnet «Rubrik bearbeiten», kurzer Tipp öffnet die Rubrik.
+  // Kacheln: kurzer Tipp öffnet die Rubrik. 1 Sekunde halten hebt die Kachel an:
+  // loslassen ohne Bewegung öffnet «Rubrik bearbeiten», ziehen und loslassen verschiebt sie.
+  const LANGER_DRUCK_MS = 1000;
   let druckTimer: ReturnType<typeof setTimeout> | undefined;
-  let langerDruck = false;
+  let schluckeKlick = false;
   let start = { x: 0, y: 0 };
+  let gehobenId = $state<string | null>(null);
+  let zielId = $state<string | null>(null);
+  let dx = $state(0);
+  let dy = $state(0);
+  let bewegt = false;
+
+  function kachelnImRaster(): { id: string; el: HTMLElement }[] {
+    return [...document.querySelectorAll<HTMLElement>('.grid .tile[data-id]')].map((el) => ({ id: el.dataset.id as string, el }));
+  }
   function druckBeginn(e: PointerEvent, id: string) {
-    langerDruck = false;
+    schluckeKlick = false;
+    bewegt = false;
     start = { x: e.clientX, y: e.clientY };
     clearTimeout(druckTimer);
+    const el = e.currentTarget as HTMLElement;
+    const pid = e.pointerId;
     druckTimer = setTimeout(() => {
-      langerDruck = true;
+      gehobenId = id;
+      zielId = id;
+      dx = 0;
+      dy = 0;
+      schluckeKlick = true;
       navigator.vibrate?.(30);
-      onBearbeiten(id);
-    }, 500);
+      try {
+        el.setPointerCapture(pid);
+      } catch {
+        /* nicht kritisch */
+      }
+    }, LANGER_DRUCK_MS);
   }
   function druckBewegt(e: PointerEvent) {
-    if (Math.abs(e.clientX - start.x) > 10 || Math.abs(e.clientY - start.y) > 10) clearTimeout(druckTimer);
+    const mx = e.clientX - start.x;
+    const my = e.clientY - start.y;
+    if (gehobenId) {
+      dx = mx;
+      dy = my;
+      if (Math.abs(mx) > 12 || Math.abs(my) > 12) bewegt = true;
+      // Ziel: die Kachel, deren Mitte dem Finger am nächsten ist.
+      let best: string | null = gehobenId;
+      let bestAbstand = Infinity;
+      for (const k of kachelnImRaster()) {
+        const r = k.el.getBoundingClientRect();
+        const abstand = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+        if (abstand < bestAbstand) {
+          bestAbstand = abstand;
+          best = k.id;
+        }
+      }
+      zielId = best;
+    } else if (Math.abs(mx) > 10 || Math.abs(my) > 10) {
+      clearTimeout(druckTimer);
+    }
   }
-  const druckEnde = () => clearTimeout(druckTimer);
+  function druckEnde() {
+    clearTimeout(druckTimer);
+    if (gehobenId) {
+      const id = gehobenId;
+      const ziel = zielId;
+      gehobenId = null;
+      zielId = null;
+      dx = 0;
+      dy = 0;
+      if (bewegt && ziel && ziel !== id) {
+        const ids = rubriken.map((r) => r.id).filter((x) => x !== id);
+        const index = rubriken.findIndex((r) => r.id === ziel);
+        ids.splice(index, 0, id);
+        onReihenfolge(ids);
+      } else if (!bewegt) {
+        onBearbeiten(id);
+      }
+      // Der Klick nach dem Loslassen kommt sofort; danach darf wieder normal getippt werden.
+      setTimeout(() => (schluckeKlick = false), 50);
+    }
+  }
+  function druckAbbruch() {
+    clearTimeout(druckTimer);
+    gehobenId = null;
+    zielId = null;
+    dx = 0;
+    dy = 0;
+  }
+  // Auf dem Handy würde der Browser sonst scrollen, sobald der Finger sich bewegt.
+  function blockiereScrollen(node: HTMLElement) {
+    const f = (e: TouchEvent) => {
+      if (gehobenId) e.preventDefault();
+    };
+    node.addEventListener('touchmove', f, { passive: false });
+    return { destroy: () => node.removeEventListener('touchmove', f) };
+  }
   function tipp(id: string) {
-    if (langerDruck) {
-      langerDruck = false;
+    if (schluckeKlick) {
+      schluckeKlick = false;
       return;
     }
     onOeffnen(id);
@@ -90,15 +169,21 @@
     {@const n = zahlen[r.id] ?? 0}
     <button
       class="tile"
-      style="--th:{r.farbe ?? '40'}"
+      class:gehoben={gehobenId === r.id}
+      class:ziel={gehobenId !== null && zielId === r.id && gehobenId !== r.id}
+      data-id={r.id}
+      style="--th:{r.farbe ?? '40'};{gehobenId === r.id ? `transform: translate(${dx}px, ${dy}px) scale(1.05)` : ''}"
+      use:blockiereScrollen
       onclick={() => tipp(r.id)}
       onpointerdown={(e) => druckBeginn(e, r.id)}
       onpointermove={druckBewegt}
       onpointerup={druckEnde}
-      onpointercancel={druckEnde}
-      onpointerleave={druckEnde}
+      onpointercancel={druckAbbruch}
+      onpointerleave={() => {
+        if (!gehobenId) clearTimeout(druckTimer);
+      }}
       oncontextmenu={(e) => e.preventDefault()}
-      aria-label="{r.name}, {n > 0 ? `${n} Artikel` : 'noch leer'}. Lang drücken zum Bearbeiten"
+      aria-label="{r.name}, {n > 0 ? `${n} Artikel` : 'noch leer'}. 1 Sekunde halten zum Bearbeiten oder Verschieben"
     >
       <Icon name={r.symbol === 'bag' ? 'cart' : r.symbol} size={52} />
       <span class="tb"><span class="tn">{r.name}</span><span class="tc">{n > 0 ? `${n} Artikel` : 'Noch leer'}</span></span>
@@ -109,3 +194,4 @@
     <span>Rubrik hinzufügen</span>
   </button>
 </div>
+<p class="hinweis">Kachel 1 Sekunde halten: bearbeiten oder verschieben</p>

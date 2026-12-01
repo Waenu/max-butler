@@ -3,7 +3,7 @@
   import { zaehleBenoetigtProRubrik } from './lib/artikel';
   import { holeMeta, setzeMeta } from './lib/db';
   import { db } from './lib/instanz';
-  import { aendereRubrik, ladeRubriken, legeRubrikAn, loescheRubrik, stelleRubrikWiederHer, zaehleRubrikInhalt, type VorlagenId } from './lib/rubriken';
+  import { aendereRubrik, ladeRubriken, legeRubrikAn, loescheRubrik, setzeReihenfolge, stelleRubrikWiederHer, zaehleRubrikInhalt, type VorlagenId } from './lib/rubriken';
   import { ersterStart, META } from './lib/seed';
   import { zeigeToast } from './lib/toast.svelte';
   import type { Liste, Rubrik } from './lib/types';
@@ -117,6 +117,10 @@
     if (!rubrik) return;
     bearbeite = { rubrik, inhalt: await zaehleRubrikInhalt(db, id) };
   }
+  async function reihenfolgeAendern(ids: string[]) {
+    await setzeReihenfolge(db, ids);
+    rubriken = await ladeRubriken(db);
+  }
   async function rubrikSpeichern(name: string, farbe: string) {
     if (!bearbeite) return;
     await aendereRubrik(db, bearbeite.rubrik.id, { name, farbe });
@@ -208,6 +212,7 @@
       onOeffnen={zurRubrik}
       onNeu={() => (sheet = 'neueRubrik')}
       onBearbeiten={rubrikBearbeiten}
+      onReihenfolge={reihenfolgeAendern}
       onSuche={() => (sheet = 'suche')}
       onEinstellungen={() => (sheet = 'einstellungen')}
       {dunkel}

@@ -131,3 +131,6 @@ html[data-schrift='sehrgross'] .tile .tn, html[data-schrift='gross'] .tile .tn {
 .farbe[aria-pressed='true'] { border-color: var(--fg); }
 .gefahr { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
 .btn.danger { background: var(--err); color: #fff; }
+.tile.gehoben { position: relative; z-index: 5; box-shadow: 0 14px 30px rgb(0 0 0 / 0.3); touch-action: none; transition: none; }
+.tile.ziel { outline: 3px dashed var(--accent); outline-offset: 3px; }
+.hinweis { color: var(--muted); font-size: 0.8rem; text-align: center; margin-top: 16px; }

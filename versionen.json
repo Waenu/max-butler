@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.7.0.0",
+    "datum": "2026-12-01",
+    "titel": "Kacheln verschieben",
+    "art": "Funktion",
+    "punkte": [
+      "Kachel 1 Sekunde halten: loslassen öffnet Bearbeiten, ziehen verschiebt",
+      "Reihenfolge der Kacheln bleibt gespeichert",
+      "Hinweistext unter den Kacheln"
+    ],
+    "geprueft": [
+      "66 automatische Tests und Typprüfung ohne Fehler",
+      "Browsertest in 360 px Breite: Halten, Anheben, Ziel markiert, Verschieben, Neuladen, Bearbeiten und Löschen wie zuvor, keine Konsolenfehler",
+      "Regressionstest von 0.5.0.0 bestanden"
+    ],
+    "nichtGeprueft": [
+      "Verschieben mit dem Finger auf einem echten Android-Handy",
+      "Verschieben bei sehr vielen Kacheln",
+      "Safari, iOS und andere Browser"
+    ]
+  },
+  {
     "version": "0.6.0.0",
     "datum": "2026-12-01",
     "titel": "Kacheln bearbeiten",
