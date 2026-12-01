@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.5.0.0",
+    "datum": "2026-12-01",
+    "titel": "Schrift und Dunkelmodus auf dem Startbildschirm",
+    "art": "Funktion",
+    "punkte": [
+      "Knopf «AAA» auf dem Startbildschirm: Schriftgrösse normal, gross, sehr gross, bleibt gespeichert",
+      "Knopf Mond/Sonne auf dem Startbildschirm schaltet Hell und Dunkel um",
+      "Kachelraster korrigiert, damit grosse Schrift nicht über den Rand läuft"
+    ],
+    "geprueft": [
+      "61 automatische Tests und Typprüfung ohne Fehler",
+      "Browsertest in 360 px Breite: drei Stufen, kein seitliches Scrollen, Wahl bleibt nach Neuladen, Hell/Dunkel, keine Konsolenfehler",
+      "Regressionstest von 0.4.0.0 bestanden"
+    ],
+    "nichtGeprueft": [
+      "Echtes Android-Handy",
+      "Grosse Schrift in Listen, Formularen und Suche nur teilweise angesehen",
+      "Safari, iOS und andere Browser"
+    ]
+  },
+  {
     "version": "0.4.0.0",
     "datum": "2026-12-01",
     "titel": "Artikel überall hinzufügen",

@@ -12,6 +12,10 @@
     onNeu,
     onSuche,
     onEinstellungen,
+    dunkel,
+    onDunkel,
+    onSchrift,
+    schriftStufe,
   }: {
     rubriken: Rubrik[];
     zahlen: Record<string, number>;
@@ -21,6 +25,10 @@
     onNeu: () => void;
     onSuche: () => void;
     onEinstellungen: () => void;
+    dunkel: boolean;
+    onDunkel: () => void;
+    onSchrift: () => void;
+    schriftStufe: string;
   } = $props();
 
   const stunde = new Date().getHours();
@@ -30,6 +38,8 @@
 
 <header class="bar">
   <span class="wordmark"><Icon name="bow" size={26} />Max Butler</span>
+  <button class="aaa" onclick={onSchrift} aria-label="Schriftgrösse ändern, jetzt: {schriftStufe}"><i><span class="k">A</span><span>A</span><span class="g">A</span></i></button>
+  <button class="iconbtn" onclick={onDunkel} aria-label={dunkel ? 'Hellen Modus einschalten' : 'Dunklen Modus einschalten'}><Icon name={dunkel ? 'sun' : 'moon'} /></button>
   <button class="iconbtn" onclick={onSuche} aria-label="Suche überall"><Icon name="search" /></button>
   <button class="iconbtn" onclick={onEinstellungen} aria-label="Einstellungen"><Icon name="sliders" /></button>
 </header>

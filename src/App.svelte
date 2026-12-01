@@ -5,6 +5,7 @@
   import { db } from './lib/instanz';
   import { ladeRubriken, legeRubrikAn, type VorlagenId } from './lib/rubriken';
   import { ersterStart, META } from './lib/seed';
+  import { zeigeToast } from './lib/toast.svelte';
   import type { Liste, Rubrik } from './lib/types';
   import Einstellungen, { type Theme } from './components/Einstellungen.svelte';
   import NeuerArtikel from './components/NeuerArtikel.svelte';
@@ -24,6 +25,15 @@
   let theme = $state<Theme>('system');
   let akzent = $state('messing');
   let begruessung = $state(true);
+  type Schrift = 'normal' | 'gross' | 'sehrgross';
+  const SCHRIFTEN: { id: Schrift; text: string }[] = [
+    { id: 'normal', text: 'normal' },
+    { id: 'gross', text: 'gross' },
+    { id: 'sehrgross', text: 'sehr gross' },
+  ];
+  let schrift = $state<Schrift>('normal');
+  let systemDunkel = $state(false);
+  const dunkel = $derived(theme === 'dark' || (theme === 'system' && systemDunkel));
   let rubriken = $state.raw<Rubrik[]>([]);
   let zahlen = $state.raw<Record<string, number>>({});
   let ansicht = $state<Ansicht>({ typ: 'start' });
@@ -42,6 +52,9 @@
     if (theme === 'system') r.removeAttribute('data-theme');
     else r.setAttribute('data-theme', theme);
     r.setAttribute('data-accent', akzent);
+    if (schrift === 'normal') r.removeAttribute('data-schrift');
+    else r.setAttribute('data-schrift', schrift);
+    systemDunkel = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
   }
 
   async function ladeZahlen() {
@@ -54,6 +67,7 @@
       theme = (await holeMeta<Theme>(db, META.theme)) ?? 'system';
       akzent = (await holeMeta<string>(db, META.akzent)) ?? 'messing';
       begruessung = (await holeMeta<boolean>(db, META.begruessung)) ?? true;
+      schrift = (await holeMeta<Schrift>(db, META.schrift)) ?? 'normal';
       darstellungAnwenden();
       const gespeichert = await holeMeta<string>(db, META.name);
       if (!gespeichert) {
@@ -119,6 +133,17 @@
     darstellungAnwenden();
     await setzeMeta(db, META.akzent, a);
   }
+  async function schriftWeiter() {
+    const i = SCHRIFTEN.findIndex((s) => s.id === schrift);
+    const n = SCHRIFTEN[(i + 1) % SCHRIFTEN.length]!;
+    schrift = n.id;
+    darstellungAnwenden();
+    await setzeMeta(db, META.schrift, n.id);
+    zeigeToast(`Schrift: ${n.text}`);
+  }
+  async function dunkelUmschalten() {
+    await speichereTheme(dunkel ? 'light' : 'dark');
+  }
   async function speichereBegruessung(b: boolean) {
     begruessung = b;
     await setzeMeta(db, META.begruessung, b);
@@ -154,6 +179,10 @@
       onNeu={() => (sheet = 'neueRubrik')}
       onSuche={() => (sheet = 'suche')}
       onEinstellungen={() => (sheet = 'einstellungen')}
+      {dunkel}
+      onDunkel={dunkelUmschalten}
+      onSchrift={schriftWeiter}
+      schriftStufe={SCHRIFTEN.find((s) => s.id === schrift)?.text ?? 'normal'}
     />
   {/if}
 

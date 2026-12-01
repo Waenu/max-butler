@@ -2,6 +2,27 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.5.0.0 – Schrift und Dunkelmodus auf dem Startbildschirm (2026-12-01)
+
+Art: Funktion
+
+- Knopf «AAA» in der Kopfzeile des Startbildschirms: schaltet die Schriftgrösse durch (normal, gross, sehr gross). Die Wahl bleibt gespeichert und gilt in der ganzen App
+- Knopf Mond/Sonne daneben schaltet zwischen Hell und Dunkel um. Er richtet sich nach dem, was gerade sichtbar ist (auch bei «System»), und ist mit der Wahl in den Einstellungen verbunden
+- Kacheln und Kopfzeile bleiben bei grosser Schrift in 360 px Breite ohne seitliches Scrollen (Kachelraster korrigiert)
+
+**Geprüft**
+
+- 61 automatische Tests, Typprüfung ohne Fehler
+- Browsertest in 360 px Breite (12 Prüfungen): drei Stufen mit 16, 18,9 und 22,1 px, kein seitliches Scrollen, Stufe und Dunkelmodus bleiben nach Neuladen, Rückschalten auf Hell, Einstellungen zeigen dieselbe Wahl, keine Konsolenfehler
+- Regressionstest von 0.4.0.0 bestanden
+- Workflows von 0.3.0.0 sind durchgelaufen, Tag `v0.3.0.0` liegt auf origin. Der Push von 0.4.0.0 ist angekommen, dessen Läufe sind von mir nicht geprüft
+
+**Nicht geprüft**
+
+- Echtes Android-Handy (Touch, Systemschrift, Tastatur)
+- Schriftstufen «gross» und «sehr gross» in den Listen, in den Formularen und in der Suche nur teilweise angesehen (nur Startbildschirm als Bild geprüft)
+- Safari, iOS und andere Browser
+
 ## 0.4.0.0 – Artikel überall hinzufügen (2026-12-01)
 
 Art: Funktion

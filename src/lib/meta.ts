@@ -6,4 +6,5 @@ export const META = {
   theme: 'theme',
   akzent: 'akzent',
   begruessung: 'begruessung',
+  schrift: 'schrift',
 } as const;
