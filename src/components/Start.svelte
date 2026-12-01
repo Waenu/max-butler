@@ -5,6 +5,7 @@
 
   let {
     rubriken,
+    zahlen,
     name,
     begruessung,
     onOeffnen,
@@ -12,6 +13,7 @@
     onEinstellungen,
   }: {
     rubriken: Rubrik[];
+    zahlen: Record<string, number>;
     name: string;
     begruessung: boolean;
     onOeffnen: (id: string) => void;
@@ -44,9 +46,10 @@
 
 <div class="grid">
   {#each rubriken as r (r.id)}
+    {@const n = zahlen[r.id] ?? 0}
     <button class="tile" style="--th:{r.farbe ?? '40'}" onclick={() => onOeffnen(r.id)}>
       <Icon name={r.symbol} size={36} />
-      <span class="tb"><span class="tn">{r.name}</span><span class="tc">Noch leer</span></span>
+      <span class="tb"><span class="tn">{r.name}</span><span class="tc">{n > 0 ? `${n} Artikel` : 'Noch leer'}</span></span>
     </button>
   {/each}
   <button class="tile add" onclick={onNeu}>

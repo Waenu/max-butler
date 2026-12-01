@@ -44,6 +44,8 @@ export interface Oberkategorie extends Basis {
 }
 
 export interface Kategorie extends Basis {
+  /** Farbton (0 bis 360) als Text, z.B. "130". */
+  farbe: string;
   oberkategorieId: string | null;
   name: string;
   position: number;

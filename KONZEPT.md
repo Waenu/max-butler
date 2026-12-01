@@ -256,8 +256,9 @@ Risiken, die wir abfangen:
 
 ## 19. Stand der Umsetzung
 
-- Lokaler Ordner `universal-list-manager/` (noch **kein Git-Repo**, kein Commit, kein Push).
-- **Fertig und getestet** (reine Logik in `src/lib/`): Namen normalisieren, Sofort-Suche (Präfix, Wortanfang, enthält, Häufigkeit), «+ Neu anlegen»-Regel, Hinweis auf ähnliche Namen, Rechenausdrücke ohne `eval`, Einheiten, Preisrechner mit Grundpreis, Gesamtsumme in Rappen, Zähler offener Bestellungen, Typen des Datenmodells (angepasst an «Kategorie global» und den Lager-Entwurf).
-- Prüfung: 36 Tests mit Vitest bestanden, TypeScript-Typprüfung ohne Fehler.
-- **Nicht gemacht, nicht getestet:** Oberfläche, PWA, lokale Datenbank (Dexie), Supabase, Synchronisation, Kamera/Barcode, Fotos.
-- **rShopping-Import entfällt:** Laut Wänu gibt es die Exportdatei nur mit Abo, die Daten werden neu aufgebaut. Ersatz: Text-/CSV-Schnellerfassung (Phase 5). Zusätzlich Export/Backup schon im Kern (Phase 2), weil Wänu schon einmal alles verloren hat.
+Stand 2026-12-01. Das Repo ist `Waenu/max-butler`, die App läuft unter https://waenu.github.io/max-butler/ (Version 0.1.0.0 veröffentlicht, Tag `v0.1.0.0`).
+
+- **0.1.0.0 Grundgerüst** (veröffentlicht): PWA, Startscreen, Rubriken anlegen, lokale Datenbank mit dem Datenmodell, Einstellungen, Sicherung herunterladen und einspielen.
+- **0.2.0.0 Läden und Artikel** (gebaut und geprüft, noch nicht hochgeladen): Läden einer Rubrik, Artikel mit Pflichtfeldern, Sofort-Suche, Einkauf/Auswahl, Abhaken gilt überall, Rückgängig, 15 Startkategorien in 4 Oberkategorien (Auswahl als Kacheln).
+- **rShopping-Import:** Die Sicherungsdatei von rShopping (SQLite) lässt sich mit `scripts/rshopping_zu_sicherung.py` in eine Max-Butler-Sicherung umwandeln. Das war der Ersatz für die ursprünglich geplante Text-/CSV-Erfassung (Phase 5). Die erzeugte Datei enthält persönliche Daten und gehört nicht ins Repo.
+- **Noch offen** (nach Konzept): Kategorien verwalten (0.3), Artikel-Details, Läden anpinnen und verschieben (0.4), Preis und Summe, Bestellungen, Lager, Fotos, Barcode, Anmeldung und Abgleich mit Marianne.

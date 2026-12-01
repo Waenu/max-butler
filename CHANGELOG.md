@@ -2,6 +2,34 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.2.0.0 – Läden und Artikel (2026-12-01)
+
+Art: Funktion
+
+- Läden (bzw. Listen) einer Rubrik anlegen, als Liste mit Zähler und Vorschau der ersten Artikel
+- Artikel anlegen mit Pflichtfeldern (Name, Anzahl, Kategorie, mindestens ein Laden), Einheit optional
+- Sofort-Suche mit «+ hinzufügen», sortiert nach Häufigkeit und zuletzt benutzt; Treffer aus anderen Rubriken lassen sich übernehmen
+- Reiter Einkauf und Auswahl; Abhaken gilt in allen Läden der Rubrik, die Zuordnung bleibt; Rückgängig; «Auch diesem Laden zuordnen?»
+- 15 Startkategorien in 4 Oberkategorien, Auswahl als farbige Kacheln (3 pro Reihe); bestehende Installationen bekommen sie beim nächsten Start nachgeliefert
+- Kachel am Start zeigt die Zahl der Artikel auf der Liste
+- Skript `scripts/rshopping_zu_sicherung.py`: wandelt eine rShopping-Sicherung in eine Sicherung für Max Butler um (Läden, Artikel, Kategorien nach Nummer, Anzahl, Einheit, Notiz, Barcodes, Preise, höchste Priorität; gleich benannte Artikel werden zusammengeführt, Grössenangaben kommen in die Notiz)
+- Neu im Datenmodell: Farbe der Kategorie, Position der Rubrik
+
+**Geprüft**
+
+- 58 automatische Tests (11 neue für Kategorien, Läden, Artikel, Status, Zähler, Suche), Typprüfung ohne Fehler
+- Browsertest in Handybreite, 26 Prüfungen in zwei Läufen: Läden und Artikel anlegen, Pflichtfelder, doppelte Namen, quadratische Kategorie-Kacheln, Sofort-Suche («sc» findet nur Schokolade und Schraube), Abhaken gilt überall, Rückgängig, Neuladen, Artikel anlegen im Offline-Modus, keine Konsolenfehler
+- Echte rShopping-Sicherung (662 Artikel nach Zusammenführen, 14 Läden, 984 Zuordnungen) in der gebauten App eingespielt. Die Zähler je Laden stimmen mit dem Original überein (Abweichungen von höchstens 1 durch zusammengeführte Namen), ein Laden mit 244 Artikeln öffnet in 128 ms
+- Workflows von 0.1.0.0 (Seite veröffentlichen, Version taggen) laufen auf GitHub durch, der Tag `v0.1.0.0` liegt auf origin
+- Beim Testen gefunden und behoben: fehlende Symbole (Häkchen, Lupe)
+
+**Nicht geprüft**
+
+- Echtes Android-Handy (Touch, Tastatur, Scrollen, Dauer bei vielen Artikeln)
+- Kategorien ändern, verschieben und einfärben (kommt in 0.3.0.0)
+- Zwei Rubriken mit demselben Artikel in der Oberfläche (die Datenfunktion ist getestet)
+- Safari, iOS und andere Browser
+
 ## 0.1.0.0 – Grundgerüst (2026-12-01)
 
 Art: Funktion

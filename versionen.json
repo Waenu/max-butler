@@ -1,5 +1,32 @@
 [
   {
+    "version": "0.2.0.0",
+    "datum": "2026-12-01",
+    "titel": "Läden und Artikel",
+    "art": "Funktion",
+    "punkte": [
+      "Läden (bzw. Listen) einer Rubrik anlegen, als Liste mit Zähler und Vorschau der ersten Artikel",
+      "Artikel anlegen mit Pflichtfeldern (Name, Anzahl, Kategorie, mindestens ein Laden), Einheit optional",
+      "Sofort-Suche mit «+ hinzufügen», sortiert nach Häufigkeit und zuletzt benutzt",
+      "Reiter Einkauf und Auswahl, Abhaken gilt in allen Läden der Rubrik, mit Rückgängig",
+      "15 Startkategorien in 4 Oberkategorien, Auswahl als farbige Kacheln (3 pro Reihe)",
+      "Kachel am Start zeigt die Zahl der Artikel auf der Liste",
+      "Skript zum Umwandeln einer rShopping-Sicherung in eine Sicherung für Max Butler"
+    ],
+    "geprueft": [
+      "58 automatische Tests, Typprüfung ohne Fehler",
+      "Browsertest in Handybreite (26 Prüfungen, zwei Läufe): Läden und Artikel anlegen, Pflichtfelder, Sofort-Suche, Abhaken gilt überall, Rückgängig, Neuladen, Artikel anlegen im Offline-Modus",
+      "Echte rShopping-Sicherung (662 Artikel, 14 Läden, 984 Zuordnungen) in der gebauten App eingespielt: Zähler je Laden stimmen mit dem Original überein, ein Laden mit 244 Artikeln öffnet in 128 ms",
+      "Workflows von 0.1.0.0 (Seite veröffentlichen, Version taggen) sind auf GitHub durchgelaufen, der Tag liegt auf origin"
+    ],
+    "nichtGeprueft": [
+      "Echtes Android-Handy (Touch, Tastatur, Scrollen, Dauer bei vielen Artikeln)",
+      "Kategorien ändern, verschieben und einfärben (kommt in 0.3.0.0)",
+      "Zwei Rubriken mit demselben Artikel in der Oberfläche (die Datenfunktion ist getestet)",
+      "Safari, iOS und andere Browser"
+    ]
+  },
+  {
     "version": "0.1.0.0",
     "datum": "2026-12-01",
     "titel": "Grundgerüst",

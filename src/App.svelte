@@ -1,15 +1,20 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { zaehleBenoetigtProRubrik } from './lib/artikel';
   import { holeMeta, setzeMeta } from './lib/db';
   import { db } from './lib/instanz';
   import { ladeRubriken, legeRubrikAn, type VorlagenId } from './lib/rubriken';
   import { ersterStart, META } from './lib/seed';
-  import type { Rubrik } from './lib/types';
+  import type { Liste, Rubrik } from './lib/types';
   import Einstellungen, { type Theme } from './components/Einstellungen.svelte';
+  import ListeSeite from './components/ListeSeite.svelte';
   import NeueRubrik from './components/NeueRubrik.svelte';
   import RubrikSeite from './components/RubrikSeite.svelte';
   import Start from './components/Start.svelte';
+  import Toast from './components/Toast.svelte';
   import Willkommen from './components/Willkommen.svelte';
+
+  type Ansicht = { typ: 'start' } | { typ: 'rubrik'; rubrikId: string } | { typ: 'liste'; rubrikId: string; liste: Liste };
 
   let status = $state<'laedt' | 'fehler' | 'willkommen' | 'bereit'>('laedt');
   let fehlertext = $state('');
@@ -17,17 +22,26 @@
   let theme = $state<Theme>('system');
   let akzent = $state('messing');
   let begruessung = $state(true);
-  let rubriken = $state<Rubrik[]>([]);
-  let offeneRubrik = $state<string | null>(null);
+  let rubriken = $state.raw<Rubrik[]>([]);
+  let zahlen = $state.raw<Record<string, number>>({});
+  let ansicht = $state<Ansicht>({ typ: 'start' });
   let sheet = $state<null | 'einstellungen' | 'neueRubrik'>(null);
 
-  const aktuelle = $derived(rubriken.find((r) => r.id === offeneRubrik) ?? null);
+  const aktuelleRubrik = $derived.by(() => {
+    const a = ansicht;
+    if (a.typ === 'start') return null;
+    return rubriken.find((r) => r.id === a.rubrikId) ?? null;
+  });
 
   function darstellungAnwenden() {
     const r = document.documentElement;
     if (theme === 'system') r.removeAttribute('data-theme');
     else r.setAttribute('data-theme', theme);
     r.setAttribute('data-accent', akzent);
+  }
+
+  async function ladeZahlen() {
+    zahlen = await zaehleBenoetigtProRubrik(db);
   }
 
   async function laden() {
@@ -45,7 +59,8 @@
       name = gespeichert;
       await ersterStart(db);
       rubriken = await ladeRubriken(db);
-      offeneRubrik = null;
+      await ladeZahlen();
+      ansicht = { typ: 'start' };
       sheet = null;
       status = 'bereit';
     } catch (e) {
@@ -61,6 +76,7 @@
     await setzeMeta(db, META.name, n);
     name = n;
     rubriken = await ladeRubriken(db);
+    await ladeZahlen();
     status = 'bereit';
     // Bittet den Browser, die Daten dauerhaft zu behalten (Android räumt sonst bei Platzmangel auf).
     try {
@@ -75,6 +91,14 @@
     rubriken = await ladeRubriken(db);
     sheet = null;
   }
+
+  function zumStart() {
+    ansicht = { typ: 'start' };
+    void ladeZahlen();
+  }
+  const zurRubrik = (rubrikId: string) => {
+    ansicht = { typ: 'rubrik', rubrikId };
+  };
 
   async function speichereTheme(t: Theme) {
     theme = t;
@@ -107,14 +131,17 @@
     </div>
   {:else if status === 'willkommen'}
     <Willkommen onFertig={willkommenFertig} />
-  {:else if aktuelle}
-    <RubrikSeite rubrik={aktuelle} onZurueck={() => (offeneRubrik = null)} />
+  {:else if ansicht.typ === 'liste' && aktuelleRubrik}
+    <ListeSeite rubrik={aktuelleRubrik} liste={ansicht.liste} onZurueck={() => zurRubrik(aktuelleRubrik.id)} />
+  {:else if ansicht.typ === 'rubrik' && aktuelleRubrik}
+    <RubrikSeite rubrik={aktuelleRubrik} onZurueck={zumStart} onOeffne={(l) => (ansicht = { typ: 'liste', rubrikId: l.rubrikId, liste: l })} />
   {:else}
     <Start
       {rubriken}
+      {zahlen}
       {name}
       {begruessung}
-      onOeffnen={(id) => (offeneRubrik = id)}
+      onOeffnen={zurRubrik}
       onNeu={() => (sheet = 'neueRubrik')}
       onEinstellungen={() => (sheet = 'einstellungen')}
     />
@@ -136,4 +163,6 @@
       onSchliessen={() => (sheet = null)}
     />
   {/if}
+
+  <Toast />
 </div>
