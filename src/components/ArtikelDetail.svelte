@@ -23,6 +23,7 @@
     rubrik,
     liste,
     preis,
+    pack,
     onSchliessen,
     onFertig,
     onLoeschen,
@@ -33,6 +34,7 @@
     /** Laden, aus dem der Artikel geöffnet wurde (dort gilt der Preis). */
     liste: Liste;
     preis: number | null;
+    pack: { menge: number; einheitId: string | null } | null;
     onSchliessen: () => void;
     /** Nach dem Schliessen; `rueckgaengig` stellt den Stand von vor dem Öffnen wieder her (null: nichts geändert). */
     onFertig: (rueckgaengig: null | (() => Promise<void>)) => Promise<void>;
@@ -60,6 +62,7 @@
   let wahl = $state<null | 'kategorie' | 'laeden' | 'preis' | 'foto'>(null);
   let fotoRef = $state<string | null>(untrack(() => artikel.fotoRef));
   let preisAnzeige = $state<number | null>(untrack(() => preis));
+  let packAnzeige = $state<{ menge: number; einheitId: string | null } | null>(untrack(() => pack));
   let geladen = $state(false);
 
   type Stand = { name: string; anzahl: number | null; einheitId: string; kategorieId: string; prioritaet: number; notiz: string; gewaehlt: string[] };
@@ -258,11 +261,13 @@
     name={artikel.name}
     {liste}
     preis={preisAnzeige}
+    pack={packAnzeige}
     einheitId={einheitId || null}
     onSchliessen={() => (wahl = null)}
-    onSpeichern={async (p) => {
-      await setzePreis(db, artikelId, listeId, p);
+    onSpeichern={async (p, pk) => {
+      await setzePreis(db, artikelId, listeId, p, pk);
       preisAnzeige = p;
+      packAnzeige = pk;
       stillGespeichert = true;
       wahl = null;
     }}

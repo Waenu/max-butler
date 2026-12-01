@@ -1,0 +1,5 @@
+
+.packzeile { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grundpreis { margin-top: 6px; font-weight: 600; }
+.vladen .gp { font-weight: 500; opacity: 0.85; }
+.rpreis small { color: var(--muted); }

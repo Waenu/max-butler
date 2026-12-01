@@ -2,6 +2,32 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.19.1.0 – Preis pro Packung (2026-12-01)
+
+Art: funktionelle Änderung
+
+- **Packungsgrösse zum Preis:** Im Preisblatt gibt es die freiwillige Zeile «Packung enthält»: Menge und Einheit (zum Beispiel 12 Stk). Die App zeigt gleich den **Grundpreis** («= 1.08 CHF pro Stk», bei Gewicht pro 100 g, bei Volumen pro 100 ml). In der Liste steht «13.00 (12 Stk)»
+- **Die Suche überall vergleicht den Grundpreis:** «12 Batterien für 13.00» (1.08 pro Stk) schlägt «6 für 9.00» (1.50 pro Stk), obwohl 9.00 allein tiefer ist. Der Laden mit dem tiefsten Grundpreis ist grün, der Grundpreis steht hinter dem Laden
+- **Faire Vergleiche:** g und kg bzw. ml und l werden umgerechnet. Stück wird nicht mit Gramm verglichen. Läden **ohne** Packungsangabe werden nur untereinander nach dem Preis verglichen und nie mit Läden mit Packung gemischt
+- Der Vergleichsrechner wählt Stück, wenn der Artikel eine nicht messbare Einheit wie «Packung» hat, und «Preis übernehmen» setzt jetzt auch Menge und Einheit des gewählten Angebots als Packungsgrösse
+- Die **Summe** bleibt Preis mal Anzahl der Packungen
+- Ein Preis ohne Packung bleibt möglich, und ein gelöschter Preis löscht auch die Packung. Datenmodell: zwei freiwillige Felder am Preis je Laden, bestehende Daten und Sicherungen bleiben gültig
+- `KONZEPT.md`: Der Sync gilt zuerst nur für Wänu (ein Konto, mehrere Geräte). Die Mehrbenutzer-Regeln (Abschnitt 20) sind zurückgestellt, weil Marianne mit Notizzetteln einkauft
+
+**Geprüft**
+
+- 110 automatische Tests (neu: Grundpreis, Vergleich pro Stück mit dem Beispiel 12 für 13.00 gegen 6 für 9.00, g und kg, Stück gegen Gramm, kein Mischen mit und ohne Packung, Prüfungen der Packungsangabe, Löschen), Typprüfung ohne Fehler
+- Browsertest in 380 px Breite mit deinen Daten (14 Prüfungen): Eingabe 13.00 für 12 Stk mit Live-Grundpreis, Anzeige in der Liste, gespeichert beim erneuten Öffnen, Migros 9.00 für 6 Stk, die Suche zeigt 1.08 und 1.50 pro Stk und Coop ist grün (nicht Migros), «Preis übernehmen» im Rechner (6.00 und 8 Stk, 0.75 pro Stk, danach ist Migros grün), ungültige Menge, Packung ohne Preis, Löschen, keine Konsolenfehler
+- Alle früheren Browsertests laufen weiter durch
+- Auf GitHub: 0.18.1.0 ist hochgeladen, 0.19.0.0 wartet auf dein «push»
+
+**Nicht geprüft**
+
+- Die Eingabe der Packung mit der Handy-Tastatur
+- Selbst angelegte Einheiten (nur die Standardeinheiten sind getestet; bei «sonstige» wird nur gleich benannt verglichen)
+- Mehrere Packungsgrössen für denselben Artikel im selben Laden (es gibt eine Packung je Laden)
+- Safari, iOS und andere Browser
+
 ## 0.19.0.0 – Günstigster Laden (2026-12-01)
 
 Art: Funktion

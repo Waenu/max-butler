@@ -259,6 +259,7 @@ Risiken, die wir abfangen:
 Stand 2026-12-01. Das Repo ist `Waenu/max-butler`, die App läuft unter https://waenu.github.io/max-butler/ (Version 0.1.0.0 veröffentlicht, Tag `v0.1.0.0`).
 
 - **0.1.0.0 Grundgerüst** (veröffentlicht): PWA, Startscreen, Rubriken anlegen, lokale Datenbank mit dem Datenmodell, Einstellungen, Sicherung herunterladen und einspielen.
+- **0.19.1.0 Preis pro Packung**: Packungsgrösse zum Preis, Grundpreis, Vergleich pro Stück in der Suche.
 - **0.19.0.0 Günstigster Laden**: Suche überall zeigt Preise je Laden, der günstigste ist grün.
 - **0.18.0.0 Bedienung**: «+» oben, Vorschläge beim Namen, Sortierer im Laden, feste Reiter, Kategorie-Auswahl als einklappbare Liste.
 - **0.17.0.0 Warenkorb**: mittlerer Status mit eigenem Reiter, Zur Kasse, ausschaltbar.
@@ -280,7 +281,9 @@ Stand 2026-12-01. Das Repo ist `Waenu/max-butler`, die App läuft unter https://
 - **rShopping-Import:** Die Sicherungsdatei von rShopping (SQLite) lässt sich mit `scripts/rshopping_zu_sicherung.py` in eine Max-Butler-Sicherung umwandeln. Das war der Ersatz für die ursprünglich geplante Text-/CSV-Erfassung (Phase 5). Die erzeugte Datei enthält persönliche Daten und gehört nicht ins Repo.
 - **Noch offen** (nach Konzept): Kategorien verwalten, Läden anpinnen und verschieben (Wunsch von Wänu: Griff mit drei waagrechten Strichen pro Laden, Verschieben per Finger, als Option), Preis und Summe, Bestellungen, Lager, Fotos, Barcode, Anmeldung und Abgleich mit Marianne.
 
-## 20. Mehrere Benutzer: Regeln (Entscheide von Wänu, 2026-12-01)
+## 20. Mehrere Benutzer: Regeln (Entscheide von Wänu, 2026-12-01) – ZURÜCKGESTELLT
+
+**Stand 2026-12-01:** Marianne kauft mit Notizzetteln ein und wird die App wohl nicht nutzen. Der Sync gilt deshalb **zuerst nur für Wänu** (ein Konto, Handy und PC). Dieser Abschnitt bleibt als Plan für den Fall, dass später jemand mitmacht. Das Datenmodell bleibt dafür offen (Anleger, gemeinsam und privat).
 
 Gilt ab dem Sync mit Marianne (Supabase, Anmeldung per E-Mail-Code). Die Regeln stehen **in der Datenbank** (Row Level Security), nicht nur in der App, und werden mit zwei simulierten Benutzern getestet.
 
@@ -306,4 +309,6 @@ Gilt ab dem Sync mit Marianne (Supabase, Anmeldung per E-Mail-Code). Die Regeln 
 5. **Löschen:** Wänu darf alles löschen, Marianne nur ihre eigenen Einträge (Rubriken, Läden, Artikel). Fremde Rubriken und Läden kann sie nur ausgrauen.
 6. Ein nicht privater Artikel in einer fremden, ausgegrauten Rubrik (zum Beispiel «Schuhe» in Mariannes «Mode») erscheint beim anderen **in keiner Liste**, nur als Vorschlag beim Namen.
 
-**Reihenfolge der Sync-Versionen:** 0.20.0.0 Konto (Anmelden per E-Mail-Code), 0.21.0.0 Hochladen, 0.22.0.0 Abgleich in beide Richtungen mit Realtime und Warteschlange, 0.23.0.0 Rechte und Sichtbarkeit nach diesem Abschnitt, 0.24.0.0 Fotos in der Wolke.
+**Reihenfolge der Sync-Versionen (neu):** 0.20.0.0 Konto (Anmelden per E-Mail-Code), 0.21.0.0 Hochladen, 0.22.0.0 Abgleich zwischen den Geräten von Wänu mit Realtime und Warteschlange, danach nach Bedarf Fotos in der Wolke und die Mehrbenutzer-Regeln dieses Abschnitts.
+
+**Idee für Marianne (noch nicht gebaut):** «Als Zettel teilen» bei jedem Laden (Textliste für WhatsApp oder SMS) und eine Druckansicht, damit sie von der App profitiert, ohne sie zu bedienen.

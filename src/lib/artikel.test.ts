@@ -10,7 +10,7 @@ import {
   legeArtikelAn,
   legeArtikelUeberallAn,
   aendereArtikelFeld,
-  guenstigsteListen,
+  vergleichePreise,
   loescheArtikel,
   setzePreis,
   setzeStatusMehrere,
@@ -683,32 +683,76 @@ describe('Günstigster Laden', () => {
     const a = await legeArtikelAn(f.db, { name: 'Milch', anzahl: 1, einheitId: null, kategorieId: f.kategorieId, rubrikId: f.shoppen.id, listenIds: [f.migros.id, f.coop.id] });
     const landi = await legeListeAn(f.db, f.shoppen.id, 'Landi');
     await ordneListeZu(f.db, a.id, f.shoppen.id, landi.id);
-    return { ...f, a, landi };
+    const einheiten = new Map((await f.db.einheiten.toArray()).map((e) => [e.id, e]));
+    const id = (name: string) => (await_(einheiten)).find((e) => e.name === name)!.id;
+    const await_ = (m: Map<string, { id: string; name: string }>) => [...m.values()];
+    const vergleich = async () => vergleichePreise(await ladeVorkommen(f.db, a.id), einheiten);
+    return { ...f, a, landi, einheiten, vergleich, id };
   }
 
-  it('liefert die Preise je Laden mit', async () => {
-    const { db, a, migros, coop } = await fall();
-    await setzePreis(db, a.id, migros.id, 1.75);
+  it('liefert Preis und Packung je Laden mit', async () => {
+    const { db, a, migros, coop, id } = await fall();
+    await setzePreis(db, a.id, migros.id, 1.75, { menge: 12, einheitId: id('Stk') });
     const v = (await ladeVorkommen(db, a.id))[0]!;
     expect(v.preise[migros.id]).toBe(1.75);
-    expect(v.preise[coop.id]).toBeNull();
+    expect(v.packs[migros.id]).toEqual({ menge: 12, einheitId: id('Stk') });
+    expect(v.packs[coop.id]).toBeNull();
   });
 
   it('hebt den Laden mit dem tiefsten Preis hervor, erst ab zwei Preisen', async () => {
-    const { db, a, migros, coop, landi } = await fall();
-    expect(guenstigsteListen(await ladeVorkommen(db, a.id)).size).toBe(0); // keine Preise
+    const { db, a, migros, coop, landi, vergleich } = await fall();
+    expect((await vergleich()).guenstig.size).toBe(0); // keine Preise
     await setzePreis(db, a.id, migros.id, 1.75);
-    expect(guenstigsteListen(await ladeVorkommen(db, a.id)).size).toBe(0); // nur ein Preis: kein Vergleich
+    expect((await vergleich()).guenstig.size).toBe(0); // nur ein Preis: kein Vergleich
     await setzePreis(db, a.id, coop.id, 1.6);
-    expect([...guenstigsteListen(await ladeVorkommen(db, a.id))]).toEqual([coop.id]);
+    expect([...(await vergleich()).guenstig]).toEqual([coop.id]);
     await setzePreis(db, a.id, landi.id, 1.6); // gleicher Tiefstpreis: beide
-    expect([...guenstigsteListen(await ladeVorkommen(db, a.id))].sort()).toEqual([coop.id, landi.id].sort());
+    expect([...(await vergleich()).guenstig].sort()).toEqual([coop.id, landi.id].sort());
   });
 
   it('hebt nichts hervor, wenn alle Läden gleich viel verlangen', async () => {
-    const { db, a, migros, coop } = await fall();
+    const { db, a, migros, coop, vergleich } = await fall();
     await setzePreis(db, a.id, migros.id, 2);
     await setzePreis(db, a.id, coop.id, 2);
-    expect(guenstigsteListen(await ladeVorkommen(db, a.id)).size).toBe(0);
+    expect((await vergleich()).guenstig.size).toBe(0);
+  });
+
+  it('vergleicht mit der Packungsgrösse pro Stück: 12 für 13.00 gegen 6 für 9.00', async () => {
+    const { db, a, migros, coop, vergleich, id } = await fall();
+    await setzePreis(db, a.id, coop.id, 13, { menge: 12, einheitId: id('Stk') }); // 1.08 pro Stk
+    await setzePreis(db, a.id, migros.id, 9, { menge: 6, einheitId: id('Stk') }); // 1.50 pro Stk, aber tieferer Preis in der Summe
+    const v = await vergleich();
+    expect([...v.guenstig]).toEqual([coop.id]);
+    expect(v.grundpreise.get(coop.id)?.wert).toBeCloseTo(13 / 12, 6);
+    expect(v.grundpreise.get(migros.id)?.wert).toBeCloseTo(1.5, 6);
+    expect(v.grundpreise.get(coop.id)?.basis).toBe('pro Stk');
+    // ohne Packungsangabe würde der Preis allein Migros (9.00) vorziehen
+    await setzePreis(db, a.id, coop.id, 13);
+    await setzePreis(db, a.id, migros.id, 9);
+    expect([...(await vergleich()).guenstig]).toEqual([migros.id]);
+  });
+
+  it('rechnet g und kg um und vergleicht nicht Stück mit Gramm, und mischt Läden mit und ohne Packung nicht', async () => {
+    const { db, a, migros, coop, landi, vergleich, id } = await fall();
+    await setzePreis(db, a.id, coop.id, 7.5, { menge: 500, einheitId: id('g') }); // 1.50 pro 100 g
+    await setzePreis(db, a.id, migros.id, 1.25, { menge: 100, einheitId: id('g') }); // 1.25 pro 100 g
+    expect([...(await vergleich()).guenstig]).toEqual([migros.id]);
+    await setzePreis(db, a.id, migros.id, 1.0, { menge: 1, einheitId: id('kg') }); // 0.10 pro 100 g
+    expect([...(await vergleich()).guenstig]).toEqual([migros.id]);
+    await setzePreis(db, a.id, migros.id, 1.0, { menge: 4, einheitId: id('Stk') }); // Stück gegen Gramm
+    expect((await vergleich()).guenstig.size).toBe(0);
+    // ein Laden ohne Packungsangabe wird nicht mit Läden mit Packung gemischt
+    await setzePreis(db, a.id, landi.id, 0.5);
+    expect((await vergleich()).guenstig.size).toBe(0);
+  });
+
+  it('prüft die Packungsangabe', async () => {
+    const { db, a, migros, id } = await fall();
+    await expect(setzePreis(db, a.id, migros.id, 5, { menge: 0, einheitId: id('Stk') })).rejects.toThrow('Menge');
+    await expect(setzePreis(db, a.id, migros.id, 5, { menge: 3, einheitId: null })).rejects.toThrow('Einheit');
+    await expect(setzePreis(db, a.id, migros.id, null, { menge: 3, einheitId: id('Stk') })).rejects.toThrow('Preis');
+    await setzePreis(db, a.id, migros.id, 5, { menge: 3, einheitId: id('Stk') });
+    await setzePreis(db, a.id, migros.id, null); // Preis löschen entfernt auch die Packung
+    expect((await ladeVorkommen(db, a.id))[0]!.packs[migros.id]).toBeNull();
   });
 });

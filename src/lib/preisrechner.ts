@@ -26,7 +26,7 @@ export type Vergleich =
   | { ok: true; basis: string; ergebnisse: Ergebnis[]; rangliste: Ergebnis[] }
   | { ok: false; fehler: string };
 
-function basisBezeichnung(e: Einheit): string {
+export function basisBezeichnung(e: Einheit): string {
   switch (e.art) {
     case 'gewicht':
       return 'pro 100 g';
@@ -105,4 +105,23 @@ export function vergleiche(zeilen: readonly Zeile[]): Vergleich {
 
   const rangliste = sortiert.map((w) => ergebnisse[w.zeile]!);
   return { ok: true, basis: basisBezeichnung(erste.einheit), ergebnisse, rangliste };
+}
+
+export interface Grundpreis {
+  /** Preis pro Basismenge (100 g, 100 ml, 1 m, 1 Stk). */
+  wert: number;
+  /** Was verglichen werden darf: gleiche Art, bei «sonstige» auch der gleiche Name. */
+  schluessel: string;
+  /** Zum Beispiel «pro 100 g». */
+  basis: string;
+}
+
+/** Grundpreis aus Preis, Menge der Packung und deren Einheit. Ungültige Angaben ergeben null. */
+export function berechneGrundpreis(preis: number, menge: number, einheit: Einheit): Grundpreis | null {
+  if (!(preis >= 0) || !(menge > 0) || !(einheit.faktor > 0)) return null;
+  return {
+    wert: (preis / (menge * einheit.faktor)) * GRUNDPREIS_BASIS[einheit.art],
+    schluessel: einheit.art === 'sonstige' ? `sonstige:${einheit.name.toLowerCase()}` : einheit.art,
+    basis: basisBezeichnung(einheit),
+  };
 }

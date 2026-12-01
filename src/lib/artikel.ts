@@ -3,6 +3,8 @@ import type { ButlerDB } from './db';
 import { ladeListenGeordnet } from './listen';
 import { normalisiereName, suchSchluessel } from './normalisieren';
 import { gesamtsumme } from './summe';
+import { berechneGrundpreis, type Grundpreis } from './preisrechner';
+import type { Einheit } from './einheiten';
 import { jetzt, LOKALER_BENUTZER, neueId } from './rubriken';
 import type { SuchArtikel } from './suche';
 import type { Artikel, ArtikelRubrik, ArtikelStatus, Liste, Rubrik, Verlauf } from './types';
@@ -181,6 +183,8 @@ export interface ListenEintrag {
   zeile: ArtikelRubrik;
   /** Preis dieses Artikels in dieser Liste (CHF), falls erfasst. */
   preis: number | null;
+  /** Packungsgrösse zum Preis (zum Beispiel 12 Stk), falls erfasst. */
+  pack: { menge: number; einheitId: string | null } | null;
 }
 
 /** Alle Artikel einer Liste mit ihrem Status in der Rubrik. */
@@ -191,7 +195,10 @@ export async function ladeListenInhalt(db: ButlerDB, rubrikId: string, listeId: 
   const aus: ListenEintrag[] = [];
   artikel.forEach((a) => {
     const z = a ? zeilen.get(a.id) : undefined;
-    if (a && a.geloeschtAm === null && z) aus.push({ artikel: a, zeile: z, preis: verbindungen.find((v) => v.artikelId === a.id)?.preis ?? null });
+    if (a && a.geloeschtAm === null && z) {
+      const v = verbindungen.find((x) => x.artikelId === a.id);
+      aus.push({ artikel: a, zeile: z, preis: v?.preis ?? null, pack: v?.packMenge ? { menge: v.packMenge, einheitId: v.packEinheitId ?? null } : null });
+    }
   });
   return aus;
 }
@@ -261,23 +268,49 @@ export interface Vorkommen {
   listen: Liste[];
   /** Preis (CHF) des Artikels je Liste, falls erfasst. */
   preise: Record<string, number | null>;
+  /** Packungsgrösse je Liste, falls erfasst. */
+  packs: Record<string, { menge: number; einheitId: string | null } | null>;
+}
+
+export interface PreisVergleich {
+  /** Läden mit dem günstigsten Preis. Leer, wenn es nichts zu vergleichen gibt. */
+  guenstig: Set<string>;
+  /** Grundpreis je Laden, wo die Packungsgrösse bekannt ist. */
+  grundpreise: Map<string, Grundpreis>;
 }
 
 /**
- * Die Listen (Läden) mit dem günstigsten Preis für diesen Artikel. Verglichen wird erst, wenn mindestens
- * zwei Läden einen Preis haben und die Preise nicht alle gleich sind. Gleiche Tiefstpreise zählen alle.
+ * Vergleicht die Preise eines Artikels in seinen Läden.
+ * Ist die Packungsgrösse bekannt (12 Stk für 13.00), zählt der Preis pro Stück, pro 100 g oder pro 100 ml, und nur
+ * Läden der gleichen Art werden verglichen (Stück mit Stück). Läden ohne Packungsangabe werden nur untereinander
+ * nach dem Preis verglichen, nie gemischt. Es braucht mindestens zwei vergleichbare Preise, die nicht alle gleich sind.
  */
-export function guenstigsteListen(vorkommen: readonly Vorkommen[]): Set<string> {
-  const preise: [string, number][] = [];
-  for (const v of vorkommen) for (const l of v.listen) {
-    const p = v.preise[l.id];
-    if (typeof p === 'number' && Number.isFinite(p)) preise.push([l.id, p]);
+export function vergleichePreise(vorkommen: readonly Vorkommen[], einheiten: ReadonlyMap<string, Einheit>): PreisVergleich {
+  const grundpreise = new Map<string, Grundpreis>();
+  const gruppen = new Map<string, [string, number][]>();
+  const ohnePackung: [string, number][] = [];
+  for (const v of vorkommen) {
+    for (const l of v.listen) {
+      const preis = v.preise[l.id];
+      if (typeof preis !== 'number' || !Number.isFinite(preis)) continue;
+      const pack = v.packs[l.id];
+      const einheit = pack?.einheitId ? einheiten.get(pack.einheitId) : undefined;
+      const g = pack && einheit ? berechneGrundpreis(preis, pack.menge, einheit) : null;
+      if (g) {
+        grundpreise.set(l.id, g);
+        gruppen.set(g.schluessel, [...(gruppen.get(g.schluessel) ?? []), [l.id, g.wert]]);
+      } else ohnePackung.push([l.id, preis]);
+    }
   }
-  if (preise.length < 2) return new Set();
-  const min = Math.min(...preise.map(([, p]) => p));
-  const max = Math.max(...preise.map(([, p]) => p));
-  if (min === max) return new Set();
-  return new Set(preise.filter(([, p]) => p === min).map(([id]) => id));
+  const kandidaten = [...gruppen.values()].sort((x, y) => y.length - x.length)[0];
+  const wahl = kandidaten && kandidaten.length >= 2 ? kandidaten : ohnePackung.length >= 2 ? ohnePackung : null;
+  if (!wahl) return { guenstig: new Set(), grundpreise };
+  const werte = wahl.map(([, w]) => w);
+  const min = Math.min(...werte);
+  const max = Math.max(...werte);
+  const gleich = (a: number, b: number) => Math.abs(a - b) < 1e-9;
+  if (gleich(min, max)) return { guenstig: new Set(), grundpreise };
+  return { guenstig: new Set(wahl.filter(([, w]) => gleich(w, min)).map(([id]) => id)), grundpreise };
 }
 
 /** Wo steht ein Artikel überall? Je Rubrik mit Status und den Listen (Läden), in denen er vorkommt. */
@@ -292,6 +325,7 @@ export async function ladeVorkommen(db: ButlerDB, artikelId: string): Promise<Vo
       zeile: zeilen.find((z) => z.rubrikId === rubrik.id) as ArtikelRubrik,
       listen: listen.filter((l) => l.rubrikId === rubrik.id).sort((a, b) => a.name.localeCompare(b.name, 'de-CH')),
       preise: Object.fromEntries(verbindungen.map((v) => [v.listeId, v.preis])),
+      packs: Object.fromEntries(verbindungen.map((v) => [v.listeId, v.packMenge ? { menge: v.packMenge, einheitId: v.packEinheitId ?? null } : null])),
     }))
     .sort((a, b) => a.rubrik.position - b.rubrik.position);
 }
@@ -392,12 +426,31 @@ export async function stelleArtikelWiederHer(db: ButlerDB, artikelId: string): P
   await db.artikel.update(artikelId, { geloeschtAm: null, geaendertAm: jetzt() });
 }
 
-/** Setzt den Preis (CHF) eines Artikels in einem Laden. `null` löscht ihn. */
-export async function setzePreis(db: ButlerDB, artikelId: string, listeId: string, preis: number | null): Promise<void> {
+/**
+ * Setzt den Preis (CHF) eines Artikels in einem Laden. `null` löscht ihn (und die Packungsgrösse).
+ * `pack` ist die Menge in einer Packung (zum Beispiel 12 Stk) und dient dem Vergleich pro Stück, pro 100 g oder pro 100 ml.
+ */
+export async function setzePreis(
+  db: ButlerDB,
+  artikelId: string,
+  listeId: string,
+  preis: number | null,
+  pack: { menge: number; einheitId: string | null } | null = null,
+): Promise<void> {
   if (preis !== null && (!Number.isFinite(preis) || preis < 0 || preis > 1e6)) throw new Error('Der Preis ist ungültig.');
+  if (pack) {
+    if (!(pack.menge > 0) || !Number.isFinite(pack.menge) || pack.menge > 1e6) throw new Error('Die Menge in der Packung ist ungültig.');
+    if (!pack.einheitId || !(await db.einheiten.get(pack.einheitId))) throw new Error('Bitte die Einheit der Packung wählen.');
+    if (preis === null) throw new Error('Für die Packungsgrösse braucht es einen Preis.');
+  }
   const v = await db.artikelListen.where('[artikelId+listeId]').equals([artikelId, listeId]).first();
   if (!v || v.geloeschtAm !== null) throw new Error('Der Artikel gehört nicht zu diesem Laden.');
-  await db.artikelListen.update(v.id, { preis: preis === null ? null : Math.round(preis * 100) / 100, geaendertAm: jetzt() });
+  await db.artikelListen.update(v.id, {
+    preis: preis === null ? null : Math.round(preis * 100) / 100,
+    packMenge: preis === null || !pack ? null : pack.menge,
+    packEinheitId: preis === null || !pack ? null : pack.einheitId,
+    geaendertAm: jetzt(),
+  });
 }
 
 /** Der Artikel als vollständige Änderung, so wie er jetzt gespeichert ist. */

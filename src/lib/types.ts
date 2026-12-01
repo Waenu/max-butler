@@ -111,6 +111,9 @@ export interface ArtikelListe extends Basis {
   artikelId: string;
   listeId: string;
   preis: number | null;
+  /** Was in einer Packung steckt (zum Beispiel 12 Stk), für den Preis pro Stück, pro 100 g oder pro 100 ml. */
+  packMenge?: number | null;
+  packEinheitId?: string | null;
   gang: string | null;
   /** Entwurf (Konzept 12a): Anzahl am Lager, nur bei Listen mit «Bestand führen». */
   bestand: number | null;

@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.19.1.0",
+    "datum": "2026-12-01",
+    "titel": "Preis pro Packung",
+    "art": "Funktionelle Änderung",
+    "punkte": [
+      "Packungsgrösse zum Preis (zum Beispiel 12 Stk), Grundpreis pro Stück, 100 g oder 100 ml",
+      "Die Suche vergleicht den Grundpreis, der günstigste Laden ist grün",
+      "Umrechnung g/kg und ml/l, kein Vergleich von Stück mit Gramm, kein Mischen mit und ohne Packung",
+      "Rechner übernimmt Menge und Einheit des Angebots"
+    ],
+    "geprueft": [
+      "110 automatische Tests und Typprüfung ohne Fehler",
+      "Browsertest in 380 px (14 Prüfungen), keine Konsolenfehler",
+      "Alle früheren Browsertests laufen weiter durch"
+    ],
+    "nichtGeprueft": [
+      "Eingabe mit der Handy-Tastatur",
+      "Selbst angelegte Einheiten",
+      "Safari, iOS und andere Browser"
+    ]
+  },
+  {
     "version": "0.19.0.0",
     "datum": "2026-12-01",
     "titel": "Günstigster Laden",

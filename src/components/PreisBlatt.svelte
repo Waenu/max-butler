@@ -2,7 +2,7 @@
   import { onMount, untrack } from 'svelte';
   import { db } from '../lib/instanz';
   import { parseZahl } from '../lib/zahlen';
-  import { vergleiche } from '../lib/preisrechner';
+  import { berechneGrundpreis, vergleiche } from '../lib/preisrechner';
   import type { EinheitRecord, Liste } from '../lib/types';
   import Sheet from './Sheet.svelte';
 
@@ -13,6 +13,7 @@
     liste,
     preis: start,
     einheitId: startEinheit,
+    pack: startPack = null,
     onSchliessen,
     onSpeichern,
   }: {
@@ -20,13 +21,17 @@
     liste: Liste;
     preis: number | null;
     einheitId: string | null;
+    /** Packungsgrösse zum Preis (zum Beispiel 12 Stk), falls schon erfasst. */
+    pack?: { menge: number; einheitId: string | null } | null;
     onSchliessen: () => void;
-    onSpeichern: (preis: number | null) => Promise<void>;
+    onSpeichern: (preis: number | null, pack: { menge: number; einheitId: string } | null) => Promise<void>;
   } = $props();
 
   type Angebot = { preis: string; menge: string; einheitId: string };
   let preisText = $state(untrack(() => (start === null ? '' : start.toFixed(2))));
   let einheiten = $state.raw<EinheitRecord[]>([]);
+  let packMenge = $state(untrack(() => (startPack ? String(startPack.menge) : '')));
+  let packEinheit = $state(untrack(() => startPack?.einheitId ?? ''));
   let a = $state<Angebot>({ preis: untrack(() => (start === null ? '' : start.toFixed(2))), menge: '', einheitId: '' });
   let b = $state<Angebot>({ preis: '', menge: '', einheitId: '' });
   let fehler = $state('');
@@ -34,11 +39,15 @@
 
   onMount(async () => {
     einheiten = (await db.einheiten.toArray()).filter((e) => e.geloeschtAm === null).sort((x, y) => x.name.localeCompare(y.name, 'de-CH'));
-    const standard = einheiten.find((e) => e.id === startEinheit) ?? einheiten.find((e) => e.name === 'Stk') ?? einheiten[0];
+    // Messbare Einheiten des Artikels (g, kg, ml, l …) übernehmen, sonst «Stk» (eine «Packung» lässt sich nicht umrechnen).
+    const eigene = einheiten.find((e) => e.id === startEinheit);
+    const standard = (eigene && eigene.art !== 'sonstige' ? eigene : undefined) ?? einheiten.find((e) => e.name === 'Stk') ?? einheiten[0];
     if (standard) {
       a.einheitId = standard.id;
       b.einheitId = standard.id;
     }
+    // Packung: bereits erfasste Einheit behalten, sonst «Stk» vorschlagen.
+    if (!packEinheit) packEinheit = einheiten.find((e) => e.name === 'Stk')?.id ?? '';
   });
 
   const gefuellt = (x: Angebot) => x.preis.trim() !== '' && x.menge.trim() !== '';
@@ -59,7 +68,21 @@
   const uebernehmen = (x: Angebot) => {
     const z = parseZahl(x.preis);
     if (z !== null && z >= 0) preisText = z.toFixed(2);
+    // Menge und Einheit des Angebots werden als Packungsgrösse mitgenommen.
+    const m = parseZahl(x.menge);
+    if (m !== null && m > 0) {
+      packMenge = String(m);
+      packEinheit = x.einheitId;
+    }
   };
+
+  const grundpreis = $derived.by(() => {
+    const preis = parseZahl(preisText);
+    const menge = parseZahl(packMenge);
+    const e = einheiten.find((u) => u.id === packEinheit);
+    if (preis === null || menge === null || !e) return null;
+    return berechneGrundpreis(preis, menge, { name: e.name, art: e.art, faktor: e.faktor });
+  });
 
   async function speichern(e: SubmitEvent) {
     e.preventDefault();
@@ -70,9 +93,22 @@
       fehler = 'Der Preis ist ungültig.';
       return;
     }
+    let pack: { menge: number; einheitId: string } | null = null;
+    if (packMenge.trim() !== '') {
+      const m = parseZahl(packMenge);
+      if (m === null || m <= 0) {
+        fehler = 'Die Menge in der Packung ist ungültig.';
+        return;
+      }
+      if (wert === null) {
+        fehler = 'Für die Packungsgrösse braucht es einen Preis.';
+        return;
+      }
+      pack = { menge: m, einheitId: packEinheit };
+    }
     laeuft = true;
     try {
-      await onSpeichern(wert);
+      await onSpeichern(wert, pack);
     } catch (err) {
       fehler = err instanceof Error ? err.message : 'Das hat nicht geklappt.';
     } finally {
@@ -85,6 +121,15 @@
   <form onsubmit={speichern}>
     <label class="lbl" for="preisfeld">Preis in {liste.name} (CHF)</label>
     <input id="preisfeld" class="field" inputmode="decimal" placeholder="z.B. 7.50" bind:value={preisText} autocomplete="off" />
+
+    <label class="lbl" for="packmenge">Packung enthält (freiwillig)</label>
+    <div class="packzeile">
+      <input id="packmenge" class="field" inputmode="decimal" placeholder="z.B. 12" aria-label="Menge in der Packung" bind:value={packMenge} autocomplete="off" />
+      <select id="packeinheit" class="field" aria-label="Einheit der Packung" bind:value={packEinheit}>
+        {#each einheiten as e (e.id)}<option value={e.id}>{e.name}</option>{/each}
+      </select>
+    </div>
+    {#if grundpreis}<p class="muted grundpreis">= {grundpreis.wert.toFixed(2)} CHF {grundpreis.basis}</p>{/if}
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
     <button class="btn" type="submit" disabled={laeuft}>Speichern</button>
   </form>

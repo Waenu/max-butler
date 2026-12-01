@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { guenstigsteListen, ladeSuchArtikel, ladeVorkommen, type SuchEintrag, type Vorkommen } from '../lib/artikel';
+  import { ladeSuchArtikel, ladeVorkommen, vergleichePreise, type SuchEintrag, type Vorkommen } from '../lib/artikel';
   import { db } from '../lib/instanz';
   import { normalisiereName } from '../lib/normalisieren';
   import { warenkorbName } from '../lib/rubriken';
@@ -15,10 +15,12 @@
   let alle = $state.raw<SuchEintrag[]>([]);
   let vorkommen = $state.raw<Map<string, Vorkommen[]>>(new Map());
   let eingabe = $state('');
+  let einheiten = $state.raw<Map<string, { name: string; art: 'gewicht' | 'volumen' | 'laenge' | 'stueck' | 'sonstige'; faktor: number }>>(new Map());
   let feld: HTMLInputElement | undefined = $state();
 
   onMount(async () => {
     alle = await ladeSuchArtikel(db);
+    einheiten = new Map((await db.einheiten.toArray()).filter((e) => e.geloeschtAm === null).map((e) => [e.id, { name: e.name, art: e.art, faktor: e.faktor }]));
     feld?.focus();
   });
 
@@ -52,13 +54,14 @@
   {:else}
     {#each treffer as t (t.artikel.id)}
       {@const alle = vorkommen.get(t.artikel.id) ?? []}
-      {@const guenstig = guenstigsteListen(alle)}
+      {@const vgl = vergleichePreise(alle, einheiten)}
+      {@const guenstig = vgl.guenstig}
       <div class="res gsres">
         <div class="rmain">
           <div class="rname"><Markiert text={t.artikel.name} suche={eingabe} /></div>
           {#each alle as v (v.rubrik.id)}
             <button class="vk" onclick={() => onOeffne(v.rubrik.id, v.listen[0] ?? null, t.artikel.id)}>
-              <b>{v.rubrik.name}</b> · {v.zeile.status === 'benoetigt' ? v.rubrik.bezeichnungBenoetigt : v.zeile.status === 'imWarenkorb' ? warenkorbName(v.rubrik) : v.rubrik.bezeichnungVorhanden}{#if v.listen.length}{' · '}{#each v.listen as l, i (l.id)}{#if i > 0}{', '}{/if}<span class="vladen" class:guenstig={guenstig.has(l.id)} title={guenstig.has(l.id) ? 'günstigster Preis' : undefined}>{l.name}{#if v.preise[l.id] != null}{' '}{v.preise[l.id]!.toFixed(2)}{/if}</span>{/each}{/if}
+              <b>{v.rubrik.name}</b> · {v.zeile.status === 'benoetigt' ? v.rubrik.bezeichnungBenoetigt : v.zeile.status === 'imWarenkorb' ? warenkorbName(v.rubrik) : v.rubrik.bezeichnungVorhanden}{#if v.listen.length}{' · '}{#each v.listen as l, i (l.id)}{#if i > 0}{', '}{/if}<span class="vladen" class:guenstig={guenstig.has(l.id)} title={guenstig.has(l.id) ? 'günstigster Preis' : undefined}>{l.name}{#if v.preise[l.id] != null}{' '}{v.preise[l.id]!.toFixed(2)}{#if vgl.grundpreise.get(l.id)}<small class="gp">{' · '}{vgl.grundpreise.get(l.id)!.wert.toFixed(2)} {vgl.grundpreise.get(l.id)!.basis}</small>{/if}{/if}</span>{/each}{/if}
             </button>
           {/each}
         </div>

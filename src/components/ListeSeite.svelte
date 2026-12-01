@@ -204,8 +204,8 @@
       await laden();
     });
   }
-  async function preisSpeichern(e: ListenEintrag, preis: number | null) {
-    await setzePreis(db, e.artikel.id, liste.id, preis);
+  async function preisSpeichern(e: ListenEintrag, preis: number | null, pack: { menge: number; einheitId: string } | null) {
+    await setzePreis(db, e.artikel.id, liste.id, preis, pack);
     sheet = null;
     await laden();
     zeigeToast(preis === null ? 'Preis gelöscht' : `Preis gespeichert: ${preis.toFixed(2)} CHF`);
@@ -320,7 +320,7 @@
     {/if}
     <button class="rmain rbtn" onclick={() => (sheet = { typ: 'detail', eintrag: e })} aria-label="{e.artikel.name} bearbeiten">
       <div class="rname">{#if fokusId === e.artikel.id}<span><mark>{e.artikel.name}</mark></span>{:else}<Markiert text={e.artikel.name} suche={filterOffen ? filter : ''} />{/if}</div>
-      <div class="rsub">{menge(e)}{#if anzeige.sterne && e.artikel.prioritaet > 0}<span class="stars" aria-label="{e.artikel.prioritaet} Sterne"> · {'★'.repeat(e.artikel.prioritaet)}</span>{/if}{#if anzeige.preis && e.preis !== null}<span class="rpreis"> · {e.preis.toFixed(2)}</span>{/if}{#if anzeige.notiz && e.artikel.notiz} · {e.artikel.notiz}{/if}</div>
+      <div class="rsub">{menge(e)}{#if anzeige.sterne && e.artikel.prioritaet > 0}<span class="stars" aria-label="{e.artikel.prioritaet} Sterne"> · {'★'.repeat(e.artikel.prioritaet)}</span>{/if}{#if anzeige.preis && e.preis !== null}<span class="rpreis"> · {e.preis.toFixed(2)}{#if e.pack}{' '}<small>({e.pack.menge} {einheiten.get(e.pack.einheitId ?? '') ?? ''})</small>{/if}</span>{/if}{#if anzeige.notiz && e.artikel.notiz} · {e.artikel.notiz}{/if}</div>
     </button>
     {#if anzeige.menue}
       <button class="rdots" aria-label="Menü für {e.artikel.name}" aria-haspopup="menu" onclick={(ev) => menueOeffnen(ev, e)}><Icon name="dots" size={20} /></button>
@@ -399,6 +399,7 @@
     {rubrik}
     {liste}
     preis={sheet.eintrag.preis}
+    pack={sheet.eintrag.pack}
     onSchliessen={() => (sheet = null)}
     onFertig={async (rueckgaengig) => {
       sheet = null;
@@ -427,7 +428,7 @@
   <SchnellNotiz name={e.artikel.name} notiz={e.artikel.notiz ?? ''} onSchliessen={() => (sheet = null)} onSpeichern={(notiz) => schnell(e, { notiz })} />
 {:else if sheet?.typ === 'preis'}
   {@const e = sheet.eintrag}
-  <PreisBlatt name={e.artikel.name} {liste} preis={e.preis} einheitId={e.zeile.einheitId} onSchliessen={() => (sheet = null)} onSpeichern={(preis) => preisSpeichern(e, preis)} />
+  <PreisBlatt name={e.artikel.name} {liste} preis={e.preis} pack={e.pack} einheitId={e.zeile.einheitId} onSchliessen={() => (sheet = null)} onSpeichern={(preis, pack) => preisSpeichern(e, preis, pack)} />
 {:else if sheet?.typ === 'foto'}
   {@const e = sheet.eintrag}
   <FotoBlatt
