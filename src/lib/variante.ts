@@ -13,5 +13,5 @@ export const NEU_SICHTBAR: boolean = true;
 /** Strichcode-Scanner (Kamera, Kataloge): seit 0.30.0.0 für alle freigeschaltet. Für die nächste neue Funktion steht hier wieder `TESTVERSION`. */
 export const SCANNER_SICHTBAR: boolean = true;
 
-/** 18 statt 9 Farben für Rubriken, Läden und Kategorien, und jede Farbe nur einmal pro Rubrik: zuerst nur in der Testversion. */
-export const FARBEN_SICHTBAR: boolean = TESTVERSION;
+/** 15 Farben und drei kräftige statt 9 für Rubriken, Läden und Kategorien, und jede Farbe nur einmal pro Rubrik: seit 0.37.0.0 für alle freigeschaltet. Für die nächste neue Funktion steht hier wieder `TESTVERSION`. */
+export const FARBEN_SICHTBAR: boolean = true;

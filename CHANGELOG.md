@@ -2,6 +2,19 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.37.0.0 – Neue Farben für alle (2026-12-03)
+
+Art: Neue Funktion (Freischaltung)
+
+- **Die erweiterte Farbauswahl ist in der normalen App sichtbar** (`FARBEN_SICHTBAR = true`): 15 Farben und die drei kräftigen (Orange, Gelb und Königsblau kräftig) für Rubriken und Läden, 15 Farben für Kategorien. Vorher gab es 9
+- **Rubriken: jede Farbe nur einmal.** In «Rubrik bearbeiten» sind Farben, die eine andere Rubrik hat, ausgegraut, und die App meldet es auch beim Speichern. Eine neue Rubrik nimmt die erste freie Farbe, wenn die der Vorlage vergeben ist. Läden und Kategorien dürfen Farben mehrfach nehmen
+- **Bestehende Rubriken behalten ihre Farbe.** Eine Farbe, die es in der Auswahl nicht mehr gibt (zum Beispiel das frühere Grün bei ToDo), erscheint als «Bisherige Farbe», gewählt und weiter speicherbar
+- **Das gilt für alle Geräte mit dieser Version.** Auf einem Gerät mit einer älteren Version erscheint eine kräftige Farbe als die normale Farbe desselben Tons. Es geht nichts kaputt
+- Die Unit-Tests der Sperre rufen sie jetzt ausdrücklich auf oder ab, statt sich auf die Vorgabe zu verlassen. In db.test.ts ist die Testfarbe von Shoppen jetzt Karmin statt Grün, weil Grün bei ToDo vergeben ist
+
+Geprüft: Typprüfung, 207 Tests, alle Browsertests der normalen App (Auswahl mit 18 Farben, Sperre, «Bisherige Farbe», kräftige Farben, Laden-Optionen mit 19 Schaltflächen) und der Testversion.
+Nicht geprüft: Echtes Handy. Ob eine deiner Rubriken in der normalen App schon eine doppelte Farbe hat: Sie bleibt, und erst beim nächsten Ändern greift die Sperre.
+
 ## 0.36.1.0 – Farbquadrat bei der Rubrik, Läden in den Farben der Kacheln (2026-12-03)
 
 Art: Regeländerung

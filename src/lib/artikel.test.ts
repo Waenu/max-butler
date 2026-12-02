@@ -882,14 +882,17 @@ describe('Farben', () => {
     expect(new Set(alle.map((r) => r.farbe)).size).toBe(alle.length);
   });
 
-  it('ohne Sperre (normale App): wie bisher, gleiche Farbe mehrfach erlaubt; Läden und Kategorien dürfen immer gleiche Farben teilen', async () => {
+  it('ohne Sperre (ausdrücklich abgeschaltet): gleiche Farbe mehrfach erlaubt; Läden und Kategorien dürfen immer gleiche Farben teilen', async () => {
     const { db, shoppen, reisen, migros, coop } = await aufgebaut();
-    await aendereRubrik(db, shoppen.id, { farbe: reisen.farbe! });
+    await aendereRubrik(db, shoppen.id, { farbe: reisen.farbe! }, { sperre: false });
     expect((await ladeRubriken(db)).filter((r) => r.farbe === reisen.farbe)).toHaveLength(2);
+    // Mit der Standardeinstellung (seit 0.37.0.0 Sperre an) geht es nicht
+    await expect(aendereRubrik(db, reisen.id, { farbe: '350' }, { sperre: true })).resolves.toBeUndefined();
+    await expect(aendereRubrik(db, shoppen.id, { farbe: '350' })).rejects.toThrow('Diese Farbe hat schon');
     await aendereListe(db, migros.id, { farbe: '225' });
     await aendereListe(db, coop.id, { farbe: '225' });
     expect((await db.listen.get(coop.id))!.farbe).toBe('225');
-    await expect(aendereRubrik(db, shoppen.id, { farbe: '999' })).rejects.toThrow('Farbe');
+    await expect(aendereRubrik(db, shoppen.id, { farbe: '999' }, { sperre: false })).rejects.toThrow('Farbe');
     const kat = (await ladeKategorien(db)).ober[0]!;
     const k1 = await legeKategorieAn(db, 'Eins', kat.id, '255');
     const k2 = await legeKategorieAn(db, 'Zwei', kat.id, '255');
@@ -906,7 +909,7 @@ describe('Farben', () => {
     expect((await db.listen.get(migros.id))!.farbe).toBe('100');
   });
 
-  it('Kräftige Farben: eigener Stil mit Textfarbe, normale Farben bleiben ein reiner Farbton, in der normalen App nicht im Angebot', async () => {
+  it('Kräftige Farben: eigener Stil mit Textfarbe, normale Farben bleiben ein reiner Farbton, dazu im Angebot', async () => {
     expect(KRAEFTIGE_FARBEN.map((k) => k.name)).toEqual(['Orange kräftig', 'Gelb kräftig', 'Königsblau kräftig']);
     expect(new Set(KRAEFTIGE_FARBEN.map((k) => k.farbe)).size).toBe(3);
     expect(KRAEFTIGE_FARBEN.every((k) => Number(k.farbe) > 360 && Number(k.farbe) - 360 >= 0)).toBe(true); // Farbton + 360
@@ -916,7 +919,7 @@ describe('Farben', () => {
     expect(farbStil('385')).toContain('--tile-fg:');
     expect(farbStil('585')).toContain('--th:225');
     const grund = [{ farbe: '10', name: 'Rot' }];
-    expect(rubrikFarben(grund)).toEqual(grund); // ohne Freischaltung (Unit-Test läuft als normale App) kommt nichts dazu
+    expect(rubrikFarben(grund).map((f) => f.name)).toEqual(['Rot', 'Orange kräftig', 'Gelb kräftig', 'Königsblau kräftig']); // seit 0.37.0.0 für alle freigeschaltet
     expect(istBekannteFarbe('385')).toBe(true);
     expect(istBekannteFarbe('720')).toBe(true);
     expect(istBekannteFarbe('721')).toBe(false);

@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.37.0.0",
+    "datum": "2026-12-03",
+    "titel": "Neue Farben für alle",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Erweiterte Farbauswahl in der normalen App: 15 Farben und drei kräftige (Orange, Gelb, Königsblau) für Rubriken und Läden, 15 für Kategorien",
+      "Rubriken: jede Farbe nur einmal, belegte Farben ausgegraut",
+      "Bestehende Farben bleiben erhalten (zum Beispiel das frühere Grün als «Bisherige Farbe»)",
+      "Ältere Geräte zeigen kräftige Farben als normale"
+    ],
+    "geprueft": [
+      "Typprüfung, 207 Tests",
+      "Alle Browsertests der normalen App und der Testversion"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Doppelte Farben in bestehenden Rubriken bleiben bis zur nächsten Änderung"
+    ]
+  },
+  {
     "version": "0.36.1.0",
     "datum": "2026-12-03",
     "titel": "Farbquadrat bei der Rubrik, Läden in den Farben der Kacheln",

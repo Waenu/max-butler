@@ -111,8 +111,8 @@ describe('Rubrik bearbeiten und löschen', () => {
     const db = neueDb();
     await ersterStart(db);
     const [shoppen, reisen] = await ladeRubriken(db);
-    await aendereRubrik(db, shoppen!.id, { name: 'einkaufen', farbe: '150' });
-    expect((await ladeRubriken(db)).find((r) => r.id === shoppen!.id)).toMatchObject({ name: 'Einkaufen', farbe: '150' });
+    await aendereRubrik(db, shoppen!.id, { name: 'einkaufen', farbe: '350' });
+    expect((await ladeRubriken(db)).find((r) => r.id === shoppen!.id)).toMatchObject({ name: 'Einkaufen', farbe: '350' });
     await expect(aendereRubrik(db, reisen!.id, { name: 'EINKAUFEN' })).rejects.toThrow('schon');
     await expect(aendereRubrik(db, reisen!.id, { name: '  ' })).rejects.toThrow('Namen');
     await expect(aendereRubrik(db, reisen!.id, { farbe: '999' })).rejects.toThrow('Farbe');
