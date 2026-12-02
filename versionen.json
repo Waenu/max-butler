@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.28.0.0",
+    "datum": "2026-12-02",
+    "titel": "Einheiten verwalten, Häkchen in allen Fenstern",
+    "art": "Neue Funktion und Funktionsänderung",
+    "punkte": [
+      "Reiter «Einheiten»: umbenennen, ergänzen, ziehen, A–Z/Häufig/Eigene",
+      "Reihenfolge Stk, ml, cl, dl, l, m, g, kg, «keine» immer oben",
+      "cm und Zweige fallen weg, cm wird zu m umgerechnet",
+      "Häkchen und Speichern beim Schliessen in allen Eingabefenstern",
+      "Abos ohne Preisrechner-Knopf"
+    ],
+    "geprueft": [
+      "Typprüfung, 174 Tests",
+      "Alle Browsertests der normalen App und der Testversion"
+    ],
+    "nichtGeprueft": [
+      "Darstellung auf dem echten Handy",
+      "Anpassung der Einheiten mit den echten Daten auf beiden Geräten",
+      "Ziehen mit dem Finger"
+    ]
+  },
+  {
     "version": "0.27.0.0",
     "datum": "2026-12-02",
     "titel": "Bestellungen und Abos für alle",

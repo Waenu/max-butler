@@ -2,6 +2,21 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.28.0.0 – Einheiten verwalten, Häkchen in allen Fenstern (2026-12-02)
+
+Art: Neue Funktion und Funktionsänderung
+
+- **Einheiten verwalten:** Neuer Reiter «Einheiten» in den Einstellungen. Einheiten **umbenennen**, **ergänzen** und per **Halten und Ziehen selbst ordnen**. Umschalter **A–Z, Häufig, Eigene** wie bei den Läden. «keine» steht in allen Auswahllisten immer ganz oben, auch bei A–Z und Häufig
+- **Neue Standardreihenfolge:** Stk, ml, cl, dl, l, m, g, kg, dann Dose, Packung, Tafel, Tube. In allen Auswahllisten (neuer Artikel, Artikelblatt, Anzahl, Preis und Packung, Preisrechner) gilt diese Reihenfolge
+- **«cm» und «Zweige» fallen weg.** Einmalige Anpassung beim ersten Start: Mengen in cm werden in m umgerechnet (0.01 je cm), Artikel mit «Zweige» wechseln zu «keine». Auf dem zweiten Gerät kommt die Änderung über den Abgleich
+- Messeinheiten (g, kg, ml, cl, dl, l, m, Stk) lassen sich umbenennen und ordnen, aber **nicht löschen**, weil der Preisvergleich mit ihnen rechnet. Eigene Einheiten lassen sich löschen: Artikel damit wechseln zu «keine». Die Schreibweise bleibt, wie sie eingegeben wird («l» und «L» sind zwei verschiedene Namen)
+- **Häkchen statt Kreuz und kein Speichern-Knopf in allen Fenstern mit Eingaben:** Anzahl, Notiz, Preis und Packung, Laden bearbeiten, Rubrik bearbeiten, Kategorie bearbeiten, neuer Laden, neue Rubrik, Einheit. Sie speichern beim Schliessen automatisch. Ungültige Eingaben bleiben offen und melden den Fehler, mit «Ohne Speichern schliessen». Bei der Läden-Auswahl entfällt «Fertig»
+- **Abos:** kein Preisrechner-Knopf mehr in der Kopfzeile
+- Die Einheiten-Reihenfolge (Eigene, A–Z, Häufig) geht über den Abgleich mit
+
+Geprüft: Typprüfung, 174 Tests (neu: Reihenfolge, A–Z, Häufig, Eigene, ergänzen, umbenennen, löschen, Anpassung von cm und Zweige inkl. Umrechnung, einmaliges Laufen), alle Browsertests der normalen App (smoke3 bis smoke25, smoke27, smoke29, smoke30) und der Testversion (smoke26, smoke28). Neu im Browser: Reiter, Reihenfolge nach dem Import mit alten Daten, A–Z, Häufig, Ergänzen, Umbenennen, Ziehen, Löschen, Auswahlliste, Häkchen und Speichern beim Schliessen in sieben Fenstern, Abos ohne Rechner. 
+Nicht geprüft: Darstellung auf dem echten Handy, die Anpassung mit deinen echten Daten auf beiden Geräten (nur mit dem Importstand von rShopping), Ziehen mit dem Finger (nur Maus).
+
 ## 0.27.0.0 – Bestellungen und Abos für alle (2026-12-02)
 
 Art: Neue Funktion (Freischaltung)
