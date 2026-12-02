@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.35.0.1 – Einstellungen: eigener Reiter «Darstellung» (2026-12-03)
+
+Art: Layout
+
+- Neuer Reiter **«Darstellung»** in den Einstellungen (zweiter Reiter nach «Allgemein»). Dort stehen jetzt: Hell oder dunkel, Akzentfarbe, Begrüssung mit Butler, die drei Schriften (Kacheln, Läden, Notiz) und die Schriftgrösse klein, mittel, gross
+- «Allgemein» enthält nur noch den Namen und die Daten (Sicherung herunterladen und einspielen)
+- Die Reiterleiste hat jetzt sieben Reiter und lässt sich seitlich wischen
+- Die Browsertests smoke5, smoke15 und smoke35 sind an die neue Aufteilung angepasst
+
+Geprüft: Typprüfung, 204 Tests, alle Browsertests der normalen App.
+Nicht geprüft: Echtes Handy.
+
 ## 0.35.0.0 – 18 Farben, jede Farbe nur einmal pro Rubrik (Testversion) (2026-12-03)
 
 Art: Neue Funktion (nur in der Testversion sichtbar, Schalter `FARBEN_SICHTBAR` in `src/lib/variante.ts`)

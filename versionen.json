@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.35.0.1",
+    "datum": "2026-12-03",
+    "titel": "Einstellungen: eigener Reiter «Darstellung»",
+    "art": "Layout",
+    "punkte": [
+      "Neuer Reiter «Darstellung»: Hell/Dunkel, Akzentfarbe, Begrüssung, Schriften, Schriftgrösse",
+      "«Allgemein» hat nur noch Name und Daten",
+      "Sieben Reiter, die Leiste lässt sich wischen"
+    ],
+    "geprueft": [
+      "Typprüfung, 204 Tests",
+      "Alle Browsertests der normalen App"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy"
+    ]
+  },
+  {
     "version": "0.35.0.0",
     "datum": "2026-12-03",
     "titel": "18 Farben, jede Farbe nur einmal pro Rubrik",

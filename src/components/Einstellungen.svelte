@@ -59,11 +59,12 @@
     ['bordeaux', 'hsl(350 52% 40%)', 'Bordeaux'],
   ];
 
-  type Reiter = 'allgemein' | 'laeden' | 'artikel' | 'einheiten' | 'knoepfe' | 'abgleich';
+  type Reiter = 'allgemein' | 'darstellung' | 'laeden' | 'artikel' | 'einheiten' | 'knoepfe' | 'abgleich';
   let reiter = $state<Reiter>(untrack(() => abgleich.zeigeReiter) ? 'abgleich' : 'allgemein');
   abgleich.zeigeReiter = false;
   const REITER: [Reiter, string][] = [
     ['allgemein', 'Allgemein'],
+    ['darstellung', 'Darstellung'],
     ['laeden', 'Läden'],
     ['artikel', 'Artikel'],
     ['einheiten', 'Einheiten'],
@@ -188,7 +189,24 @@
     <label class="lbl" for="meinname">Dein Name</label>
     <input id="meinname" class="field" bind:value={neuerName} maxlength="40" onchange={() => neuerName.trim() && onName(neuerName.trim())} />
 
-    <p class="lbl">Darstellung</p>
+    <p class="lbl">Daten</p>
+    <p class="muted" style="margin-top:0">Deine Daten liegen nur auf diesem Gerät. Lade regelmässig eine Sicherung herunter.</p>
+    <button class="btn zweit" onclick={herunterladen}>Sicherung herunterladen</button>
+    <label class="btn zweit" style="cursor:pointer">
+      Sicherung einspielen
+      <input type="file" accept="application/json,.json" onchange={dateiGewaehlt} style="display:none" />
+    </label>
+    {#if wartet}
+      <div class="warnbox" role="alert">
+        Die Sicherung vom {datumVon(wartet)} (Version {wartet.version}) ersetzt alle Daten auf diesem Gerät.
+        <button class="btn" onclick={einspielen}>Ja, ersetzen</button>
+        <button class="btn zweit" onclick={() => (wartet = null)}>Abbrechen</button>
+      </div>
+    {/if}
+    {#if meldung}<p class="ok">{meldung}</p>{/if}
+    {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
+  {:else if reiter === 'darstellung'}
+    <p class="lbl" style="margin-top:0">Hell oder dunkel</p>
     <div class="seg">
       <button aria-pressed={theme === 'system'} onclick={() => onTheme('system')}>System</button>
       <button aria-pressed={theme === 'light'} onclick={() => onTheme('light')}>Hell</button>
@@ -230,22 +248,6 @@
     </div>
     <button class="btn zweit" type="button" onclick={() => { void setzeAnzeige(db, 'skalaNormal', STANDARD_ANZEIGE.skalaNormal); void setzeAnzeige(db, 'skalaGross', STANDARD_ANZEIGE.skalaGross); void setzeAnzeige(db, 'skalaSehrgross', STANDARD_ANZEIGE.skalaSehrgross); }}>Grössen zurücksetzen</button>
 
-    <p class="lbl">Daten</p>
-    <p class="muted" style="margin-top:0">Deine Daten liegen nur auf diesem Gerät. Lade regelmässig eine Sicherung herunter.</p>
-    <button class="btn zweit" onclick={herunterladen}>Sicherung herunterladen</button>
-    <label class="btn zweit" style="cursor:pointer">
-      Sicherung einspielen
-      <input type="file" accept="application/json,.json" onchange={dateiGewaehlt} style="display:none" />
-    </label>
-    {#if wartet}
-      <div class="warnbox" role="alert">
-        Die Sicherung vom {datumVon(wartet)} (Version {wartet.version}) ersetzt alle Daten auf diesem Gerät.
-        <button class="btn" onclick={einspielen}>Ja, ersetzen</button>
-        <button class="btn zweit" onclick={() => (wartet = null)}>Abbrechen</button>
-      </div>
-    {/if}
-    {#if meldung}<p class="ok">{meldung}</p>{/if}
-    {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
   {:else if reiter === 'laeden'}
     <p class="muted" style="margin-top:0">Die Schalter ändern nur die Anzeige, nie deine Daten.</p>
     <p class="lbl">Zeile unter dem Namen</p>
