@@ -7,6 +7,7 @@
   import type { Abo, Rubrik, Zahlungsart } from '../lib/types';
   import { ladeZahlungsarten, legeZahlungsartAn, stelleStandardSicher } from '../lib/zahlung';
   import AboBlatt from './AboBlatt.svelte';
+  import AboMonatsliste from './AboMonatsliste.svelte';
   import Icon from './Icon.svelte';
   import MonatsUebersicht from './MonatsUebersicht.svelte';
 
@@ -16,7 +17,7 @@
   let abos = $state.raw<Abo[]>([]);
   let zahlungsarten = $state.raw<Zahlungsart[]>([]);
   let geladen = $state(false);
-  let sheet = $state<null | { typ: 'abo'; abo: Abo | null } | { typ: 'uebersicht' }>(null);
+  let sheet = $state<null | { typ: 'abo'; abo: Abo | null } | { typ: 'uebersicht' } | { typ: 'liste' }>(null);
   const rubrikId = untrack(() => rubrik.id);
 
   async function laden() {
@@ -79,7 +80,6 @@
   </div>
   <div class="bz2">
     {#if anzeige.knopfHome}<button class="iconbtn homebtn" onclick={onHome} aria-label="Zum Startbildschirm"><Icon name="home" /></button>{/if}
-    <button class="iconbtn" onclick={() => (sheet = { typ: 'uebersicht' })} aria-label="Monatsübersicht"><Icon name="list" /></button>
     {#if anzeige.knopfRechner}<button class="iconbtn" onclick={onRechner} aria-label="Preisrechner"><Icon name="calc" /></button>{/if}
     <button class="iconbtn" onclick={() => (sheet = { typ: 'abo', abo: null })} aria-label="Abo hinzufügen"><Icon name="plus" /></button>
   </div>
@@ -95,6 +95,10 @@
   <div class="asumme" aria-label="Summen">
     <span>Pro Monat<b>CHF {monatSumme.toFixed(2)}</b></span>
     <span>Pro Jahr<b>CHF {jahrSumme.toFixed(2)}</b></span>
+  </div>
+  <div class="abuttons">
+    <button type="button" class="btn zweit" onclick={() => (sheet = { typ: 'liste' })}>Liste pro Monat</button>
+    <button type="button" class="btn zweit" onclick={() => (sheet = { typ: 'uebersicht' })}>Rechnung vergleichen</button>
   </div>
   {#each zeilen as z (z.abo.id)}
     <div class="azeile" class:rot={!!z.offen} data-abo={z.abo.id}>
@@ -113,6 +117,8 @@
 
 {#if sheet?.typ === 'abo'}
   <AboBlatt abo={sheet.abo} {zahlungsarten} onSpeichern={speichern} onLoeschen={sheet.abo ? loeschen : undefined} onNeueZahlungsart={neueZahlungsart} onSchliessen={() => (sheet = null)} />
+{:else if sheet?.typ === 'liste'}
+  <AboMonatsliste {rubrikId} onSchliessen={() => (sheet = null)} />
 {:else if sheet?.typ === 'uebersicht'}
   <MonatsUebersicht onSchliessen={() => (sheet = null)} />
 {/if}

@@ -5,7 +5,7 @@ import { aendereBestellung, ladeBestellungen, legeBestellungAn, markiereBestellu
 import { ButlerDB } from './db';
 import { legeListeAn } from './listen';
 import { ladeRubriken, legeRubrikAn } from './rubriken';
-import { differenz, monateMitDaten, monatsuebersicht } from './uebersicht';
+import { abosMonate, abosPerMonatsende, differenz, monateMitDaten, monatsuebersicht } from './uebersicht';
 import { ladeAnbieter, ladeZahlungsarten, legeAnbieterAn, legeZahlungsartAn, stelleStandardSicher } from './zahlung';
 import { legeArtikelAn } from './artikel';
 import { ladeKategorien } from './kategorien';
@@ -220,5 +220,48 @@ describe('Datenbank-Upgrade von Version 2 auf 3', () => {
     await stelleStandardSicher(neu);
     expect(await neu.zahlungsarten.count()).toBe(4);
     neu.close();
+  });
+});
+
+describe('Abos pro rata, per Ende Monat', () => {
+  const a = (extra: Partial<Parameters<typeof abosPerMonatsende>[0][number]> = {}) => ({ id: 'x' + Math.random(), erstelltAm: '2026-01-10T10:00:00.000Z', geaendertAm: '', geloeschtAm: null, rubrikId: 'r', name: 'S', betrag: 10, rhythmus: 'monatlich' as const, tag: 5, monat: null, zahlungsartId: null, automatisch: true, bezahltBis: null, notiz: null, ...extra });
+  it('jährliche Abos zählen ein Zwölftel, in jedem Monat', () => {
+    const abos = [a({ name: 'Spotify', betrag: 13.9 }), a({ name: 'Roboform', betrag: 36, rhythmus: 'jaehrlich', monat: 3 }), a({ name: 'Evernote', betrag: 100, rhythmus: 'jaehrlich', monat: 11 })];
+    for (const monat of ['2026-02', '2026-03', '2026-11']) {
+      const u = abosPerMonatsende(abos, monat);
+      expect(u.zeilen.map((z) => [z.abo.name, z.betrag])).toEqual([['Evernote', 8.33], ['Spotify', 13.9], ['Roboform', 3]].sort((x, y) => (y[1] as number) - (x[1] as number)));
+      expect(u.total).toBe(25.23);
+    }
+  });
+  it('ein Abo zählt ab dem Monat der Anlage und bis vor seiner Löschung', () => {
+    const abos = [a({ name: 'Alt', erstelltAm: '2026-03-01T00:00:00.000Z', geloeschtAm: '2026-06-15T00:00:00.000Z' }), a({ name: 'Neu', erstelltAm: '2026-05-01T00:00:00.000Z' })];
+    expect(abosPerMonatsende(abos, '2026-02').zeilen).toEqual([]);
+    expect(abosPerMonatsende(abos, '2026-03').zeilen.map((z) => z.abo.name)).toEqual(['Alt']);
+    expect(abosPerMonatsende(abos, '2026-05').zeilen.map((z) => z.abo.name).sort()).toEqual(['Alt', 'Neu']);
+    expect(abosPerMonatsende(abos, '2026-06').zeilen.map((z) => z.abo.name)).toEqual(['Neu']);
+  });
+  it('die Rechnung der Karte bleibt davon getrennt: jährliche Abos stehen dort nur im Zahlungsmonat', () => {
+    const jaehrlich = a({ betrag: 120, rhythmus: 'jaehrlich', monat: 3, zahlungsartId: 'k' });
+    expect(monatsuebersicht([], [jaehrlich], '2026-03').total).toBe(120);
+    expect(monatsuebersicht([], [jaehrlich], '2026-04').total).toBe(0);
+    expect(abosPerMonatsende([jaehrlich], '2026-04').total).toBe(10);
+  });
+  it('Monate von der ersten Anlage bis heute, neuester zuerst', () => {
+    expect(abosMonate([a({ erstelltAm: '2025-11-03T00:00:00.000Z' })], '2026-02')).toEqual(['2026-02', '2026-01', '2025-12', '2025-11']);
+    expect(abosMonate([], '2026-02')).toEqual(['2026-02']);
+  });
+});
+
+describe('Kategorien: Sonstiges ganz unten', () => {
+  it('auch wenn danach noch eine Oberkategorie dazukommt', async () => {
+    const { ersterStart } = await import('./seed');
+    const { ladeKategorien } = await import('./kategorien');
+    const db = neueDb();
+    await ersterStart(db);
+    const t = new Date().toISOString();
+    await db.oberkategorien.add({ id: 'o-reise', erstelltAm: t, geaendertAm: t, geloeschtAm: null, name: 'Reise & Freizeit', position: 99 });
+    const { ober } = await ladeKategorien(db);
+    expect(ober[ober.length - 1]!.name).toBe('Sonstiges');
+    expect(ober.map((o) => o.name)).toContain('Reise & Freizeit');
   });
 });

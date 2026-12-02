@@ -95,5 +95,6 @@
   {#if u.zeilen.length > 0}
     <div class="mtotal"><span>Total {monatsname(monat)}</span><b>CHF {chf(u.total)}</b></div>
   {/if}
+  {#if abos.some((a) => a.rhythmus === 'jaehrlich')}<p class="muted">Jährliche Abos stehen in dem Monat, in dem bezahlt wird, so wie die Karte sie belastet. Pro rata (ein Zwölftel) siehst du sie in der Abos-Rubrik unter «Liste pro Monat».</p>{/if}
   {#if u.ohneBetrag > 0}<p class="muted">{u.ohneBetrag} {u.ohneBetrag === 1 ? 'Bestellung hat' : 'Bestellungen haben'} noch keinen Betrag und {u.ohneBetrag === 1 ? 'fehlt' : 'fehlen'} in der Summe.</p>{/if}
 </Sheet>

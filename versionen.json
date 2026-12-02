@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.26.0.0",
+    "datum": "2026-12-02",
+    "titel": "Online-Felder im neuen Artikel, automatisch speichern, Abos pro Monat",
+    "art": "Neue Funktion und Fehlerbehebung",
+    "punkte": [
+      "Online-Läden: Anbieter, URL, Datum (heute, änderbar), Betrag, Zahlungsart und Status im neuen Artikel",
+      "Neuer Artikel, Bestellung und Abo speichern automatisch beim Schliessen",
+      "Abos: Liste pro Monat mit jährlichen Abos pro rata, getrennt von der Kartenabrechnung",
+      "«Sonstiges» ganz unten in den Kategorien",
+      "Test-Symbol mit rotem Band",
+      "Fehler behoben: Hinweis «gibt es schon» im neuen Artikel war zerhackt"
+    ],
+    "geprueft": [
+      "Typprüfung, 166 Tests",
+      "Alle Browsertests der normalen App und der Testversion"
+    ],
+    "nichtGeprueft": [
+      "Darstellung auf dem echten Handy",
+      "Test-Symbol auf dem Home-Screen"
+    ]
+  },
+  {
     "version": "0.25.0.0",
     "datum": "2026-12-02",
     "titel": "Online-Bestellungen, Abos und Testversion",

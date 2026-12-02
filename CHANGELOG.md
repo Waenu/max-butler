@@ -2,6 +2,21 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.26.0.0 – Online-Felder im neuen Artikel, automatisch speichern, Abos pro Monat (2026-12-02)
+
+Art: Neue Funktion und Fehlerbehebung. Die Online-Funktionen sind weiter nur in der Testversion sichtbar.
+
+- **Online-Läden, «Neuer Artikel»:** zusätzlich Anbieter, Adresse (URL), Bestelldatum (heute vorgeschlagen, frei änderbar), Betrag, Zahlungsart und Status. Sobald etwas davon ausgefüllt ist, entsteht mit dem Artikel auch die Bestellung, mit dem gewählten Datum. Fehlt der Anbieter, sagt das Fenster es. Ohne Bestellangaben entsteht nur der Artikel
+- **Immer automatisch speichern:** «Neuer Artikel» (in allen Läden), «Bestellung» und «Abo» speichern beim Schliessen (Kreuz, daneben tippen, Escape). «Speichern» heisst jetzt «Fertig». Ein leeres Formular wird nicht gespeichert und schliesst ohne Meldung. Fehlt etwas Nötiges, bleibt das Fenster offen, nennt, was fehlt, und bietet «Ohne Speichern schliessen» an
+- **Abos, «Liste pro Monat»:** saubere Liste aller Abos per Ende Monat mit Total. **Jährliche Abos pro rata** (ein Zwölftel). Ein Abo zählt ab dem Monat der Anlage bis vor seiner Löschung. Das ist eine eigene Rechnung, getrennt von der Abrechnung: In «Rechnung vergleichen» stehen jährliche Abos nur im Monat der Zahlung, so wie die Karte sie belastet. Ein Hinweis dort erklärt es
+- **«Sonstiges» ganz unten** in allen Kategorielisten
+- **Testversion mit rotem «TEST»-Band im Symbol**, damit sie auf dem Home-Screen von der normalen App zu unterscheiden ist
+- **Fehler behoben (seit 0.25.0.0):** Eine neue Stilregel für Vorschläge in Bestellungen überschrieb die des Fensters «Neuer Artikel». Der Hinweis «Diesen Artikel gibt es schon» erschien dadurch schmal und zerhackt, auch in der normalen App. Behoben, der Name der neuen Regel ist jetzt eigen
+- Die vier Reiter im Online-Laden ragen nicht mehr über den Rand
+
+Geprüft: Typprüfung, 166 Tests (neu: Pro-rata-Liste inkl. Anlage und Löschung, Trennung von der Kartenabrechnung, Monate, «Sonstiges» zuletzt), alle Browsertests der normalen App (smoke3 bis smoke27, drei an das automatische Speichern angepasst: dort stand «Speichern gesperrt») und der Testversion (smoke26 und smoke28: Online-Felder, Bestellung mit Datum und Adresse, Fehlermeldungen beim Schliessen, leeres Formular, Reiter im Bild, «Sonstiges» unten, Abos pro rata).
+Nicht geprüft: die Darstellung auf dem echten Handy, das Test-Symbol auf dem Home-Screen (nur das Manifest), «Bestellung beim Artikel» im Artikelblatt (die Bestellung steht im Reiter «Bestellungen»).
+
 ## 0.25.0.0 – Online-Bestellungen, Abos und Testversion (2026-12-02)
 
 Art: Neue Funktion. **Zuerst nur in der Testversion sichtbar**, die normale App bleibt unverändert.

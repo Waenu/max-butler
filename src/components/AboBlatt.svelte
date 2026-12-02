@@ -40,24 +40,46 @@
   const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
   const zahlungName = $derived(zahlungsarten.find((z) => z.id === zahlungsartId)?.name ?? null);
 
-  async function speichern(e: SubmitEvent) {
-    e.preventDefault();
+  const zustand = () => JSON.stringify([name, betrag, rhythmus, tag, rhythmus === 'jaehrlich' ? monat : null, zahlungsartId, automatisch, notiz]);
+  const anfang = untrack(() => zustand());
+  let verwerfenAngeboten = $state(false);
+
+  async function sichere() {
     fehler = '';
     const b = parseZahl(betrag);
-    if (b === null || b < 0) return void (fehler = 'Der Betrag ist ungültig.');
+    if (b === null || b < 0) {
+      fehler = 'Der Betrag ist ungültig.';
+      verwerfenAngeboten = true;
+      return;
+    }
     laeuft = true;
     try {
       await onSpeichern({ name, betrag: b, rhythmus, tag: Number(tag), monat: rhythmus === 'jaehrlich' ? Number(monat) : null, zahlungsartId, automatisch, notiz: notiz || null });
     } catch (err) {
       fehler = err instanceof Error ? err.message : 'Das hat nicht geklappt.';
+      verwerfenAngeboten = true;
     } finally {
       laeuft = false;
     }
   }
+
+  // Automatisch speichern: Schliessen speichert, sobald etwas geändert ist. Ein neues Abo ohne Namen und Betrag wird nicht gespeichert.
+  async function schliessen() {
+    if (laeuft) return;
+    if (zustand() === anfang || (!abo && !name.trim() && !betrag.trim())) {
+      onSchliessen();
+      return;
+    }
+    await sichere();
+  }
+  async function absenden(e: SubmitEvent) {
+    e.preventDefault();
+    await schliessen();
+  }
 </script>
 
-<Sheet titel={abo ? 'Abo' : 'Neues Abo'} {onSchliessen}>
-  <form class="form" onsubmit={speichern}>
+<Sheet titel={abo ? 'Abo' : 'Neues Abo'} onSchliessen={schliessen}>
+  <form class="form" onsubmit={absenden}>
     <label class="lbl2" for="aboname">Name</label>
     <input id="aboname" class="field" bind:value={name} placeholder="z.B. Spotify, Wingo, Evernote" maxlength="60" autocomplete="off" />
 
@@ -99,7 +121,8 @@
     <textarea id="abonotiz" class="field" rows="2" bind:value={notiz} placeholder="z.B. Kündigungsfrist"></textarea>
 
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
-    <button class="btn" type="submit" disabled={laeuft}>Speichern</button>
+    <button class="btn" type="submit" disabled={laeuft}>Fertig</button>
+    {#if verwerfenAngeboten}<button class="btn zweit" type="button" onclick={onSchliessen}>Ohne Speichern schliessen</button>{/if}
     {#if onLoeschen}<button class="btn danger" type="button" onclick={() => onLoeschen?.()}>Abo löschen</button>{/if}
   </form>
 </Sheet>

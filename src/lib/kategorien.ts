@@ -84,7 +84,8 @@ export interface KategorieGruppe {
 }
 
 export async function ladeKategorien(db: ButlerDB): Promise<{ ober: Oberkategorie[]; kategorien: Kategorie[] }> {
-  const ober = (await db.oberkategorien.toArray()).filter((o) => o.geloeschtAm === null).sort((a, b) => a.position - b.position);
+  // «Sonstiges» (Ohne Kategorie) steht immer ganz unten, auch wenn es in den Daten weiter vorne liegt.
+  const ober = (await db.oberkategorien.toArray()).filter((o) => o.geloeschtAm === null).sort((a, b) => Number(a.name === 'Sonstiges') - Number(b.name === 'Sonstiges') || a.position - b.position);
   const kategorien = (await db.kategorien.toArray()).filter((k) => k.geloeschtAm === null).sort((a, b) => a.position - b.position);
   return { ober, kategorien };
 }

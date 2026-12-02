@@ -9,6 +9,13 @@
   import { sucheArtikel } from '../lib/suche';
   import { zeigeToast } from '../lib/toast.svelte';
   import type { ArtikelRubrik, EinheitRecord, Kategorie, Liste, Rubrik } from '../lib/types';
+  import { heute } from '../lib/abos';
+  import { legeBestellungAn, normalisiereUrl } from '../lib/bestellungen';
+  import { NEU_SICHTBAR } from '../lib/variante';
+  import { parseZahl } from '../lib/zahlen';
+  import type { Anbieter, Zahlungsart } from '../lib/types';
+  import { ladeAnbieter, ladeZahlungsarten, legeAnbieterAn, legeZahlungsartAn, stelleStandardSicher } from '../lib/zahlung';
+  import WahlListe from './WahlListe.svelte';
   import Icon from './Icon.svelte';
   import KategorieWahl from './KategorieWahl.svelte';
   import LaedenWahl from './LaedenWahl.svelte';
@@ -30,7 +37,18 @@
   let kategorieId = $state('');
   let gewaehlt = $state<string[]>([]);
   let kategorien = $state.raw<Kategorie[]>([]);
-  let wahl = $state<null | 'kategorie' | 'laeden'>(null);
+  let wahl = $state<null | 'kategorie' | 'laeden' | 'anbieter' | 'zahlung'>(null);
+  // Online-Läden: zusätzlich die Angaben zur Bestellung. Sobald Anbieter, Adresse, Betrag oder Zahlungsart ausgefüllt sind,
+  // entsteht mit dem Artikel auch eine Bestellung (mit dem Datum, standardmässig heute).
+  let anbieter = $state.raw<Anbieter[]>([]);
+  let zahlungsarten = $state.raw<Zahlungsart[]>([]);
+  let anbieterId = $state<string | null>(null);
+  let zahlungsartId = $state<string | null>(null);
+  let url = $state('');
+  let betrag = $state('');
+  let bestelldatum = $state(heute());
+  let bestellStatus = $state<'bestellt' | 'erhalten'>('bestellt');
+  let verwerfenAngeboten = $state(false);
   // Vorschläge: Artikel, die es schon gibt. Ein Tipp ordnet sie diesem Laden zu, statt einen neuen anzulegen.
   let alleArtikel = $state.raw<SuchEintrag[]>([]);
   let rubrikZeilen = $state.raw<Map<string, ArtikelRubrik>>(new Map());
@@ -92,35 +110,105 @@
     gewaehlt = vorgabe.listeId ? [vorgabe.listeId] : [];
   });
 
+  const istOnlineListe = (l: Liste) => l.onlineHaendler || /^online/i.test(l.name);
+  const onlineListe = $derived(NEU_SICHTBAR ? (alleListen.find((l) => gewaehlt.includes(l.id) && istOnlineListe(l)) ?? null) : null);
+  const anbieterName = $derived(anbieter.find((a) => a.id === anbieterId)?.name ?? null);
+  const zahlungName = $derived(zahlungsarten.find((z) => z.id === zahlungsartId)?.name ?? null);
+  const bestellungAngegeben = $derived(!!onlineListe && (!!anbieterId || !!url.trim() || !!betrag.trim() || !!zahlungsartId));
+  $effect(() => {
+    if (onlineListe && anbieter.length === 0) {
+      void (async () => {
+        await stelleStandardSicher(db);
+        [anbieter, zahlungsarten] = await Promise.all([ladeAnbieter(db), ladeZahlungsarten(db)]);
+      })();
+    }
+  });
+
   const gueltig = $derived(name.trim().length > 0 && !!kategorieId && gewaehlt.length > 0 && !!anzahl && anzahl > 0);
 
   function umschalten(id: string) {
     gewaehlt = gewaehlt.includes(id) ? gewaehlt.filter((x) => x !== id) : [...gewaehlt, id];
   }
 
-  async function speichern(e: SubmitEvent) {
-    e.preventDefault();
+  /** Was zum Speichern noch fehlt, als Satz. Leer, wenn alles da ist. */
+  const fehlt = $derived.by(() => {
+    const f: string[] = [];
+    if (!name.trim()) f.push('Name');
+    if (!anzahl || anzahl <= 0) f.push('Anzahl');
+    if (!kategorieId) f.push('Kategorie');
+    if (gewaehlt.length === 0) f.push('Läden');
+    if (onlineListe && !anbieterId && bestellungAngegeben) f.push('Anbieter');
+    return f.length ? `Zum Speichern fehlt noch: ${f.join(', ')}.` : '';
+  });
+
+  async function sichere(): Promise<boolean> {
     fehler = '';
+    if (fehlt) {
+      fehler = fehlt;
+      verwerfenAngeboten = true;
+      return false;
+    }
+    let bestellwert: number | null = null;
+    if (bestellungAngegeben && betrag.trim()) {
+      bestellwert = parseZahl(betrag);
+      if (bestellwert === null || bestellwert < 0) {
+        fehler = 'Der Betrag ist ungültig.';
+        verwerfenAngeboten = true;
+        return false;
+      }
+    }
     laeuft = true;
     try {
-      await legeArtikelUeberallAn(db, {
+      // Adresse vorab prüfen, damit nicht der Artikel entsteht und die Bestellung dann scheitert.
+      const adresse = bestellungAngegeben ? normalisiereUrl(url) : null;
+      const artikel = await legeArtikelUeberallAn(db, {
         name,
         anzahl: Number(anzahl),
         einheitId: einheitId || null,
         kategorieId,
         ziele: bloecke.map((b) => ({ rubrikId: b.rubrik.id, listenIds: b.listen.filter((l) => gewaehlt.includes(l.id)).map((l) => l.id) })),
       });
-      zeigeToast(`${normalisiereName(name)} hinzugefügt`);
+      if (bestellungAngegeben && onlineListe && anbieterId) {
+        await legeBestellungAn(db, onlineListe.rubrikId, onlineListe.id, {
+          anbieterId,
+          zahlungsartId,
+          bestelldatum,
+          betrag: bestellwert,
+          status: bestellStatus,
+          notiz: null,
+          positionen: [{ text: normalisiereName(name), url: adresse, artikelId: artikel.id, anzahl: Number(anzahl) }],
+        });
+      }
+      zeigeToast(`${normalisiereName(name)} hinzugefügt${bestellungAngegeben ? ' und bestellt' : ''}`);
       await onFertig();
+      return true;
     } catch (err) {
       fehler = err instanceof Error ? err.message : 'Das hat nicht geklappt.';
+      verwerfenAngeboten = true;
+      return false;
     } finally {
       laeuft = false;
     }
   }
+
+  async function speichern(e: SubmitEvent) {
+    e.preventDefault();
+    await sichere();
+  }
+
+  // Automatisch speichern: Schliessen (Kreuz, daneben tippen, Escape) speichert, sobald alles Nötige da ist.
+  // Ohne Namen ist nichts zu speichern. Fehlt sonst etwas, bleibt das Fenster offen und sagt, was.
+  async function schliessen() {
+    if (laeuft) return;
+    if (!name.trim()) {
+      onSchliessen();
+      return;
+    }
+    await sichere();
+  }
 </script>
 
-<Sheet titel="Neuer Artikel" {onSchliessen}>
+<Sheet titel="Neuer Artikel" onSchliessen={schliessen}>
   <form class="form" onsubmit={speichern}>
     <label class="lbl2" for="artname">Name</label>
     <input id="artname" class="field" bind:value={name} autocapitalize="sentences" autocomplete="off" />
@@ -162,8 +250,40 @@
       <span class="pfeil"><Icon name="back" size={18} /></span>
     </button>
 
+    {#if onlineListe}
+      <p class="lbl2">Bestellung bei {onlineListe.name}</p>
+      <button type="button" class="wahlknopf" id="anbieterbutton" onclick={() => (wahl = 'anbieter')}>
+        <span class="wk-titel">Anbieter</span>
+        <span class="wk-wert wk-kurz">{anbieterName ?? 'Wählen'}</span>
+        <span class="pfeil"><Icon name="back" size={18} /></span>
+      </button>
+      <label class="lbl2" for="arturl">Adresse (URL) des Artikels</label>
+      <input id="arturl" class="field" inputmode="url" placeholder="https://…" bind:value={url} autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <div class="zweispalt">
+        <div>
+          <label class="lbl2" for="bestelldatum">Bestelldatum</label>
+          <input id="bestelldatum" class="field" type="date" bind:value={bestelldatum} />
+        </div>
+        <div>
+          <label class="lbl2" for="bestellbetrag">Betrag (CHF)</label>
+          <input id="bestellbetrag" class="field" inputmode="decimal" placeholder="z.B. 23.45" bind:value={betrag} autocomplete="off" />
+        </div>
+      </div>
+      <button type="button" class="wahlknopf" id="zahlungbutton" onclick={() => (wahl = 'zahlung')}>
+        <span class="wk-titel">Bezahlt mit</span>
+        <span class="wk-wert wk-kurz">{zahlungName ?? 'Keine Angabe'}</span>
+        <span class="pfeil"><Icon name="back" size={18} /></span>
+      </button>
+      <p class="lbl2">Status</p>
+      <div class="seg" role="group" aria-label="Status">
+        <button type="button" aria-pressed={bestellStatus === 'bestellt'} onclick={() => (bestellStatus = 'bestellt')}>Bestellt</button>
+        <button type="button" aria-pressed={bestellStatus === 'erhalten'} onclick={() => (bestellStatus = 'erhalten')}>Erhalten</button>
+      </div>
+    {/if}
+
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
-    <button class="btn" type="submit" disabled={!gueltig || laeuft}>Speichern</button>
+    <button class="btn" type="submit" disabled={laeuft}>Fertig</button>
+    {#if verwerfenAngeboten}<button class="btn zweit" type="button" onclick={onSchliessen}>Ohne Speichern schliessen</button>{/if}
   </form>
 </Sheet>
 
@@ -180,6 +300,27 @@
       void ladeKat();
     }}
     onGeloescht={(id) => (kategorieId = id)}
+  />
+{:else if wahl === 'anbieter'}
+  <WahlListe
+    titel="Anbieter"
+    eintraege={anbieter}
+    gewaehlt={anbieterId}
+    neuText="Neuer Anbieter, z. B. Aliexpress"
+    onWaehle={(id) => { anbieterId = id; wahl = null; }}
+    onNeu={async (n) => { const a = await legeAnbieterAn(db, n); anbieter = await ladeAnbieter(db); return a.id; }}
+    onSchliessen={() => (wahl = null)}
+  />
+{:else if wahl === 'zahlung'}
+  <WahlListe
+    titel="Bezahlt mit"
+    eintraege={zahlungsarten}
+    gewaehlt={zahlungsartId}
+    keineText="Keine Angabe"
+    neuText="Neue Zahlungsart, z. B. PayPal"
+    onWaehle={(id) => { zahlungsartId = id; wahl = null; }}
+    onNeu={async (n) => { const z = await legeZahlungsartAn(db, n); zahlungsarten = await ladeZahlungsarten(db); return z.id; }}
+    onSchliessen={() => (wahl = null)}
   />
 {:else if wahl === 'laeden'}
   <LaedenWahl {bloecke} {gewaehlt} onSchalten={umschalten} onSchliessen={() => (wahl = null)} />

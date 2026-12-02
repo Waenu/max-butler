@@ -69,12 +69,20 @@
     if (a && a.name !== p.text) p.artikelId = null;
   }
 
-  async function speichern(e: SubmitEvent) {
-    e.preventDefault();
+  const zustand = () => JSON.stringify([anbieterId, zahlungsartId, datum, betrag, status, notiz, positionen.map((p) => [p.text, p.url, p.artikelId, p.anzahl])]);
+  const anfang = untrack(() => zustand());
+  const leer = () => !anbieterId && !betrag.trim() && !notiz.trim() && positionen.every((p) => !p.text.trim() && !p.url.trim());
+  let verwerfenAngeboten = $state(false);
+
+  async function sichere() {
     fehler = '';
     const t = betrag.trim();
     const wert = t === '' ? null : parseZahl(t);
-    if (t !== '' && (wert === null || wert < 0)) return void (fehler = 'Der Betrag ist ungültig.');
+    if (t !== '' && (wert === null || wert < 0)) {
+      fehler = 'Der Betrag ist ungültig.';
+      verwerfenAngeboten = true;
+      return;
+    }
     laeuft = true;
     try {
       await onSpeichern({
@@ -88,14 +96,29 @@
       });
     } catch (err) {
       fehler = err instanceof Error ? err.message : 'Das hat nicht geklappt.';
+      verwerfenAngeboten = true;
     } finally {
       laeuft = false;
     }
   }
+
+  // Automatisch speichern: Schliessen speichert, sobald etwas geändert ist. Ein leeres neues Formular wird nicht gespeichert.
+  async function schliessen() {
+    if (laeuft) return;
+    if (zustand() === anfang || (!eintrag && leer())) {
+      onSchliessen();
+      return;
+    }
+    await sichere();
+  }
+  async function absenden(e: SubmitEvent) {
+    e.preventDefault();
+    await schliessen();
+  }
 </script>
 
-<Sheet titel={eintrag ? 'Bestellung' : 'Neue Bestellung'} {onSchliessen}>
-  <form class="form" onsubmit={speichern}>
+<Sheet titel={eintrag ? 'Bestellung' : 'Neue Bestellung'} onSchliessen={schliessen}>
+  <form class="form" onsubmit={absenden}>
     <button type="button" class="wahlknopf" id="anbieterbutton" onclick={() => (wahl = 'anbieter')}>
       <span class="wk-titel">Anbieter</span>
       <span class="wk-wert wk-kurz">{anbieterName ?? 'Wählen'}</span>
@@ -137,7 +160,7 @@
         </div>
         {#if p.artikelId}<p class="muted pnote">Verknüpft mit dem Artikel in deiner Liste. Beim Erhalten wird er «vorhanden».</p>{/if}
         {#each vorschlaege(p) as a (a.id)}
-          <button type="button" class="vorschlag" onclick={() => waehleArtikel(i, a)}>{a.name} <small>aus deiner Artikelliste</small></button>
+          <button type="button" class="artvorschlag" onclick={() => waehleArtikel(i, a)}>{a.name} <small>aus deiner Artikelliste</small></button>
         {/each}
         <input class="field purl" inputmode="url" placeholder="Adresse (URL) der Seite" aria-label="Adresse {i + 1}" bind:value={p.url} autocomplete="off" autocapitalize="off" spellcheck="false" />
       </div>
@@ -148,7 +171,8 @@
     <textarea id="bestellnotiz" class="field" rows="2" bind:value={notiz} placeholder="z.B. Bestellnummer"></textarea>
 
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
-    <button class="btn" type="submit" disabled={laeuft}>Speichern</button>
+    <button class="btn" type="submit" disabled={laeuft}>Fertig</button>
+    {#if verwerfenAngeboten}<button class="btn zweit" type="button" onclick={onSchliessen}>Ohne Speichern schliessen</button>{/if}
     {#if onLoeschen}<button class="btn danger" type="button" onclick={() => onLoeschen?.()}>Bestellung löschen</button>{/if}
   </form>
 </Sheet>

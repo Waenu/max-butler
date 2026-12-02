@@ -109,8 +109,8 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .pzeile .ptext { flex: 1; min-width: 0; }
 .pzeile .panzahl { width: 64px; flex: none; text-align: center; }
 .pnote { margin: 0; font-size: 0.8rem; }
-.vorschlag { text-align: left; padding: 8px 10px; border-radius: 10px; background: var(--surface2); font-weight: 600; }
-.vorschlag small { color: var(--muted); font-weight: 400; }
+.artvorschlag { text-align: left; padding: 8px 10px; border-radius: 10px; background: var(--surface2); font-weight: 600; }
+.artvorschlag small { color: var(--muted); font-weight: 400; }
 
 /* Monatsübersicht */
 .monatwahl { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
@@ -167,3 +167,15 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .afaellig.rot { color: var(--err); font-weight: 700; }
 
 .tabs button.rotertab .n { background: var(--err); color: #fff; }
+
+/* Vier Reiter (Online-Läden): enger, damit nichts über den Rand ragt */
+.tabs.vier button { padding-inline: 4px; font-size: 0.82rem; min-width: 0; overflow-wrap: anywhere; }
+.tabs.vier .n { margin-left: 2px; }
+
+.aliste { list-style: none; margin: 0; padding: 0; }
+.aliste li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 2px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.aliste .aname { display: flex; flex-direction: column; font-weight: 600; min-width: 0; }
+.aliste .aname small { color: var(--muted); font-weight: 400; }
+.aliste .abetrag { font-weight: 700; white-space: nowrap; }
+.abuttons { display: flex; gap: 8px; margin-bottom: 10px; }
+.abuttons .btn { flex: 1; margin: 0; min-height: 44px; font-size: 0.9rem; }

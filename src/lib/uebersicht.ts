@@ -1,4 +1,4 @@
-import { faelligkeitIm } from './abos';
+import { faelligkeitIm, proMonat } from './abos';
 import type { Abo } from './types';
 
 interface Zahlung {
@@ -64,3 +64,36 @@ export function monatsuebersicht(bestellungen: readonly Zahlung[], abos: readonl
 
 /** Für die Abgleichs-Anzeige: Differenz zwischen Rechnung und eigener Summe, gerundet auf Rappen. */
 export const differenz = (rechnung: number, summe: number): number => (rappen(rechnung) - rappen(summe)) / 100;
+
+export interface MonatsAbo {
+  abo: Abo;
+  /** Kosten dieses Abos pro Monat (jährliche Abos: ein Zwölftel). */
+  betrag: number;
+}
+
+/**
+ * Alle Abos per Ende eines Monats mit ihren Kosten pro Monat. Jährliche Abos zählen pro rata (ein Zwölftel), egal wann bezahlt wird.
+ * Ein Abo zählt ab dem Monat, in dem es angelegt wurde, und bis zu dem Monat vor seiner Löschung.
+ * Das ist eine eigene Rechnung: Sie hat nichts mit der Abrechnung der Karte zu tun (siehe `monatsuebersicht`).
+ */
+export function abosPerMonatsende(abos: readonly Abo[], monat: string): { zeilen: MonatsAbo[]; total: number } {
+  const zeilen = abos
+    .filter((a) => a.erstelltAm.slice(0, 7) <= monat && (a.geloeschtAm === null || a.geloeschtAm.slice(0, 7) > monat))
+    .map((abo) => ({ abo, betrag: Math.round(proMonat(abo) * 100) / 100 }))
+    .sort((x, y) => y.betrag - x.betrag || x.abo.name.localeCompare(y.abo.name, 'de-CH'));
+  const total = Math.round(abos.filter((a) => zeilen.some((z) => z.abo.id === a.id)).reduce((s, a) => s + proMonat(a) * 100, 0)) / 100;
+  return { zeilen, total };
+}
+
+/** Monate (JJJJ-MM) von der Anlage des ersten Abos bis zum aktuellen Monat, neuester zuerst. */
+export function abosMonate(abos: readonly Pick<Abo, 'erstelltAm'>[], aktuell: string): string[] {
+  const erster = abos.reduce((m, a) => (a.erstelltAm.slice(0, 7) < m ? a.erstelltAm.slice(0, 7) : m), aktuell);
+  const aus: string[] = [];
+  let [j, mo] = [Number(erster.slice(0, 4)), Number(erster.slice(5, 7))];
+  const [bj, bm] = [Number(aktuell.slice(0, 4)), Number(aktuell.slice(5, 7))];
+  while (j < bj || (j === bj && mo <= bm)) {
+    aus.push(`${j}-${String(mo).padStart(2, '0')}`);
+    mo === 12 ? ((mo = 1), j++) : mo++;
+  }
+  return aus.reverse();
+}

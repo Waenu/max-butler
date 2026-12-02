@@ -332,7 +332,7 @@
   </div>
 {/if}
 
-<div class="tabs" role="tablist">
+<div class="tabs" class:vier={istOnline} role="tablist">
   <button role="tab" aria-selected={tab === 'b'} onclick={() => (tab = 'b')}>{rubrik.bezeichnungBenoetigt} <span class="n">{anzahlB}</span></button>
   {#if anzeige.warenkorb}
     <button role="tab" aria-selected={tab === 'w'} onclick={() => (tab = 'w')}>{wkName} <span class="n">{anzahlW}</span></button>
