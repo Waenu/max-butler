@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.35.1.0 – Farbauswahl: 15 Farben mit Königsblau, ein Grün (Testversion) (2026-12-03)
+
+Art: Regeländerung (nur in der Testversion sichtbar)
+
+- Die erweiterte Auswahl hat jetzt **15 Farben** statt 18: **Lindgrün, Frischgrün und Grün sind weg**, **Smaragd bleibt** (dazu Olive als Gelbgrün). **Marine ist durch Königsblau ersetzt** (Farbton 225, Marine lag fast gleich). Orange und Gelb gab es schon
+- Hat eine Rubrik, ein Laden oder eine Kategorie eine Farbe, die in der Auswahl fehlt (zum Beispiel das frühere Grün bei ToDo), bleibt sie erhalten und erscheint in «Rubrik bearbeiten» und in den Laden-Optionen als zusätzliche Farbe «Bisherige Farbe», gewählt und wählbar. Das frühere Grün bleibt gültig und wird nicht abgelehnt
+- Die Farbsperre für Rubriken meldet nur noch Farben, die in der Auswahl stehen. Eine Farbe, die nicht mehr angeboten wird, hat nur die Rubrik, die sie schon hat
+
+Geprüft: Typprüfung, 204 Tests (Farbtests angepasst: 15 Farben, Lindgrün und Frischgrün weg, Königsblau da, die bisherigen 9 inklusive Grün bleiben gültig), Browsertest in der Testversion (15 Farben, «Bisherige Farbe» bei ToDo, Königsblau und Smaragd da, Lindgrün, Frischgrün und Grün weg) und in der normalen App (9 Farben), Screenshot angesehen, alle bisherigen Browsertests.
+Nicht geprüft: Echtes Handy. Orange, Gelb und Königsblau in kräftigerem Ton: Alle Kacheln haben eine gemeinsame Sättigung und Helligkeit (hell: pastellig, dunkel: gedämpft). Ein kräftiges Orange oder Gelb gibt es damit nicht.
+
 ## 0.35.0.1 – Einstellungen: eigener Reiter «Darstellung» (2026-12-03)
 
 Art: Layout

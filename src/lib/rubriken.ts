@@ -100,27 +100,27 @@ const BASIS_FARBEN: readonly { farbe: string; name: string }[] = [
   { farbe: '330', name: 'Rosa' },
 ];
 
-/** Alle 18 Farbtöne, in der Reihenfolge des Farbkreises. Gültig sind sie immer, angeboten werden sie je nach Freischaltung. */
+/** Die 15 Farbtöne der erweiterten Auswahl, in der Reihenfolge des Farbkreises. Gültig sind sie immer, angeboten werden sie je nach Freischaltung. Die bisherigen 9 (auch das frühere «Grün») bleiben gültig. */
 export const ALLE_FARBEN: readonly { farbe: string; name: string }[] = [
   { farbe: '10', name: 'Rot' },
   { farbe: '25', name: 'Orange' },
   { farbe: '40', name: 'Messing' },
   { farbe: '60', name: 'Gelb' },
   { farbe: '80', name: 'Olive' },
-  { farbe: '100', name: 'Lindgrün' },
-  { farbe: '120', name: 'Frischgrün' },
   { farbe: '135', name: 'Smaragd' },
-  { farbe: '150', name: 'Grün' },
   { farbe: '175', name: 'Türkis' },
   { farbe: '190', name: 'Himmelblau' },
   { farbe: '205', name: 'Blau' },
-  { farbe: '230', name: 'Marine' },
+  { farbe: '225', name: 'Königsblau' },
   { farbe: '255', name: 'Indigo' },
   { farbe: '280', name: 'Violett' },
   { farbe: '305', name: 'Magenta' },
   { farbe: '330', name: 'Rosa' },
   { farbe: '350', name: 'Karmin' },
 ];
+
+/** Ist das ein gültiger Farbton der App (neue oder bisherige Auswahl)? */
+export const istBekannteFarbe = (farbe: string): boolean => ALLE_FARBEN.some((f) => f.farbe === farbe) || BASIS_FARBEN.some((f) => f.farbe === farbe);
 
 /** Farbtöne zur Auswahl für Kacheln, Läden und Kategorien. */
 export const KACHEL_FARBEN: readonly { farbe: string; name: string }[] = FARBEN_SICHTBAR ? ALLE_FARBEN : BASIS_FARBEN;
@@ -160,7 +160,7 @@ export async function aendereRubrik(
     neu.name = sauber;
   }
   if (aenderung.farbe !== undefined) {
-    if (!ALLE_FARBEN.some((f) => f.farbe === aenderung.farbe) && !BASIS_FARBEN.some((f) => f.farbe === aenderung.farbe)) throw new Error('Unbekannte Farbe.');
+    if (!istBekannteFarbe(aenderung.farbe)) throw new Error('Unbekannte Farbe.');
     if ((optionen.sperre ?? FARBEN_SICHTBAR) && aenderung.farbe !== r.farbe) {
       const von = belegteFarben(await ladeRubriken(db), id).get(aenderung.farbe);
       if (von) throw new Error(`Diese Farbe hat schon «${von}».`);

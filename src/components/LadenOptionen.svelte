@@ -37,6 +37,7 @@
   // Startwerte bewusst nur einmal übernommen, danach gehören die Felder dem Benutzer.
   let name = $state(untrack(() => liste.name));
   let farbe = $state<string | null>(untrack(() => liste.farbe ?? null));
+  const farbenListe = untrack(() => (!liste.farbe || KACHEL_FARBEN.some((f) => f.farbe === liste.farbe) ? [...KACHEL_FARBEN] : [{ farbe: liste.farbe, name: 'Bisherige Farbe' }, ...KACHEL_FARBEN]));
   let fehler = $state('');
   let laeuft = $state(false);
   let frage = $state(false);
@@ -85,7 +86,7 @@
     <p class="lbl">Farbe</p>
     <div class="farben">
       <button type="button" class="farbe keine" aria-label="Keine Farbe" aria-pressed={farbe === null} onclick={() => (farbe = null)}>–</button>
-      {#each KACHEL_FARBEN as f (f.farbe)}
+      {#each farbenListe as f (f.farbe)}
         <button type="button" class="farbe" style="--th:{f.farbe}" aria-label={f.name} aria-pressed={farbe === f.farbe} onclick={() => (farbe = f.farbe)}></button>
       {/each}
     </div>

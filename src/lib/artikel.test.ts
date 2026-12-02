@@ -43,7 +43,7 @@ import {
 import { aendereListe, loescheListe, stelleListeWiederHer, zaehleListeInhalt, ladeListen, ladeListenGeordnet, ladeSortierung, legeListeAn, naechsteSortierung, pinneListe, setzeListenReihenfolge, setzeSortierung, verschiebeListe, verschiebeListeZurueck } from './listen';
 import { holeSchrift, SCHRIFTEN, schriftVariablen } from './schriften';
 import { META } from './meta';
-import { aendereRubrik, ALLE_FARBEN, belegteFarben, ersteFreieFarbe, ladeRubriken, legeRubrikAn, VORLAGEN, warenkorbName } from './rubriken';
+import { aendereRubrik, ALLE_FARBEN, belegteFarben, ersteFreieFarbe, istBekannteFarbe, ladeRubriken, legeRubrikAn, VORLAGEN, warenkorbName } from './rubriken';
 import { ersterStart } from './seed';
 
 async function aufgebaut() {
@@ -844,14 +844,19 @@ describe('Schriften', () => {
 });
 
 describe('Farben', () => {
-  it('18 Farbtöne, eindeutig und nach dem Farbkreis geordnet', () => {
-    expect(ALLE_FARBEN).toHaveLength(18);
+  it('15 Farbtöne, eindeutig und nach dem Farbkreis geordnet; die bisherigen 9 bleiben gültig', () => {
+    expect(ALLE_FARBEN).toHaveLength(15);
     const werte = ALLE_FARBEN.map((f) => Number(f.farbe));
-    expect(new Set(werte).size).toBe(18);
+    expect(new Set(werte).size).toBe(15);
     expect([...werte].sort((a, b) => a - b)).toEqual(werte);
-    expect(new Set(ALLE_FARBEN.map((f) => f.name)).size).toBe(18);
-    // Die bisherigen 9 Farben sind alle noch dabei, bestehende Rubriken behalten ihre Farbe
-    for (const alt of ['40', '10', '25', '60', '150', '175', '205', '280', '330']) expect(ALLE_FARBEN.some((f) => f.farbe === alt)).toBe(true);
+    expect(new Set(ALLE_FARBEN.map((f) => f.name)).size).toBe(15);
+    expect(ALLE_FARBEN.map((f) => f.name)).toEqual(expect.arrayContaining(['Smaragd', 'Königsblau']));
+    expect(ALLE_FARBEN.map((f) => f.name)).not.toEqual(expect.arrayContaining(['Lindgrün']));
+    expect(ALLE_FARBEN.map((f) => f.name)).not.toEqual(expect.arrayContaining(['Frischgrün']));
+    // Die bisherigen 9 Farben bleiben gültig, auch das frühere Grün (150), das in der neuen Auswahl fehlt
+    for (const alt of ['40', '10', '25', '60', '150', '175', '205', '280', '330']) expect(istBekannteFarbe(alt)).toBe(true);
+    expect(istBekannteFarbe('225')).toBe(true);
+    expect(istBekannteFarbe('999')).toBe(false);
   });
 
   it('mit Sperre: Eine Farbe geht nur einmal an Rubriken, die eigene bleibt wählbar, Neues nimmt die erste freie', async () => {
@@ -878,9 +883,9 @@ describe('Farben', () => {
     const { db, shoppen, reisen, migros, coop } = await aufgebaut();
     await aendereRubrik(db, shoppen.id, { farbe: reisen.farbe! });
     expect((await ladeRubriken(db)).filter((r) => r.farbe === reisen.farbe)).toHaveLength(2);
-    await aendereListe(db, migros.id, { farbe: '230' });
-    await aendereListe(db, coop.id, { farbe: '230' });
-    expect((await db.listen.get(coop.id))!.farbe).toBe('230');
+    await aendereListe(db, migros.id, { farbe: '225' });
+    await aendereListe(db, coop.id, { farbe: '225' });
+    expect((await db.listen.get(coop.id))!.farbe).toBe('225');
     await expect(aendereRubrik(db, shoppen.id, { farbe: '999' })).rejects.toThrow('Farbe');
     const kat = (await ladeKategorien(db)).ober[0]!;
     const k1 = await legeKategorieAn(db, 'Eins', kat.id, '255');

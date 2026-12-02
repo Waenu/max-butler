@@ -1,6 +1,6 @@
 import { holeMeta, setzeMeta, type ButlerDB } from './db';
 import { normalisiereName, suchSchluessel } from './normalisieren';
-import { ALLE_FARBEN, jetzt, LOKALER_BENUTZER, neueId } from './rubriken';
+import { istBekannteFarbe, jetzt, LOKALER_BENUTZER, neueId } from './rubriken';
 import type { ArtikelRubrik, BenutzerListe, Bestellung, Liste } from './types';
 
 /** Reihenfolge der Läden: eigene (von Hand verschoben), alphabetisch oder nach Häufigkeit der Benutzung. */
@@ -160,7 +160,7 @@ export async function aendereListe(db: ButlerDB, id: string, a: { name?: string;
     neu.name = sauber;
   }
   if (a.farbe !== undefined) {
-    if (a.farbe !== null && !ALLE_FARBEN.some((f) => f.farbe === a.farbe)) throw new Error('Unbekannte Farbe.');
+    if (a.farbe !== null && !istBekannteFarbe(a.farbe)) throw new Error('Unbekannte Farbe.');
     neu.farbe = a.farbe;
   }
   await db.listen.update(id, neu);

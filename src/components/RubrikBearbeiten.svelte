@@ -28,6 +28,8 @@
   let benoetigt = $state(untrack(() => rubrik.bezeichnungBenoetigt));
   let warenkorb = $state(untrack(() => warenkorbName(rubrik)));
   let vorhanden = $state(untrack(() => rubrik.bezeichnungVorhanden));
+  // Hat die Rubrik eine Farbe, die es in der Auswahl nicht mehr gibt, bleibt sie als «Bisherige Farbe» wählbar.
+  const farbenListe = untrack(() => (!rubrik.farbe || KACHEL_FARBEN.some((f) => f.farbe === rubrik.farbe) ? [...KACHEL_FARBEN] : [{ farbe: rubrik.farbe, name: 'Bisherige Farbe' }, ...KACHEL_FARBEN]));
   let fehler = $state('');
   let laeuft = $state(false);
   let frage = $state(false);
@@ -72,7 +74,7 @@
     <p class="lbl">Farbe</p>
     {#if belegt.size > 0}<p class="muted" style="margin-top:0">Ausgegraute Farben hat schon eine andere Rubrik.</p>{/if}
     <div class="farben">
-      {#each KACHEL_FARBEN as f (f.farbe)}
+      {#each farbenListe as f (f.farbe)}
         <button type="button" class="farbe" style="--th:{f.farbe}" aria-label={belegt.has(f.farbe) ? `${f.name}, belegt von ${belegt.get(f.farbe)}` : f.name} aria-pressed={farbe === f.farbe} disabled={belegt.has(f.farbe)} onclick={() => (farbe = f.farbe)}></button>
       {/each}
     </div>

@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.35.1.0",
+    "datum": "2026-12-03",
+    "titel": "Farbauswahl: 15 Farben mit Königsblau, ein Grün",
+    "art": "Regeländerung (Testversion)",
+    "punkte": [
+      "15 Farben: Lindgrün, Frischgrün und Grün weg, Smaragd bleibt, Königsblau statt Marine",
+      "Fehlende Farben bleiben als «Bisherige Farbe» wählbar (zum Beispiel das frühere Grün bei ToDo)",
+      "Das frühere Grün bleibt gültig"
+    ],
+    "geprueft": [
+      "Typprüfung, 204 Tests",
+      "Browsertest Testversion und normale App, Screenshot",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Kräftigere Töne für Orange und Gelb gibt es nicht (gemeinsame Sättigung)"
+    ]
+  },
+  {
     "version": "0.35.0.1",
     "datum": "2026-12-03",
     "titel": "Einstellungen: eigener Reiter «Darstellung»",
