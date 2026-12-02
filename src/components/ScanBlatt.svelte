@@ -1,13 +1,13 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
-  import { istGueltigerEan, normalisiereCode } from '../lib/strichcode';
+  import { akzeptiereLesung, istGueltigerEan, Lesefilter, normalisiereCode, SCAN_FORMATE } from '../lib/strichcode';
   import Sheet from './Sheet.svelte';
 
   // Strichcode oder QR-Code mit der Kamera lesen. Die Erkennung macht der Browser selbst (Chrome auf Android).
   // Darunter lässt sich die Nummer auch von Hand eintippen, falls die Kamera nicht geht oder der Code nicht lesbar ist.
   let { onCode, onSchliessen }: { onCode: (code: string) => void; onSchliessen: () => void } = $props();
 
-  type Detektor = { detect: (v: HTMLVideoElement) => Promise<{ rawValue: string }[]> };
+  type Detektor = { detect: (v: HTMLVideoElement) => Promise<{ rawValue: string; format?: string }[]> };
   type DetektorKlasse = (new (o: { formats: string[] }) => Detektor) & { getSupportedFormats: () => Promise<string[]> };
   const Klasse = (window as unknown as { BarcodeDetector?: DetektorKlasse }).BarcodeDetector;
 
@@ -19,7 +19,9 @@
   let timer: ReturnType<typeof setInterval> | undefined;
   let erledigt = false;
 
-  const FORMATE = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code'];
+  const FORMATE = [...SCAN_FORMATE];
+  const filter = new Lesefilter(2);
+  let gelesen = $state('');
 
   function gefunden(code: string) {
     if (erledigt) return;
@@ -57,7 +59,12 @@
       if (erledigt || !video || video.readyState < 2) return;
       try {
         const r = await detektor.detect(video);
-        if (r.length > 0) gefunden(r[0]!.rawValue);
+        // Nur Lesungen mit stimmender Prüfziffer zählen, und erst wenn zwei Bilder hintereinander dieselbe Nummer ergeben.
+        const gut = r.find((x) => akzeptiereLesung(x.format, x.rawValue));
+        const code = gut ? normalisiereCode(gut.rawValue) : null;
+        if (code) gelesen = code;
+        const fertig = filter.push(code);
+        if (fertig) gefunden(fertig);
       } catch {
         /* einzelne Bilder dürfen scheitern */
       }
@@ -95,11 +102,12 @@
   </div>
   <p class="muted scanstatus" role="status">
     {#if status === 'startet'}Kamera wird gestartet …
-    {:else if status === 'laeuft'}Halte den Strichcode ins Bild. Er wird von selbst erkannt.
+    {:else if status === 'laeuft'}Halte den Strichcode ruhig ins Bild, bis die Nummer unten steht. Vergleiche sie mit der Nummer auf der Packung.
     {:else if status === 'verweigert'}Der Zugriff auf die Kamera ist gesperrt. Erlaube ihn in den Einstellungen von Chrome für diese Seite, oder tippe die Nummer unten ein.
     {:else if status === 'keineKamera'}Keine Kamera gefunden. Tippe die Nummer unten ein.
     {:else}Dieser Browser kann Strichcodes nicht lesen. Tippe die Nummer unten ein.{/if}
   </p>
+  {#if gelesen}<p class="muted" id="gelesen" role="status">Gelesen: <b>{gelesen}</b></p>{/if}
   <form class="form" onsubmit={tippen}>
     <label class="lbl2" for="codefeld">Oder Nummer eintippen</label>
     <div class="neuzeile">

@@ -11,7 +11,7 @@
   import { zeigeToast } from '../lib/toast.svelte';
   import type { ArtikelRubrik, EinheitRecord, Kategorie, Liste, Rubrik } from '../lib/types';
   import { heute } from '../lib/abos';
-  import { ladeBild, sucheProdukt } from '../lib/katalog';
+  import { ladeBild, sucheProduktDetail, type KatalogAntwort } from '../lib/katalog';
   import { speichereFoto, verkleinereBild } from '../lib/fotos';
   import { letzteKategorie, ordneCodeZu } from '../lib/strichcode';
   import { legeBestellungAn, normalisiereUrl } from '../lib/bestellungen';
@@ -65,7 +65,8 @@
   let bestellStatus = $state<'bestellt' | 'erhalten'>('bestellt');
   let verwerfenAngeboten = $state(false);
   // Scan: Suche im Katalog, Bild (aus dem Katalog oder selbst aufgenommen)
-  let katalogStatus = $state<'aus' | 'sucht' | 'gefunden' | 'keiner'>(untrack(() => (scanCode ? 'sucht' : 'aus')));
+  let katalogDetail = $state<KatalogAntwort[]>([]);
+  let katalogStatus = $state<'aus' | 'sucht' | 'gefunden' | 'keiner' | 'unerreichbar'>(untrack(() => (scanCode ? 'sucht' : 'aus')));
   let bildBlob = $state<Blob | null>(null);
   let bildUrl = $state<string | null>(null);
   $effect(() => {
@@ -87,9 +88,11 @@
     // Als Kategorie wird die zuletzt benutzte vorgeschlagen, damit nur Anzahl und Einheit zu wählen bleiben.
     const k = await letzteKategorie(db);
     if (k && !kategorieId) kategorieId = k;
-    const p = await sucheProdukt(scanCode);
+    const ergebnis = await sucheProduktDetail(scanCode);
+    katalogDetail = ergebnis.antworten;
+    const p = ergebnis.produkt;
     if (!p) {
-      katalogStatus = 'keiner';
+      katalogStatus = ergebnis.unerreichbar ? 'unerreichbar' : 'keiner';
       return;
     }
     katalogStatus = 'gefunden';
@@ -284,9 +287,16 @@
           <div id="scanstatus">
             {#if katalogStatus === 'sucht'}Suche im Katalog …
             {:else if katalogStatus === 'gefunden'}Im Katalog gefunden. Prüfe den Namen.
+            {:else if katalogStatus === 'unerreichbar'}Katalog nicht erreichbar (kein Netz oder gesperrt). Tippe den Namen ein und nimm ein Foto auf, die App merkt sich den Code.
             {:else}Nicht im Katalog. Tippe den Namen ein und nimm ein Foto auf, die App merkt sich den Code.{/if}
           </div>
           <small>Code {scanCode}</small>
+          {#if katalogDetail.length > 0 && katalogStatus !== 'gefunden'}
+            <small id="katalogdetail" style="display:block">{katalogDetail.map((a) => `${a.katalog}: ${a.art === 'fehler' ? 'nicht erreichbar' : a.art === 'gefunden' ? 'gefunden' : 'nicht gefunden'}`).join(' · ')}</small>
+          {/if}
+          {#if katalogStatus === 'keiner' || katalogStatus === 'unerreichbar'}
+            <a id="websuche" class="link" href="https://www.google.com/search?q={encodeURIComponent(scanCode)}" target="_blank" rel="noopener noreferrer">Nummer im Web suchen ↗</a>
+          {/if}
         </div>
         <label class="btn zweit bklein" style="cursor:pointer">
           {bildBlob ? 'Anderes Foto' : 'Foto aufnehmen'}

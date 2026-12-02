@@ -46,24 +46,64 @@ export function leseProdukt(daten: unknown, quelle: string): Produkt | null {
   return { name, marke, menge: menge?.menge ?? null, einheit: menge?.einheit ?? null, bildUrl: bild && /^https:\/\//.test(bild) ? bild : null, quelle };
 }
 
-/** Fragt die Kataloge der Reihe nach, mit Zeitlimit. Netzfehler und «nicht gefunden» ergeben `null`. */
-export async function sucheProdukt(code: string, fetchFn: FetchFn = (u, i) => fetch(u, i), zeitlimitMs = 6000): Promise<Produkt | null> {
-  if (!/^\d{6,14}$/.test(code)) return null;
-  for (const k of KATALOGE) {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), zeitlimitMs);
-    try {
-      const r = await fetchFn(`${k.basis}/api/v2/product/${code}.json?fields=product_name,product_name_de,generic_name,brands,quantity,image_front_url,image_url`, { signal: ctl.signal });
-      if (!r.ok) continue;
-      const p = leseProdukt(await r.json(), k.name);
-      if (p) return p;
-    } catch {
-      /* offline, Zeitlimit oder nicht erreichbar: nächster Katalog */
-    } finally {
-      clearTimeout(timer);
-    }
+export type Antwortart = 'gefunden' | 'nichtGefunden' | 'fehler';
+export interface KatalogAntwort {
+  katalog: string;
+  art: Antwortart;
+}
+export interface Suchergebnis {
+  produkt: Produkt | null;
+  /** Wie jeder Katalog geantwortet hat (der letzte Versuch je Katalog). Zeigt, ob «nicht gefunden» stimmt oder der Katalog nicht erreichbar war. */
+  antworten: KatalogAntwort[];
+  /** Nur Netzfehler, keiner hat geantwortet. */
+  unerreichbar: boolean;
+}
+
+/** Schreibweisen einer Nummer: UPC-A (12 Ziffern) steht in den Katalogen mit führender 0, EAN-13 mit führender 0 auch ohne. */
+export function codeVarianten(code: string): string[] {
+  if (/^\d{12}$/.test(code)) return ['0' + code, code];
+  if (/^0\d{12}$/.test(code)) return [code, code.slice(1)];
+  return [code];
+}
+
+async function frageKatalog(basis: string, code: string, fetchFn: FetchFn, zeitlimitMs: number): Promise<{ art: Antwortart; produkt: Produkt | null }> {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), zeitlimitMs);
+  try {
+    const r = await fetchFn(`${basis}/api/v2/product/${code}.json?fields=product_name,product_name_de,generic_name,brands,quantity,image_front_url,image_url`, { signal: ctl.signal });
+    // 404 heisst bei den Katalogen «nicht gefunden», alles andere ausser 2xx ein Fehler.
+    if (r.status === 404) return { art: 'nichtGefunden', produkt: null };
+    if (!r.ok) return { art: 'fehler', produkt: null };
+    const p = leseProdukt(await r.json(), basis);
+    return p ? { art: 'gefunden', produkt: p } : { art: 'nichtGefunden', produkt: null };
+  } catch {
+    return { art: 'fehler', produkt: null };
+  } finally {
+    clearTimeout(timer);
   }
-  return null;
+}
+
+/** Fragt die Kataloge der Reihe nach (mit allen Schreibweisen der Nummer), mit Zeitlimit, und meldet, wie jeder geantwortet hat. */
+export async function sucheProduktDetail(code: string, fetchFn: FetchFn = (u, i) => fetch(u, i), zeitlimitMs = 6000): Promise<Suchergebnis> {
+  if (!/^\d{6,14}$/.test(code)) return { produkt: null, antworten: [], unerreichbar: false };
+  const antworten: KatalogAntwort[] = [];
+  for (const k of KATALOGE) {
+    let art: Antwortart = 'nichtGefunden';
+    let fehlerBeiVariante = false;
+    for (const variante of codeVarianten(code)) {
+      const e = await frageKatalog(k.basis, variante, fetchFn, zeitlimitMs);
+      if (e.produkt) return { produkt: { ...e.produkt, quelle: k.name }, antworten: [...antworten, { katalog: k.name, art: 'gefunden' }], unerreichbar: false };
+      if (e.art === 'fehler') fehlerBeiVariante = true;
+    }
+    if (fehlerBeiVariante) art = 'fehler';
+    antworten.push({ katalog: k.name, art });
+  }
+  return { produkt: null, antworten, unerreichbar: antworten.length > 0 && antworten.every((a) => a.art === 'fehler') };
+}
+
+/** Wie `sucheProduktDetail`, aber nur das Produkt (oder null). */
+export async function sucheProdukt(code: string, fetchFn: FetchFn = (u, i) => fetch(u, i), zeitlimitMs = 6000): Promise<Produkt | null> {
+  return (await sucheProduktDetail(code, fetchFn, zeitlimitMs)).produkt;
 }
 
 /** Lädt das Produktbild. Schlägt es fehl (zum Beispiel gesperrt), gibt es `null`: das Bild ist nur ein Zusatz. */

@@ -71,3 +71,36 @@ export async function setzeArtikelAufListe(
   }
   await aendereArtikelFeld(db, artikelId, rubrikId, { anzahl, einheitId });
 }
+
+/** Formate, auf die der Scanner hört. UPC-A/E fehlen absichtlich: Der EAN-13-Leser liest sie als 13 Ziffern mit führender 0, der UPC-Leser verwechselt bei EAN-13 die Ziffern. */
+export const SCAN_FORMATE: readonly string[] = ['ean_13', 'ean_8', 'code_128', 'code_39', 'qr_code'];
+
+/** Darf eine Lesung zählen? Zahlenformate (EAN/UPC) nur mit stimmender Prüfziffer, so fallen Fehllesungen auf. */
+export function akzeptiereLesung(format: string | undefined, code: string): boolean {
+  const c = normalisiereCode(code);
+  if (!c) return false;
+  if (format === 'ean_13' || format === 'ean_8' || format === 'upc_a') return istGueltigerEan(c);
+  // UPC-E (8 Ziffern, verkürzt) hat eine andere Prüfregel: nicht prüfen, aber auch nicht gesucht (siehe SCAN_FORMATE).
+  return true;
+}
+
+/** Eine Nummer gilt erst, wenn sie in zwei aufeinanderfolgenden Bildern gleich gelesen wurde. Einzelne Fehllesungen gehen so nicht durch. */
+export class Lesefilter {
+  private letzter: string | null = null;
+  constructor(private readonly noetig = 2) {}
+  private n = 0;
+  /** Meldet die Nummer, sobald sie oft genug gleich gelesen wurde, sonst null. */
+  push(code: string | null): string | null {
+    if (!code) {
+      this.letzter = null;
+      this.n = 0;
+      return null;
+    }
+    if (code === this.letzter) this.n++;
+    else {
+      this.letzter = code;
+      this.n = 1;
+    }
+    return this.n >= this.noetig ? code : null;
+  }
+}

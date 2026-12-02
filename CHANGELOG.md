@@ -2,6 +2,20 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.29.1.0 – Scanner liest zuverlässiger, Katalog-Diagnose (2026-12-03)
+
+Art: Fehlerbehebung. Weiter nur in der Testversion.
+
+- **Fehllesung behoben:** Ein Test an der Heidi-Milch (Code `7610200390998` auf der Flasche) las die App als `500904390998`, ein 12-stelliger UPC-Code mit denselben letzten sechs Ziffern. Damit fand kein Katalog das Produkt. Der Scanner hört jetzt nur noch auf EAN-13, EAN-8, Code 128/39 und QR (UPC-A/E fehlen, ein UPC-A wird als EAN-13 mit führender 0 gelesen)
+- **Prüfziffer:** EAN-Lesungen zählen nur, wenn die Prüfziffer stimmt
+- **Zwei gleiche Lesungen hintereinander:** Eine Nummer gilt erst, wenn zwei aufeinanderfolgende Kamerabilder sie gleich ergeben. So gehen einzelne Fehllesungen nicht durch
+- **Die gelesene Nummer steht im Scan-Fenster** («Gelesen: …»), damit du sie mit der Packung vergleichen kannst
+- **Katalog:** Bei 12 Ziffern wird auch mit vorangestellter 0 gefragt, bei 13 Ziffern mit führender 0 auch ohne sie
+- **Klare Meldungen:** «Nicht im Katalog» (kein Katalog kennt es) gegen «Katalog nicht erreichbar» (Netzfehler oder gesperrt). Unter dem Status steht, wie jeder Katalog geantwortet hat. Dazu der Link «Nummer im Web suchen» (Google, neuer Tab)
+
+Geprüft: Typprüfung, 193 Tests (neu: Prüfziffer der Milchflasche, Lesefilter, Formate ohne UPC, Schreibweisen der Nummer, Antwortarten «gefunden», «nicht gefunden» und «nicht erreichbar»), alle Browsertests der normalen App und der Testversion (smoke31 erweitert: Lesung mit falscher Prüfziffer wird ignoriert, gelesene Nummer sichtbar, Diagnosezeile, Web-Link, Netzfehler).
+Nicht geprüft: die echte Kamera mit der Heidi-Milch (ob jetzt `7610200390998` gelesen wird), die echten Kataloge (Erreichbarkeit und Trefferquote), Fehllesungen bei anderem Licht oder Winkel.
+
 ## 0.29.0.0 – Strichcode-Scanner (2026-12-03)
 
 Art: Neue Funktion. **Zuerst nur in der Testversion sichtbar** (`SCANNER_SICHTBAR` in `src/lib/variante.ts`). Nur für das Handy gedacht.

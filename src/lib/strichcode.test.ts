@@ -1,13 +1,13 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { ladeBild, leseProdukt, parseMenge, sucheProdukt } from './katalog';
+import { codeVarianten, ladeBild, leseProdukt, parseMenge, sucheProdukt, sucheProduktDetail } from './katalog';
 import { ButlerDB } from './db';
 import { legeArtikelAn } from './artikel';
 import { ladeKategorien } from './kategorien';
 import { legeListeAn } from './listen';
 import { ladeRubriken } from './rubriken';
 import { ersterStart } from './seed';
-import { istGueltigerEan, ladeArtikelPerCode, letzteKategorie, normalisiereCode, ordneCodeZu, setzeArtikelAufListe } from './strichcode';
+import { akzeptiereLesung, istGueltigerEan, ladeArtikelPerCode, Lesefilter, letzteKategorie, normalisiereCode, ordneCodeZu, SCAN_FORMATE, setzeArtikelAufListe } from './strichcode';
 
 const neueDb = () => new ButlerDB('test-' + crypto.randomUUID());
 const antwort = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
@@ -114,5 +114,64 @@ describe('Artikel und Strichcode', () => {
     await setzeArtikelAufListe(db, a.id, r.id, l.id, 2, null);
     expect((await db.artikelRubriken.where('[artikelId+rubrikId]').equals([a.id, r.id]).first())).toMatchObject({ status: 'benoetigt', anzahl: 2 });
     await expect(setzeArtikelAufListe(db, a.id, r.id, l.id, 0, null)).rejects.toThrow('Anzahl');
+  });
+});
+
+describe('Lesen: Fehllesungen abfangen', () => {
+  it('die Milchflasche: 7610200390998 hat eine stimmende Prüfziffer', () => {
+    expect(istGueltigerEan('7610200390998')).toBe(true);
+    expect(istGueltigerEan('7610200390999')).toBe(false);
+  });
+  it('EAN-Lesungen zählen nur mit stimmender Prüfziffer, andere Formate immer', () => {
+    expect(akzeptiereLesung('ean_13', '7610200390998')).toBe(true);
+    expect(akzeptiereLesung('ean_13', '7610200390999')).toBe(false);
+    expect(akzeptiereLesung('ean_8', '96385074')).toBe(true);
+    expect(akzeptiereLesung('qr_code', 'https://x.ch')).toBe(true);
+    expect(akzeptiereLesung('code_128', 'AB-12')).toBe(true);
+    expect(akzeptiereLesung('ean_13', '  ')).toBe(false);
+  });
+  it('UPC-A/E sind nicht unter den gelesenen Formaten (die Fehllesung 500904390998 kam von dort)', () => {
+    expect(SCAN_FORMATE).not.toContain('upc_a');
+    expect(SCAN_FORMATE).not.toContain('upc_e');
+    expect(SCAN_FORMATE).toContain('ean_13');
+  });
+  it('Lesefilter: erst bei zwei gleichen Lesungen hintereinander', () => {
+    const f = new Lesefilter(2);
+    expect(f.push('A')).toBeNull();
+    expect(f.push('B')).toBeNull();
+    expect(f.push('B')).toBe('B');
+    expect(f.push(null)).toBeNull();
+    expect(f.push('B')).toBeNull();
+    expect(f.push('B')).toBe('B');
+  });
+});
+
+describe('Katalog: Schreibweisen und Diagnose', () => {
+  it('UPC-A (12) auch mit führender 0, EAN-13 mit 0 auch ohne', () => {
+    expect(codeVarianten('500904390998')).toEqual(['0500904390998', '500904390998']);
+    expect(codeVarianten('0500904390998')).toEqual(['0500904390998', '500904390998']);
+    expect(codeVarianten('7610200390998')).toEqual(['7610200390998']);
+  });
+  it('fragt bei 12 Ziffern beide Schreibweisen je Katalog', async () => {
+    const urls: string[] = [];
+    await sucheProduktDetail('500904390998', async (u) => { urls.push(u); return antwort({ status: 0 }); });
+    expect(urls).toHaveLength(6);
+    expect(urls.filter((u) => u.includes('/0500904390998.json'))).toHaveLength(3);
+  });
+  it('nicht gefunden (Status 0 oder 404) gegen nicht erreichbar (Netzfehler, 500)', async () => {
+    const nichtGefunden = await sucheProduktDetail('7610200390998', async (u) => (u.includes('openbeautyfacts') ? antwort({}, 404) : antwort({ status: 0 })));
+    expect(nichtGefunden.unerreichbar).toBe(false);
+    expect(nichtGefunden.antworten.map((a) => a.art)).toEqual(['nichtGefunden', 'nichtGefunden', 'nichtGefunden']);
+    const netz = await sucheProduktDetail('7610200390998', async () => { throw new TypeError('offline'); });
+    expect(netz.unerreichbar).toBe(true);
+    expect(netz.antworten.map((a) => a.art)).toEqual(['fehler', 'fehler', 'fehler']);
+    const gemischt = await sucheProduktDetail('7610200390998', async (u) => (u.includes('openfoodfacts') ? antwort({}, 500) : antwort({ status: 0 })));
+    expect(gemischt.unerreichbar).toBe(false);
+    expect(gemischt.antworten[0]!.art).toBe('fehler');
+  });
+  it('Treffer: meldet gefunden mit Katalogname', async () => {
+    const r = await sucheProduktDetail('7610200390998', async () => antwort({ status: 1, product: { product_name: 'Vollmilch', brands: 'Heidi', quantity: '1 l' } }));
+    expect(r.produkt).toMatchObject({ name: 'Vollmilch', marke: 'Heidi', menge: 1, einheit: 'l', quelle: 'Open Food Facts' });
+    expect(r.antworten).toEqual([{ katalog: 'Open Food Facts', art: 'gefunden' }]);
   });
 });

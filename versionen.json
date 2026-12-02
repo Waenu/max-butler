@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.29.1.0",
+    "datum": "2026-12-03",
+    "titel": "Scanner liest zuverlässiger, Katalog-Diagnose",
+    "art": "Fehlerbehebung",
+    "punkte": [
+      "Fehllesung (UPC statt EAN) behoben: nur noch EAN-Formate, Prüfziffer, zwei gleiche Lesungen",
+      "Gelesene Nummer im Fenster sichtbar",
+      "Katalog mit beiden Schreibweisen der Nummer",
+      "«Nicht im Katalog» gegen «Katalog nicht erreichbar» mit Diagnosezeile",
+      "Link «Nummer im Web suchen»"
+    ],
+    "geprueft": [
+      "Typprüfung, 193 Tests",
+      "Alle Browsertests der normalen App und der Testversion"
+    ],
+    "nichtGeprueft": [
+      "Echte Kamera mit der Milchflasche",
+      "Echte Kataloge"
+    ]
+  },
+  {
     "version": "0.29.0.0",
     "datum": "2026-12-03",
     "titel": "Strichcode-Scanner",
