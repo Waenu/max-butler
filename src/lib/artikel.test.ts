@@ -41,7 +41,7 @@ import {
   zaehleKategorieArtikel,
 } from './kategorien';
 import { aendereListe, loescheListe, stelleListeWiederHer, zaehleListeInhalt, ladeListen, ladeListenGeordnet, ladeSortierung, legeListeAn, naechsteSortierung, pinneListe, setzeListenReihenfolge, setzeSortierung, verschiebeListe, verschiebeListeZurueck } from './listen';
-import { holeSchrift, SCHRIFTEN } from './schriften';
+import { holeSchrift, SCHRIFTEN, schriftVariablen } from './schriften';
 import { META } from './meta';
 import { aendereRubrik, ladeRubriken, legeRubrikAn, VORLAGEN, warenkorbName } from './rubriken';
 import { ersterStart } from './seed';
@@ -830,19 +830,15 @@ describe('Liste in eine andere Rubrik verschieben', () => {
 });
 
 describe('Schriften', () => {
-  it('Rubrik und Liste speichern eine Schrift, Unbekanntes wird abgelehnt, fehlende Id ergibt die Standardschrift', async () => {
-    const { db, shoppen, migros } = await aufgebaut();
+  it('kennt fünf Schriften, unbekannte Ids ergeben die Standardschrift, die Variablen folgen der Wahl', () => {
     expect(SCHRIFTEN).toHaveLength(5);
     expect(holeSchrift(undefined).id).toBe('manrope');
     expect(holeSchrift('gibtsnicht').id).toBe('manrope');
-    await aendereRubrik(db, shoppen.id, { schrift: 'bebas' });
-    await aendereListe(db, migros.id, { schrift: 'sora' });
-    expect((await ladeRubriken(db)).find((r) => r.id === shoppen.id)!.schrift).toBe('bebas');
-    expect((await db.listen.get(migros.id))!.schrift).toBe('sora');
-    await expect(aendereRubrik(db, shoppen.id, { schrift: 'comic' })).rejects.toThrow('Schrift');
-    await expect(aendereListe(db, migros.id, { schrift: 'comic' })).rejects.toThrow('Schrift');
-    // Name ändern lässt die Schrift unberührt
-    await aendereListe(db, migros.id, { name: 'Migros 2' });
-    expect((await db.listen.get(migros.id))!.schrift).toBe('sora');
+    const v = schriftVariablen('bebas', 'slab', 'hand');
+    expect(v['--f-kachel']).toContain('Bebas');
+    expect(v['--f-laeden']).toContain('Roboto Slab');
+    expect(v['--f-notiz']).toContain('Caveat');
+    expect(v['--w-notiz']).toBe('700'); // Notiz nimmt das Text-Gewicht, nicht das Titel-Gewicht
+    expect(schriftVariablen('mono', 'mono', 'manrope')['--w-notiz']).toBe('500');
   });
 });

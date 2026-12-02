@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { schriftStil } from '../lib/schriften';
   import { onMount, tick, untrack } from 'svelte';
   import { aendereArtikelFeld, ladeListenInhalt, loescheArtikel, setzePreis, setzeStatus, setzeStatusMehrere, stelleArtikelWiederHer, type ArtikelAenderung, type ListenEintrag } from '../lib/artikel';
   import { anzeige } from '../lib/anzeige.svelte';
@@ -356,7 +355,7 @@
 <header class="bar bar2">
   <div class="bz1">
     <div class="ttl">
-      <div class="t1" style={schriftStil(liste.schrift)}>{#if liste.farbe}<i class="lquad" style="--ch:{liste.farbe}" aria-hidden="true"></i>{/if}{liste.name}</div>
+      <div class="t1 ladenname">{#if liste.farbe}<i class="lquad" style="--ch:{liste.farbe}" aria-hidden="true"></i>{/if}{liste.name}</div>
       <div class="t2">{rubrik.name.toUpperCase()}{artikelSort !== 'kategorie' ? ` · ${ARTIKEL_SORT_TEXT[artikelSort].toUpperCase()}` : ''}</div>
     </div>
   </div>
@@ -428,8 +427,8 @@
     {/if}
     <button class="rmain rbtn" onclick={() => (sheet = { typ: 'detail', eintrag: e })} aria-label="{e.artikel.name} bearbeiten">
       <div class="rname">{#if fokusId === e.artikel.id}<span><mark>{e.artikel.name}</mark></span>{:else}<Markiert text={e.artikel.name} suche={filterOffen ? filter : ''} />{/if}</div>
-      <div class="rsub">{menge(e)}{#if anzeige.sterne && e.artikel.prioritaet > 0}<span class="stars" aria-label="{e.artikel.prioritaet} Sterne"> · {'★'.repeat(e.artikel.prioritaet)}</span>{/if}{#if anzeige.preis && e.preis !== null}<span class="rpreis"> · CHF {e.preis.toFixed(2)}{#if e.pack}{' '}<small>({e.pack.menge} {einheiten.get(e.pack.einheitId ?? '') ?? ''})</small>{/if}</span>{/if}{#if anzeige.notiz === 'text' && e.artikel.notiz} · {e.artikel.notiz}{/if}{#if anzeige.notiz === 'icon' && e.artikel.notiz}{' '}<span class="rnotiz" role="button" tabindex="0" aria-label="Notiz zu {e.artikel.name}: {e.artikel.notiz}" title={e.artikel.notiz} onclick={(ev) => { ev.stopPropagation(); sheet = { typ: 'notiz', eintrag: e }; }} onkeydown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); sheet = { typ: 'notiz', eintrag: e }; } }}><Icon name="note" size={16} /></span>{/if}</div>
-      {#if anzeige.notiz === 'laufschrift' && e.artikel.notiz}<div class="rlauf"><Vorschau namen={[e.artikel.notiz]} modus="laufschrift" /></div>{/if}
+      <div class="rsub">{menge(e)}{#if anzeige.sterne && e.artikel.prioritaet > 0}<span class="stars" aria-label="{e.artikel.prioritaet} Sterne"> · {'★'.repeat(e.artikel.prioritaet)}</span>{/if}{#if anzeige.preis && e.preis !== null}<span class="rpreis"> · CHF {e.preis.toFixed(2)}{#if e.pack}{' '}<small>({e.pack.menge} {einheiten.get(e.pack.einheitId ?? '') ?? ''})</small>{/if}</span>{/if}{#if anzeige.notiz === 'text' && e.artikel.notiz} · <span class="notiztext">{e.artikel.notiz}</span>{/if}{#if anzeige.notiz === 'icon' && e.artikel.notiz}{' '}<span class="rnotiz" role="button" tabindex="0" aria-label="Notiz zu {e.artikel.name}: {e.artikel.notiz}" title={e.artikel.notiz} onclick={(ev) => { ev.stopPropagation(); sheet = { typ: 'notiz', eintrag: e }; }} onkeydown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); sheet = { typ: 'notiz', eintrag: e }; } }}><Icon name="note" size={16} /></span>{/if}</div>
+      {#if anzeige.notiz === 'laufschrift' && e.artikel.notiz}<div class="rlauf notiztext"><Vorschau namen={[e.artikel.notiz]} modus="laufschrift" /></div>{/if}
     </button>
     {#if anzeige.menue}
       <button class="rdots" aria-label="Menü für {e.artikel.name}" aria-haspopup="menu" onclick={(ev) => menueOeffnen(ev, e)}><Icon name="dots" size={20} /></button>

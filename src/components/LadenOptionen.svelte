@@ -3,7 +3,6 @@
   import { MAX_PINS } from '../lib/listen';
   import { einzahlListe, KACHEL_FARBEN } from '../lib/rubriken';
   import type { Liste, Rubrik } from '../lib/types';
-  import SchriftWahl from './SchriftWahl.svelte';
   import Sheet from './Sheet.svelte';
 
   // Optionen eines Ladens (halten und loslassen): Name, Farbe, anheften, löschen.
@@ -27,7 +26,7 @@
     bezeichnung: string;
     inhalt: { artikel: number; nurHier: number };
     onSchliessen: () => void;
-    onSpeichern: (name: string, farbe: string | null, schrift: string) => Promise<void>;
+    onSpeichern: (name: string, farbe: string | null) => Promise<void>;
     onPin: () => Promise<void>;
     /** Rubriken, in die sich die Liste verschieben lässt (ohne die eigene und ohne Abos). */
     ziele: Rubrik[];
@@ -38,7 +37,6 @@
   // Startwerte bewusst nur einmal übernommen, danach gehören die Felder dem Benutzer.
   let name = $state(untrack(() => liste.name));
   let farbe = $state<string | null>(untrack(() => liste.farbe ?? null));
-  let schrift = $state(untrack(() => liste.schrift ?? 'manrope'));
   let fehler = $state('');
   let laeuft = $state(false);
   let frage = $state(false);
@@ -56,10 +54,10 @@
     }
   }
   async function sichere() {
-    await ausfuehren(() => onSpeichern(name, farbe, schrift));
+    await ausfuehren(() => onSpeichern(name, farbe));
     if (fehler) verwerfenAngeboten = true;
   }
-  const zustand = () => JSON.stringify([name, farbe, schrift]);
+  const zustand = () => JSON.stringify([name, farbe]);
   const anfang = untrack(() => zustand());
   let verwerfenAngeboten = $state(false);
 
@@ -91,8 +89,6 @@
         <button type="button" class="farbe" style="--th:{f.farbe}" aria-label={f.name} aria-pressed={farbe === f.farbe} onclick={() => (farbe = f.farbe)}></button>
       {/each}
     </div>
-
-    <SchriftWahl bind:wert={schrift} beispiel={name} />
 
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
     {#if verwerfenAngeboten}<button class="btn zweit" type="button" onclick={onSchliessen}>Ohne Speichern schliessen</button>{/if}

@@ -1,6 +1,5 @@
 import type { ButlerDB } from './db';
 import { normalisiereName, suchSchluessel } from './normalisieren';
-import { SCHRIFTEN } from './schriften';
 import type { Rubrik } from './types';
 
 /** Solange es kein Login gibt, gehört alles dem lokalen Benutzer. */
@@ -103,7 +102,7 @@ async function holeRubrik(db: ButlerDB, id: string): Promise<Rubrik> {
 export async function aendereRubrik(
   db: ButlerDB,
   id: string,
-  aenderung: { name?: string; farbe?: string; schrift?: string; bezeichnungBenoetigt?: string; bezeichnungWarenkorb?: string; bezeichnungVorhanden?: string },
+  aenderung: { name?: string; farbe?: string; bezeichnungBenoetigt?: string; bezeichnungWarenkorb?: string; bezeichnungVorhanden?: string },
 ): Promise<void> {
   const r = await holeRubrik(db, id);
   const neu: Partial<Rubrik> = { geaendertAm: jetzt() };
@@ -117,10 +116,6 @@ export async function aendereRubrik(
   if (aenderung.farbe !== undefined) {
     if (!KACHEL_FARBEN.some((f) => f.farbe === aenderung.farbe)) throw new Error('Unbekannte Farbe.');
     neu.farbe = aenderung.farbe;
-  }
-  if (aenderung.schrift !== undefined) {
-    if (!SCHRIFTEN.some((x) => x.id === aenderung.schrift)) throw new Error('Unbekannte Schrift.');
-    neu.schrift = aenderung.schrift;
   }
   const woerter = [
     ['bezeichnungBenoetigt', aenderung.bezeichnungBenoetigt],

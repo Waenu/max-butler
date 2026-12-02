@@ -209,7 +209,7 @@
     </button>
 
     <label class="lbl2" for="detnotiz">Notiz</label>
-    <textarea id="detnotiz" class="field" rows="3" bind:value={notiz} placeholder="z.B. Marke, Grösse, Hinweis"></textarea>
+    <textarea id="detnotiz" class="field notiztext" rows="3" bind:value={notiz} placeholder="z.B. Marke, Grösse, Hinweis"></textarea>
 
     {#if fehler}
       <p class="fehler" role="alert">{fehler}</p>

@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.34.0.0",
+    "datum": "2026-12-03",
+    "titel": "Schriften und Schriftgrössen global in den Einstellungen",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Einstellungen → Allgemein → Schrift: Kacheln, Läden und Notiz je eine Schrift (Manrope, Bebas Neue, Roboto Slab, Space Mono, Caveat)",
+      "Grösse pro Stufe des AAA-Knopfs einstellbar (70 bis 160 %, 5-%-Schritte), Vorgaben 90/100/110 %",
+      "Die Auswahl pro Rubrik und pro Laden aus 0.32.0.0 fällt weg",
+      "Gilt pro Gerät, nicht im Abgleich"
+    ],
+    "geprueft": [
+      "Typprüfung, 201 Tests",
+      "Browsertest mit Screenshots",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Notiz in Caveat und Space Mono sichtbar in der Artikelzeile",
+      "Dunkler Modus und 160 %"
+    ]
+  },
+  {
     "version": "0.33.0.0",
     "datum": "2026-12-03",
     "titel": "Einheit an Ort und Stelle anlegen",

@@ -2,6 +2,8 @@
  * Schalter der Kontrolltafel (Einstellungen). Sie ändern nur, was angezeigt wird, nie die Daten.
  * Alles ist standardmässig an, ausser der Vorschauzeile unter den Läden und den Fotos.
  */
+import { istSchrift, STANDARD_SCHRIFT } from './schriften';
+
 export type VorschauModus = 'aus' | 'laufschrift' | 'wechselnd';
 export const VORSCHAU_MODI: readonly VorschauModus[] = ['aus', 'laufschrift', 'wechselnd'];
 
@@ -44,6 +46,28 @@ export interface Anzeige {
   knopfRechner: boolean;
   /** Wischen: in der Läden-Liste nach links öffnet den Laden, im Laden nach rechts führt zurück. */
   wischen: boolean;
+  /** Schrift der Rubriknamen (Kacheln und Titelzeile der Rubrik). */
+  schriftKachel: string;
+  /** Schrift der Ladennamen (Ladenliste und Titelzeile des Ladens). */
+  schriftLaeden: string;
+  /** Schrift der Notizen. */
+  schriftNotiz: string;
+  /** Schriftgrösse (Faktor) der drei Stufen des AAA-Knopfs. */
+  skalaNormal: number;
+  skalaGross: number;
+  skalaSehrgross: number;
+}
+
+/** Grenzen und Schrittweite der Faktoren. */
+export const SKALA_MIN = 0.7;
+export const SKALA_MAX = 1.6;
+export const SKALA_SCHRITT = 0.05;
+export const SKALEN = ['skalaNormal', 'skalaGross', 'skalaSehrgross'] as const;
+
+/** Hält einen Faktor in den Grenzen und auf 5-%-Schritten. */
+export function rundeSkala(x: number): number {
+  const gerundet = Math.round(x / SKALA_SCHRITT) * SKALA_SCHRITT;
+  return Math.round(Math.min(SKALA_MAX, Math.max(SKALA_MIN, gerundet)) * 100) / 100;
 }
 
 export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
@@ -67,6 +91,12 @@ export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   knopfHome: true,
   knopfRechner: true,
   wischen: true,
+  schriftKachel: STANDARD_SCHRIFT,
+  schriftLaeden: STANDARD_SCHRIFT,
+  schriftNotiz: STANDARD_SCHRIFT,
+  skalaNormal: 0.9,
+  skalaGross: 1,
+  skalaSehrgross: 1.1,
 };
 
 /** Übernimmt gespeicherte Werte, ignoriert Unbekanntes und Ungültiges und füllt Fehlendes mit den Vorgaben. */
@@ -83,6 +113,10 @@ export function bereinigeAnzeige(roh: unknown): Anzeige {
       if (NOTIZ_MODI.includes(wert as NotizModus)) aus.notiz = wert as NotizModus;
       else if (wert === true) aus.notiz = 'text';
       else if (wert === false) aus.notiz = 'aus';
+    } else if (key === 'schriftKachel' || key === 'schriftLaeden' || key === 'schriftNotiz') {
+      if (istSchrift(wert)) aus[key] = wert;
+    } else if (key === 'skalaNormal' || key === 'skalaGross' || key === 'skalaSehrgross') {
+      if (typeof wert === 'number' && Number.isFinite(wert)) aus[key] = rundeSkala(wert);
     } else if (typeof wert === 'boolean') {
       (aus as unknown as Record<string, boolean>)[key] = wert;
     }

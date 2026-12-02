@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bereinigeAnzeige, STANDARD_ANZEIGE } from './anzeigeKern';
+import { bereinigeAnzeige, rundeSkala, STANDARD_ANZEIGE } from './anzeigeKern';
 
 describe('bereinigeAnzeige', () => {
   it('nimmt ohne Gespeichertes die Vorgaben: alles an, nur Vorschauzeile und Fotos aus', () => {
@@ -8,7 +8,7 @@ describe('bereinigeAnzeige', () => {
     expect(STANDARD_ANZEIGE.vorschau).toBe('aus');
     expect(STANDARD_ANZEIGE.fotos).toBe(false);
     expect(STANDARD_ANZEIGE.ladenSumme).toBe(false);
-    expect(Object.entries(STANDARD_ANZEIGE).filter(([k, v]) => k !== 'vorschau' && k !== 'fotos' && k !== 'ladenSumme' && k !== 'ladenSummeKorb' && k !== 'notiz' && v !== true)).toEqual([]);
+    expect(Object.entries(STANDARD_ANZEIGE).filter(([k, v]) => k !== 'vorschau' && k !== 'fotos' && k !== 'ladenSumme' && k !== 'ladenSummeKorb' && k !== 'notiz' && typeof v === 'boolean' && v !== true)).toEqual([]);
   });
 
   it('übernimmt gültige Werte und füllt Fehlendes auf', () => {
@@ -23,5 +23,28 @@ describe('bereinigeAnzeige', () => {
     expect(a.preis).toBe(true);
     expect(a.menue).toBe(false);
     expect('unbekannt' in a).toBe(false);
+  });
+});
+
+describe('Schrift und Grösse in der Anzeige', () => {
+  it('Standard: Manrope überall, Faktoren 90, 100 und 110 Prozent wie bisher', () => {
+    expect(STANDARD_ANZEIGE).toMatchObject({ schriftKachel: 'manrope', schriftLaeden: 'manrope', schriftNotiz: 'manrope', skalaNormal: 0.9, skalaGross: 1, skalaSehrgross: 1.1 });
+  });
+
+  it('übernimmt gültige Schriften und Faktoren, rundet auf 5 Prozent und hält die Grenzen ein', () => {
+    const a = bereinigeAnzeige({ schriftKachel: 'bebas', schriftLaeden: 'slab', schriftNotiz: 'hand', skalaNormal: 0.93, skalaGross: 3, skalaSehrgross: 0.1 });
+    expect(a).toMatchObject({ schriftKachel: 'bebas', schriftLaeden: 'slab', schriftNotiz: 'hand', skalaNormal: 0.95, skalaGross: 1.6, skalaSehrgross: 0.7 });
+  });
+
+  it('ignoriert unbekannte Schriften und unbrauchbare Faktoren (zum Beispiel aus 0.32.0.0: outfit)', () => {
+    const a = bereinigeAnzeige({ schriftKachel: 'outfit', schriftLaeden: 5, schriftNotiz: null, skalaNormal: 'gross', skalaGross: NaN, skalaSehrgross: Infinity });
+    expect(a).toMatchObject({ schriftKachel: 'manrope', schriftLaeden: 'manrope', schriftNotiz: 'manrope', skalaNormal: 0.9, skalaGross: 1, skalaSehrgross: 1.1 });
+  });
+
+  it('rundeSkala: 5-Prozent-Schritte ohne Gleitkomma-Reste', () => {
+    expect(rundeSkala(0.9 + 0.05)).toBe(0.95);
+    expect(rundeSkala(1.1 - 0.05)).toBe(1.05);
+    expect(rundeSkala(0.6)).toBe(0.7);
+    expect(rundeSkala(1.7)).toBe(1.6);
   });
 });

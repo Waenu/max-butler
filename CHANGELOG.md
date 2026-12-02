@@ -2,6 +2,20 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.34.0.0 – Schriften und Schriftgrössen global in den Einstellungen (2026-12-03)
+
+Art: Neue Funktion (ersetzt die Schrift pro Rubrik und pro Laden aus 0.32.0.0)
+
+- **Einstellungen → Allgemein → «Schrift»:** drei Auswahlen für die ganze App, je mit denselben fünf Schriften: **Kacheln (Rubriken)** (Kacheln und Titelzeile der Rubrik), **Läden** (Ladenliste und Titelzeile des Ladens) und **Notiz** (Notiztext in der Artikelzeile, in der Laufschrift und in den Notizfeldern)
+- **Neue Schriftenauswahl, deutlich verschieden:** Manrope (Standard), Bebas Neue, Roboto Slab, Space Mono, Caveat. Outfit, Space Grotesk und Sora aus 0.32.0.0 sind weg, sie sahen zu ähnlich aus. Gespeicherte Werte dieser drei fallen auf Manrope zurück
+- **Grösse pro Stufe des AAA-Knopfs:** «Grösse pro Stufe» zeigt A normal, A gross und A sehr gross mit je einem Wert in Prozent und «−» / «+» in 5-%-Schritten (70 bis 160 %). Vorgaben wie bisher: 90, 100, 110 %. Tippen auf «−», «+» oder den Namen der Stufe schaltet diese Stufe ein, du siehst die Wirkung sofort. «Grössen zurücksetzen» stellt 90/100/110 wieder her
+- Die Auswahl pro Rubrik und pro Laden fällt weg. Die Felder aus 0.32.0.0 bleiben unsichtbar in den Daten und werden ignoriert, die bisherige Wahl (zum Beispiel Bebas Neue bei «ABOS») gilt nicht mehr
+- Die Einstellungen gelten pro Gerät und gehen nicht in den Abgleich (wie AAA und die anderen Anzeige-Schalter). Alles auf Standard zurücksetzen setzt auch Schriften und Grössen zurück
+- Die Schriftdateien (nur Latein) wiegen zusammen rund 125 KB
+
+Geprüft: Typprüfung, 201 Tests (neu: Standardwerte, gültige und ungültige Schriften und Faktoren, Runden auf 5 %, Schrift-Variablen), Browsertest (drei Auswahlen mit fünf Schriften, Wirkung auf Kacheln, Läden, Titelzeilen, Faktor sofort angewendet, Zurücksetzen, bleibt nach dem Neuladen, Kachelnamen gleich gross, Screenshots angesehen), alle bisherigen Browsertests der normalen App und der Testversion.
+Nicht geprüft: Echtes Handy. Notiztext in Caveat und Space Mono in der Artikelzeile nur über die Schrift-Variable, nicht als Screenshot mit sichtbarer Notiz. Aussehen aller Schriften im dunklen Modus und bei 160 %.
+
 ## 0.33.0.0 – Einheit an Ort und Stelle anlegen (2026-12-03)
 
 Art: Neue Funktion

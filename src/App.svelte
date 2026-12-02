@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { zaehleBenoetigtProRubrik } from './lib/artikel';
-  import { ladeAnzeige } from './lib/anzeige.svelte';
+  import { anzeige, ladeAnzeige } from './lib/anzeige.svelte';
+  import { schriftVariablen } from './lib/schriften';
   import { holeMeta, setzeMeta } from './lib/db';
   import { starteAbgleich } from './lib/abgleich/status.svelte';
   import { zaehleOffeneAbos } from './lib/abos';
@@ -147,9 +148,9 @@
     await setzeReihenfolge(db, ids);
     rubriken = await ladeRubriken(db);
   }
-  async function rubrikSpeichern(name: string, farbe: string, schrift: string, woerter: { benoetigt: string; warenkorb: string; vorhanden: string } | null) {
+  async function rubrikSpeichern(name: string, farbe: string, woerter: { benoetigt: string; warenkorb: string; vorhanden: string } | null) {
     if (!bearbeite) return;
-    await aendereRubrik(db, bearbeite.rubrik.id, { name, farbe, schrift, ...(woerter ? { bezeichnungBenoetigt: woerter.benoetigt, bezeichnungWarenkorb: woerter.warenkorb, bezeichnungVorhanden: woerter.vorhanden } : {}) });
+    await aendereRubrik(db, bearbeite.rubrik.id, { name, farbe, ...(woerter ? { bezeichnungBenoetigt: woerter.benoetigt, bezeichnungWarenkorb: woerter.warenkorb, bezeichnungVorhanden: woerter.vorhanden } : {}) });
     rubriken = await ladeRubriken(db);
     bearbeite = null;
   }
@@ -192,6 +193,18 @@
     akzent = a;
     darstellungAnwenden();
     await setzeMeta(db, META.akzent, a);
+  }
+  // Schriften und Grössen aus den Einstellungen auf die ganze App anwenden.
+  $effect(() => {
+    const r = document.documentElement;
+    for (const [k, v] of Object.entries(schriftVariablen(anzeige.schriftKachel, anzeige.schriftLaeden, anzeige.schriftNotiz))) r.style.setProperty(k, v);
+    const faktor = schrift === 'normal' ? anzeige.skalaNormal : schrift === 'gross' ? anzeige.skalaGross : anzeige.skalaSehrgross;
+    r.style.setProperty('--skala', String(faktor));
+  });
+  async function schriftSetzen(id: Schrift) {
+    schrift = id;
+    darstellungAnwenden();
+    await setzeMeta(db, META.schrift, id);
   }
   async function schriftWeiter() {
     const i = SCHRIFTEN.findIndex((s) => s.id === schrift);
@@ -272,6 +285,8 @@
       {theme}
       {akzent}
       {begruessung}
+      schriftStufe={schrift}
+      onStufe={schriftSetzen}
       onName={speichereName}
       onTheme={speichereTheme}
       onAkzent={speichereAkzent}

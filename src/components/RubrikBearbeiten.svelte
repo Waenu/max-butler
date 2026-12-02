@@ -2,7 +2,6 @@
   import { untrack } from 'svelte';
   import { KACHEL_FARBEN, warenkorbName } from '../lib/rubriken';
   import type { Rubrik } from '../lib/types';
-  import SchriftWahl from './SchriftWahl.svelte';
   import Sheet from './Sheet.svelte';
 
   let {
@@ -15,7 +14,7 @@
     rubrik: Rubrik;
     inhalt: { listen: number; artikel: number };
     onSchliessen: () => void;
-    onSpeichern: (name: string, farbe: string, schrift: string, woerter: { benoetigt: string; warenkorb: string; vorhanden: string } | null) => Promise<void>;
+    onSpeichern: (name: string, farbe: string, woerter: { benoetigt: string; warenkorb: string; vorhanden: string } | null) => Promise<void>;
     onLoeschen: () => Promise<void>;
   } = $props();
 
@@ -26,7 +25,6 @@
   let benoetigt = $state(untrack(() => rubrik.bezeichnungBenoetigt));
   let warenkorb = $state(untrack(() => warenkorbName(rubrik)));
   let vorhanden = $state(untrack(() => rubrik.bezeichnungVorhanden));
-  let schrift = $state(untrack(() => rubrik.schrift ?? 'manrope'));
   let fehler = $state('');
   let laeuft = $state(false);
   let frage = $state(false);
@@ -35,7 +33,7 @@
     fehler = '';
     laeuft = true;
     try {
-      await onSpeichern(name, farbe, schrift, istAbos ? null : { benoetigt, warenkorb, vorhanden });
+      await onSpeichern(name, farbe, istAbos ? null : { benoetigt, warenkorb, vorhanden });
     } catch (err) {
       fehler = err instanceof Error ? err.message : 'Das hat nicht geklappt.';
       verwerfenAngeboten = true;
@@ -43,7 +41,7 @@
       laeuft = false;
     }
   }
-  const zustand = () => JSON.stringify([name, farbe, schrift, benoetigt, warenkorb, vorhanden]);
+  const zustand = () => JSON.stringify([name, farbe, benoetigt, warenkorb, vorhanden]);
   const anfang = untrack(() => zustand());
   let verwerfenAngeboten = $state(false);
 
@@ -74,8 +72,6 @@
         <button type="button" class="farbe" style="--th:{f.farbe}" aria-label={f.name} aria-pressed={farbe === f.farbe} onclick={() => (farbe = f.farbe)}></button>
       {/each}
     </div>
-
-    <SchriftWahl bind:wert={schrift} beispiel={name} />
 
     {#if !istAbos}
       <p class="lbl">Reiter</p>

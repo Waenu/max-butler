@@ -6,6 +6,8 @@
   import { onMount, untrack } from 'svelte';
   import { erstelleSicherung, pruefeSicherung, sicherungsDateiname, spieleSicherungEin, type Sicherung } from '../lib/backup';
   import { anzeige, setzeAnzeige, setzeAnzeigeZurueck } from '../lib/anzeige.svelte';
+  import { rundeSkala, SKALA_SCHRITT, STANDARD_ANZEIGE } from '../lib/anzeigeKern';
+  import SchriftWahl from './SchriftWahl.svelte';
   import { NOTIZ_MODI, VORSCHAU_MODI, type Anzeige, type NotizModus, type VorschauModus } from '../lib/anzeigeKern';
   import { fotoStatistik, loescheAlleFotos } from '../lib/fotos';
   import { db } from '../lib/instanz';
@@ -16,11 +18,19 @@
   import EinheitenPanel from './EinheitenPanel.svelte';
   import Sheet from './Sheet.svelte';
 
+  const GROESSEN = [
+    { id: 'normal', text: 'A normal', key: 'skalaNormal' },
+    { id: 'gross', text: 'A gross', key: 'skalaGross' },
+    { id: 'sehrgross', text: 'A sehr gross', key: 'skalaSehrgross' },
+  ] as const;
+
   let {
     name,
     theme,
     akzent,
     begruessung,
+    schriftStufe,
+    onStufe,
     onName,
     onTheme,
     onAkzent,
@@ -32,6 +42,8 @@
     theme: Theme;
     akzent: string;
     begruessung: boolean;
+    schriftStufe: 'normal' | 'gross' | 'sehrgross';
+    onStufe: (s: 'normal' | 'gross' | 'sehrgross') => void;
     onName: (n: string) => void;
     onTheme: (t: Theme) => void;
     onAkzent: (a: string) => void;
@@ -58,7 +70,7 @@
     ['knoepfe', 'Knöpfe'],
     ['abgleich', 'Abgleich'],
   ].filter(([id]) => !TESTVERSION || id !== 'abgleich') as [Reiter, string][];
-  type Schalter = { key: Exclude<keyof Anzeige, 'vorschau' | 'notiz'>; titel: string; text: string };
+  type Schalter = { key: { [K in keyof Anzeige]: Anzeige[K] extends boolean ? K : never }[keyof Anzeige]; titel: string; text: string };
   const LAEDEN: Schalter[] = [
     { key: 'zaehler', titel: 'Zähler', text: 'Die Zahl der Artikel steht hinter jedem Laden.' },
     { key: 'ladenSumme', titel: 'Summe je Laden (Einkauf)', text: 'Die Summe der Preise der Artikel im Einkauf steht hinter jedem Laden, wenn Preise erfasst sind.' },
@@ -195,6 +207,28 @@
       <span class="et"><b>Begrüssung mit Butler</b><span>Datum und Gruss auf dem Startbildschirm.</span></span>
       <button class="tog" role="switch" aria-checked={begruessung} aria-label="Begrüssung" onclick={() => onBegruessung(!begruessung)}></button>
     </div>
+
+    <p class="lbl">Schrift</p>
+    <p class="muted" style="margin-top:0">Gilt für die ganze App auf diesem Gerät. Die Namen stehen in der gewählten Schrift.</p>
+    <SchriftWahl titel="Kacheln (Rubriken)" wert={anzeige.schriftKachel} onWahl={(id) => setzeAnzeige(db, 'schriftKachel', id)} />
+    <SchriftWahl titel="Läden" wert={anzeige.schriftLaeden} onWahl={(id) => setzeAnzeige(db, 'schriftLaeden', id)} />
+    <SchriftWahl titel="Notiz" wert={anzeige.schriftNotiz} onWahl={(id) => setzeAnzeige(db, 'schriftNotiz', id)} />
+
+    <p class="lbl">Grösse pro Stufe</p>
+    <p class="muted" style="margin-top:0">Die drei Stufen des AAA-Knopfs oben. Tippe eine Stufe an, um sie anzusehen, dann stellst du sie mit − und + ein.</p>
+    <div class="groesse">
+      {#each GROESSEN as g (g.id)}
+        <div class="zeile">
+          <button type="button" class="wahl" aria-pressed={schriftStufe === g.id} onclick={() => onStufe(g.id)}>{g.text}</button>
+          <div class="stepper">
+            <button type="button" aria-label="{g.text} kleiner" onclick={() => { onStufe(g.id); void setzeAnzeige(db, g.key, rundeSkala(anzeige[g.key] - SKALA_SCHRITT)); }}>−</button>
+            <output aria-label="{g.text} in Prozent">{Math.round(anzeige[g.key] * 100)} %</output>
+            <button type="button" aria-label="{g.text} grösser" onclick={() => { onStufe(g.id); void setzeAnzeige(db, g.key, rundeSkala(anzeige[g.key] + SKALA_SCHRITT)); }}>+</button>
+          </div>
+        </div>
+      {/each}
+    </div>
+    <button class="btn zweit" type="button" onclick={() => { void setzeAnzeige(db, 'skalaNormal', STANDARD_ANZEIGE.skalaNormal); void setzeAnzeige(db, 'skalaGross', STANDARD_ANZEIGE.skalaGross); void setzeAnzeige(db, 'skalaSehrgross', STANDARD_ANZEIGE.skalaSehrgross); }}>Grössen zurücksetzen</button>
 
     <p class="lbl">Daten</p>
     <p class="muted" style="margin-top:0">Deine Daten liegen nur auf diesem Gerät. Lade regelmässig eine Sicherung herunter.</p>

@@ -1,8 +1,7 @@
 <script lang="ts">
   import type { Rubrik } from '../lib/types';
-  import { anzeige } from '../lib/anzeige.svelte';
   import { einpassenGruppe } from '../lib/einpassen';
-  import { schriftStil } from '../lib/schriften';
+  import { anzeige } from '../lib/anzeige.svelte';
   import AbgleichStreifen from './AbgleichStreifen.svelte';
   import { mitName } from '../lib/begruessung';
   import Butler from './Butler.svelte';
@@ -195,7 +194,7 @@
   <h1 class="hello">Rubriken</h1>
 {/if}
 
-<div class="grid" use:einpassenGruppe={`${schriftStufe}|${rubriken.map((x) => `${x.name}:${x.schrift ?? ''}`).join(',')}`}>
+<div class="grid" use:einpassenGruppe={`${schriftStufe}|${anzeige.skalaNormal}|${anzeige.skalaGross}|${anzeige.skalaSehrgross}|${anzeige.schriftKachel}|${rubriken.map((x) => x.name).join(',')}`}>
   {#each rubriken as r (r.id)}
     {@const n = zahlen[r.id] ?? 0}
     <button
@@ -215,7 +214,7 @@
       aria-label="{r.name}, {n > 0 ? `${n} Artikel` : 'noch leer'}. 1 Sekunde halten zum Bearbeiten oder Verschieben"
     >
       <Icon name={r.symbol === 'bag' ? 'cart' : r.symbol} size={52} />
-      <span class="tb"><span class="tn" style={schriftStil(r.schrift)}>{r.name}</span><span class="tc">{n > 0 ? `${n} Artikel` : 'Noch leer'}</span></span>
+      <span class="tb"><span class="tn">{r.name}</span><span class="tc">{n > 0 ? `${n} Artikel` : 'Noch leer'}</span></span>
     </button>
   {/each}
   {#if gehobenId}

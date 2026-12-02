@@ -46,7 +46,7 @@
 
 <Sheet titel="Notiz · {name}" onSchliessen={schliessen} speichert>
   <form onsubmit={absenden}>
-    <textarea id="schnellnotiz" class="field" rows="4" bind:value={notiz} placeholder="z.B. Marke, Grösse, Hinweis"></textarea>
+    <textarea id="schnellnotiz" class="field notiztext" rows="4" bind:value={notiz} placeholder="z.B. Marke, Grösse, Hinweis"></textarea>
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
     {#if verwerfenAngeboten}<button class="btn zweit" type="button" onclick={onSchliessen}>Ohne Speichern schliessen</button>{/if}
   </form>

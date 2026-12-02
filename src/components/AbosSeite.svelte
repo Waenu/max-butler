@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { schriftStil } from '../lib/schriften';
   import { onMount, untrack } from 'svelte';
   import { aendereAbo, heute, ladeAbos, legeAboAn, loescheAbo, markiereAboBezahlt, naechsteFaelligkeit, offeneFaelligkeit, proJahr, proMonat, stelleAboWiederHer, type AboEingabe } from '../lib/abos';
   import { anzeige } from '../lib/anzeige.svelte';
@@ -81,7 +80,7 @@
 <header class="bar bar2">
   <div class="bz1">
     <div class="ttl">
-      <div class="t1" style={schriftStil(rubrik.schrift)}>{rubrik.name}</div>
+      <div class="t1 kachelname">{rubrik.name}</div>
       <div class="t2">{offene > 0 ? `${offene} OFFEN` : 'WIEDERKEHRENDE ZAHLUNGEN'}</div>
     </div>
   </div>
