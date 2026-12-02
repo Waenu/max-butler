@@ -119,8 +119,11 @@ export const ALLE_FARBEN: readonly { farbe: string; name: string }[] = [
   { farbe: '350', name: 'Karmin' },
 ];
 
-/** Ist das ein gültiger Farbton der App (neue oder bisherige Auswahl)? */
-export const istBekannteFarbe = (farbe: string): boolean => ALLE_FARBEN.some((f) => f.farbe === farbe) || BASIS_FARBEN.some((f) => f.farbe === farbe);
+/**
+ * Ist das ein gültiger Farbton? Jeder Farbton von 0 bis 360 gilt. Die Auswahl hat sich schon geändert (18, dann 15 Farben),
+ * und was ein Gerät einmal gespeichert hat, muss sich weiter speichern lassen, auch wenn es nicht mehr angeboten wird.
+ */
+export const istBekannteFarbe = (farbe: string): boolean => /^\d{1,3}$/.test(farbe) && Number(farbe) <= 360;
 
 /** Farbtöne zur Auswahl für Kacheln, Läden und Kategorien. */
 export const KACHEL_FARBEN: readonly { farbe: string; name: string }[] = FARBEN_SICHTBAR ? ALLE_FARBEN : BASIS_FARBEN;

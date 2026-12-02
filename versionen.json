@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.35.1.1",
+    "datum": "2026-12-03",
+    "titel": "Fehler: «Unbekannte Farbe» beim Speichern einer Rubrik",
+    "art": "Fehlerbehebung",
+    "punkte": [
+      "Rubrik oder Laden mit einer Farbe, die nicht mehr in der Auswahl steht, liess sich nicht speichern («Unbekannte Farbe.»)",
+      "Jeder Farbton von 0 bis 360 gilt jetzt als gültig, die Farbe bleibt erhalten («Bisherige Farbe»)"
+    ],
+    "geprueft": [
+      "Typprüfung, 205 Tests",
+      "Browsertest Testversion mit Frischgrün 120",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy"
+    ]
+  },
+  {
     "version": "0.35.1.0",
     "datum": "2026-12-03",
     "titel": "Farbauswahl: 15 Farben mit Königsblau, ein Grün",

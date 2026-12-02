@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.35.1.1 – Fehler: «Unbekannte Farbe» beim Speichern einer Rubrik (2026-12-03)
+
+Art: Fehlerbehebung
+
+- **Fehler:** In der Testversion liess sich eine Rubrik nicht mehr speichern, wenn sie eine Farbe hatte, die es in der Auswahl nicht mehr gibt (Meldung «Unbekannte Farbe.»). Das betraf Farben, die du mit 0.35.0.0 gewählt hast (Lindgrün, Frischgrün), nachdem 0.35.1.0 sie aus der Auswahl genommen hatte. Ich hatte die Prüfung an die jeweilige Liste gebunden und nicht bedacht, dass gespeicherte Werte älterer Versionen gültig bleiben müssen
+- **Behebung:** Jeder Farbton von 0 bis 360 gilt als gültig, bei Rubriken und bei Läden. Die Farbe bleibt erhalten, in «Rubrik bearbeiten» steht sie als «Bisherige Farbe». Die Farbsperre bleibt unverändert
+- Kategorien prüften schon so und waren nicht betroffen
+
+Geprüft: Typprüfung, 205 Tests (neu: Rubrik und Laden mit einer Farbe, die nicht mehr in der Auswahl steht, speichern weiter), Browsertest in der Testversion (Frischgrün 120 direkt in die Datenbank geschrieben, «Bisherige Farbe» gewählt, Name ändern, schliesst ohne Fehler, Farbe bleibt), alle bisherigen Browsertests der normalen App und der Testversion.
+Nicht geprüft: Echtes Handy.
+
 ## 0.35.1.0 – Farbauswahl: 15 Farben mit Königsblau, ein Grün (Testversion) (2026-12-03)
 
 Art: Regeländerung (nur in der Testversion sichtbar)

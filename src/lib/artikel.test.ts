@@ -857,6 +857,8 @@ describe('Farben', () => {
     for (const alt of ['40', '10', '25', '60', '150', '175', '205', '280', '330']) expect(istBekannteFarbe(alt)).toBe(true);
     expect(istBekannteFarbe('225')).toBe(true);
     expect(istBekannteFarbe('999')).toBe(false);
+    expect(istBekannteFarbe('blau')).toBe(false);
+    expect(istBekannteFarbe('')).toBe(false);
   });
 
   it('mit Sperre: Eine Farbe geht nur einmal an Rubriken, die eigene bleibt wählbar, Neues nimmt die erste freie', async () => {
@@ -891,5 +893,15 @@ describe('Farben', () => {
     const k1 = await legeKategorieAn(db, 'Eins', kat.id, '255');
     const k2 = await legeKategorieAn(db, 'Zwei', kat.id, '255');
     expect([k1.farbe, k2.farbe]).toEqual(['255', '255']);
+  });
+
+  it('Eine Farbe, die es in der Auswahl nicht mehr gibt (Lindgrün 100, Frischgrün 120 aus 0.35.0.0), lässt sich weiter speichern', async () => {
+    const { db, shoppen, migros } = await aufgebaut();
+    await db.rubriken.update(shoppen.id, { farbe: '120' }); // so hat es eine frühere Version gespeichert
+    await aendereRubrik(db, shoppen.id, { name: 'Shoppen 2', farbe: '120' }, { sperre: true });
+    expect((await ladeRubriken(db)).find((r) => r.id === shoppen.id)).toMatchObject({ name: 'Shoppen 2', farbe: '120' });
+    await db.listen.update(migros.id, { farbe: '100' });
+    await aendereListe(db, migros.id, { name: 'Migros 2', farbe: '100' });
+    expect((await db.listen.get(migros.id))!.farbe).toBe('100');
   });
 });
