@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.37.1.2 – Farbquadrate ohne Rahmen (2026-12-03)
+
+Art: Layout
+
+- Die **Farbquadrate bei Rubrik und Läden haben keinen Rahmen mehr**, alle gleich. Sie sind 14 px gross und nur noch in der Kachelfarbe gefüllt
+- Die **Farbkreise in der Auswahl** («Rubrik bearbeiten», Laden-Optionen, Kategorie) behalten ihren Rand (hell im dunklen Modus, dunkel im hellen), mit ihm erkennt man die gewählte Farbe
+
+Geprüft: Typprüfung, 213 Tests, Browsertest in hellem und dunklem Modus (15 Quadrate in neun Farbtönen: alle ohne Rahmen und 14 px gross, Farbkreise weiter gerahmt), Screenshot angesehen, alle bisherigen Browsertests der normalen App.
+Nicht geprüft: Echtes Handy.
+
 ## 0.37.1.1 – Fehler: Farbquadrate und Farbkreise unterschiedlich gerahmt (2026-12-03)
 
 Art: Fehlerbehebung

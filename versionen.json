@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.37.1.2",
+    "datum": "2026-12-03",
+    "titel": "Farbquadrate ohne Rahmen",
+    "art": "Layout",
+    "punkte": [
+      "Die Farbquadrate bei Rubrik und Läden haben keinen Rahmen mehr, alle gleich",
+      "Die Farbkreise in der Auswahl behalten ihren Rand"
+    ],
+    "geprueft": [
+      "Typprüfung, 213 Tests",
+      "Browsertest hell und dunkel mit Screenshot",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy"
+    ]
+  },
+  {
     "version": "0.37.1.1",
     "datum": "2026-12-03",
     "titel": "Fehler: Farbquadrate und Farbkreise unterschiedlich gerahmt",
