@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.38.1.0 – Kategorien im Auswahlfenster neutral (2026-12-03)
+
+Art: Regeländerung
+
+- Die Kategorien im Fenster «Kategorie wählen» haben keine farbige Fläche mehr. Die Fläche ist neutral (wie die Zeilen sonst in der App), die **Farbe steht nur noch im Punkt** vor dem Namen. Das passt besser zum Rest der App
+- Die Farbflächen gab es seit 0.10.0.0, in 0.37.1.0 wurden sie unbeabsichtigt kräftiger, in 0.38.0.2 wieder matt gemacht. Jetzt sind sie neutral. Der Auswahlzustand (Rahmen und Haken) und die Reihenfolge per Halten und Ziehen sind unverändert
+- Die Farbwahl bei «Kategorie bearbeiten» (Farbkreise) bleibt, wie sie ist
+
+Geprüft: Typprüfung, 214 Tests, Browsertest in hellem und dunklem Modus (zwölf Kategorien: alle Flächen genau neutral, zwölf verschiedene Punktfarben, Text mit Kontrast mindestens 5,4 zu 1, Screenshots angesehen), alle bisherigen Browsertests der normalen App und der Testversion.
+Nicht geprüft: Echtes Handy. Das Ziehen zum Ordnen im neutralen Fenster (die Funktion ist unverändert, im Test nicht ausgeführt).
+
 ## 0.38.0.2 – Kategorien im Auswahlfenster wieder matt (2026-12-03)
 
 Art: Layout (Korrektur)

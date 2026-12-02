@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.38.1.0",
+    "datum": "2026-12-03",
+    "titel": "Kategorien im Auswahlfenster neutral",
+    "art": "Regeländerung",
+    "punkte": [
+      "Die Kategorien im Fenster «Kategorie wählen» haben eine neutrale Fläche",
+      "Die Farbe steht nur noch im Punkt vor dem Namen",
+      "Auswahl und Ordnen unverändert"
+    ],
+    "geprueft": [
+      "Typprüfung, 214 Tests",
+      "Browsertest hell und dunkel mit Screenshots",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Ziehen zum Ordnen im neutralen Fenster"
+    ]
+  },
+  {
     "version": "0.38.0.2",
     "datum": "2026-12-03",
     "titel": "Kategorien im Auswahlfenster wieder matt",
