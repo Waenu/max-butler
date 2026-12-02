@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.24.0.0",
+    "datum": "2026-12-02",
+    "titel": "Begrüssung mit Sprüchen",
+    "art": "Neue Funktion",
+    "punkte": [
+      "19 ausgewählte Sprüche statt «Guten Morgen»",
+      "Zufällig bei jedem App-Start, nie derselbe zweimal hintereinander",
+      "Platzhalter {name} für den Namen",
+      "Schalter «Begrüssung» schaltet sie aus"
+    ],
+    "geprueft": [
+      "Typprüfung, 137 Tests",
+      "Alle Browsertests smoke3 bis smoke25"
+    ],
+    "nichtGeprueft": [
+      "Darstellung auf dem echten Handy",
+      "Sprüche mit {name} (noch keiner gewählt)"
+    ]
+  },
+  {
     "version": "0.23.0.0",
     "datum": "2026-12-02",
     "titel": "Suche öffnet den gewählten Laden, Läden sortieren",

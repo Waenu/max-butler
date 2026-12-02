@@ -3,6 +3,7 @@
   import { anzeige } from '../lib/anzeige.svelte';
   import { einpassen } from '../lib/einpassen';
   import AbgleichStreifen from './AbgleichStreifen.svelte';
+  import { mitName } from '../lib/begruessung';
   import Butler from './Butler.svelte';
   import Icon from './Icon.svelte';
 
@@ -11,6 +12,7 @@
     zahlen,
     name,
     begruessung,
+    spruch,
     onOeffnen,
     onNeu,
     onBearbeiten,
@@ -26,6 +28,8 @@
     zahlen: Record<string, number>;
     name: string;
     begruessung: boolean;
+    /** Spruch der Begrüssung, wird bei jedem App-Start neu gewählt. */
+    spruch: string;
     onOeffnen: (id: string) => void;
     onNeu: () => void;
     onBearbeiten: (id: string) => void;
@@ -159,7 +163,6 @@
   }
 
   const stunde = new Date().getHours();
-  const gruss = stunde < 11 ? 'Guten Morgen' : stunde < 17 ? 'Guten Tag' : 'Guten Abend';
   const datum = new Date().toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long' });
 </script>
 
@@ -182,7 +185,7 @@
   <div class="hero">
     <div class="hl">
       <p class="eyebrow">{datum}</p>
-      <h1 class="hello">{gruss}, {name}.</h1>
+      <h1 class="hello">{mitName(spruch, name)}</h1>
       <p class="sub">Max Butler zu Diensten.</p>
     </div>
     <Butler />

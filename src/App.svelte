@@ -4,6 +4,7 @@
   import { ladeAnzeige } from './lib/anzeige.svelte';
   import { holeMeta, setzeMeta } from './lib/db';
   import { starteAbgleich } from './lib/abgleich/status.svelte';
+  import { waehleSpruch } from './lib/begruessung';
   import { db } from './lib/instanz';
   import { aendereRubrik, ladeRubriken, legeRubrikAn, loescheRubrik, setzeReihenfolge, stelleRubrikWiederHer, zaehleRubrikInhalt, type VorlagenId } from './lib/rubriken';
   import { ersterStart, META } from './lib/seed';
@@ -41,6 +42,7 @@
   let rubriken = $state.raw<Rubrik[]>([]);
   let zahlen = $state.raw<Record<string, number>>({});
   let ansicht = $state<Ansicht>({ typ: 'start' });
+  let spruch = $state('');
   let sheet = $state<null | 'einstellungen' | 'neueRubrik' | 'suche' | 'rechner'>(null);
   let bearbeite = $state.raw<null | { rubrik: Rubrik; inhalt: { listen: number; artikel: number } }>(null);
   let neuerName = $state<string | null>(null);
@@ -75,6 +77,9 @@
       schrift = (await holeMeta<Schrift>(db, META.schrift)) ?? 'normal';
       darstellungAnwenden();
       await ladeAnzeige(db);
+      // Begrüssung: bei jedem Start ein anderer Spruch als beim letzten Mal (nur auf diesem Gerät gemerkt).
+      spruch = waehleSpruch((await holeMeta<string>(db, 'begruessung-letzter')) ?? null);
+      await setzeMeta(db, 'begruessung-letzter', spruch);
       const gespeichert = await holeMeta<string>(db, META.name);
       if (!gespeichert) {
         status = 'willkommen';
@@ -225,6 +230,7 @@
       {name}
       {begruessung}
       onOeffnen={zurRubrik}
+      {spruch}
       onNeu={() => (sheet = 'neueRubrik')}
       onBearbeiten={rubrikBearbeiten}
       onReihenfolge={reihenfolgeAendern}

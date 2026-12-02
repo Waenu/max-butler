@@ -2,6 +2,19 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.24.0.0 – Begrüssung mit Sprüchen (2026-12-02)
+
+Art: Neue Funktion
+
+- Der Startbildschirm begrüsst mit einem der **19 Sprüche**, die Wänu ausgewählt hat («Stets zu Diensten, Durchlaucht.», «Du schon wieder?», «Kaffee zuerst, dann Befehle.» …) statt mit «Guten Morgen, Wänu.». Datum und «Max Butler zu Diensten.» bleiben
+- Der Spruch wird **bei jedem App-Start** zufällig gewählt, nie derselbe wie beim letzten Start (auf dem Gerät gemerkt, nicht abgeglichen). Beim Zurückgehen auf den Start bleibt er stehen
+- Ein `{name}` im Spruch wird durch den Namen aus den Einstellungen ersetzt. Die 19 gewählten Sprüche brauchen es nicht, die Sprüche mit «Wänu» (Runde 3) sind noch nicht ausgewählt und nicht eingebaut
+- Der Schalter «Begrüssung» in den Einstellungen schaltet die Begrüssung weiter ganz aus
+- Nicht mehr da: die Tageszeit-Anrede «Guten Morgen/Tag/Abend»
+
+Geprüft: Typprüfung, 137 Tests (Auswahl ohne Wiederholung, Zufallswerte an den Rändern, Namensersatz), alle Browsertests (smoke3 bis smoke25), neu: Spruch aus der Liste, Datum und Untertitel, gleicher Spruch beim Zurückgehen, 12 Neustarts nie zweimal derselbe, längster Spruch höchstens drei Zeilen. Ein Test mit festem Datum (Token-Vorwarnung) rechnet jetzt mit dem aktuellen Datum.
+Nicht geprüft: Darstellung auf dem echten Handy, Verhalten mit dem Namen «{name}» in einem Spruch (kein gewählter Spruch nutzt ihn), Zufallsverteilung über viele Wochen.
+
 ## 0.23.0.0 – Suche öffnet den gewählten Laden, Läden sortieren (2026-12-02)
 
 Art: Neue Funktion
