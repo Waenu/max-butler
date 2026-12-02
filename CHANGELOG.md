@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.27.0.0 – Bestellungen und Abos für alle (2026-12-02)
+
+Art: Neue Funktion (Freischaltung)
+
+- **Online-Bestellungen und Abos sind in der normalen App sichtbar:** Reiter «Bestellungen» im Online-Laden und die Vorlage «Abos» für neue Rubriken. Funktion und Aussehen sind wie in der Testversion
+- Die **Testversion** bleibt unter `/max-butler/test/` bestehen, für die nächsten neuen Funktionen. Die Schalter dafür sind in `src/lib/variante.ts`
+- **Hinweis:** Die Testversion hat eigene Daten. Was dort eingetragen wurde (zum Beispiel Abos), ist in der normalen App nicht vorhanden und muss dort neu erfasst werden. Eine Sicherung aus der Testversion in die normale App einzuspielen würde alle Daten der normalen App ersetzen und ist dafür nicht gedacht
+
+Geprüft: Typprüfung, 166 Tests, alle Browsertests der normalen App (smoke3 bis smoke25, smoke27 mit neuen Erwartungen: Reiter «Bestellungen» da, Vorlage «Abos» da, echte Datenbank, smoke29).
+Nicht geprüft: Darstellung auf dem echten Handy, die Datenbank-Erweiterung auf einem echten Gerät mit deinen Daten (nur mit nachgebauten Daten: Upgrade von Version 2 auf 3 im Test).
+
 ## 0.26.1.0 – Häkchen statt «Fertig», Zurück-Pfeil neben Home, Wischen zum Start (2026-12-02)
 
 Art: Funktions- und Layoutänderung

@@ -4,5 +4,8 @@
  */
 export const TESTVERSION: boolean = import.meta.env?.VITE_TEST === '1';
 
-/** Neue Funktionen (Online-Bestellungen, Abos): zuerst nur in der Testversion sichtbar. */
-export const NEU_SICHTBAR: boolean = TESTVERSION;
+/**
+ * Funktionen in der Erprobung: zuerst nur in der Testversion sichtbar (`TESTVERSION`), danach hier auf `true`.
+ * Online-Bestellungen und Abos sind seit 0.27.0.0 für alle freigeschaltet. Für die nächste neue Funktion steht hier wieder `TESTVERSION`.
+ */
+export const NEU_SICHTBAR: boolean = true;
