@@ -2,6 +2,7 @@
   import { onMount, untrack } from 'svelte';
   import { zaehleBenoetigtProRubrik } from './lib/artikel';
   import { anzeige, ladeAnzeige } from './lib/anzeige.svelte';
+  import { thema } from './lib/thema.svelte';
   import { schriftVariablen } from './lib/schriften';
   import { holeMeta, setzeMeta } from './lib/db';
   import { starteAbgleich } from './lib/abgleich/status.svelte';
@@ -194,6 +195,10 @@
     darstellungAnwenden();
     await setzeMeta(db, META.akzent, a);
   }
+  // Ob dunkel dargestellt wird, brauchen die Farbfunktionen (Textfarbe auf den Kacheln).
+  $effect(() => {
+    thema.dunkel = dunkel;
+  });
   // Schriften und Grössen aus den Einstellungen auf die ganze App anwenden.
   $effect(() => {
     const r = document.documentElement;

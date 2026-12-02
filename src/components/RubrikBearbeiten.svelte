@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { KACHEL_FARBEN, warenkorbName } from '../lib/rubriken';
-  import { farbStil, rubrikFarben } from '../lib/farben';
+  import { farbStil } from '../lib/farben';
   import type { Rubrik } from '../lib/types';
   import Sheet from './Sheet.svelte';
 
@@ -30,7 +30,7 @@
   let warenkorb = $state(untrack(() => warenkorbName(rubrik)));
   let vorhanden = $state(untrack(() => rubrik.bezeichnungVorhanden));
   // Hat die Rubrik eine Farbe, die es in der Auswahl nicht mehr gibt, bleibt sie als «Bisherige Farbe» wählbar.
-  const farbenListe = untrack(() => (!rubrik.farbe || rubrikFarben(KACHEL_FARBEN).some((f) => f.farbe === rubrik.farbe) ? [...rubrikFarben(KACHEL_FARBEN)] : [{ farbe: rubrik.farbe, name: 'Bisherige Farbe' }, ...rubrikFarben(KACHEL_FARBEN)]));
+  const farbenListe = untrack(() => (!rubrik.farbe || KACHEL_FARBEN.some((f) => f.farbe === rubrik.farbe) ? [...KACHEL_FARBEN] : [{ farbe: rubrik.farbe, name: 'Bisherige Farbe' }, ...KACHEL_FARBEN]));
   let fehler = $state('');
   let laeuft = $state(false);
   let frage = $state(false);

@@ -42,7 +42,6 @@ import {
 } from './kategorien';
 import { aendereListe, loescheListe, stelleListeWiederHer, zaehleListeInhalt, ladeListen, ladeListenGeordnet, ladeSortierung, legeListeAn, naechsteSortierung, pinneListe, setzeListenReihenfolge, setzeSortierung, verschiebeListe, verschiebeListeZurueck } from './listen';
 import { holeSchrift, SCHRIFTEN, schriftVariablen } from './schriften';
-import { farbStil, KRAEFTIGE_FARBEN, rubrikFarben } from './farben';
 import { META } from './meta';
 import { aendereRubrik, ALLE_FARBEN, belegteFarben, ersteFreieFarbe, istBekannteFarbe, ladeRubriken, legeRubrikAn, VORLAGEN, warenkorbName } from './rubriken';
 import { ersterStart } from './seed';
@@ -909,23 +908,7 @@ describe('Farben', () => {
     expect((await db.listen.get(migros.id))!.farbe).toBe('100');
   });
 
-  it('Kräftige Farben: eigener Stil mit Textfarbe, normale Farben bleiben ein reiner Farbton, dazu im Angebot', async () => {
-    expect(KRAEFTIGE_FARBEN.map((k) => k.name)).toEqual(['Orange kräftig', 'Gelb kräftig', 'Königsblau kräftig']);
-    expect(new Set(KRAEFTIGE_FARBEN.map((k) => k.farbe)).size).toBe(3);
-    expect(KRAEFTIGE_FARBEN.every((k) => Number(k.farbe) > 360 && Number(k.farbe) - 360 >= 0)).toBe(true); // Farbton + 360
-    expect(farbStil('40')).toBe('--th:40');
-    expect(farbStil(null)).toBe('--th:40');
-    expect(farbStil('385')).toContain('--kachel-l:54%');
-    expect(farbStil('385')).toContain('--tile-fg:');
-    expect(farbStil('585')).toContain('--th:225');
-    const grund = [{ farbe: '10', name: 'Rot' }];
-    expect(rubrikFarben(grund).map((f) => f.name)).toEqual(['Rot', 'Orange kräftig', 'Gelb kräftig', 'Königsblau kräftig']); // seit 0.37.0.0 für alle freigeschaltet
-    expect(istBekannteFarbe('385')).toBe(true);
-    expect(istBekannteFarbe('720')).toBe(true);
-    expect(istBekannteFarbe('721')).toBe(false);
-  });
-
-  it('Rubrik mit kräftiger Farbe: speichern und die Sperre gelten wie bei den anderen Farben', async () => {
+  it('Werte über 360 (die kräftigen Farben aus 0.36.0.0) bleiben gültig und die Sperre gilt für sie', async () => {
     const { db, shoppen, reisen } = await aufgebaut();
     await aendereRubrik(db, shoppen.id, { farbe: '385' }, { sperre: true });
     await expect(aendereRubrik(db, reisen.id, { farbe: '385' }, { sperre: true })).rejects.toThrow(`«${shoppen.name}»`);

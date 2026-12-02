@@ -1,43 +1,94 @@
-import { FARBEN_SICHTBAR } from './variante';
+import { thema } from './thema.svelte';
 
 /**
- * Kräftige Farben für Rubrikkacheln. Die normalen Farben sind nur ein Farbton, Sättigung und Helligkeit sind für alle gleich
- * (hell pastellig, dunkel gedämpft). Eine kräftige Farbe bringt ihre eigenen Werte mit und ist in hellem und dunklem Modus gleich.
- * Der gespeicherte Wert ist der Farbton plus 360 (ein Farbton über 360 zeigt in CSS denselben Ton, ältere Versionen zeigen also die normale Farbe).
+ * Farbstufe der Kacheln: Sättigung und Helligkeit des Hintergrunds in Prozent, hell und dunkel getrennt.
+ * Dieselben Zahlen stehen in `app.css` (`--kachel-s`, `--kachel-l`), ein Test prüft, dass sie übereinstimmen.
+ * Gewählt wurde die Stufe 4 der Vorschau von Wänu (mittel zwischen dem früheren Matt und dem früheren Kräftig).
  */
-export interface KraeftigeFarbe {
-  farbe: string;
-  name: string;
-  /** Farbton der Kachel. */
-  h: number;
-  /** Sättigung und Helligkeit des Hintergrunds in Prozent. */
-  s: number;
-  l: number;
-  /** Helligkeit von Symbol und Zählertext in Prozent. */
-  ic: number;
-  tx: number;
-  /** Farbe des Kachelnamens. */
-  fg: string;
+export const KACHEL_STUFE = {
+  hell: { s: 86, l: 62 },
+  dunkel: { s: 66, l: 43 },
+} as const;
+
+export type Rgb = [number, number, number];
+
+export function hslZuRgb(h: number, s: number, l: number): Rgb {
+  const sat = s / 100;
+  const li = l / 100;
+  const a = sat * Math.min(li, 1 - li);
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12;
+    return li - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+  };
+  return [f(0) * 255, f(8) * 255, f(4) * 255];
 }
 
-export const KRAEFTIGE_FARBEN: readonly KraeftigeFarbe[] = [
-  { farbe: '385', name: 'Orange kräftig', h: 24, s: 96, l: 54, ic: 12, tx: 14, fg: 'hsl(24 70% 10%)' },
-  { farbe: '420', name: 'Gelb kräftig', h: 50, s: 100, l: 52, ic: 12, tx: 14, fg: 'hsl(45 80% 8%)' },
-  { farbe: '585', name: 'Königsblau kräftig', h: 225, s: 80, l: 44, ic: 96, tx: 94, fg: '#ffffff' },
-];
+const leuchtdichte = ([r, g, b]: Rgb): number => {
+  const c = [r, g, b].map((v) => {
+    const x = v / 255;
+    return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+};
 
-/** Alle Farben, die für Rubriken angeboten werden: die Auswahl nach Freischaltung, dazu die kräftigen. */
-export function rubrikFarben(grund: readonly { farbe: string; name: string }[]): readonly { farbe: string; name: string }[] {
-  return FARBEN_SICHTBAR ? [...grund, ...KRAEFTIGE_FARBEN.map(({ farbe, name }) => ({ farbe, name }))] : grund;
+/** Kontrastverhältnis nach WCAG (1 bis 21). */
+export const kontrast = (a: Rgb, b: Rgb): number => {
+  const x = leuchtdichte(a);
+  const y = leuchtdichte(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+};
+
+/** Farbton 0 bis 359. Werte über 360 (die kräftigen Farben aus 0.36.0.0) zeigen denselben Ton. */
+export const farbton = (farbe: string | null | undefined): number => {
+  const n = Number(farbe ?? 40);
+  return Number.isFinite(n) ? ((n % 360) + 360) % 360 : 40;
+};
+
+export interface KachelFarben {
+  /** Hintergrund als Farbwert, für Prüfung und Auswahl. */
+  hintergrund: Rgb;
+  /** Textfarben: Name, Symbol, Zähler und ihre Kontraste zum Hintergrund. */
+  name: string;
+  symbol: string;
+  zaehler: string;
+  kontrastName: number;
+  kontrastSymbol: number;
+  kontrastZaehler: number;
 }
 
 /**
- * Inline-Stil für eine Farbe: nur der Farbton, bei kräftigen Farben zusätzlich Sättigung, Helligkeit und Textfarben.
- * `variable` ist der Name der Farbton-Variable: `th` für Kacheln und Auswahl, `ch` für die kleinen Quadrate bei Rubrik und Laden.
+ * Die Textfarben auf einer Kachel dieses Farbtons. Je nach Helligkeit des Hintergrunds (Gelb, Grün und Türkis sind hell, Blau und Violett dunkel)
+ * steht dunkler oder heller Text. Gewählt wird der Text mit dem grösseren Kontrast.
+ */
+export function kachelFarben(h: number, dunkel: boolean): KachelFarben {
+  const st = dunkel ? KACHEL_STUFE.dunkel : KACHEL_STUFE.hell;
+  const bg = hslZuRgb(h, st.s, st.l);
+  const dunkelText = { name: `hsl(${h} 50% 7%)`, symbol: `hsl(${h} 50% 7%)`, zaehler: `hsl(${h} 50% 7%)` };
+  const hellText = { name: `hsl(${h} 25% 98%)`, symbol: `hsl(${h} 25% 98%)`, zaehler: `hsl(${h} 25% 98%)` };
+  const rgbVon = (t: string): Rgb => {
+    const m = t.match(/hsl\(([\d.]+) ([\d.]+)% ([\d.]+)%\)/)!;
+    return hslZuRgb(Number(m[1]), Number(m[2]), Number(m[3]));
+  };
+  const dunkelKontrast = kontrast(bg, rgbVon(dunkelText.name));
+  const hellKontrast = kontrast(bg, rgbVon(hellText.name));
+  const t = dunkelKontrast >= hellKontrast ? dunkelText : hellText;
+  return {
+    hintergrund: bg,
+    name: t.name,
+    symbol: t.symbol,
+    zaehler: t.zaehler,
+    kontrastName: kontrast(bg, rgbVon(t.name)),
+    kontrastSymbol: kontrast(bg, rgbVon(t.symbol)),
+    kontrastZaehler: kontrast(bg, rgbVon(t.zaehler)),
+  };
+}
+
+/**
+ * Inline-Stil für eine Farbe: Farbton und passende Textfarben. `variable` ist der Name der Farbton-Variable:
+ * `th` für Kacheln und Auswahl, `ch` für die kleinen Quadrate und die Kategorien.
  */
 export function farbStil(farbe: string | null | undefined, variable: 'th' | 'ch' = 'th'): string {
-  const f = farbe ?? '40';
-  const k = KRAEFTIGE_FARBEN.find((x) => x.farbe === f);
-  if (!k) return `--${variable}:${f}`;
-  return `--${variable}:${k.h};--kachel-s:${k.s}%;--kachel-l:${k.l}%;--kachel-ic:${k.ic}%;--kachel-tx:${k.tx}%;--tile-fg:${k.fg}`;
+  const h = farbton(farbe);
+  const k = kachelFarben(h, thema.dunkel);
+  return `--${variable}:${h};--kt-fg:${k.name};--kt-ic:${k.symbol};--kt-tc:${k.zaehler}`;
 }

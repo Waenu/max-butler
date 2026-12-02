@@ -2,7 +2,7 @@
   import { untrack } from 'svelte';
   import { MAX_PINS } from '../lib/listen';
   import { einzahlListe, KACHEL_FARBEN } from '../lib/rubriken';
-  import { farbStil, rubrikFarben } from '../lib/farben';
+  import { farbStil } from '../lib/farben';
   import type { Liste, Rubrik } from '../lib/types';
   import Sheet from './Sheet.svelte';
 
@@ -38,7 +38,7 @@
   // Startwerte bewusst nur einmal übernommen, danach gehören die Felder dem Benutzer.
   let name = $state(untrack(() => liste.name));
   let farbe = $state<string | null>(untrack(() => liste.farbe ?? null));
-  const farbenListe = untrack(() => (!liste.farbe || rubrikFarben(KACHEL_FARBEN).some((f) => f.farbe === liste.farbe) ? [...rubrikFarben(KACHEL_FARBEN)] : [{ farbe: liste.farbe, name: 'Bisherige Farbe' }, ...rubrikFarben(KACHEL_FARBEN)]));
+  const farbenListe = untrack(() => (!liste.farbe || KACHEL_FARBEN.some((f) => f.farbe === liste.farbe) ? [...KACHEL_FARBEN] : [{ farbe: liste.farbe, name: 'Bisherige Farbe' }, ...KACHEL_FARBEN]));
   let fehler = $state('');
   let laeuft = $state(false);
   let frage = $state(false);

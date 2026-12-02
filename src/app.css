@@ -7,7 +7,7 @@
   --accent-soft: hsl(var(--ah) 40% var(--al-soft));
   --on-accent: #ffffff;
   --tile-l: 92%; --tile-ic: 30%;
-  --kachel-s: 62%; --kachel-l: 83%; --kachel-ic: 24%; --kachel-tx: 26%;
+  --kachel-s: 86%; --kachel-l: 62%; --kachel-ic: 14%; --kachel-tx: 16%;
   --warn: #8a5110; --warn-bg: #fbefd9; --ok: #27704a; --ok-bg: #ddf0e4; --err: #a1262b;
   --font-ui: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
@@ -19,7 +19,7 @@
     --fg: #e9ecf1; --muted: #99a3b3;
     --al: 64%; --al-soft: 20%; --on-accent: #10141a;
     --tile-l: 19%; --tile-ic: 70%;
-    --kachel-s: 42%; --kachel-l: 25%; --kachel-ic: 80%; --kachel-tx: 82%;
+    --kachel-s: 66%; --kachel-l: 43%; --kachel-ic: 96%; --kachel-tx: 96%;
     --warn: #e8b76b; --warn-bg: #3a2d16; --ok: #6ccb97; --ok-bg: #183326; --err: #ff8f94;
     color-scheme: dark;
   }
@@ -29,7 +29,7 @@
   --fg: #e9ecf1; --muted: #99a3b3;
   --al: 64%; --al-soft: 20%; --on-accent: #10141a;
   --tile-l: 19%; --tile-ic: 70%;
-  --kachel-s: 42%; --kachel-l: 25%; --kachel-ic: 80%; --kachel-tx: 82%;
+  --kachel-s: 66%; --kachel-l: 43%; --kachel-ic: 96%; --kachel-tx: 96%;
   --warn: #e8b76b; --warn-bg: #3a2d16; --ok: #6ccb97; --ok-bg: #183326; --err: #ff8f94;
   color-scheme: dark;
 }
@@ -80,10 +80,10 @@ h1, h2, p { margin: 0; }
 .hl { flex: 1; min-width: 0; }
 .butler { width: clamp(140px, 42vw, 184px); height: auto; flex: none; margin-right: -4px; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.tile { min-width: 0; min-height: 0; overflow: hidden; aspect-ratio: 1 / 1; border-radius: 22px; background: hsl(var(--th) var(--kachel-s) var(--kachel-l)); color: hsl(var(--th) 60% var(--kachel-ic)); display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 16px; text-align: left; }
+.tile { min-width: 0; min-height: 0; overflow: hidden; aspect-ratio: 1 / 1; border-radius: 22px; background: hsl(var(--th) var(--kachel-s) var(--kachel-l)); color: var(--kt-ic, hsl(var(--th) 60% var(--kachel-ic))); display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 16px; text-align: left; }
 .tile .tb { display: flex; flex-direction: column; gap: 2px; min-width: 0; width: 100%; }
-.tile .tn { display: block; overflow-wrap: normal; word-break: normal; hyphens: manual; font-family: var(--f-kachel); font-size: calc(1.45rem * var(--skala)); font-weight: var(--w-kachel); color: var(--tile-fg, var(--fg)); line-height: 1.1; }
-.tile .tc { font-size: calc(0.85rem * var(--skala)); color: hsl(var(--th) 25% var(--kachel-tx)); }
+.tile .tn { display: block; overflow-wrap: normal; word-break: normal; hyphens: manual; font-family: var(--f-kachel); font-size: calc(1.45rem * var(--skala)); font-weight: var(--w-kachel); color: var(--kt-fg, var(--fg)); line-height: 1.1; }
+.tile .tc { font-size: calc(0.85rem * var(--skala)); color: var(--kt-tc, hsl(var(--th) 25% var(--kachel-tx))); }
 .tile.add { background: transparent; border: 1.5px dashed var(--line); align-items: center; justify-content: center; color: var(--muted); gap: 6px; text-align: center; }
 .foot { color: var(--muted); font-size: 0.8rem; margin-top: 22px; }
 .platz { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 48px 8px; color: var(--muted); }
@@ -133,7 +133,7 @@ h1, h2, p { margin: 0; }
 
 .tile { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .farben { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 10px; margin-bottom: 16px; }
-.farbe { aspect-ratio: 1; border-radius: 50%; background: hsl(var(--th) var(--kachel-s) var(--kachel-l)); border: 4px solid hsl(var(--th) 60% var(--kachel-ic)); }
+.farbe { aspect-ratio: 1; border-radius: 50%; background: hsl(var(--th) var(--kachel-s) var(--kachel-l)); border: 4px solid var(--kt-ic, hsl(var(--th) 60% var(--kachel-ic))); }
 .farbe[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--fg); }
 .gefahr { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
 .btn.danger { background: var(--err); color: #fff; }
@@ -155,8 +155,9 @@ mark { background: #ffe94d; color: #1a2130; border-radius: 3px; padding: 0 1px; 
 .kgkopf .chev { display: inline-flex; color: var(--muted); transition: transform 0.15s; }
 .kgkopf .chev.zu { transform: rotate(-90deg); }
 .kk { position: relative; min-width: 0; width: 100%; min-height: 54px; border-radius: 14px; background: hsl(var(--ch, 40) var(--kachel-s) var(--kachel-l)); border: 3px solid transparent; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 7px 44px 7px 12px; text-align: left; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.kk { color: var(--kt-fg, var(--fg)); }
 .kk .kt { font-weight: 700; line-height: 1.2; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.kk .kb { font-size: 0.78rem; line-height: 1.25; max-width: 100%; color: hsl(var(--ch, 40) 25% var(--kachel-tx)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kk .kb { font-size: 0.78rem; line-height: 1.25; max-width: 100%; color: var(--kt-tc, hsl(var(--ch, 40) 25% var(--kachel-tx))); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kk .dot { width: 12px; height: 12px; margin-right: 8px; }
 .kk[aria-pressed='true'] { border-color: var(--fg); }
 .kk[aria-pressed='true']::after { content: '\2713'; position: absolute; top: 50%; right: 14px; transform: translateY(-50%); font-weight: 800; font-size: 1.1rem; }
@@ -260,7 +261,7 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 .wahlknopf .pfeil svg { transform: rotate(180deg); }
 .wahlknopf .foto { width: 32px !important; height: 32px !important; }
 /* Farbe eines Ladens: Quadrat (Kategorien bleiben rund) */
-.lquad { display: inline-block; box-sizing: border-box; width: 14px; height: 14px; border-radius: 4px; background: hsl(var(--ch, 40) var(--kachel-s) var(--kachel-l)); border: 2px solid hsl(var(--ch, 40) 60% var(--kachel-ic)); margin-right: 8px; flex: none; vertical-align: middle; }
+.lquad { display: inline-block; box-sizing: border-box; width: 14px; height: 14px; border-radius: 4px; background: hsl(var(--ch, 40) var(--kachel-s) var(--kachel-l)); border: 2px solid var(--kt-ic, hsl(var(--ch, 40) 60% var(--kachel-ic))); margin-right: 8px; flex: none; vertical-align: middle; }
 .t1 .lquad { width: 14px; height: 14px; margin-right: 9px; vertical-align: -1px; }
 
 /* Suchergebnis: Laden mit dem günstigsten Preis grün */

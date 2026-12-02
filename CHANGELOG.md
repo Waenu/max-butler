@@ -2,6 +2,19 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.37.1.0 – Farben: Stufe 4 statt matt oder grell (2026-12-03)
+
+Art: Regeländerung
+
+- **Alle Kachelfarben sind kräftiger als vorher, aber weniger grell als die kräftigen Einzelfarben.** Gewählt wurde die Stufe 4 aus der Vorschau von Wänu. Hell: Sättigung 86 %, Helligkeit 62 %. Dunkel: Sättigung 66 %, Helligkeit 43 %. Vorher (matt): hell 62/83, dunkel 42/25
+- **Das gilt überall, wo diese Farben vorkommen:** Kacheln, Farbauswahl, die kleinen Farbquadrate bei Rubrik und Laden, und die Kategorien im Auswahlfenster
+- **Die Textfarbe passt sich dem Hintergrund an:** Auf hellen Farben (Gelb, Grün, Türkis) steht dunkler Text, auf dunklen (Blau, Violett im dunklen Modus) heller. Name, Symbol und Zähler haben auf allen Kacheln mindestens 4,2 zu 1 Kontrast (gemessen für jeden Farbton in hell und dunkel; Namen sind gross und fett, dafür verlangt WCAG 3 zu 1). Knapp ist es bei Orange im dunklen Modus (4,2) und bei Königsblau im hellen (4,7)
+- **Die drei kräftigen Einzelfarben aus 0.36.0.0 (Orange, Gelb, Königsblau kräftig) gibt es nicht mehr in der Auswahl.** Sie wären jetzt überflüssig und wirkten grell. Hat eine Rubrik oder ein Laden eine davon gespeichert, bleibt sie gültig und zeigt den normalen Ton (Farbton + 360 ist derselbe Ton), dazu steht sie als «Bisherige Farbe» in der Auswahl
+- Neu im Code: `farben.ts` berechnet die Textfarbe, `thema.svelte.ts` merkt sich, ob dunkel gerade dargestellt wird, und der Test `farben.test.ts` prüft Kontrast und dass die Zahlen in `app.css` zur Stufe passen
+
+Geprüft: Typprüfung, 212 Tests (neu: Kontrast für alle Farbtöne in hell und dunkel, Textfarbe passend zur Helligkeit, Farbton über 360, CSS-Zahlen stimmen mit der Stufe überein), Browsertest in hellem und dunklem Modus mit neun Farbtönen auf den Kacheln (Kontrast gemessen), Screenshots angesehen, alle bisherigen Browsertests der normalen App und der Testversion.
+Nicht geprüft: Echtes Handy (Farben auf dem Display können abweichen). Wie die Kategorien im Auswahlfenster mit der neuen Stufe aussehen (nur der Code und die Browsertests, nicht angeschaut). Die Stufe 4 hat bei Cyan im hellen Modus einen sehr hellen Ton, der dir vielleicht noch zu grell ist.
+
 ## 0.37.0.0 – Neue Farben für alle (2026-12-03)
 
 Art: Neue Funktion (Freischaltung)

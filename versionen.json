@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.37.1.0",
+    "datum": "2026-12-03",
+    "titel": "Farben: Stufe 4 statt matt oder grell",
+    "art": "Regeländerung",
+    "punkte": [
+      "Alle Kachelfarben sind kräftiger (hell 86/62, dunkel 66/43), aber weniger grell als die kräftigen Einzelfarben",
+      "Gilt für Kacheln, Farbauswahl, Farbquadrate und Kategorien im Auswahlfenster",
+      "Textfarbe passt sich dem Hintergrund an, Kontrast mindestens 4,2 zu 1",
+      "Die drei kräftigen Einzelfarben fallen aus der Auswahl, gespeicherte bleiben gültig (normaler Ton)"
+    ],
+    "geprueft": [
+      "Typprüfung, 212 Tests (Kontrast für alle Farbtöne)",
+      "Browsertest hell und dunkel mit gemessenem Kontrast und Screenshots",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Kategorien im Auswahlfenster nicht angeschaut"
+    ]
+  },
+  {
     "version": "0.37.0.0",
     "datum": "2026-12-03",
     "titel": "Neue Farben für alle",
