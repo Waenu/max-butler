@@ -19,9 +19,9 @@
   import Sheet from './Sheet.svelte';
 
   const GROESSEN = [
-    { id: 'normal', text: 'A normal', key: 'skalaNormal' },
-    { id: 'gross', text: 'A gross', key: 'skalaGross' },
-    { id: 'sehrgross', text: 'A sehr gross', key: 'skalaSehrgross' },
+    { id: 'normal', text: 'klein', key: 'skalaNormal' },
+    { id: 'gross', text: 'mittel', key: 'skalaGross' },
+    { id: 'sehrgross', text: 'gross', key: 'skalaSehrgross' },
   ] as const;
 
   let {
@@ -214,16 +214,16 @@
     <SchriftWahl titel="Läden" wert={anzeige.schriftLaeden} onWahl={(id) => setzeAnzeige(db, 'schriftLaeden', id)} />
     <SchriftWahl titel="Notiz" wert={anzeige.schriftNotiz} onWahl={(id) => setzeAnzeige(db, 'schriftNotiz', id)} />
 
-    <p class="lbl">Grösse pro Stufe</p>
-    <p class="muted" style="margin-top:0">Die drei Stufen des AAA-Knopfs oben. Tippe eine Stufe an, um sie anzusehen, dann stellst du sie mit − und + ein.</p>
+    <p class="lbl">Schriftgrösse: klein, mittel, gross</p>
+    <p class="muted" style="margin-top:0">Die drei Stufen des AAA-Knopfs oben: klein, mittel und gross. Tippe eine Stufe an, um sie anzusehen, dann stellst du sie mit − und + ein.</p>
     <div class="groesse">
       {#each GROESSEN as g (g.id)}
         <div class="zeile">
           <button type="button" class="wahl" aria-pressed={schriftStufe === g.id} onclick={() => onStufe(g.id)}>{g.text}</button>
           <div class="stepper">
-            <button type="button" aria-label="{g.text} kleiner" onclick={() => { onStufe(g.id); void setzeAnzeige(db, g.key, rundeSkala(anzeige[g.key] - SKALA_SCHRITT)); }}>−</button>
-            <output aria-label="{g.text} in Prozent">{Math.round(anzeige[g.key] * 100)} %</output>
-            <button type="button" aria-label="{g.text} grösser" onclick={() => { onStufe(g.id); void setzeAnzeige(db, g.key, rundeSkala(anzeige[g.key] + SKALA_SCHRITT)); }}>+</button>
+            <button type="button" aria-label="Stufe {g.text} verkleinern" onclick={() => { onStufe(g.id); void setzeAnzeige(db, g.key, rundeSkala(anzeige[g.key] - SKALA_SCHRITT)); }}>−</button>
+            <output aria-label="Stufe {g.text} in Prozent">{Math.round(anzeige[g.key] * 100)} %</output>
+            <button type="button" aria-label="Stufe {g.text} vergrössern" onclick={() => { onStufe(g.id); void setzeAnzeige(db, g.key, rundeSkala(anzeige[g.key] + SKALA_SCHRITT)); }}>+</button>
           </div>
         </div>
       {/each}

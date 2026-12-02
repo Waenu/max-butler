@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.34.0.1 – Schriftgrösse heisst klein, mittel, gross (2026-12-03)
+
+Art: Text
+
+- Die drei Stufen des AAA-Knopfs heissen jetzt **klein, mittel, gross** (vorher normal, gross, sehr gross). Das gilt für die Meldung beim Antippen, die Beschriftung des Knopfs und für die Einstellungen («Schriftgrösse: klein, mittel, gross»). Die Werte bleiben: 90, 100 und 110 %
+- Die Browsertests smoke13 und smoke35 sind an die neuen Namen angepasst. In smoke13 war zudem eine Erwartung veraltet: Seit 0.32.0.0 sind alle Kachelnamen gleich gross, bestimmt vom längsten Wort
+
+Geprüft: Typprüfung, 201 Tests, alle Browsertests der normalen App und der Testversion.
+Nicht geprüft: Echtes Handy.
+
 ## 0.34.0.0 – Schriften und Schriftgrössen global in den Einstellungen (2026-12-03)
 
 Art: Neue Funktion (ersetzt die Schrift pro Rubrik und pro Laden aus 0.32.0.0)

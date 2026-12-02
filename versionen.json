@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.34.0.1",
+    "datum": "2026-12-03",
+    "titel": "Schriftgrösse heisst klein, mittel, gross",
+    "art": "Text",
+    "punkte": [
+      "Die drei Stufen des AAA-Knopfs heissen klein, mittel und gross (Meldung, Knopf, Einstellungen)",
+      "Werte unverändert: 90, 100, 110 %"
+    ],
+    "geprueft": [
+      "Typprüfung, 201 Tests",
+      "Alle Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy"
+    ]
+  },
+  {
     "version": "0.34.0.0",
     "datum": "2026-12-03",
     "titel": "Schriften und Schriftgrössen global in den Einstellungen",

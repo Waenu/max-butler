@@ -37,9 +37,9 @@
   let begruessung = $state(true);
   type Schrift = 'normal' | 'gross' | 'sehrgross';
   const SCHRIFTEN: { id: Schrift; text: string }[] = [
-    { id: 'normal', text: 'normal' },
-    { id: 'gross', text: 'gross' },
-    { id: 'sehrgross', text: 'sehr gross' },
+    { id: 'normal', text: 'klein' },
+    { id: 'gross', text: 'mittel' },
+    { id: 'sehrgross', text: 'gross' },
   ];
   let schrift = $state<Schrift>('normal');
   let systemDunkel = $state(false);
@@ -262,7 +262,7 @@
       {dunkel}
       onDunkel={dunkelUmschalten}
       onSchrift={schriftWeiter}
-      schriftStufe={SCHRIFTEN.find((s) => s.id === schrift)?.text ?? 'normal'}
+      schriftStufe={SCHRIFTEN.find((s) => s.id === schrift)?.text ?? 'klein'}
     />
   {/if}
 
