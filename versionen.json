@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.32.1.0",
+    "datum": "2026-12-03",
+    "titel": "«hinzufügen» auch beim Suchen im Laden",
+    "art": "Regeländerung",
+    "punkte": [
+      "Suche im Laden: «Name» hinzufügen, wenn der Name in der Liste noch fehlt (ohne und mit Treffern)",
+      "Vorher gab es das nur in der Suche überall, das wirkte unregelmässig"
+    ],
+    "geprueft": [
+      "Typprüfung, 197 Tests",
+      "Browsertest und alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy mit Tastatur",
+      "Artikel, der in einem anderen Laden schon existiert"
+    ]
+  },
+  {
     "version": "0.32.0.0",
     "datum": "2026-12-03",
     "titel": "Schriften für Rubriken und Läden, einheitliche Kachelgrösse",

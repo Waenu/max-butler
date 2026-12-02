@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.32.1.0 – «hinzufügen» auch beim Suchen im Laden (2026-12-03)
+
+Art: Regeländerung
+
+- Die Lupe in einem Laden bot bisher nie «+ hinzufügen» an, die Suche überall dagegen immer. Das wirkte unregelmässig. Jetzt steht auch im Laden «Name» hinzufügen, wenn es den Namen in dieser Liste noch nicht gibt: ohne Treffer unter der Meldung, mit Treffern unter der Trefferliste. Ein Tipp öffnet «Neuer Artikel» mit dem Namen vorausgefüllt
+- Bei genau vorhandenem Namen und bei leerem Suchfeld erscheint die Zeile nicht
+- Das ändert eine frühere Entscheidung (0.4.0.0: «Die Lupe im Laden filtert nur diese Liste»). Der Browsertest smoke4 verlangte das Gegenteil und ist angepasst
+
+Geprüft: Typprüfung, 197 Tests, Browsertest (ohne Treffer, vorbelegter Name, genau vorhandener Name, Teilname mit Treffern, leeres Feld) und alle bisherigen Browsertests der normalen App.
+Nicht geprüft: Echtes Handy mit Tastatur. Ob der Name auch dann angeboten wird, wenn der Artikel in einem anderen Laden schon existiert: Er wird angeboten, das Fenster «Neuer Artikel» schlägt den vorhandenen Artikel dann selbst vor, das habe ich hier nicht eigens geprüft.
+
 ## 0.32.0.0 – Schriften für Rubriken und Läden, einheitliche Kachelgrösse (2026-12-03)
 
 Art: Neue Funktion

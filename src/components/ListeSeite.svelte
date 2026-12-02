@@ -5,7 +5,7 @@
   import { anzeige } from '../lib/anzeige.svelte';
   import { db } from '../lib/instanz';
   import { gruppiereKategorien, ladeKategorieReihenfolge, ladeKategorien, ordneTeilmenge, setzeKategorieReihenfolge, wendeReihenfolgeAn, type KategorieGruppe } from '../lib/kategorien';
-  import { suchSchluessel } from '../lib/normalisieren';
+  import { normalisiereName, suchSchluessel } from '../lib/normalisieren';
   import { gesamtsumme } from '../lib/summe';
   import { holeMeta, setzeMeta } from '../lib/db';
   import { LOKALER_BENUTZER, warenkorbName } from '../lib/rubriken';
@@ -175,6 +175,8 @@
     if (!anzeige.warenkorb && tab === 'w') tab = 'b';
   });
   const schluessel = $derived(filterOffen ? suchSchluessel(filter) : '');
+  /** Beim Suchen in der Liste: «hinzufügen» für einen Namen, den es in dieser Liste noch nicht gibt. */
+  const neuName = $derived(schluessel && !eintraege.some((e) => e.artikel.nameNorm === schluessel) ? normalisiereName(filter) : '');
   // Die Lupe in der Liste sucht nur in dieser Liste (beide Reiter bleiben gezählt).
   const imFilter = $derived(schluessel ? eintraege.filter((e) => e.artikel.nameNorm.includes(schluessel)) : eintraege);
   const sichtbar = $derived(imFilter.filter((e) => reiterVon(e) === tab));
@@ -402,6 +404,12 @@
 </div>
 </div>
 
+{#snippet neuZeile()}
+  {#if neuName}
+    <button type="button" class="addrow" onclick={() => (sheet = { typ: 'neu', name: neuName })}><Icon name="plus" />«{neuName}» hinzufügen</button>
+  {/if}
+{/snippet}
+
 {#snippet zeile(e: ListenEintrag)}
   <div class="row" data-artikel={e.artikel.id}>
     {#if reiterVon(e) === 'b'}
@@ -436,12 +444,14 @@
   <p class="empty">
     {#if schluessel}Kein Treffer unter «{tab === 'b' ? rubrik.bezeichnungBenoetigt : tab === 'w' ? wkName : rubrik.bezeichnungVorhanden}»{#if anderswo.length > 0}, aber {anderswo.map((a) => `${a.n} unter «${a.t}»`).join(' und ')}{/if}.{:else if eintraege.length === 0}Noch keine Artikel. Tippe auf «+», um den ersten anzulegen.{:else if tab === 'b'}Nichts auf der Liste.{:else if tab === 'w'}Nichts unter «{wkName}».{:else}Hier ist nichts.{/if}
   </p>
+  {@render neuZeile()}
 {/if}
 
 {#if artikelSort !== 'kategorie'}
   <div class="flach">
     {#each flachSortiert as e (e.artikel.id)}{@render zeile(e)}{/each}
   </div>
+  {#if sichtbar.length > 0}{@render neuZeile()}{/if}
 {:else}
 {#if sichtbareGruppen.length > 0 || ohneZuordnung.length > 0}
   <div class="alleleiste"><button type="button" class="alle" onclick={alleUmschalten}>{alleOffen ? 'Alle zuklappen' : 'Alle aufklappen'}</button></div>
@@ -484,6 +494,7 @@
     </div>
   {/if}
 </div>
+{#if sichtbar.length > 0}{@render neuZeile()}{/if}
 {/if}
 
 {/if}
