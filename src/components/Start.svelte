@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Rubrik } from '../lib/types';
   import { einpassenGruppe } from '../lib/einpassen';
+  import { farbStil } from '../lib/farben';
   import { anzeige } from '../lib/anzeige.svelte';
   import AbgleichStreifen from './AbgleichStreifen.svelte';
   import { mitName } from '../lib/begruessung';
@@ -201,7 +202,7 @@
       class="tile"
       class:gehoben={gehobenId === r.id}
       data-id={r.id}
-      style="--th:{r.farbe ?? '40'};order:{platz(r.id)};{gehobenId === r.id ? `position:fixed;left:${schwebe.x}px;top:${schwebe.y}px;width:${schwebe.w}px;height:${schwebe.h}px;margin:0` : ''}"
+      style="{farbStil(r.farbe)};order:{platz(r.id)};{gehobenId === r.id ? `position:fixed;left:${schwebe.x}px;top:${schwebe.y}px;width:${schwebe.w}px;height:${schwebe.h}px;margin:0` : ''}"
       onclick={() => tipp(r.id)}
       onpointerdown={(e) => druckBeginn(e, r.id)}
       onpointermove={druckBewegt}

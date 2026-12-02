@@ -120,10 +120,10 @@ export const ALLE_FARBEN: readonly { farbe: string; name: string }[] = [
 ];
 
 /**
- * Ist das ein gültiger Farbton? Jeder Farbton von 0 bis 360 gilt. Die Auswahl hat sich schon geändert (18, dann 15 Farben),
+ * Ist das ein gültiger Farbton? Jeder Wert von 0 bis 720 gilt (über 360: kräftige Farben, siehe `farben.ts`). Die Auswahl hat sich schon geändert (18, dann 15 Farben),
  * und was ein Gerät einmal gespeichert hat, muss sich weiter speichern lassen, auch wenn es nicht mehr angeboten wird.
  */
-export const istBekannteFarbe = (farbe: string): boolean => /^\d{1,3}$/.test(farbe) && Number(farbe) <= 360;
+export const istBekannteFarbe = (farbe: string): boolean => /^\d{1,3}$/.test(farbe) && Number(farbe) <= 720;
 
 /** Farbtöne zur Auswahl für Kacheln, Läden und Kategorien. */
 export const KACHEL_FARBEN: readonly { farbe: string; name: string }[] = FARBEN_SICHTBAR ? ALLE_FARBEN : BASIS_FARBEN;

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { KACHEL_FARBEN, warenkorbName } from '../lib/rubriken';
+  import { farbStil, rubrikFarben } from '../lib/farben';
   import type { Rubrik } from '../lib/types';
   import Sheet from './Sheet.svelte';
 
@@ -29,7 +30,7 @@
   let warenkorb = $state(untrack(() => warenkorbName(rubrik)));
   let vorhanden = $state(untrack(() => rubrik.bezeichnungVorhanden));
   // Hat die Rubrik eine Farbe, die es in der Auswahl nicht mehr gibt, bleibt sie als «Bisherige Farbe» wählbar.
-  const farbenListe = untrack(() => (!rubrik.farbe || KACHEL_FARBEN.some((f) => f.farbe === rubrik.farbe) ? [...KACHEL_FARBEN] : [{ farbe: rubrik.farbe, name: 'Bisherige Farbe' }, ...KACHEL_FARBEN]));
+  const farbenListe = untrack(() => (!rubrik.farbe || rubrikFarben(KACHEL_FARBEN).some((f) => f.farbe === rubrik.farbe) ? [...rubrikFarben(KACHEL_FARBEN)] : [{ farbe: rubrik.farbe, name: 'Bisherige Farbe' }, ...rubrikFarben(KACHEL_FARBEN)]));
   let fehler = $state('');
   let laeuft = $state(false);
   let frage = $state(false);
@@ -75,7 +76,7 @@
     {#if belegt.size > 0}<p class="muted" style="margin-top:0">Ausgegraute Farben hat schon eine andere Rubrik.</p>{/if}
     <div class="farben">
       {#each farbenListe as f (f.farbe)}
-        <button type="button" class="farbe" style="--th:{f.farbe}" aria-label={belegt.has(f.farbe) ? `${f.name}, belegt von ${belegt.get(f.farbe)}` : f.name} aria-pressed={farbe === f.farbe} disabled={belegt.has(f.farbe)} onclick={() => (farbe = f.farbe)}></button>
+        <button type="button" class="farbe" style={farbStil(f.farbe)} aria-label={belegt.has(f.farbe) ? `${f.name}, belegt von ${belegt.get(f.farbe)}` : f.name} aria-pressed={farbe === f.farbe} disabled={belegt.has(f.farbe)} onclick={() => (farbe = f.farbe)}></button>
       {/each}
     </div>
 

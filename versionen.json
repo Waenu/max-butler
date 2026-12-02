@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.36.0.0",
+    "datum": "2026-12-03",
+    "titel": "Kräftige Farben für Rubriken",
+    "art": "Neue Funktion (Testversion)",
+    "punkte": [
+      "Orange kräftig, Gelb kräftig und Königsblau kräftig am Ende der Farbauswahl",
+      "Eigene Sättigung, Helligkeit und Textfarben, in hellem und dunklem Modus gleich",
+      "Kontrast gemessen: mindestens 5,6 zu 1",
+      "Farbsperre gilt auch für sie, nur für Rubriken",
+      "Nur in der Testversion sichtbar"
+    ],
+    "geprueft": [
+      "Typprüfung, 207 Tests",
+      "Browsertest hell und dunkel mit Kontrastmessung und Screenshots",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Kräftige Farben für Läden und Kategorien gibt es nicht"
+    ]
+  },
+  {
     "version": "0.35.1.1",
     "datum": "2026-12-03",
     "titel": "Fehler: «Unbekannte Farbe» beim Speichern einer Rubrik",

@@ -2,6 +2,19 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.36.0.0 – Kräftige Farben für Rubriken (Testversion) (2026-12-03)
+
+Art: Neue Funktion (nur in der Testversion sichtbar, Schalter `FARBEN_SICHTBAR`)
+
+- **Drei kräftige Farben** am Ende der Farbauswahl in «Rubrik bearbeiten»: **Orange kräftig**, **Gelb kräftig**, **Königsblau kräftig**. Die normalen Farben sind für alle gleich pastellig (hell) oder gedämpft (dunkel). Eine kräftige Farbe bringt eigene Sättigung, Helligkeit und Textfarben mit und sieht in hellem und dunklem Modus gleich aus
+- Der Kachelname, das Symbol und der Zähler haben auf den kräftigen Kacheln ihre eigene Farbe (auf Orange und Gelb dunkel, auf Königsblau weiss). Der Kontrast liegt bei mindestens 5,6 zu 1 (Orange: Name 6,2, Zähler 5,6; Gelb: 11,8 und 10,2; Königsblau: 7,8 und 6,7)
+- Die Farbsperre gilt auch für sie: Hat eine Rubrik «Orange kräftig», ist es für die anderen gesperrt. «Orange» (pastellig) und «Orange kräftig» sind zwei verschiedene Farben
+- Nur für Rubriken. Läden und Kategorien haben weiter die 15 normalen Farben
+- Gespeichert wird der Farbton plus 360 (385, 420, 585). Ein älteres Gerät ohne diese Version zeigt dort die normale Farbe, nichts geht kaputt
+
+Geprüft: Typprüfung, 207 Tests (neu: kräftige Farben, Stil, nicht im Angebot der normalen App, Speichern und Sperre), Browsertest in der Testversion in hellem und dunklem Modus (18 Farben in der Auswahl, drei Rubriken kräftig gefärbt, Kontrast gemessen, Sperre, bleibt nach Neuladen, Screenshots angesehen) und in der normalen App (9 Farben), alle bisherigen Browsertests.
+Nicht geprüft: Echtes Handy (Farben auf dem Display können abweichen). Kräftige Farben bei Läden und Kategorien gibt es nicht. Die Hellblau- und Grüntöne bleiben pastellig.
+
 ## 0.35.1.1 – Fehler: «Unbekannte Farbe» beim Speichern einer Rubrik (2026-12-03)
 
 Art: Fehlerbehebung
