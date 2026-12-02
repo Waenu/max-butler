@@ -1,7 +1,7 @@
 import { holeMeta, setzeMeta, type ButlerDB } from './db';
 import { normalisiereName, suchSchluessel } from './normalisieren';
 import { jetzt, KACHEL_FARBEN, LOKALER_BENUTZER, neueId } from './rubriken';
-import type { BenutzerListe, Liste } from './types';
+import type { ArtikelRubrik, BenutzerListe, Bestellung, Liste } from './types';
 
 /** Reihenfolge der Läden: eigene (von Hand verschoben), alphabetisch oder nach Häufigkeit der Benutzung. */
 export type Sortierung = 'handisch' | 'alphabet' | 'haeufigkeit';
@@ -218,5 +218,92 @@ export async function stelleListeWiederHer(db: ButlerDB, listeId: string, rubrik
   await db.transaction('rw', [db.listen, db.artikelRubriken], async () => {
     await db.listen.update(listeId, { geloeschtAm: null, geaendertAm: t });
     for (const id of rubrikZeilenIds) await db.artikelRubriken.update(id, { geloeschtAm: null, geaendertAm: t });
+  });
+}
+
+/** Was «Rückgängig» braucht, um eine verschobene Liste wieder an ihren alten Platz zu setzen. */
+export interface VerschiebeSpur {
+  listeId: string;
+  alt: Liste;
+  benutzerListen: BenutzerListe[];
+  /** Zeilen (Artikel in einer Rubrik) vor dem Verschieben, soweit sie schon existierten. */
+  zeilen: ArtikelRubrik[];
+  /** Zeilen, die das Verschieben neu angelegt hat. */
+  neueZeilenIds: string[];
+  bestellungen: Bestellung[];
+}
+
+/**
+ * Verschiebt eine Liste in eine andere Rubrik (nicht von oder nach «Abos»).
+ * Die Artikel der Liste bekommen in der Zielrubrik eine Zeile mit demselben Status, derselben Anzahl und Einheit.
+ * Hat der Artikel dort schon eine Zeile (über eine andere Liste), bleibt sie unverändert. In der alten Rubrik verschwinden nur die Artikel,
+ * die dort in keiner anderen Liste stehen. Preise, Läden und Bestellungen ziehen mit. Die Liste landet unten und nicht angeheftet.
+ */
+export async function verschiebeListe(db: ButlerDB, listeId: string, zielRubrikId: string): Promise<VerschiebeSpur> {
+  const l = await holeListe(db, listeId);
+  const quelle = await db.rubriken.get(l.rubrikId);
+  const ziel = await db.rubriken.get(zielRubrikId);
+  if (!ziel || ziel.geloeschtAm !== null) throw new Error('Die Zielrubrik gibt es nicht.');
+  if (ziel.id === l.rubrikId) throw new Error('Die Liste steht schon in dieser Rubrik.');
+  if (ziel.typ === 'abos' || quelle?.typ === 'abos') throw new Error('Von oder nach «Abos» lässt sich nichts verschieben.');
+  const key = suchSchluessel(l.name);
+  const zielListen = (await db.listen.where('rubrikId').equals(ziel.id).toArray()).filter((x) => x.geloeschtAm === null);
+  if (zielListen.some((x) => suchSchluessel(x.name) === key)) throw new Error(`In «${ziel.name}» gibt es schon «${l.name}».`);
+
+  const nurHier = new Set(await artikelNurInListe(db, l));
+  const artikelIds = (await db.artikelListen.where('listeId').equals(l.id).toArray()).filter((v) => v.geloeschtAm === null).map((v) => v.artikelId);
+  const t = jetzt();
+  const spur: VerschiebeSpur = { listeId: l.id, alt: { ...l }, benutzerListen: [], zeilen: [], neueZeilenIds: [], bestellungen: [] };
+
+  await db.transaction('rw', [db.listen, db.artikelRubriken, db.benutzerListen, db.bestellungen], async () => {
+    for (const artikelId of new Set(artikelIds)) {
+      const von = await db.artikelRubriken.where('[artikelId+rubrikId]').equals([artikelId, l.rubrikId]).first();
+      const nach = await db.artikelRubriken.where('[artikelId+rubrikId]').equals([artikelId, ziel.id]).first();
+      const vonAktiv = von && von.geloeschtAm === null ? von : null;
+      if (!nach) {
+        const neu: ArtikelRubrik = {
+          id: neueId(), erstelltAm: t, geaendertAm: t, geloeschtAm: null, artikelId, rubrikId: ziel.id,
+          status: vonAktiv?.status ?? 'benoetigt', anzahl: vonAktiv?.anzahl ?? 1, einheitId: vonAktiv?.einheitId ?? null,
+          zuletztGekauftVon: vonAktiv?.zuletztGekauftVon ?? null, zuletztGekauftAm: vonAktiv?.zuletztGekauftAm ?? null,
+        };
+        await db.artikelRubriken.add(neu);
+        spur.neueZeilenIds.push(neu.id);
+      } else if (nach.geloeschtAm !== null) {
+        spur.zeilen.push({ ...nach });
+        await db.artikelRubriken.update(nach.id, {
+          geloeschtAm: null, geaendertAm: t, status: vonAktiv?.status ?? 'benoetigt', anzahl: vonAktiv?.anzahl ?? 1, einheitId: vonAktiv?.einheitId ?? null,
+        });
+      }
+      if (nurHier.has(artikelId) && vonAktiv) {
+        spur.zeilen.push({ ...vonAktiv });
+        await db.artikelRubriken.update(vonAktiv.id, { geloeschtAm: t, geaendertAm: t });
+      }
+    }
+    for (const b of (await db.bestellungen.toArray()).filter((x) => x.listeId === l.id)) {
+      spur.bestellungen.push({ ...b });
+      await db.bestellungen.update(b.id, { rubrikId: ziel.id, geaendertAm: t });
+    }
+    const meine = (await db.benutzerListen.toArray()).filter((b) => b.listeId === l.id);
+    const zielIds = new Set(zielListen.map((x) => x.id));
+    const alleZiel = (await db.benutzerListen.toArray()).filter((b) => zielIds.has(b.listeId));
+    for (const b of meine) {
+      spur.benutzerListen.push({ ...b });
+      const position = alleZiel.filter((x) => x.benutzerId === b.benutzerId).reduce((m, x) => Math.max(m, x.position), -1) + 1;
+      await db.benutzerListen.update(b.id, { gepinnt: false, position, geaendertAm: t });
+    }
+    await db.listen.update(l.id, { rubrikId: ziel.id, geaendertAm: t });
+  });
+  return spur;
+}
+
+/** Macht ein Verschieben rückgängig. */
+export async function verschiebeListeZurueck(db: ButlerDB, spur: VerschiebeSpur): Promise<void> {
+  const t = jetzt();
+  await db.transaction('rw', [db.listen, db.artikelRubriken, db.benutzerListen, db.bestellungen], async () => {
+    for (const id of spur.neueZeilenIds) await db.artikelRubriken.update(id, { geloeschtAm: t, geaendertAm: t });
+    for (const z of spur.zeilen) await db.artikelRubriken.put({ ...z, geaendertAm: t });
+    for (const b of spur.bestellungen) await db.bestellungen.put({ ...b, geaendertAm: t });
+    for (const b of spur.benutzerListen) await db.benutzerListen.put({ ...b, geaendertAm: t });
+    await db.listen.put({ ...spur.alt, geaendertAm: t });
   });
 }

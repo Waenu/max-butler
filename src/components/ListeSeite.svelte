@@ -433,7 +433,7 @@
 {:else}
 {#if geladen && sichtbar.length === 0}
   <p class="empty">
-    {#if schluessel}Kein Treffer unter «{tab === 'b' ? rubrik.bezeichnungBenoetigt : tab === 'w' ? wkName : rubrik.bezeichnungVorhanden}»{#if anderswo.length > 0}, aber {anderswo.map((a) => `${a.n} unter «${a.t}»`).join(' und ')}{/if}.{:else if eintraege.length === 0}Noch keine Artikel. Tippe auf «+», um den ersten anzulegen.{:else if tab === 'b'}Nichts auf der Liste.{:else if tab === 'w'}Noch nichts im Warenkorb.{:else}Hier ist nichts.{/if}
+    {#if schluessel}Kein Treffer unter «{tab === 'b' ? rubrik.bezeichnungBenoetigt : tab === 'w' ? wkName : rubrik.bezeichnungVorhanden}»{#if anderswo.length > 0}, aber {anderswo.map((a) => `${a.n} unter «${a.t}»`).join(' und ')}{/if}.{:else if eintraege.length === 0}Noch keine Artikel. Tippe auf «+», um den ersten anzulegen.{:else if tab === 'b'}Nichts auf der Liste.{:else if tab === 'w'}Nichts unter «{wkName}».{:else}Hier ist nichts.{/if}
   </p>
 {/if}
 

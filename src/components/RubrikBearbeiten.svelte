@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { KACHEL_FARBEN } from '../lib/rubriken';
+  import { KACHEL_FARBEN, warenkorbName } from '../lib/rubriken';
   import type { Rubrik } from '../lib/types';
   import Sheet from './Sheet.svelte';
 
@@ -14,13 +14,17 @@
     rubrik: Rubrik;
     inhalt: { listen: number; artikel: number };
     onSchliessen: () => void;
-    onSpeichern: (name: string, farbe: string) => Promise<void>;
+    onSpeichern: (name: string, farbe: string, woerter: { benoetigt: string; warenkorb: string; vorhanden: string } | null) => Promise<void>;
     onLoeschen: () => Promise<void>;
   } = $props();
 
   // Startwerte bewusst nur einmal übernommen, danach gehören die Felder dem Benutzer.
   let name = $state(untrack(() => rubrik.name));
   let farbe = $state(untrack(() => rubrik.farbe ?? '40'));
+  const istAbos = untrack(() => rubrik.typ === 'abos');
+  let benoetigt = $state(untrack(() => rubrik.bezeichnungBenoetigt));
+  let warenkorb = $state(untrack(() => warenkorbName(rubrik)));
+  let vorhanden = $state(untrack(() => rubrik.bezeichnungVorhanden));
   let fehler = $state('');
   let laeuft = $state(false);
   let frage = $state(false);
@@ -29,7 +33,7 @@
     fehler = '';
     laeuft = true;
     try {
-      await onSpeichern(name, farbe);
+      await onSpeichern(name, farbe, istAbos ? null : { benoetigt, warenkorb, vorhanden });
     } catch (err) {
       fehler = err instanceof Error ? err.message : 'Das hat nicht geklappt.';
       verwerfenAngeboten = true;
@@ -37,14 +41,14 @@
       laeuft = false;
     }
   }
-  const zustand = () => JSON.stringify([name, farbe]);
+  const zustand = () => JSON.stringify([name, farbe, benoetigt, warenkorb, vorhanden]);
   const anfang = untrack(() => zustand());
   let verwerfenAngeboten = $state(false);
 
   // Automatisch speichern: Schliessen speichert, sobald etwas geändert ist.
   async function schliessen() {
     if (laeuft) return;
-    if (zustand() === anfang || !name.trim()) {
+    if (zustand() === anfang || !name.trim() || (!istAbos && !(benoetigt.trim() && warenkorb.trim() && vorhanden.trim()))) {
       onSchliessen();
       return;
     }
@@ -68,6 +72,16 @@
         <button type="button" class="farbe" style="--th:{f.farbe}" aria-label={f.name} aria-pressed={farbe === f.farbe} onclick={() => (farbe = f.farbe)}></button>
       {/each}
     </div>
+
+    {#if !istAbos}
+      <p class="lbl">Reiter</p>
+      <p class="muted">So heissen die drei Reiter in den Listen dieser Rubrik.</p>
+      <div class="reiterfelder">
+        <input class="field" aria-label="Erster Reiter" bind:value={benoetigt} maxlength="20" autocomplete="off" />
+        <input class="field" aria-label="Mittlerer Reiter" bind:value={warenkorb} maxlength="20" autocomplete="off" />
+        <input class="field" aria-label="Letzter Reiter" bind:value={vorhanden} maxlength="20" autocomplete="off" />
+      </div>
+    {/if}
 
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
     {#if verwerfenAngeboten}<button class="btn zweit" type="button" onclick={onSchliessen}>Ohne Speichern schliessen</button>{/if}

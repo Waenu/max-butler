@@ -3,7 +3,7 @@
   import { ladeListenUebersicht, type ListenUebersicht } from '../lib/artikel';
   import { anzeige } from '../lib/anzeige.svelte';
   import { db } from '../lib/instanz';
-  import { einzahlListe } from '../lib/rubriken';
+  import { einzahlListe, ladeRubriken } from '../lib/rubriken';
   import {
     ladeSortierung,
     aendereListe,
@@ -14,6 +14,8 @@
     setzeListenReihenfolge,
     setzeSortierung,
     stelleListeWiederHer,
+    verschiebeListe,
+    verschiebeListeZurueck,
     zaehleListeInhalt,
     type Sortierung,
   } from '../lib/listen';
@@ -39,6 +41,7 @@
   let sortierung = $state<Sortierung>('haeufigkeit');
   let geladen = $state(false);
   let neu = $state(false);
+  let ziele = $state.raw<Rubrik[]>([]);
   let bearbeite = $state.raw<null | { u: ListenUebersicht; inhalt: { artikel: number; nurHier: number } }>(null);
 
   const SORT_TEXT: Record<Sortierung, string> = { handisch: 'eigene Reihenfolge', alphabet: 'A–Z', haeufigkeit: 'nach Häufigkeit' };
@@ -50,6 +53,7 @@
     const u = await ladeListenUebersicht(db, rubrikId);
     sortierung = await ladeSortierung(db, rubrikId);
     uebersicht = u;
+    ziele = (await ladeRubriken(db)).filter((r) => r.id !== rubrikId && r.typ !== 'abos');
     geladen = true;
   }
   onMount(laden);
@@ -108,6 +112,22 @@
     await pinneListe(db, rubrik.id, bearbeite.u.liste.id, !bearbeite.u.gepinnt);
     bearbeite = null;
     await laden();
+  }
+  async function ladenVerschieben(zielId: string) {
+    if (!bearbeite) return;
+    const { liste } = bearbeite.u;
+    const ziel = ziele.find((r) => r.id === zielId);
+    const spur = await verschiebeListe(db, liste.id, zielId);
+    bearbeite = null;
+    await laden();
+    zeigeToast(`«${liste.name}» ist jetzt in «${ziel?.name ?? 'der Rubrik'}»`, async () => {
+      try {
+        await verschiebeListeZurueck(db, spur);
+      } catch (e) {
+        zeigeToast(e instanceof Error ? e.message : 'Rückgängig hat nicht geklappt.');
+      }
+      await laden();
+    });
   }
   async function ladenLoeschen() {
     if (!bearbeite) return;
@@ -215,6 +235,8 @@
     onSchliessen={() => (bearbeite = null)}
     onSpeichern={ladenSpeichern}
     onPin={pinUmschalten}
+    {ziele}
+    onVerschieben={ladenVerschieben}
     onLoeschen={ladenLoeschen}
   />
 {/if}

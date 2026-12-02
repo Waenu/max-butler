@@ -2,6 +2,21 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.31.0.0 – Listen verschieben, Rüstliste, Reiter umbenennen (2026-12-03)
+
+Art: Neue Funktion
+
+- **Liste in eine andere Rubrik verschieben:** Laden/Liste halten, dann «In andere Rubrik verschieben …». Zur Auswahl stehen alle Rubriken ausser der eigenen und «Abos». Status, Anzahl, Einheit und Preise ziehen mit, Bestellungen eines Online-Ladens auch. Mit «Rückgängig» im Hinweis geht alles zurück
+  - Artikel, die in der alten Rubrik nur in dieser Liste standen, verschwinden dort. Artikel, die dort noch in einer anderen Liste stehen, bleiben mit ihrem Status
+  - Steht der Artikel in der Zielrubrik schon über eine andere Liste, behält er dort seinen Status
+  - Heisst in der Zielrubrik schon eine Liste gleich, wird das Verschieben abgelehnt. Die Liste landet unten und nicht angeheftet
+- **Neue Vorlage «Rüstliste»:** Reiter Rüsten, Bereit, Erledigt
+- **Rubrik bearbeiten:** Die drei Reiterwörter lassen sich jetzt ändern (nicht bei Abos)
+- Der leere Mittelreiter sagt «Nichts unter «Reitername».» statt immer «Noch nichts im Warenkorb.»
+
+Geprüft: Typprüfung, 196 Tests (neu: Verschieben mit Status, Anzahl, Einheit, Preis, angeheftet und Rückgängig; Kette ToDo → Lager → Reisen → Shoppen; Ablehnung bei Abos, gleichem Namen, unbekannter Rubrik; Zielzeile bleibt; Reiterwörter und Vorlage), Browsertest (Verschieben, Rückgängig, Reiter der Rüstliste, geänderter Reiter «Im Auto»), alle bisherigen Browsertests.
+Nicht geprüft: Echtes Handy. Das Mitziehen der Bestellungen eines Online-Ladens und Lager-Listen mit Bestand sind weder per Test noch im Browser geprüft.
+
 ## 0.30.1.1 – Einstellungen: Häkchen statt Kreuz (2026-12-03)
 
 Art: Layout

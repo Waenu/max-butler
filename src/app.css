@@ -276,3 +276,4 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 .vorschlag .vgo svg { transform: rotate(180deg); }
 
 .iconbtn.haken { color: var(--accent); }
+.reiterfelder { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }

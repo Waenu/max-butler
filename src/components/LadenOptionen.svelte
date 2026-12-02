@@ -2,7 +2,7 @@
   import { untrack } from 'svelte';
   import { MAX_PINS } from '../lib/listen';
   import { einzahlListe, KACHEL_FARBEN } from '../lib/rubriken';
-  import type { Liste } from '../lib/types';
+  import type { Liste, Rubrik } from '../lib/types';
   import Sheet from './Sheet.svelte';
 
   // Optionen eines Ladens (halten und loslassen): Name, Farbe, anheften, löschen.
@@ -15,6 +15,8 @@
     onSchliessen,
     onSpeichern,
     onPin,
+    ziele,
+    onVerschieben,
     onLoeschen,
   }: {
     liste: Liste;
@@ -26,6 +28,9 @@
     onSchliessen: () => void;
     onSpeichern: (name: string, farbe: string | null) => Promise<void>;
     onPin: () => Promise<void>;
+    /** Rubriken, in die sich die Liste verschieben lässt (ohne die eigene und ohne Abos). */
+    ziele: Rubrik[];
+    onVerschieben: (rubrikId: string) => Promise<void>;
     onLoeschen: () => Promise<void>;
   } = $props();
 
@@ -35,6 +40,7 @@
   let fehler = $state('');
   let laeuft = $state(false);
   let frage = $state(false);
+  let waehleZiel = $state(false);
 
   async function ausfuehren(f: () => Promise<void>) {
     fehler = '';
@@ -92,6 +98,21 @@
     <p class="muted">{gepinnt ? 'Oben angeheftet.' : 'Nicht angeheftet.'} {anzahlPins} von {MAX_PINS} sind oben angeheftet.</p>
     <button class="btn zweit" type="button" disabled={laeuft} onclick={() => ausfuehren(onPin)}>{gepinnt ? 'Nicht mehr oben anheften' : 'Oben anheften'}</button>
   </div>
+
+  {#if ziele.length > 0}
+    <div class="gefahr">
+      {#if !waehleZiel}
+        <button class="btn zweit" type="button" disabled={laeuft} onclick={() => (waehleZiel = true)}>In andere Rubrik verschieben …</button>
+      {:else}
+        <p class="lbl">Verschieben nach</p>
+        <p class="muted">Status, Anzahl und Preise ziehen mit. Du kannst es gleich danach rückgängig machen.</p>
+        {#each ziele as r (r.id)}
+          <button class="btn zweit" type="button" disabled={laeuft} onclick={() => ausfuehren(() => onVerschieben(r.id))}>{r.name}</button>
+        {/each}
+        <button class="btn zweit" type="button" onclick={() => (waehleZiel = false)}>Abbrechen</button>
+      {/if}
+    </div>
+  {/if}
 
   <div class="gefahr">
     {#if !frage}

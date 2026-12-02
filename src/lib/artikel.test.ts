@@ -40,9 +40,9 @@ import {
   stelleKategorieWiederHer,
   zaehleKategorieArtikel,
 } from './kategorien';
-import { aendereListe, loescheListe, stelleListeWiederHer, zaehleListeInhalt, ladeListen, ladeListenGeordnet, ladeSortierung, legeListeAn, naechsteSortierung, pinneListe, setzeListenReihenfolge, setzeSortierung } from './listen';
+import { aendereListe, loescheListe, stelleListeWiederHer, zaehleListeInhalt, ladeListen, ladeListenGeordnet, ladeSortierung, legeListeAn, naechsteSortierung, pinneListe, setzeListenReihenfolge, setzeSortierung, verschiebeListe, verschiebeListeZurueck } from './listen';
 import { META } from './meta';
-import { ladeRubriken, warenkorbName } from './rubriken';
+import { aendereRubrik, ladeRubriken, legeRubrikAn, VORLAGEN, warenkorbName } from './rubriken';
 import { ersterStart } from './seed';
 
 async function aufgebaut() {
@@ -754,5 +754,76 @@ describe('Günstigster Laden', () => {
     await setzePreis(db, a.id, migros.id, 5, { menge: 3, einheitId: id('Stk') });
     await setzePreis(db, a.id, migros.id, null); // Preis löschen entfernt auch die Packung
     expect((await ladeVorkommen(db, a.id))[0]!.packs[migros.id]).toBeNull();
+  });
+});
+
+describe('Liste in eine andere Rubrik verschieben', () => {
+  it('übernimmt Status, Anzahl, Einheit und Preis; Artikel nur in dieser Liste verschwinden in der alten Rubrik; Rückgängig stellt alles her', async () => {
+    const { db, shoppen, reisen, migros, coop, kategorieId } = await aufgebaut();
+    const einheit = (await db.einheiten.toArray())[0]!.id;
+    const nurMigros = await legeArtikelAn(db, { name: 'Pinsel', anzahl: 3, einheitId: einheit, kategorieId, rubrikId: shoppen.id, listenIds: [migros.id] });
+    const beide = await legeArtikelAn(db, { name: 'Milch', anzahl: 1, einheitId: null, kategorieId, rubrikId: shoppen.id, listenIds: [migros.id, coop.id] });
+    await setzeStatus(db, shoppen.id, nurMigros.id, 'imWarenkorb', 'lokal', undefined, migros.id);
+    await setzeStatus(db, shoppen.id, beide.id, 'vorhanden', 'lokal', undefined, migros.id);
+    await setzePreis(db, nurMigros.id, migros.id, 4.5);
+    for (const b of (await db.benutzerListen.toArray()).filter((x) => x.listeId === migros.id)) await db.benutzerListen.update(b.id, { gepinnt: true });
+
+    const spur = await verschiebeListe(db, migros.id, reisen.id);
+    expect((await db.listen.get(migros.id))!.rubrikId).toBe(reisen.id);
+    expect((await db.benutzerListen.toArray()).find((x) => x.listeId === migros.id)!.gepinnt).toBe(false);
+    const inReisen = await ladeListenInhalt(db, reisen.id, migros.id);
+    expect(inReisen.map((e) => [e.artikel.name, e.zeile.status, e.zeile.anzahl, e.zeile.einheitId, e.preis]).sort()).toEqual([
+      ['Milch', 'vorhanden', 1, null, null],
+      ['Pinsel', 'imWarenkorb', 3, einheit, 4.5],
+    ]);
+    // alte Rubrik: Pinsel weg, Milch bleibt über Coop mit altem Status
+    expect(await ladeRubrikZeilen(db, shoppen.id).then((m) => [...m.keys()])).toEqual([beide.id]);
+    expect((await ladeListenInhalt(db, shoppen.id, coop.id)).map((e) => e.artikel.name)).toEqual(['Milch']);
+
+    await verschiebeListeZurueck(db, spur);
+    expect((await db.listen.get(migros.id))!.rubrikId).toBe(shoppen.id);
+    expect((await db.benutzerListen.toArray()).find((x) => x.listeId === migros.id)!.gepinnt).toBe(true);
+    expect((await ladeListenInhalt(db, shoppen.id, migros.id)).map((e) => [e.artikel.name, e.zeile.status, e.zeile.anzahl]).sort()).toEqual([['Milch', 'vorhanden', 1], ['Pinsel', 'imWarenkorb', 3]]);
+    expect(await ladeListenInhalt(db, reisen.id, migros.id)).toHaveLength(0);
+    expect([...(await ladeRubrikZeilen(db, reisen.id)).keys()]).toEqual([]);
+  });
+
+  it('Kette ToDo → Lager → Shoppen und zurück, Namensgleichheit und Abos werden abgelehnt, Zielzeile bleibt unverändert', async () => {
+    const { db, shoppen, reisen, migros, kategorieId } = await aufgebaut();
+    const lager = await legeRubrikAn(db, 'Lager2', 'lager');
+    const abos = await legeRubrikAn(db, 'Abos2', 'abos');
+    const a = await legeArtikelAn(db, { name: 'Farbe', anzahl: 2, einheitId: null, kategorieId, rubrikId: shoppen.id, listenIds: [migros.id] });
+    await setzeStatus(db, shoppen.id, a.id, 'imWarenkorb', 'lokal', undefined, migros.id);
+    await verschiebeListe(db, migros.id, lager.id);
+    await verschiebeListe(db, migros.id, reisen.id);
+    await verschiebeListe(db, migros.id, shoppen.id);
+    const e = await ladeListenInhalt(db, shoppen.id, migros.id);
+    expect(e.map((x) => [x.artikel.name, x.zeile.status, x.zeile.anzahl])).toEqual([['Farbe', 'imWarenkorb', 2]]);
+    await expect(verschiebeListe(db, migros.id, shoppen.id)).rejects.toThrow('schon');
+    await expect(verschiebeListe(db, migros.id, abos.id)).rejects.toThrow('Abos');
+    await expect(verschiebeListe(db, migros.id, 'gibtsnicht')).rejects.toThrow('Zielrubrik');
+    const gleich = await legeListeAn(db, lager.id, 'Migros');
+    expect(gleich.rubrikId).toBe(lager.id);
+    await expect(verschiebeListe(db, migros.id, lager.id)).rejects.toThrow('gibt es schon');
+    // Artikel steht in der Zielrubrik schon über eine andere Liste: sein Status dort bleibt
+    const x = await legeArtikelAn(db, { name: 'Leim', anzahl: 1, einheitId: null, kategorieId, rubrikId: shoppen.id, listenIds: [migros.id] });
+    await setzeStatus(db, shoppen.id, x.id, 'vorhanden', 'lokal', undefined, migros.id);
+    await fuegeZuRubrikHinzu(db, x.id, lager.id, [gleich.id], 7);
+    await legeListeAn(db, shoppen.id, 'Zweite'); // damit Migros nicht die einzige ist
+    await aendereListe(db, gleich.id, { name: 'Anders' });
+    await verschiebeListe(db, migros.id, lager.id);
+    const z = (await ladeRubrikZeilen(db, lager.id)).get(x.id)!;
+    expect([z.status, z.anzahl]).toEqual(['benoetigt', 7]);
+  });
+
+  it('Reiterwörter ändern, Vorlage «Rüstliste» existiert', async () => {
+    const { db, reisen } = await aufgebaut();
+    expect(VORLAGEN.find((v) => v.id === 'ruest')).toMatchObject({ name: 'Rüstliste', bezeichnungBenoetigt: 'Rüsten', bezeichnungWarenkorb: 'Bereit', bezeichnungVorhanden: 'Erledigt' });
+    const r = await legeRubrikAn(db, 'Rüstliste', 'ruest');
+    expect(r.symbol).toBe('list');
+    await aendereRubrik(db, reisen.id, { bezeichnungBenoetigt: ' Auto  laden ', bezeichnungWarenkorb: 'Im Auto', bezeichnungVorhanden: 'Fertig' });
+    const neu = (await ladeRubriken(db)).find((x) => x.id === reisen.id)!;
+    expect([neu.bezeichnungBenoetigt, neu.bezeichnungWarenkorb, neu.bezeichnungVorhanden]).toEqual(['Auto laden', 'Im Auto', 'Fertig']);
+    await expect(aendereRubrik(db, reisen.id, { bezeichnungWarenkorb: '  ' })).rejects.toThrow('Reiter');
   });
 });

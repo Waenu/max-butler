@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.31.0.0",
+    "datum": "2026-12-03",
+    "titel": "Listen verschieben, Rüstliste, Reiter umbenennen",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Liste halten, «In andere Rubrik verschieben …» (ausser Abos): Status, Anzahl, Einheit, Preise und Bestellungen ziehen mit, mit Rückgängig",
+      "Neue Vorlage «Rüstliste» (Rüsten, Bereit, Erledigt)",
+      "Rubrik bearbeiten: die drei Reiterwörter änderbar",
+      "Leerer Mittelreiter nennt den Reiternamen"
+    ],
+    "geprueft": [
+      "Typprüfung, 196 Tests",
+      "Browsertest Verschieben, Rückgängig, Rüstliste, Reiter ändern",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Mitziehen von Bestellungen (Online-Läden) und Lager-Listen mit Bestand"
+    ]
+  },
+  {
     "version": "0.30.1.1",
     "datum": "2026-12-03",
     "titel": "Einstellungen: Häkchen statt Kreuz",

@@ -5,7 +5,7 @@ import type { Rubrik } from './types';
 /** Solange es kein Login gibt, gehört alles dem lokalen Benutzer. */
 export const LOKALER_BENUTZER = 'lokal';
 
-export type VorlagenId = 'shoppen' | 'reisen' | 'todo' | 'lager' | 'leer' | 'abos';
+export type VorlagenId = 'shoppen' | 'reisen' | 'todo' | 'lager' | 'ruest' | 'leer' | 'abos';
 
 export interface Vorlage {
   id: VorlagenId;
@@ -27,6 +27,7 @@ export const VORLAGEN: readonly Vorlage[] = [
   { id: 'reisen', name: 'Reisen', text: 'Packen und Auswahl', bezeichnungBenoetigt: 'Packen', bezeichnungVorhanden: 'Auswahl', bezeichnungWarenkorb: 'Eingepackt', bezeichnungListe: 'Listen', symbol: 'case', farbe: '205' },
   { id: 'todo', name: 'ToDo', text: 'Offen und Erledigt', bezeichnungBenoetigt: 'Offen', bezeichnungVorhanden: 'Erledigt', bezeichnungWarenkorb: 'In Arbeit', bezeichnungListe: 'Listen', symbol: 'todo', farbe: '150' },
   { id: 'lager', name: 'Lager', text: 'Nachkaufen und Bestand, die Listen heissen Lager', bezeichnungBenoetigt: 'Nachkaufen', bezeichnungVorhanden: 'Bestand', bezeichnungWarenkorb: 'Unterwegs', bezeichnungListe: 'Lager', symbol: 'box', farbe: '280' },
+  { id: 'ruest', name: 'Rüstliste', text: 'Material und Sachen bereitstellen: Rüsten, Bereit und Erledigt', bezeichnungBenoetigt: 'Rüsten', bezeichnungVorhanden: 'Erledigt', bezeichnungWarenkorb: 'Bereit', bezeichnungListe: 'Listen', symbol: 'list', farbe: '60' },
   { id: 'abos', name: 'Abos', text: 'Wiederkehrende Zahlungen: Betrag, monatlich oder jährlich, automatisch oder von Hand', bezeichnungBenoetigt: 'Offen', bezeichnungVorhanden: 'Bezahlt', bezeichnungWarenkorb: 'Unterwegs', bezeichnungListe: 'Abos', symbol: 'repeat', farbe: '320', typ: 'abos' },
   { id: 'leer', name: 'Leer', text: 'Neutrale Bezeichnungen, später anpassbar', bezeichnungBenoetigt: 'Liste', bezeichnungVorhanden: 'Auswahl', bezeichnungWarenkorb: 'Unterwegs', bezeichnungListe: 'Listen', symbol: 'list', farbe: '175' },
 ];
@@ -97,8 +98,12 @@ async function holeRubrik(db: ButlerDB, id: string): Promise<Rubrik> {
   return r;
 }
 
-/** Ändert Name und/oder Farbe einer Rubrik. Der Name bleibt eindeutig. */
-export async function aendereRubrik(db: ButlerDB, id: string, aenderung: { name?: string; farbe?: string }): Promise<void> {
+/** Ändert Name, Farbe und/oder die drei Reiterwörter einer Rubrik. Der Name bleibt eindeutig. */
+export async function aendereRubrik(
+  db: ButlerDB,
+  id: string,
+  aenderung: { name?: string; farbe?: string; bezeichnungBenoetigt?: string; bezeichnungWarenkorb?: string; bezeichnungVorhanden?: string },
+): Promise<void> {
   const r = await holeRubrik(db, id);
   const neu: Partial<Rubrik> = { geaendertAm: jetzt() };
   if (aenderung.name !== undefined) {
@@ -111,6 +116,17 @@ export async function aendereRubrik(db: ButlerDB, id: string, aenderung: { name?
   if (aenderung.farbe !== undefined) {
     if (!KACHEL_FARBEN.some((f) => f.farbe === aenderung.farbe)) throw new Error('Unbekannte Farbe.');
     neu.farbe = aenderung.farbe;
+  }
+  const woerter = [
+    ['bezeichnungBenoetigt', aenderung.bezeichnungBenoetigt],
+    ['bezeichnungWarenkorb', aenderung.bezeichnungWarenkorb],
+    ['bezeichnungVorhanden', aenderung.bezeichnungVorhanden],
+  ] as const;
+  for (const [feld, wert] of woerter) {
+    if (wert === undefined) continue;
+    const sauber = wert.trim().replace(/\s+/g, ' ');
+    if (!sauber) throw new Error('Die Reiter brauchen einen Namen.');
+    neu[feld] = sauber;
   }
   await db.rubriken.update(r.id, neu);
 }
