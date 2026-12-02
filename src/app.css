@@ -290,3 +290,4 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 .groesse .stepper output { min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; }
 .neueeinheit { display: grid; gap: 8px; margin-top: 8px; }
 .neueeinheit .btn { margin-top: 0; padding-block: 10px; }
+.farbe:disabled { opacity: 0.22; cursor: not-allowed; }

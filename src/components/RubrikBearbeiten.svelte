@@ -7,12 +7,15 @@
   let {
     rubrik,
     inhalt,
+    belegt = new Map<string, string>(),
     onSchliessen,
     onSpeichern,
     onLoeschen,
   }: {
     rubrik: Rubrik;
     inhalt: { listen: number; artikel: number };
+    /** Farben, die eine andere Rubrik schon hat (Farbton → Rubrikname). Leer, wo es keine Sperre gibt. */
+    belegt?: Map<string, string>;
     onSchliessen: () => void;
     onSpeichern: (name: string, farbe: string, woerter: { benoetigt: string; warenkorb: string; vorhanden: string } | null) => Promise<void>;
     onLoeschen: () => Promise<void>;
@@ -67,9 +70,10 @@
     <input id="rubrikname2" class="field" bind:value={name} maxlength="40" autocomplete="off" />
 
     <p class="lbl">Farbe</p>
+    {#if belegt.size > 0}<p class="muted" style="margin-top:0">Ausgegraute Farben hat schon eine andere Rubrik.</p>{/if}
     <div class="farben">
       {#each KACHEL_FARBEN as f (f.farbe)}
-        <button type="button" class="farbe" style="--th:{f.farbe}" aria-label={f.name} aria-pressed={farbe === f.farbe} onclick={() => (farbe = f.farbe)}></button>
+        <button type="button" class="farbe" style="--th:{f.farbe}" aria-label={belegt.has(f.farbe) ? `${f.name}, belegt von ${belegt.get(f.farbe)}` : f.name} aria-pressed={farbe === f.farbe} disabled={belegt.has(f.farbe)} onclick={() => (farbe = f.farbe)}></button>
       {/each}
     </div>
 

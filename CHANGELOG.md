@@ -2,6 +2,20 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.35.0.0 – 18 Farben, jede Farbe nur einmal pro Rubrik (Testversion) (2026-12-03)
+
+Art: Neue Funktion (nur in der Testversion sichtbar, Schalter `FARBEN_SICHTBAR` in `src/lib/variante.ts`)
+
+- **18 statt 9 Farben** für Rubriken, Läden und Kategorien, geordnet nach dem Farbkreis: Rot, Orange, Messing, Gelb, Olive, Lindgrün, Frischgrün, Smaragd, Grün, Türkis, Himmelblau, Blau, Marine, Indigo, Violett, Magenta, Rosa, Karmin. Die bisherigen 9 sind alle dabei, bestehende Rubriken, Läden und Kategorien behalten ihre Farbe
+- **Rubriken: jede Farbe nur einmal.** In «Rubrik bearbeiten» sind Farben, die eine andere Rubrik schon hat, ausgegraut und nicht wählbar (der Name der Rubrik steht im Namen der Schaltfläche, für Vorlesehilfen). Die eigene Farbe bleibt wählbar. Auch die App prüft es beim Speichern und meldet «Diese Farbe hat schon «Name».»
+- **Neue Rubrik:** Ist die Farbe der Vorlage schon vergeben, bekommt die neue Rubrik die erste freie Farbe des Farbkreises
+- **Läden und Kategorien** dürfen Farben beliebig mehrfach nehmen
+- Bestehende doppelte Farben werden nicht angetastet, die Sperre greift erst beim nächsten Ändern
+- In der normalen App ändert sich nichts: 9 Farben, keine Sperre
+
+Geprüft: Typprüfung, 204 Tests (neu: 18 eindeutige Farben und die bisherigen 9 dabei, Sperre mit eigener Farbe, frei gewordener Farbe und neuer Rubrik, ohne Sperre wie bisher, Läden und Kategorien mit gleicher Farbe), Browsertest in der Testversion (18 Farben, zwei gesperrt, Meldung nennt die Rubrik, Indigo wählen, danach in der anderen Rubrik gesperrt, frei gewordene Farbe wählbar) und in der normalen App (9 Farben, keine gesperrt), Screenshots hell und dunkel angesehen, alle bisherigen Browsertests.
+Nicht geprüft: Echtes Handy. Ob alle Farben im Kategorienfenster gut aussehen (nur Rubrik bearbeiten angeschaut). Die vier Grüntöne (Lindgrün, Frischgrün, Smaragd, Grün) liegen nah beisammen und sind bei Kacheln schwer auseinanderzuhalten. Das Gelb ist hell vor weissem Grund.
+
 ## 0.34.0.1 – Schriftgrösse heisst klein, mittel, gross (2026-12-03)
 
 Art: Text

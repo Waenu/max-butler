@@ -9,8 +9,8 @@
   import { waehleSpruch } from './lib/begruessung';
   import { migriereEinheiten } from './lib/einheitenVerwaltung';
   import { db } from './lib/instanz';
-  import { TESTVERSION } from './lib/variante';
-  import { aendereRubrik, ladeRubriken, legeRubrikAn, loescheRubrik, setzeReihenfolge, stelleRubrikWiederHer, zaehleRubrikInhalt, type VorlagenId } from './lib/rubriken';
+  import { FARBEN_SICHTBAR, TESTVERSION } from './lib/variante';
+  import { aendereRubrik, belegteFarben, ladeRubriken, legeRubrikAn, loescheRubrik, setzeReihenfolge, stelleRubrikWiederHer, zaehleRubrikInhalt, type VorlagenId } from './lib/rubriken';
   import { ersterStart, META } from './lib/seed';
   import { zeigeToast } from './lib/toast.svelte';
   import type { Liste, Rubrik } from './lib/types';
@@ -297,7 +297,7 @@
   {/if}
 
   {#if bearbeite}
-    <RubrikBearbeiten rubrik={bearbeite.rubrik} inhalt={bearbeite.inhalt} onSchliessen={() => (bearbeite = null)} onSpeichern={rubrikSpeichern} onLoeschen={rubrikLoeschen} />
+    <RubrikBearbeiten rubrik={bearbeite.rubrik} inhalt={bearbeite.inhalt} belegt={FARBEN_SICHTBAR ? belegteFarben(rubriken, bearbeite.rubrik.id) : new Map()} onSchliessen={() => (bearbeite = null)} onSpeichern={rubrikSpeichern} onLoeschen={rubrikLoeschen} />
   {/if}
 
   {#if neuerName !== null}

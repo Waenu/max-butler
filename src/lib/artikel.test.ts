@@ -43,7 +43,7 @@ import {
 import { aendereListe, loescheListe, stelleListeWiederHer, zaehleListeInhalt, ladeListen, ladeListenGeordnet, ladeSortierung, legeListeAn, naechsteSortierung, pinneListe, setzeListenReihenfolge, setzeSortierung, verschiebeListe, verschiebeListeZurueck } from './listen';
 import { holeSchrift, SCHRIFTEN, schriftVariablen } from './schriften';
 import { META } from './meta';
-import { aendereRubrik, ladeRubriken, legeRubrikAn, VORLAGEN, warenkorbName } from './rubriken';
+import { aendereRubrik, ALLE_FARBEN, belegteFarben, ersteFreieFarbe, ladeRubriken, legeRubrikAn, VORLAGEN, warenkorbName } from './rubriken';
 import { ersterStart } from './seed';
 
 async function aufgebaut() {
@@ -840,5 +840,51 @@ describe('Schriften', () => {
     expect(v['--f-notiz']).toContain('Caveat');
     expect(v['--w-notiz']).toBe('700'); // Notiz nimmt das Text-Gewicht, nicht das Titel-Gewicht
     expect(schriftVariablen('mono', 'mono', 'manrope')['--w-notiz']).toBe('500');
+  });
+});
+
+describe('Farben', () => {
+  it('18 Farbtöne, eindeutig und nach dem Farbkreis geordnet', () => {
+    expect(ALLE_FARBEN).toHaveLength(18);
+    const werte = ALLE_FARBEN.map((f) => Number(f.farbe));
+    expect(new Set(werte).size).toBe(18);
+    expect([...werte].sort((a, b) => a - b)).toEqual(werte);
+    expect(new Set(ALLE_FARBEN.map((f) => f.name)).size).toBe(18);
+    // Die bisherigen 9 Farben sind alle noch dabei, bestehende Rubriken behalten ihre Farbe
+    for (const alt of ['40', '10', '25', '60', '150', '175', '205', '280', '330']) expect(ALLE_FARBEN.some((f) => f.farbe === alt)).toBe(true);
+  });
+
+  it('mit Sperre: Eine Farbe geht nur einmal an Rubriken, die eigene bleibt wählbar, Neues nimmt die erste freie', async () => {
+    const { db, shoppen, reisen } = await aufgebaut();
+    const sperre = { sperre: true };
+    const fremd = reisen.farbe!;
+    await expect(aendereRubrik(db, shoppen.id, { farbe: fremd }, sperre)).rejects.toThrow(`«${reisen.name}»`);
+    await aendereRubrik(db, shoppen.id, { farbe: shoppen.farbe! }, sperre); // eigene Farbe wieder wählen ist erlaubt
+    await aendereRubrik(db, shoppen.id, { farbe: '350' }, sperre);
+    expect((await ladeRubriken(db)).find((r) => r.id === shoppen.id)!.farbe).toBe('350');
+    await aendereRubrik(db, reisen.id, { farbe: shoppen.farbe! }, sperre); // die frei gewordene Farbe ist wieder frei
+    // Neue Rubrik aus einer Vorlage, deren Farbe vergeben ist: erste freie Farbe des Farbkreises
+    const vorlage = VORLAGEN.find((v) => v.id === 'reisen')!;
+    const neu1 = await legeRubrikAn(db, 'Reise A', 'reisen', 'lokal', sperre);
+    expect(neu1.farbe).toBe(vorlage.farbe); // frei: die Farbe der Vorlage
+    const neu2 = await legeRubrikAn(db, 'Reise B', 'reisen', 'lokal', sperre);
+    expect(neu2.farbe).not.toBe(vorlage.farbe); // vergeben: die erste freie
+    expect(neu2.farbe).toBe(ersteFreieFarbe(belegteFarben((await ladeRubriken(db)).filter((r) => r.id !== neu2.id))));
+    const alle = await ladeRubriken(db);
+    expect(new Set(alle.map((r) => r.farbe)).size).toBe(alle.length);
+  });
+
+  it('ohne Sperre (normale App): wie bisher, gleiche Farbe mehrfach erlaubt; Läden und Kategorien dürfen immer gleiche Farben teilen', async () => {
+    const { db, shoppen, reisen, migros, coop } = await aufgebaut();
+    await aendereRubrik(db, shoppen.id, { farbe: reisen.farbe! });
+    expect((await ladeRubriken(db)).filter((r) => r.farbe === reisen.farbe)).toHaveLength(2);
+    await aendereListe(db, migros.id, { farbe: '230' });
+    await aendereListe(db, coop.id, { farbe: '230' });
+    expect((await db.listen.get(coop.id))!.farbe).toBe('230');
+    await expect(aendereRubrik(db, shoppen.id, { farbe: '999' })).rejects.toThrow('Farbe');
+    const kat = (await ladeKategorien(db)).ober[0]!;
+    const k1 = await legeKategorieAn(db, 'Eins', kat.id, '255');
+    const k2 = await legeKategorieAn(db, 'Zwei', kat.id, '255');
+    expect([k1.farbe, k2.farbe]).toEqual(['255', '255']);
   });
 });

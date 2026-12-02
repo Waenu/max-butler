@@ -1,6 +1,7 @@
 import type { ButlerDB } from './db';
 import { normalisiereName, suchSchluessel } from './normalisieren';
 import type { Rubrik } from './types';
+import { FARBEN_SICHTBAR } from './variante';
 
 /** Solange es kein Login gibt, gehört alles dem lokalen Benutzer. */
 export const LOKALER_BENUTZER = 'lokal';
@@ -48,6 +49,7 @@ export async function legeRubrikAn(
   name: string,
   vorlageId: VorlagenId,
   besitzerId: string = LOKALER_BENUTZER,
+  optionen: { sperre?: boolean } = {},
 ): Promise<Rubrik> {
   const sauber = normalisiereName(name);
   if (!sauber) throw new Error('Bitte einen Namen eingeben.');
@@ -56,6 +58,12 @@ export async function legeRubrikAn(
   const schluessel = suchSchluessel(sauber);
   const vorhanden = (await ladeRubriken(db)).some((r) => suchSchluessel(r.name) === schluessel);
   if (vorhanden) throw new Error('Eine Rubrik mit diesem Namen gibt es schon.');
+  // Jede Farbe nur einmal pro Rubrik (nur wo freigeschaltet): Ist die Farbe der Vorlage vergeben, nimmt die neue Rubrik die erste freie.
+  let farbe: string | null = vorlage.farbe;
+  if (optionen.sperre ?? FARBEN_SICHTBAR) {
+    const belegt = belegteFarben(await ladeRubriken(db));
+    if (farbe && belegt.has(farbe)) farbe = ersteFreieFarbe(belegt) ?? farbe;
+  }
   const t = jetzt();
   const position = (await db.rubriken.toArray()).reduce((m, r) => Math.max(m, r.position), -1) + 1;
   const rubrik: Rubrik = {
@@ -68,7 +76,7 @@ export async function legeRubrikAn(
     bezeichnungVorhanden: vorlage.bezeichnungVorhanden,
     bezeichnungWarenkorb: vorlage.bezeichnungWarenkorb,
     bezeichnungListe: vorlage.bezeichnungListe,
-    farbe: vorlage.farbe,
+    farbe,
     symbol: vorlage.symbol,
     ...(vorlage.typ ? { typ: vorlage.typ } : {}),
     position,
@@ -79,8 +87,8 @@ export async function legeRubrikAn(
   return rubrik;
 }
 
-/** Farbtöne zur Auswahl für Kacheln (Wert ist der Farbton 0 bis 360 als Text). */
-export const KACHEL_FARBEN: readonly { farbe: string; name: string }[] = [
+/** Die bisherigen 9 Farbtöne (Wert ist der Farbton 0 bis 360 als Text). */
+const BASIS_FARBEN: readonly { farbe: string; name: string }[] = [
   { farbe: '40', name: 'Messing' },
   { farbe: '10', name: 'Rot' },
   { farbe: '25', name: 'Orange' },
@@ -91,6 +99,43 @@ export const KACHEL_FARBEN: readonly { farbe: string; name: string }[] = [
   { farbe: '280', name: 'Violett' },
   { farbe: '330', name: 'Rosa' },
 ];
+
+/** Alle 18 Farbtöne, in der Reihenfolge des Farbkreises. Gültig sind sie immer, angeboten werden sie je nach Freischaltung. */
+export const ALLE_FARBEN: readonly { farbe: string; name: string }[] = [
+  { farbe: '10', name: 'Rot' },
+  { farbe: '25', name: 'Orange' },
+  { farbe: '40', name: 'Messing' },
+  { farbe: '60', name: 'Gelb' },
+  { farbe: '80', name: 'Olive' },
+  { farbe: '100', name: 'Lindgrün' },
+  { farbe: '120', name: 'Frischgrün' },
+  { farbe: '135', name: 'Smaragd' },
+  { farbe: '150', name: 'Grün' },
+  { farbe: '175', name: 'Türkis' },
+  { farbe: '190', name: 'Himmelblau' },
+  { farbe: '205', name: 'Blau' },
+  { farbe: '230', name: 'Marine' },
+  { farbe: '255', name: 'Indigo' },
+  { farbe: '280', name: 'Violett' },
+  { farbe: '305', name: 'Magenta' },
+  { farbe: '330', name: 'Rosa' },
+  { farbe: '350', name: 'Karmin' },
+];
+
+/** Farbtöne zur Auswahl für Kacheln, Läden und Kategorien. */
+export const KACHEL_FARBEN: readonly { farbe: string; name: string }[] = FARBEN_SICHTBAR ? ALLE_FARBEN : BASIS_FARBEN;
+
+/** Farben, die andere Rubriken schon haben (Farbton → Rubrikname). */
+export function belegteFarben(rubriken: readonly Pick<Rubrik, 'id' | 'name' | 'farbe'>[], ausserId?: string): Map<string, string> {
+  const m = new Map<string, string>();
+  for (const r of rubriken) if (r.id !== ausserId && r.farbe) m.set(r.farbe, r.name);
+  return m;
+}
+
+/** Die erste Farbe des Farbkreises, die keine andere Rubrik hat, oder null. */
+export function ersteFreieFarbe(belegt: ReadonlyMap<string, string>): string | null {
+  return ALLE_FARBEN.find((f) => !belegt.has(f.farbe))?.farbe ?? null;
+}
 
 async function holeRubrik(db: ButlerDB, id: string): Promise<Rubrik> {
   const r = await db.rubriken.get(id);
@@ -103,6 +148,7 @@ export async function aendereRubrik(
   db: ButlerDB,
   id: string,
   aenderung: { name?: string; farbe?: string; bezeichnungBenoetigt?: string; bezeichnungWarenkorb?: string; bezeichnungVorhanden?: string },
+  optionen: { sperre?: boolean } = {},
 ): Promise<void> {
   const r = await holeRubrik(db, id);
   const neu: Partial<Rubrik> = { geaendertAm: jetzt() };
@@ -114,7 +160,11 @@ export async function aendereRubrik(
     neu.name = sauber;
   }
   if (aenderung.farbe !== undefined) {
-    if (!KACHEL_FARBEN.some((f) => f.farbe === aenderung.farbe)) throw new Error('Unbekannte Farbe.');
+    if (!ALLE_FARBEN.some((f) => f.farbe === aenderung.farbe) && !BASIS_FARBEN.some((f) => f.farbe === aenderung.farbe)) throw new Error('Unbekannte Farbe.');
+    if ((optionen.sperre ?? FARBEN_SICHTBAR) && aenderung.farbe !== r.farbe) {
+      const von = belegteFarben(await ladeRubriken(db), id).get(aenderung.farbe);
+      if (von) throw new Error(`Diese Farbe hat schon «${von}».`);
+    }
     neu.farbe = aenderung.farbe;
   }
   const woerter = [

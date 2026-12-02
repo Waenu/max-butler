@@ -1,5 +1,28 @@
 [
   {
+    "version": "0.35.0.0",
+    "datum": "2026-12-03",
+    "titel": "18 Farben, jede Farbe nur einmal pro Rubrik",
+    "art": "Neue Funktion (Testversion)",
+    "punkte": [
+      "18 statt 9 Farben für Rubriken, Läden und Kategorien (die bisherigen 9 bleiben)",
+      "Rubriken: jede Farbe nur einmal, belegte Farben sind ausgegraut",
+      "Neue Rubrik nimmt die erste freie Farbe, wenn die der Vorlage vergeben ist",
+      "Läden und Kategorien dürfen Farben mehrfach nehmen",
+      "Nur in der Testversion sichtbar"
+    ],
+    "geprueft": [
+      "Typprüfung, 204 Tests",
+      "Browsertest Testversion und normale App, Screenshots hell und dunkel",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Kategorienfenster mit den neuen Farben",
+      "Vier Grüntöne liegen nah beisammen"
+    ]
+  },
+  {
     "version": "0.34.0.1",
     "datum": "2026-12-03",
     "titel": "Schriftgrösse heisst klein, mittel, gross",
