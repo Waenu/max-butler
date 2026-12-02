@@ -11,6 +11,9 @@
   import { zeigeToast } from '../lib/toast.svelte';
   import type { ArtikelRubrik, EinheitRecord, Kategorie, Liste, Rubrik } from '../lib/types';
   import { heute } from '../lib/abos';
+  import { ladeBild, sucheProdukt } from '../lib/katalog';
+  import { speichereFoto, verkleinereBild } from '../lib/fotos';
+  import { letzteKategorie, ordneCodeZu } from '../lib/strichcode';
   import { legeBestellungAn, normalisiereUrl } from '../lib/bestellungen';
   import { NEU_SICHTBAR } from '../lib/variante';
   import { parseZahl } from '../lib/zahlen';
@@ -30,6 +33,7 @@
     onSchliessen,
     onFertig,
     onZeige,
+    scanCode = null,
   }: {
     vorgabe: { rubrikId: string; listeId?: string };
     name: string;
@@ -37,6 +41,8 @@
     onFertig: () => Promise<void>;
     /** Tipp auf einen Vorschlag, der schon auf der Liste steht: zeigt diesen Artikel in der Liste. */
     onZeige?: (artikelId: string) => void;
+    /** Strichcode-Nummer, die gescannt wurde: Name und Bild kommen aus einem Katalog, sonst vom Benutzer. Die Nummer wird beim Speichern dem Artikel zugeordnet. */
+    scanCode?: string | null;
   } = $props();
 
   // Startwert bewusst nur einmal übernommen, danach gehört das Feld dem Benutzer.
@@ -58,6 +64,45 @@
   let bestelldatum = $state(heute());
   let bestellStatus = $state<'bestellt' | 'erhalten'>('bestellt');
   let verwerfenAngeboten = $state(false);
+  // Scan: Suche im Katalog, Bild (aus dem Katalog oder selbst aufgenommen)
+  let katalogStatus = $state<'aus' | 'sucht' | 'gefunden' | 'keiner'>(untrack(() => (scanCode ? 'sucht' : 'aus')));
+  let bildBlob = $state<Blob | null>(null);
+  let bildUrl = $state<string | null>(null);
+  $effect(() => {
+    const b = bildBlob;
+    if (!b) {
+      bildUrl = null;
+      return;
+    }
+    const u = URL.createObjectURL(b);
+    bildUrl = u;
+    return () => URL.revokeObjectURL(u);
+  });
+  async function fotoGewaehlt(e: Event) {
+    const f = (e.currentTarget as HTMLInputElement).files?.[0];
+    if (f) bildBlob = f;
+  }
+  async function scanVorbereiten() {
+    if (!scanCode) return;
+    // Als Kategorie wird die zuletzt benutzte vorgeschlagen, damit nur Anzahl und Einheit zu wählen bleiben.
+    const k = await letzteKategorie(db);
+    if (k && !kategorieId) kategorieId = k;
+    const p = await sucheProdukt(scanCode);
+    if (!p) {
+      katalogStatus = 'keiner';
+      return;
+    }
+    katalogStatus = 'gefunden';
+    if (!name.trim()) {
+      const menge = p.menge !== null && p.einheit ? ` ${p.menge}\u00a0${p.einheit}` : '';
+      const marke = p.marke && !p.name.toLowerCase().includes(p.marke.toLowerCase()) ? ` ${p.marke}` : '';
+      name = `${p.name}${marke}${menge}`.replace(/\u00a0/g, ' ');
+    }
+    if (p.bildUrl && !bildBlob) {
+      const b = await ladeBild(p.bildUrl);
+      if (b && !bildBlob) bildBlob = b;
+    }
+  }
   // Vorschläge: Artikel, die es schon gibt. Ein Tipp ordnet sie diesem Laden zu, statt einen neuen anzulegen.
   let alleArtikel = $state.raw<SuchEintrag[]>([]);
   let rubrikZeilen = $state.raw<Map<string, ArtikelRubrik>>(new Map());
@@ -105,6 +150,7 @@
   }
 
   onMount(async () => {
+    void scanVorbereiten();
     if (vorgabe.listeId) {
       alleArtikel = await ladeSuchArtikel(db);
       rubrikZeilen = await ladeRubrikZeilen(db, vorgabe.rubrikId);
@@ -177,6 +223,16 @@
         kategorieId,
         ziele: bloecke.map((b) => ({ rubrikId: b.rubrik.id, listenIds: b.listen.filter((l) => gewaehlt.includes(l.id)).map((l) => l.id) })),
       });
+      if (scanCode) {
+        await ordneCodeZu(db, artikel.id, scanCode);
+        if (bildBlob) {
+          try {
+            await speichereFoto(db, artikel.id, await verkleinereBild(bildBlob));
+          } catch {
+            /* das Bild ist nur ein Zusatz: der Artikel ist trotzdem gespeichert */
+          }
+        }
+      }
       if (bestellungAngegeben && onlineListe && anbieterId) {
         await legeBestellungAn(db, onlineListe.rubrikId, onlineListe.id, {
           anbieterId,
@@ -221,6 +277,23 @@
   <form class="form" onsubmit={speichern}>
     <label class="lbl2" for="artname">Name</label>
     <input id="artname" class="field" bind:value={name} autocapitalize="sentences" autocomplete="off" />
+    {#if scanCode}
+      <div class="scanvorschau" aria-label="Strichcode {scanCode}">
+        {#if bildUrl}<img src={bildUrl} alt="Produktbild" />{/if}
+        <div class="muted" style="flex:1">
+          <div id="scanstatus">
+            {#if katalogStatus === 'sucht'}Suche im Katalog …
+            {:else if katalogStatus === 'gefunden'}Im Katalog gefunden. Prüfe den Namen.
+            {:else}Nicht im Katalog. Tippe den Namen ein und nimm ein Foto auf, die App merkt sich den Code.{/if}
+          </div>
+          <small>Code {scanCode}</small>
+        </div>
+        <label class="btn zweit bklein" style="cursor:pointer">
+          {bildBlob ? 'Anderes Foto' : 'Foto aufnehmen'}
+          <input id="scanfoto" type="file" accept="image/*" capture="environment" onchange={fotoGewaehlt} hidden />
+        </label>
+      </div>
+    {/if}
     {#if treffer.length}
       <div class="vorschlaege" aria-label="Diesen Artikel gibt es schon">
         {#each treffer as t (t.artikel.id)}

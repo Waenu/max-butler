@@ -9,3 +9,6 @@ export const TESTVERSION: boolean = import.meta.env?.VITE_TEST === '1';
  * Online-Bestellungen und Abos sind seit 0.27.0.0 für alle freigeschaltet. Für die nächste neue Funktion steht hier wieder `TESTVERSION`.
  */
 export const NEU_SICHTBAR: boolean = true;
+
+/** Strichcode-Scanner: zuerst nur in der Testversion sichtbar (Kamera, Kataloge). */
+export const SCANNER_SICHTBAR: boolean = TESTVERSION;

@@ -1,5 +1,28 @@
 [
   {
+    "version": "0.29.0.0",
+    "datum": "2026-12-03",
+    "titel": "Strichcode-Scanner",
+    "art": "Neue Funktion (Testversion)",
+    "punkte": [
+      "Scan-Symbol neben dem «+»: Strichcodes und QR-Codes mit der Handykamera lesen",
+      "Bekannter Code: Artikel erkannt, nur Anzahl und Einheit",
+      "Unbekannter Code: Name, Menge und Bild aus freien Katalogen, sonst Name eintippen und Foto aufnehmen",
+      "Nur die Nummer geht ins Netz",
+      "Zuerst nur in der Testversion"
+    ],
+    "geprueft": [
+      "Typprüfung, 185 Tests",
+      "Browsertest mit künstlicher Kamera und nachgebauten Katalogen",
+      "Normale App unverändert"
+    ],
+    "nichtGeprueft": [
+      "Echte Kamera und Erkennung auf dem Handy",
+      "Echte Kataloge und Trefferquote",
+      "Scannen im Laden"
+    ]
+  },
+  {
     "version": "0.28.0.0",
     "datum": "2026-12-02",
     "titel": "Einheiten verwalten, Häkchen in allen Fenstern",

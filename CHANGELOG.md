@@ -2,6 +2,21 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.29.0.0 – Strichcode-Scanner (2026-12-03)
+
+Art: Neue Funktion. **Zuerst nur in der Testversion sichtbar** (`SCANNER_SICHTBAR` in `src/lib/variante.ts`). Nur für das Handy gedacht.
+
+- **Scan-Symbol neben dem «+»** in jedem Laden. Es öffnet die Kamera und liest Strichcodes (EAN, UPC, Code 128/39) und QR-Codes. Die Erkennung macht Chrome auf Android selbst. Darunter lässt sich die Nummer von Hand eintippen (mit Prüfziffer-Kontrolle bei EAN)
+- **Kennt die App den Code** (sie hat ihn früher einem Artikel zugeordnet): Der Artikel öffnet sich sofort mit seinem Foto. Es bleiben Anzahl und Einheit (vorgeschlagen sind die letzten Werte). Das Häkchen setzt ihn auf die Liste dieses Ladens, auch wenn er in dieser Rubrik oder diesem Laden noch nicht stand oder schon abgehakt war. «Nicht auf die Liste setzen» verwirft
+- **Kennt sie ihn nicht:** «Neuer Artikel» öffnet sich, die App fragt der Reihe nach Open Food Facts, Open Products Facts und Open Beauty Facts (frei, ohne Schlüssel). Bei einem Treffer sind **Name (mit Marke und Menge, z. B. «Dispersionsfarbe weiss Jumbo 2.5 l») und Produktbild** schon ausgefüllt. Als Kategorie wird die zuletzt benutzte vorgeschlagen, der Laden ist der aktuelle. Es bleiben Anzahl und Einheit
+- **Kein Treffer:** Der Name bleibt leer, die App sagt es und bietet «Foto aufnehmen» an. Der Code wird mit dem Artikel gespeichert, beim nächsten Scan ist er bekannt
+- **Nur die Nummer geht ins Netz**, an die Kataloge, sonst nichts. Der Katalog-Zugriff hat ein Zeitlimit von 6 Sekunden je Katalog, ohne Netz oder bei Fehlern gilt «nicht gefunden»
+- Kamera gesperrt oder kein Detektor im Browser: eine verständliche Meldung, Eintippen bleibt möglich
+- Das Foto bleibt wie alle Fotos auf dem Gerät (nicht im Abgleich). Die Strichcode-Nummern gehören zum Artikel und gehen über den Abgleich mit
+
+Geprüft: Typprüfung, 185 Tests (neu: Prüfziffer, Normalisieren, Zuordnen und Umhängen, Katalog-Antworten mit Mengen, Reihenfolge und Fehlern, Zeitlimit, Bild laden, Artikel auf die Liste in einem anderen Laden und nach dem Abhaken), alle Browsertests der normalen App (kein Scan-Symbol dort, smoke27) und der Testversion (smoke31 mit künstlicher Kamera, nachgebautem Detektor und nachgebauten Katalogen: erster Scan mit Katalog, zweiter Scan, unbekannt mit Foto, Eintippen mit falscher Prüfziffer, Kamera gesperrt, kein Detektor).
+Nicht geprüft: die echte Kamera und die Erkennung auf dem Handy (Licht, Schärfe, Chrome-Unterstützung), die echten Kataloge (Erreichbarkeit aus dem Browser, Trefferquote bei Schweizer und Baumarkt-Produkten, Bildzugriff), der Scan-Ablauf im Laden unterwegs.
+
 ## 0.28.0.0 – Einheiten verwalten, Häkchen in allen Fenstern (2026-12-02)
 
 Art: Neue Funktion und Funktionsänderung

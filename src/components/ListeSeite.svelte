@@ -25,7 +25,10 @@
   import SchnellAnzahl from './SchnellAnzahl.svelte';
   import SchnellLaeden from './SchnellLaeden.svelte';
   import SchnellNotiz from './SchnellNotiz.svelte';
-  import { NEU_SICHTBAR } from '../lib/variante';
+  import { NEU_SICHTBAR, SCANNER_SICHTBAR } from '../lib/variante';
+  import { ladeArtikelPerCode, setzeArtikelAufListe } from '../lib/strichcode';
+  import ScanBlatt from './ScanBlatt.svelte';
+  import ScanBekannt from './ScanBekannt.svelte';
   import { zaehleNichtErhalten } from '../lib/bestellungen';
   import BestellungenListe from './BestellungenListe.svelte';
   import Vorschau from './Vorschau.svelte';
@@ -67,7 +70,7 @@
   let filterOffen = $state(false);
   let filter = $state('');
   let filterFeld: HTMLInputElement | undefined = $state();
-  let sheet = $state<null | { typ: 'neu'; name: string } | { typ: 'detail' | 'anzahl' | 'preis' | 'prio' | 'notiz' | 'laeden' | 'kat' | 'foto'; eintrag: ListenEintrag }>(null);
+  let sheet = $state<null | { typ: 'scan' } | { typ: 'scanBekannt'; artikel: Artikel; code: string; anzahl: number; einheitId: string | null; schon: boolean } | { typ: 'neu'; name: string; scanCode?: string } | { typ: 'detail' | 'anzahl' | 'preis' | 'prio' | 'notiz' | 'laeden' | 'kat' | 'foto'; eintrag: ListenEintrag }>(null);
   let menue = $state.raw<null | { eintrag: ListenEintrag; x: number; y: number }>(null);
 
   async function laden() {
@@ -94,6 +97,34 @@
     await tick();
     document.querySelector(`[data-artikel="${fokusId}"]`)?.scrollIntoView({ block: 'center' });
   });
+
+  // Strichcode gelesen: Kennt die App ihn, kommt der Artikel mit Anzahl und Einheit sofort auf die Liste.
+  // Sonst öffnet sich «Neuer Artikel» mit Name und Bild aus dem Katalog (falls vorhanden).
+  async function nachScan(code: string) {
+    sheet = null;
+    const a = await ladeArtikelPerCode(db, code);
+    if (!a) {
+      sheet = { typ: 'neu', name: '', scanCode: code };
+      return;
+    }
+    const zeile = await db.artikelRubriken.where('[artikelId+rubrikId]').equals([a.id, rubrik.id]).first();
+    const vorhanden = !!zeile && zeile.geloeschtAm === null;
+    const eintrag = eintraege.find((x) => x.artikel.id === a.id);
+    sheet = {
+      typ: 'scanBekannt',
+      artikel: a,
+      code,
+      anzahl: vorhanden && zeile!.status === 'benoetigt' ? zeile!.anzahl : 1,
+      einheitId: vorhanden ? zeile!.einheitId : (a.standardEinheitId ?? null),
+      schon: !!eintrag && eintrag.zeile.status === 'benoetigt',
+    };
+  }
+  async function scanSpeichern(a: Artikel, anzahl: number, einheitId: string | null) {
+    await setzeArtikelAufListe(db, a.id, rubrik.id, liste.id, anzahl, einheitId);
+    sheet = null;
+    await laden();
+    zeigeToast(`${a.name} steht auf der Liste`);
+  }
 
   // Aus «Neuer Artikel»: Der Vorschlag steht schon in dieser Liste, also dorthin springen und ihn markieren.
   async function zeigeArtikel(id: string) {
@@ -344,6 +375,9 @@
     {#if anzeige.knopfRechner}
       <button class="iconbtn" onclick={onRechner} aria-label="Preisrechner"><Icon name="calc" /></button>
     {/if}
+    {#if SCANNER_SICHTBAR && tab !== 'o'}
+      <button class="iconbtn" onclick={() => (sheet = { typ: 'scan' })} aria-label="Strichcode scannen"><Icon name="scan" /></button>
+    {/if}
     <button class="iconbtn" onclick={() => (tab === 'o' ? bestellNeu++ : (sheet = { typ: 'neu', name: '' }))} aria-label={tab === 'o' ? 'Bestellung hinzufügen' : 'Artikel hinzufügen'}><Icon name="plus" /></button>
   </div>
 </header>
@@ -528,10 +562,16 @@
     }}
     onGeloescht={() => {}}
   />
+{:else if sheet?.typ === 'scan'}
+  <ScanBlatt onCode={nachScan} onSchliessen={() => (sheet = null)} />
+{:else if sheet?.typ === 'scanBekannt'}
+  {@const sb = sheet}
+  <ScanBekannt artikel={sb.artikel} {liste} anzahl={sb.anzahl} einheitId={sb.einheitId} schonAufListe={sb.schon} onSpeichern={(n, e) => scanSpeichern(sb.artikel, n, e)} onSchliessen={() => (sheet = null)} />
 {:else if sheet?.typ === 'neu'}
   <NeuerArtikel
     vorgabe={{ rubrikId: rubrik.id, listeId: liste.id }}
     name={sheet.name}
+    scanCode={sheet.scanCode ?? null}
     onSchliessen={() => (sheet = null)}
     onZeige={zeigeArtikel}
     onFertig={async () => {
