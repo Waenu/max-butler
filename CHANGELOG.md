@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.30.1.1 – Einstellungen: Häkchen statt Kreuz (2026-12-03)
+
+Art: Layout
+
+- Das Einstellungsfenster schliesst jetzt wie alle anderen Fenster mit dem Häkchen statt dem Kreuz. Die Schalter dort speichern ohnehin sofort
+
+Geprüft: Typprüfung, Browsertest (Häkchen im Einstellungsfenster, Reiter überlappen nicht).
+Nicht geprüft: Echtes Handy.
+
 ## 0.30.1.0 – «Zur Kasse» nur noch beim Shoppen (2026-12-03)
 
 Art: Regeländerung

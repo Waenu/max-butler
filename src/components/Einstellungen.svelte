@@ -165,7 +165,7 @@
   {/each}
 {/snippet}
 
-<Sheet titel="Einstellungen" {onSchliessen}>
+<Sheet titel="Einstellungen" {onSchliessen} speichert>
   <div class="tabs scroll" role="tablist">
     {#each REITER as [id, text] (id)}
       <button role="tab" aria-selected={reiter === id} onclick={(e) => { reiter = id; e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }}>{text}</button>
