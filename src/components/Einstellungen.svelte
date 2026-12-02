@@ -166,9 +166,9 @@
 {/snippet}
 
 <Sheet titel="Einstellungen" {onSchliessen}>
-  <div class="tabs" role="tablist">
+  <div class="tabs scroll" role="tablist">
     {#each REITER as [id, text] (id)}
-      <button role="tab" aria-selected={reiter === id} onclick={() => (reiter = id)}>{text}</button>
+      <button role="tab" aria-selected={reiter === id} onclick={(e) => { reiter = id; e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }}>{text}</button>
     {/each}
   </div>
 

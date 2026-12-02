@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.30.0.1 – Einstellungen: Reiter scrollbar (2026-12-03)
+
+Art: Layout
+
+- Die Reiterleiste in den Einstellungen (Allgemein, Läden, Artikel, Einheiten, Knöpfe, Abgleich) überlappte auf schmalen Handys. Sie lässt sich jetzt seitlich wischen, jeder Reiter hat genug Platz, der gewählte wird ins Bild gerollt
+
+Geprüft: Typprüfung, Browsertest bei 360 px Breite (keine Überlappung, Leiste scrollbar, Scrollen zum gewählten Reiter, Screenshot kontrolliert).
+Nicht geprüft: Echtes Handy (Chrome Android).
+
 ## 0.30.0.0 – Strichcode-Scanner für alle (2026-12-03)
 
 Art: Neue Funktion (Freischaltung)

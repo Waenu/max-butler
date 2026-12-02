@@ -12,6 +12,10 @@
 .tabs button { flex: 1; padding: 9px 4px; border-radius: 10px; font-weight: 600; font-size: 0.86rem; color: var(--muted); min-width: 0; }
 .tabs button[aria-selected='true'] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14); }
 .tabs .n { font-variant-numeric: tabular-nums; opacity: 0.8; }
+/* Viele Reiter (Einstellungen): seitlich wischen statt überlappen */
+.tabs.scroll { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.tabs.scroll::-webkit-scrollbar { display: none; }
+.tabs.scroll button { flex: 0 0 auto; padding-inline: 14px; white-space: nowrap; }
 
 .ober { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 18px 0 0; font-weight: 700; }
 .chead { display: flex; align-items: center; border-bottom: 1px solid var(--line); }

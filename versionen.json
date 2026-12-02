@@ -1,5 +1,21 @@
 [
   {
+    "version": "0.30.0.1",
+    "datum": "2026-12-03",
+    "titel": "Einstellungen: Reiter scrollbar",
+    "art": "Layout",
+    "punkte": [
+      "Reiterleiste in den Einstellungen überlappt nicht mehr, sie lässt sich seitlich wischen",
+      "Der gewählte Reiter wird ins Bild gerollt"
+    ],
+    "geprueft": [
+      "Typprüfung, Browsertest bei 360 px Breite mit Screenshot"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy (Chrome Android)"
+    ]
+  },
+  {
     "version": "0.30.0.0",
     "datum": "2026-12-03",
     "titel": "Strichcode-Scanner für alle",
