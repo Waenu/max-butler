@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.37.3.0",
+    "datum": "2026-12-03",
+    "titel": "Messing aus der Farbauswahl",
+    "art": "Regeländerung",
+    "punkte": [
+      "Messing (Farbton 40) fehlt in der Auswahl, es war fast gleich wie Orange; jetzt 14 Farben",
+      "Bestehendes Messing bleibt als «Bisherige Farbe» wählbar",
+      "Die Vorlage «Shoppen» nimmt Orange statt Messing"
+    ],
+    "geprueft": [
+      "Typprüfung, 214 Tests",
+      "Alle Browsertests der normalen App und der Testversion"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy"
+    ]
+  },
+  {
     "version": "0.37.2.1",
     "datum": "2026-12-03",
     "titel": "Online-Laden: gleiche Schriftgrösse bei ausgeblendetem Warenkorb",

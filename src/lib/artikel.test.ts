@@ -844,13 +844,18 @@ describe('Schriften', () => {
 });
 
 describe('Farben', () => {
-  it('15 Farbtöne, eindeutig und nach dem Farbkreis geordnet; die bisherigen 9 bleiben gültig', () => {
-    expect(ALLE_FARBEN).toHaveLength(15);
+  it('14 Farbtöne, eindeutig und nach dem Farbkreis geordnet; die bisherigen 9 bleiben gültig', () => {
+    expect(ALLE_FARBEN).toHaveLength(14);
     const werte = ALLE_FARBEN.map((f) => Number(f.farbe));
-    expect(new Set(werte).size).toBe(15);
+    expect(new Set(werte).size).toBe(14);
     expect([...werte].sort((a, b) => a - b)).toEqual(werte);
-    expect(new Set(ALLE_FARBEN.map((f) => f.name)).size).toBe(15);
+    expect(new Set(ALLE_FARBEN.map((f) => f.name)).size).toBe(14);
     expect(ALLE_FARBEN.map((f) => f.name)).toEqual(expect.arrayContaining(['Smaragd', 'Königsblau']));
+    // Messing (40) liegt zu nah bei Orange (25) und fehlt in der Auswahl, bleibt aber gültig (Rubriken, Läden und Kategorien mit Messing behalten es); die Vorlage Shoppen nimmt Orange
+    expect(ALLE_FARBEN.some((f) => f.name === 'Messing')).toBe(false);
+    expect(ALLE_FARBEN.some((f) => f.name === 'Orange')).toBe(true);
+    expect(istBekannteFarbe('40')).toBe(true);
+    expect(VORLAGEN.find((v) => v.id === 'shoppen')!.farbe).toBe('25');
     expect(ALLE_FARBEN.map((f) => f.name)).not.toEqual(expect.arrayContaining(['Lindgrün']));
     expect(ALLE_FARBEN.map((f) => f.name)).not.toEqual(expect.arrayContaining(['Frischgrün']));
     // Die bisherigen 9 Farben bleiben gültig, auch das frühere Grün (150), das in der neuen Auswahl fehlt

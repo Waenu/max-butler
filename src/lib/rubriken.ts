@@ -24,7 +24,7 @@ export interface Vorlage {
 
 /** Bezeichnungen laut Konzept; jede Rubrik darf sie später umbenennen. */
 export const VORLAGEN: readonly Vorlage[] = [
-  { id: 'shoppen', name: 'Shoppen', text: 'Einkauf und Auswahl, die Listen heissen Läden', bezeichnungBenoetigt: 'Einkauf', bezeichnungVorhanden: 'Auswahl', bezeichnungWarenkorb: 'Im Warenkorb', bezeichnungListe: 'Läden', symbol: 'cart', farbe: '40' },
+  { id: 'shoppen', name: 'Shoppen', text: 'Einkauf und Auswahl, die Listen heissen Läden', bezeichnungBenoetigt: 'Einkauf', bezeichnungVorhanden: 'Auswahl', bezeichnungWarenkorb: 'Im Warenkorb', bezeichnungListe: 'Läden', symbol: 'cart', farbe: '25' },
   { id: 'reisen', name: 'Reisen', text: 'Packen und Auswahl', bezeichnungBenoetigt: 'Packen', bezeichnungVorhanden: 'Auswahl', bezeichnungWarenkorb: 'Eingepackt', bezeichnungListe: 'Listen', symbol: 'case', farbe: '205' },
   { id: 'todo', name: 'ToDo', text: 'Offen und Erledigt', bezeichnungBenoetigt: 'Offen', bezeichnungVorhanden: 'Erledigt', bezeichnungWarenkorb: 'In Arbeit', bezeichnungListe: 'Listen', symbol: 'todo', farbe: '150' },
   { id: 'lager', name: 'Lager', text: 'Nachkaufen und Bestand, die Listen heissen Lager', bezeichnungBenoetigt: 'Nachkaufen', bezeichnungVorhanden: 'Bestand', bezeichnungWarenkorb: 'Unterwegs', bezeichnungListe: 'Lager', symbol: 'box', farbe: '280' },
@@ -100,11 +100,10 @@ const BASIS_FARBEN: readonly { farbe: string; name: string }[] = [
   { farbe: '330', name: 'Rosa' },
 ];
 
-/** Die 15 Farbtöne der erweiterten Auswahl, in der Reihenfolge des Farbkreises. Gültig sind sie immer, angeboten werden sie je nach Freischaltung. Die bisherigen 9 (auch das frühere «Grün») bleiben gültig. */
+/** Die 14 Farbtöne der erweiterten Auswahl, in der Reihenfolge des Farbkreises. Gültig sind sie immer, angeboten werden sie je nach Freischaltung. Die bisherigen 9 (auch das frühere «Grün») bleiben gültig. */
 export const ALLE_FARBEN: readonly { farbe: string; name: string }[] = [
   { farbe: '10', name: 'Rot' },
   { farbe: '25', name: 'Orange' },
-  { farbe: '40', name: 'Messing' },
   { farbe: '60', name: 'Gelb' },
   { farbe: '80', name: 'Olive' },
   { farbe: '135', name: 'Smaragd' },

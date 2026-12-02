@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.37.3.0 – Messing aus der Farbauswahl (2026-12-03)
+
+Art: Regeländerung
+
+- **Messing (Farbton 40) fehlt in der Auswahl.** Es sah fast gleich aus wie Orange (25), nur etwas weniger orange. Die Auswahl hat jetzt **14 Farben**
+- **Bestehendes bleibt:** Eine Rubrik, ein Laden oder eine Kategorie mit Messing behält die Farbe. In «Rubrik bearbeiten» und in den Laden-Optionen steht sie als «Bisherige Farbe», gewählt und weiter speicherbar. Die Farbe 40 bleibt gültig
+- **Die Vorlage «Shoppen» nimmt jetzt Orange (25)** statt Messing. Das betrifft nur neu angelegte Rubriken aus dieser Vorlage, bestehende bleiben, wie sie sind
+
+Geprüft: Typprüfung, 214 Tests (angepasst: 14 Farben, Messing fehlt, Orange da, Messing 40 bleibt gültig, Vorlage Shoppen auf Orange), alle Browsertests der normalen App und der Testversion (angepasst: Farbzahlen in smoke38 und smoke42).
+Nicht geprüft: Echtes Handy. Ob dir die verbliebenen Töne bei Orange, Gelb und Olive nebeneinander noch zu ähnlich sind.
+
 ## 0.37.2.1 – Online-Laden: gleiche Schriftgrösse bei ausgeblendetem Warenkorb (2026-12-03)
 
 Art: Layout
