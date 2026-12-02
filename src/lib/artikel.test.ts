@@ -41,6 +41,7 @@ import {
   zaehleKategorieArtikel,
 } from './kategorien';
 import { aendereListe, loescheListe, stelleListeWiederHer, zaehleListeInhalt, ladeListen, ladeListenGeordnet, ladeSortierung, legeListeAn, naechsteSortierung, pinneListe, setzeListenReihenfolge, setzeSortierung, verschiebeListe, verschiebeListeZurueck } from './listen';
+import { holeSchrift, SCHRIFTEN } from './schriften';
 import { META } from './meta';
 import { aendereRubrik, ladeRubriken, legeRubrikAn, VORLAGEN, warenkorbName } from './rubriken';
 import { ersterStart } from './seed';
@@ -825,5 +826,23 @@ describe('Liste in eine andere Rubrik verschieben', () => {
     const neu = (await ladeRubriken(db)).find((x) => x.id === reisen.id)!;
     expect([neu.bezeichnungBenoetigt, neu.bezeichnungWarenkorb, neu.bezeichnungVorhanden]).toEqual(['Auto laden', 'Im Auto', 'Fertig']);
     await expect(aendereRubrik(db, reisen.id, { bezeichnungWarenkorb: '  ' })).rejects.toThrow('Reiter');
+  });
+});
+
+describe('Schriften', () => {
+  it('Rubrik und Liste speichern eine Schrift, Unbekanntes wird abgelehnt, fehlende Id ergibt die Standardschrift', async () => {
+    const { db, shoppen, migros } = await aufgebaut();
+    expect(SCHRIFTEN).toHaveLength(5);
+    expect(holeSchrift(undefined).id).toBe('manrope');
+    expect(holeSchrift('gibtsnicht').id).toBe('manrope');
+    await aendereRubrik(db, shoppen.id, { schrift: 'bebas' });
+    await aendereListe(db, migros.id, { schrift: 'sora' });
+    expect((await ladeRubriken(db)).find((r) => r.id === shoppen.id)!.schrift).toBe('bebas');
+    expect((await db.listen.get(migros.id))!.schrift).toBe('sora');
+    await expect(aendereRubrik(db, shoppen.id, { schrift: 'comic' })).rejects.toThrow('Schrift');
+    await expect(aendereListe(db, migros.id, { schrift: 'comic' })).rejects.toThrow('Schrift');
+    // Name ändern lässt die Schrift unberührt
+    await aendereListe(db, migros.id, { name: 'Migros 2' });
+    expect((await db.listen.get(migros.id))!.schrift).toBe('sora');
   });
 });

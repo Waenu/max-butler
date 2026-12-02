@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.32.0.0",
+    "datum": "2026-12-03",
+    "titel": "Schriften für Rubriken und Läden, einheitliche Kachelgrösse",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Schrift wählbar bei Rubriken und Läden: Manrope, Outfit, Space Grotesk, Sora, Bebas Neue",
+      "Neuer Standard ist Manrope statt Fraunces",
+      "Alle Kachelnamen sind gleich gross (kleinste nötige Grösse)",
+      "Schriften in der App, nur Latein, gehen mit dem Abgleich mit"
+    ],
+    "geprueft": [
+      "Typprüfung, 197 Tests",
+      "Browsertest Schriften und Kachelgrösse mit Screenshot",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Aussehen jeder Schrift im hellen und dunklen Modus und bei sehr langen Namen"
+    ]
+  },
+  {
     "version": "0.31.0.0",
     "datum": "2026-12-03",
     "titel": "Listen verschieben, Rüstliste, Reiter umbenennen",

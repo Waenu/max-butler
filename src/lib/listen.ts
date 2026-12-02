@@ -1,5 +1,6 @@
 import { holeMeta, setzeMeta, type ButlerDB } from './db';
 import { normalisiereName, suchSchluessel } from './normalisieren';
+import { SCHRIFTEN } from './schriften';
 import { jetzt, KACHEL_FARBEN, LOKALER_BENUTZER, neueId } from './rubriken';
 import type { ArtikelRubrik, BenutzerListe, Bestellung, Liste } from './types';
 
@@ -148,7 +149,7 @@ async function holeListe(db: ButlerDB, id: string): Promise<Liste> {
 }
 
 /** Ändert Name und/oder Farbe einer Liste. Der Name bleibt in der Rubrik eindeutig. */
-export async function aendereListe(db: ButlerDB, id: string, a: { name?: string; farbe?: string | null }): Promise<void> {
+export async function aendereListe(db: ButlerDB, id: string, a: { name?: string; farbe?: string | null; schrift?: string }): Promise<void> {
   const l = await holeListe(db, id);
   const neu: Partial<Liste> = { geaendertAm: jetzt() };
   if (a.name !== undefined) {
@@ -162,6 +163,10 @@ export async function aendereListe(db: ButlerDB, id: string, a: { name?: string;
   if (a.farbe !== undefined) {
     if (a.farbe !== null && !KACHEL_FARBEN.some((f) => f.farbe === a.farbe)) throw new Error('Unbekannte Farbe.');
     neu.farbe = a.farbe;
+  }
+  if (a.schrift !== undefined) {
+    if (!SCHRIFTEN.some((x) => x.id === a.schrift)) throw new Error('Unbekannte Schrift.');
+    neu.schrift = a.schrift;
   }
   await db.listen.update(id, neu);
 }

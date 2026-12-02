@@ -277,3 +277,7 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 
 .iconbtn.haken { color: var(--accent); }
 .reiterfelder { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+.schriften { display: grid; gap: 8px; margin-bottom: 16px; }
+.schrift { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; text-align: left; padding: 12px 14px; border-radius: 14px; background: var(--surface2); border: 2px solid transparent; font-size: 1.25rem; color: var(--fg); overflow: hidden; }
+.schrift small { font: 500 0.75rem var(--font-ui); color: var(--muted); white-space: nowrap; }
+.schrift[aria-checked='true'] { border-color: var(--accent); }

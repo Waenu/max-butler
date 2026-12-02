@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.32.0.0 – Schriften für Rubriken und Läden, einheitliche Kachelgrösse (2026-12-03)
+
+Art: Neue Funktion
+
+- **Schrift wählen** bei Rubriken («Rubrik bearbeiten») und Läden/Listen (halten): Manrope, Outfit, Space Grotesk, Sora und Bebas Neue. Die Schrift gilt für den Namen auf der Kachel, in der Ladenliste und in den Titelzeilen. Die Auswahl zeigt jeden Namen in seiner Schrift
+- **Neuer Standard ist Manrope** statt Fraunces. Bestehende Rubriken und Läden sehen deshalb nach dem Update anders aus, bis du eine Schrift wählst. «Max Butler» oben und die Begrüssung bleiben in Fraunces
+- **Die Kachelnamen sind jetzt gleich gross:** Alle nehmen die kleinste Grösse, die für das längste Wort nötig ist (vorher schrumpfte nur der lange Name). Untergrenze weiter 14 px
+- Die Schriften liegen in der App (nur die lateinische Teilmenge, rund 100 KB zusätzlich) und gehen mit dem Abgleich mit. Ein Gerät mit einer älteren Version zeigt die Standardschrift
+
+Geprüft: Typprüfung, 197 Tests (neu: Schrift speichern, Unbekanntes ablehnen, Name ändern lässt die Schrift), Browsertest (alle Kachelnamen gleich gross, vier Schriften auf den Kacheln geladen, kein Name ragt über den Rand, Laden in Outfit, Screenshot angesehen), alle bisherigen Browsertests der normalen App und der Testversion. smoke29 war veraltet (verlangte noch das Kreuz in den Einstellungen) und ist angepasst.
+Nicht geprüft: Echtes Handy. Aussehen jeder Schrift in jeder Kachelgrösse und im hellen und dunklen Modus (nur ein Screenshot hell mit vier Schriften angesehen). Wie die Schriften bei sehr langen Namen aussehen.
+
 ## 0.31.0.0 – Listen verschieben, Rüstliste, Reiter umbenennen (2026-12-03)
 
 Art: Neue Funktion

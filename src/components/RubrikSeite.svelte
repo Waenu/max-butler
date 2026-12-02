@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { schriftStil } from '../lib/schriften';
   import { onMount } from 'svelte';
   import { ladeListenUebersicht, type ListenUebersicht } from '../lib/artikel';
   import { anzeige } from '../lib/anzeige.svelte';
@@ -101,9 +102,9 @@
     zeigeToast(`Sortierung: ${SORT_TEXT[n]}`);
   }
 
-  async function ladenSpeichern(name: string, farbe: string | null) {
+  async function ladenSpeichern(name: string, farbe: string | null, schrift: string) {
     if (!bearbeite) return;
-    await aendereListe(db, bearbeite.u.liste.id, { name, farbe });
+    await aendereListe(db, bearbeite.u.liste.id, { name, farbe, schrift });
     bearbeite = null;
     await laden();
   }
@@ -155,7 +156,7 @@
 <header class="bar bar2">
   <div class="bz1">
     <div class="ttl">
-      <div class="t1">{rubrik.name}</div>
+      <div class="t1" style={schriftStil(rubrik.schrift)}>{rubrik.name}</div>
       <div class="t2">{rubrik.bezeichnungListe.toUpperCase()} · {SORT_KURZ[sortierung]}</div>
     </div>
   </div>
@@ -206,7 +207,7 @@
         oncontextmenu={(e) => e.preventDefault()}
       >
         <span class="lmain">
-          <span class="lname">{#if u.liste.farbe}<i class="lquad" style="--ch:{u.liste.farbe}" aria-hidden="true"></i>{/if}{#if u.gepinnt}<span class="pinicon" aria-label="angeheftet"><Icon name="pin" size={15} /></span>{/if}{u.liste.name}</span>
+          <span class="lname" style={schriftStil(u.liste.schrift)}>{#if u.liste.farbe}<i class="lquad" style="--ch:{u.liste.farbe}" aria-hidden="true"></i>{/if}{#if u.gepinnt}<span class="pinicon" aria-label="angeheftet"><Icon name="pin" size={15} /></span>{/if}{u.liste.name}</span>
           {#if anzeige.vorschau !== 'aus'}<Vorschau namen={u.namen} modus={anzeige.vorschau} />{/if}
         </span>
         {#if anzeige.ladenSumme && u.summe > 0}<span class="lsum">CHF {u.summe.toFixed(2)}</span>{/if}

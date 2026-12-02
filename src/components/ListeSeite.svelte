@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { schriftStil } from '../lib/schriften';
   import { onMount, tick, untrack } from 'svelte';
   import { aendereArtikelFeld, ladeListenInhalt, loescheArtikel, setzePreis, setzeStatus, setzeStatusMehrere, stelleArtikelWiederHer, type ArtikelAenderung, type ListenEintrag } from '../lib/artikel';
   import { anzeige } from '../lib/anzeige.svelte';
@@ -353,7 +354,7 @@
 <header class="bar bar2">
   <div class="bz1">
     <div class="ttl">
-      <div class="t1">{#if liste.farbe}<i class="lquad" style="--ch:{liste.farbe}" aria-hidden="true"></i>{/if}{liste.name}</div>
+      <div class="t1" style={schriftStil(liste.schrift)}>{#if liste.farbe}<i class="lquad" style="--ch:{liste.farbe}" aria-hidden="true"></i>{/if}{liste.name}</div>
       <div class="t2">{rubrik.name.toUpperCase()}{artikelSort !== 'kategorie' ? ` · ${ARTIKEL_SORT_TEXT[artikelSort].toUpperCase()}` : ''}</div>
     </div>
   </div>

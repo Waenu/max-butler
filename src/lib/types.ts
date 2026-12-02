@@ -30,6 +30,8 @@ export interface Rubrik extends Basis {
   bezeichnungListe: string;
   /** Farbton (0 bis 360) als Text, z.B. "40". */
   farbe: string | null;
+  /** Schrift des Namens (Id aus `schriften.ts`). Fehlt bei älteren Daten, dann gilt die Standardschrift. */
+  schrift?: string;
   /** Symbol der Kachel. */
   symbol: 'bag' | 'cart' | 'case' | 'todo' | 'box' | 'list' | 'repeat';
   /** «abos»: wiederkehrende Zahlungen statt Artikellisten. Fehlt bei den normalen Rubriken. */
@@ -61,6 +63,8 @@ export interface Liste extends Basis {
   name: string;
   /** Farbton (0 bis 360) als Text für den Farbpunkt vor dem Namen. Fehlt bei älteren Daten. */
   farbe?: string | null;
+  /** Schrift des Namens (Id aus `schriften.ts`). Fehlt bei älteren Daten. */
+  schrift?: string;
   /** Abhaken öffnet eine Bestellung statt «gekauft» (Konzept 11a). */
   onlineHaendler: boolean;
   /** Entwurf (Konzept 12a): Die Liste ist ein Lagerort mit Bestand pro Artikel. */

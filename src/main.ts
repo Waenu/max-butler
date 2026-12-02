@@ -1,5 +1,6 @@
 import '@fontsource-variable/manrope';
 import '@fontsource-variable/fraunces';
+import './schriften.css';
 import { mount } from 'svelte';
 import { registerSW } from 'virtual:pwa-register';
 import App from './App.svelte';
