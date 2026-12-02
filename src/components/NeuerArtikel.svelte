@@ -28,7 +28,15 @@
     name: startName,
     onSchliessen,
     onFertig,
-  }: { vorgabe: { rubrikId: string; listeId?: string }; name: string; onSchliessen: () => void; onFertig: () => Promise<void> } = $props();
+    onZeige,
+  }: {
+    vorgabe: { rubrikId: string; listeId?: string };
+    name: string;
+    onSchliessen: () => void;
+    onFertig: () => Promise<void>;
+    /** Tipp auf einen Vorschlag, der schon auf der Liste steht: zeigt diesen Artikel in der Liste. */
+    onZeige?: (artikelId: string) => void;
+  } = $props();
 
   // Startwert bewusst nur einmal übernommen, danach gehört das Feld dem Benutzer.
   let name = $state(untrack(() => startName));
@@ -208,7 +216,7 @@
   }
 </script>
 
-<Sheet titel="Neuer Artikel" onSchliessen={schliessen}>
+<Sheet titel="Neuer Artikel" onSchliessen={schliessen} speichert>
   <form class="form" onsubmit={speichern}>
     <label class="lbl2" for="artname">Name</label>
     <input id="artname" class="field" bind:value={name} autocapitalize="sentences" autocomplete="off" />
@@ -216,10 +224,17 @@
       <div class="vorschlaege" aria-label="Diesen Artikel gibt es schon">
         {#each treffer as t (t.artikel.id)}
           {@const v = vorschlagText(t.artikel.id)}
-          <div class="vorschlag">
-            <span class="vtext"><b><Markiert text={t.artikel.name} suche={name} /></b><span>{v.text}</span></span>
-            {#if v.knopf}<button type="button" class="mini" onclick={() => zuListe(t.artikel)}>{v.knopf}</button>{/if}
-          </div>
+          {#if !v.knopf && onZeige}
+            <button type="button" class="vorschlag klick" onclick={() => onZeige(t.artikel.id)} aria-label="{t.artikel.name} in der Liste zeigen">
+              <span class="vtext"><b><Markiert text={t.artikel.name} suche={name} /></b><span>{v.text}</span></span>
+              <span class="vgo" aria-hidden="true"><Icon name="back" size={16} /></span>
+            </button>
+          {:else}
+            <div class="vorschlag">
+              <span class="vtext"><b><Markiert text={t.artikel.name} suche={name} /></b><span>{v.text}</span></span>
+              {#if v.knopf}<button type="button" class="mini" onclick={() => zuListe(t.artikel)}>{v.knopf}</button>{/if}
+            </div>
+          {/if}
         {/each}
       </div>
     {/if}
@@ -282,7 +297,6 @@
     {/if}
 
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
-    <button class="btn" type="submit" disabled={laeuft}>Fertig</button>
     {#if verwerfenAngeboten}<button class="btn zweit" type="button" onclick={onSchliessen}>Ohne Speichern schliessen</button>{/if}
   </form>
 </Sheet>

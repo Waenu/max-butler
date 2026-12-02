@@ -95,6 +95,27 @@
     document.querySelector(`[data-artikel="${fokusId}"]`)?.scrollIntoView({ block: 'center' });
   });
 
+  // Aus «Neuer Artikel»: Der Vorschlag steht schon in dieser Liste, also dorthin springen und ihn markieren.
+  async function zeigeArtikel(id: string) {
+    const e = eintraege.find((x) => x.artikel.id === id);
+    sheet = null;
+    if (!e) return;
+    tab = reiterVon(e);
+    filterOffen = false;
+    filter = '';
+    fokusId = id;
+    // Die Gruppe des Artikels muss offen sein, egal ob alle auf- oder zugeklappt sind.
+    const k = e.artikel.kategorieId;
+    if (!istOffen(k)) {
+      const n = new Set(ausnahmen);
+      if (n.has(k)) n.delete(k);
+      else n.add(k);
+      ausnahmen = n;
+    }
+    await tick();
+    document.querySelector(`[data-artikel="${id}"]`)?.scrollIntoView({ block: 'center' });
+  }
+
   async function filterUmschalten() {
     filterOffen = !filterOffen;
     filter = '';
@@ -300,16 +321,18 @@
 
 <header class="bar bar2">
   <div class="bz1">
-    <button class="iconbtn" onclick={onZurueck} aria-label="Zurück"><Icon name="back" /></button>
     <div class="ttl">
       <div class="t1">{#if liste.farbe}<i class="lquad" style="--ch:{liste.farbe}" aria-hidden="true"></i>{/if}{liste.name}</div>
       <div class="t2">{rubrik.name.toUpperCase()}{artikelSort !== 'kategorie' ? ` · ${ARTIKEL_SORT_TEXT[artikelSort].toUpperCase()}` : ''}</div>
     </div>
   </div>
   <div class="bz2">
+    <div class="bz2links">
+      <button class="iconbtn" onclick={onZurueck} aria-label="Zurück"><Icon name="back" /></button>
     {#if anzeige.knopfHome}
-      <button class="iconbtn homebtn" onclick={onHome} aria-label="Zum Startbildschirm"><Icon name="home" /></button>
+      <button class="iconbtn" onclick={onHome} aria-label="Zum Startbildschirm"><Icon name="home" /></button>
     {/if}
+    </div>
     {#if anzeige.knopfSortieren}
       <button class="iconbtn sortbtn" onclick={sortWeiter} aria-label="Sortierung: {ARTIKEL_SORT_TEXT[artikelSort]}. Tippen zum Wechseln">
         {#if artikelSort === 'kategorie'}<Icon name="list" />{:else if artikelSort === 'alphabet'}<span class="sorttext">A–Z</span>{:else}<span class="sorttext">★</span>{/if}
@@ -510,6 +533,7 @@
     vorgabe={{ rubrikId: rubrik.id, listeId: liste.id }}
     name={sheet.name}
     onSchliessen={() => (sheet = null)}
+    onZeige={zeigeArtikel}
     onFertig={async () => {
       sheet = null;
       await laden();

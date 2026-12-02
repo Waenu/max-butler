@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.26.1.0",
+    "datum": "2026-12-02",
+    "titel": "Häkchen statt «Fertig», Zurück-Pfeil neben Home, Wischen zum Start",
+    "art": "Funktions- und Layoutänderung",
+    "punkte": [
+      "Häkchen statt Kreuz in Fenstern mit automatischem Speichern, «Fertig» entfällt",
+      "Vorschlag in «Neuer Artikel» antippbar: springt zum Artikel",
+      "Kategorie wählen: alle Gruppen zu",
+      "Zurück-Pfeil neben dem Home-Knopf",
+      "Nach rechts wischen führt auch in der Läden-Liste zum Start"
+    ],
+    "geprueft": [
+      "Typprüfung, 166 Tests",
+      "Alle Browsertests der normalen App und der Testversion"
+    ],
+    "nichtGeprueft": [
+      "Darstellung auf dem echten Handy",
+      "Häkchen in den Schnell-Fenstern"
+    ]
+  },
+  {
     "version": "0.26.0.0",
     "datum": "2026-12-02",
     "titel": "Online-Felder im neuen Artikel, automatisch speichern, Abos pro Monat",

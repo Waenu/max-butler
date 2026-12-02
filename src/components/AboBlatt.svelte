@@ -78,7 +78,7 @@
   }
 </script>
 
-<Sheet titel={abo ? 'Abo' : 'Neues Abo'} onSchliessen={schliessen}>
+<Sheet titel={abo ? 'Abo' : 'Neues Abo'} onSchliessen={schliessen} speichert>
   <form class="form" onsubmit={absenden}>
     <label class="lbl2" for="aboname">Name</label>
     <input id="aboname" class="field" bind:value={name} placeholder="z.B. Spotify, Wingo, Evernote" maxlength="60" autocomplete="off" />
@@ -121,7 +121,6 @@
     <textarea id="abonotiz" class="field" rows="2" bind:value={notiz} placeholder="z.B. Kündigungsfrist"></textarea>
 
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
-    <button class="btn" type="submit" disabled={laeuft}>Fertig</button>
     {#if verwerfenAngeboten}<button class="btn zweit" type="button" onclick={onSchliessen}>Ohne Speichern schliessen</button>{/if}
     {#if onLoeschen}<button class="btn danger" type="button" onclick={() => onLoeschen?.()}>Abo löschen</button>{/if}
   </form>

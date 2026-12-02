@@ -7,7 +7,7 @@
   import { onMount, type Snippet } from 'svelte';
   import Icon from './Icon.svelte';
 
-  let { titel, onSchliessen, children }: { titel: string; onSchliessen: () => void; children: Snippet } = $props();
+  let { titel, onSchliessen, speichert = false, children }: { titel: string; onSchliessen: () => void; /** Das Fenster speichert beim Schliessen automatisch: statt des Kreuzes steht ein Häkchen. */ speichert?: boolean; children: Snippet } = $props();
 
   const ich = Symbol('blatt');
   onMount(() => {
@@ -26,7 +26,7 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-label={titel}>
     <div class="sh-head">
       <h2>{titel}</h2>
-      <button class="iconbtn" onclick={onSchliessen} aria-label="Schliessen"><Icon name="close" /></button>
+      <button class="iconbtn" class:haken={speichert} onclick={onSchliessen} aria-label="Schliessen" title={speichert ? 'Speichert automatisch und schliesst' : undefined}><Icon name={speichert ? 'check' : 'close'} /></button>
     </div>
     {@render children()}
   </div>

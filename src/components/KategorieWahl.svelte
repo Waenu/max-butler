@@ -50,7 +50,8 @@
     gruppen = gruppiereKategorien(k.ober, k.kategorien);
     if (!erstesLaden) return;
     erstesLaden = false;
-    const mit = gruppen.find((g) => g.kategorien.some((x) => x.id === gewaehlt)) ?? gruppen[0];
+    // Alle Gruppen sind zu. Nur die Gruppe der schon gewählten Kategorie steht offen, damit man sie sieht.
+    const mit = gruppen.find((g) => g.kategorien.some((x) => x.id === gewaehlt));
     offen = new Set(mit ? [mit.ober.id] : []);
   }
   let erstesLaden = true;

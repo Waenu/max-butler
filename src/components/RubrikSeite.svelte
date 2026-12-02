@@ -59,6 +59,8 @@
     if (!anzeige.wischen) return;
     return wischen({
       zeilen: '.lrow[data-id]',
+      // Nach rechts wischen führt eine Ebene zurück, hier zum Startbildschirm mit den Rubriken.
+      rechts: () => onZurueck(),
       links: (el) => {
         const u = uebersicht.find((x) => x.liste.id === el?.dataset.id);
         if (u) onOeffne(u.liste);
@@ -132,16 +134,18 @@
 
 <header class="bar bar2">
   <div class="bz1">
-    <button class="iconbtn" onclick={onZurueck} aria-label="Zurück"><Icon name="back" /></button>
     <div class="ttl">
       <div class="t1">{rubrik.name}</div>
       <div class="t2">{rubrik.bezeichnungListe.toUpperCase()} · {SORT_KURZ[sortierung]}</div>
     </div>
   </div>
   <div class="bz2">
+    <div class="bz2links">
+      <button class="iconbtn" onclick={onZurueck} aria-label="Zurück"><Icon name="back" /></button>
     {#if anzeige.knopfHome}
-      <button class="iconbtn homebtn" onclick={onHome} aria-label="Zum Startbildschirm"><Icon name="home" /></button>
+      <button class="iconbtn" onclick={onHome} aria-label="Zum Startbildschirm"><Icon name="home" /></button>
     {/if}
+    </div>
     {#if anzeige.knopfSortieren}
     <button class="iconbtn sortbtn" onclick={sortierWeiter} aria-label="Sortierung: {SORT_TEXT[sortierung]}. Tippen zum Wechseln">
       {#if sortierung === 'handisch'}<Icon name="lines" />{:else if sortierung === 'alphabet'}<span class="sorttext">A–Z</span>{:else}<span class="sorttext">123</span>{/if}

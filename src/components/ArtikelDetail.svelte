@@ -157,7 +157,7 @@
 
 <svelte:document onvisibilitychange={beimVerstecken} />
 
-<Sheet titel="Artikel" onSchliessen={schliessen}>
+<Sheet titel="Artikel" onSchliessen={schliessen} speichert>
   <form class="form" onsubmit={formAbsenden}>
     <label class="lbl2" for="detname">Name</label>
     <input id="detname" class="field" bind:value={name} autocapitalize="sentences" autocomplete="off" />
@@ -216,7 +216,6 @@
       <p class="fehler" role="alert">{fehler}</p>
       <button class="btn zweit" type="button" onclick={onSchliessen}>Änderungen verwerfen</button>
     {/if}
-    <button class="btn" type="submit" disabled={laeuft}>Fertig</button>
   </form>
 
   <div class="gefahr">

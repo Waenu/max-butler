@@ -62,8 +62,9 @@ h1, h2, p { margin: 0; }
 .ic.fill { fill: currentColor; stroke: none; }
 .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); display: flex; align-items: center; gap: 4px; min-height: 60px; }
 .bar2 { flex-direction: column; align-items: stretch; gap: 0; min-height: 0; padding-bottom: 4px; }
-.bar2 .bz1 { display: flex; align-items: center; gap: 4px; min-height: 56px; }
+.bar2 .bz1 { display: flex; align-items: center; gap: 4px; min-height: 52px; padding-left: 8px; }
 .bar2 .bz2 { display: flex; align-items: center; gap: 4px; justify-content: flex-end; }
+.bar2 .bz2 .bz2links { margin-right: auto; display: flex; gap: 4px; }
 .bar2 .bz2 .homebtn { margin-right: auto; }
 .iconbtn { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; }
 .iconbtn:hover { background: var(--surface2); }
@@ -268,3 +269,10 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 .vladen.guenstig { background: var(--ok-bg); color: var(--ok); font-weight: 700; border-radius: 6px; padding: 1px 6px; }
 
 .testband { position: fixed; bottom: env(safe-area-inset-bottom, 0px); right: 0; z-index: 100; padding: 1px 10px; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.12em; color: #fff; background: #c0392b; border-radius: 8px 0 0 0; pointer-events: none; opacity: 0.9; }
+
+.vorschlag.klick { width: 100%; text-align: left; cursor: pointer; background: transparent; }
+.vorschlag.klick:hover { background: var(--surface2); }
+.vorschlag .vgo { margin-left: auto; color: var(--muted); display: inline-flex; flex: none; }
+.vorschlag .vgo svg { transform: rotate(180deg); }
+
+.iconbtn.haken { color: var(--accent); }

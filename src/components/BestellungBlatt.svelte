@@ -117,7 +117,7 @@
   }
 </script>
 
-<Sheet titel={eintrag ? 'Bestellung' : 'Neue Bestellung'} onSchliessen={schliessen}>
+<Sheet titel={eintrag ? 'Bestellung' : 'Neue Bestellung'} onSchliessen={schliessen} speichert>
   <form class="form" onsubmit={absenden}>
     <button type="button" class="wahlknopf" id="anbieterbutton" onclick={() => (wahl = 'anbieter')}>
       <span class="wk-titel">Anbieter</span>
@@ -171,7 +171,6 @@
     <textarea id="bestellnotiz" class="field" rows="2" bind:value={notiz} placeholder="z.B. Bestellnummer"></textarea>
 
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
-    <button class="btn" type="submit" disabled={laeuft}>Fertig</button>
     {#if verwerfenAngeboten}<button class="btn zweit" type="button" onclick={onSchliessen}>Ohne Speichern schliessen</button>{/if}
     {#if onLoeschen}<button class="btn danger" type="button" onclick={() => onLoeschen?.()}>Bestellung löschen</button>{/if}
   </form>

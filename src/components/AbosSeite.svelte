@@ -2,6 +2,7 @@
   import { onMount, untrack } from 'svelte';
   import { aendereAbo, heute, ladeAbos, legeAboAn, loescheAbo, markiereAboBezahlt, naechsteFaelligkeit, offeneFaelligkeit, proJahr, proMonat, stelleAboWiederHer, type AboEingabe } from '../lib/abos';
   import { anzeige } from '../lib/anzeige.svelte';
+  import { wischen } from '../lib/wischen';
   import { db } from '../lib/instanz';
   import { zeigeToast } from '../lib/toast.svelte';
   import type { Abo, Rubrik, Zahlungsart } from '../lib/types';
@@ -27,6 +28,12 @@
     onAenderung();
   }
   onMount(laden);
+
+  // Nach rechts wischen führt zum Startbildschirm.
+  $effect(() => {
+    if (!anzeige.wischen) return;
+    return wischen({ rechts: () => onZurueck() });
+  });
 
   const tag = heute();
   const zeilen = $derived(
@@ -72,14 +79,16 @@
 
 <header class="bar bar2">
   <div class="bz1">
-    <button class="iconbtn" onclick={onZurueck} aria-label="Zurück"><Icon name="back" /></button>
     <div class="ttl">
       <div class="t1">{rubrik.name}</div>
       <div class="t2">{offene > 0 ? `${offene} OFFEN` : 'WIEDERKEHRENDE ZAHLUNGEN'}</div>
     </div>
   </div>
   <div class="bz2">
-    {#if anzeige.knopfHome}<button class="iconbtn homebtn" onclick={onHome} aria-label="Zum Startbildschirm"><Icon name="home" /></button>{/if}
+    <div class="bz2links">
+      <button class="iconbtn" onclick={onZurueck} aria-label="Zurück"><Icon name="back" /></button>
+      {#if anzeige.knopfHome}<button class="iconbtn" onclick={onHome} aria-label="Zum Startbildschirm"><Icon name="home" /></button>{/if}
+    </div>
     {#if anzeige.knopfRechner}<button class="iconbtn" onclick={onRechner} aria-label="Preisrechner"><Icon name="calc" /></button>{/if}
     <button class="iconbtn" onclick={() => (sheet = { typ: 'abo', abo: null })} aria-label="Abo hinzufügen"><Icon name="plus" /></button>
   </div>

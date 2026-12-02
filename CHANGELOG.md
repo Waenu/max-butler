@@ -2,6 +2,19 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.26.1.0 – Häkchen statt «Fertig», Zurück-Pfeil neben Home, Wischen zum Start (2026-12-02)
+
+Art: Funktions- und Layoutänderung
+
+- **Häkchen statt Kreuz** oben rechts in den Fenstern, die automatisch speichern: «Neuer Artikel», Artikelblatt, «Bestellung» und «Abo». Das Häkchen zeigt, dass beim Schliessen gespeichert wird. Der Knopf «Fertig» ist überall weg. Fenster ohne Speichern (Einstellungen, Auswahllisten) behalten das Kreuz. Fehlt etwas Nötiges, bleibt das Fenster offen und nennt es, mit «Ohne Speichern schliessen»
+- **Vorschlag antippen:** In «Neuer Artikel» ist ein Vorschlag, der schon auf der Liste steht, jetzt antippbar. Das Fenster schliesst, die Liste springt zum Artikel und markiert ihn, auch wenn alle Gruppen aufgeklappt sind
+- **Kategorie wählen:** alle Gruppen sind beim Öffnen zugeklappt, nur die Gruppe der schon gewählten Kategorie steht offen
+- **Zurück-Pfeil** steht jetzt in der zweiten Kopfzeile links neben dem Home-Knopf. Der Titel hat die ganze erste Zeile
+- **Wischen:** Nach rechts wischen führt überall eine Ebene zurück, auch in der Läden-Liste (zum Startbildschirm) und in der Abos-Rubrik. Nach links wischen öffnet weiter einen Laden
+
+Geprüft: Typprüfung, 166 Tests, alle Browsertests der normalen App (smoke3 bis smoke25, smoke27, neu smoke29) und der Testversion (smoke26, smoke28). Neu: Häkchen statt Kreuz, kein «Fertig», Pfeil neben Home mit der Position, anklickbarer Vorschlag mit Markierung und Scrollen, alle Gruppen zu. Fünf ältere Tests wurden ans neue Verhalten angepasst (Speichern beim Schliessen, Kategorien zuerst aufklappen, Wischen zum Start).
+Nicht geprüft: Darstellung auf dem echten Handy, das Häkchen in den Schnell-Fenstern (Preis, Anzahl, Notiz, Priorität: dort gibt es weiter einen Speichern-Knopf).
+
 ## 0.26.0.0 – Online-Felder im neuen Artikel, automatisch speichern, Abos pro Monat (2026-12-02)
 
 Art: Neue Funktion und Fehlerbehebung. Die Online-Funktionen sind weiter nur in der Testversion sichtbar.

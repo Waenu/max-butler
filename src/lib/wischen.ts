@@ -70,7 +70,8 @@ export function wischen(opt: WischOptionen): () => void {
     let ziel: HTMLElement | null = null;
     if (opt.zeilen) {
       ziel = t.closest<HTMLElement>(opt.zeilen);
-      if (!ziel) return;
+      // Mit Zeilen gilt «links» nur auf einer Zeile. «Rechts» (eine Ebene zurück) gilt überall.
+      if (!ziel && !opt.rechts) return;
     }
     aktiv = { id: e.pointerId, x: e.clientX, y: e.clientY, ziel, achse: 'offen' };
   };
@@ -88,8 +89,9 @@ export function wischen(opt: WischOptionen): () => void {
       else return;
     }
     // Nur in eine Richtung mitgleiten, in die es auch eine Aktion gibt.
-    const erlaubt = (v.dx < 0 && opt.links) || (v.dx > 0 && opt.rechts);
-    gleiteAuf(aktiv.ziel, erlaubt ? v.dx : 0);
+    const erlaubt = (v.dx < 0 && opt.links && (!opt.zeilen || aktiv.ziel)) || (v.dx > 0 && opt.rechts);
+    // Nach links gleitet die Zeile mit, nach rechts (zurück) die ganze Seite.
+    gleiteAuf(v.dx < 0 ? aktiv.ziel : null, erlaubt ? v.dx : 0);
   };
 
   const schluckeKlick = (ev: Event) => {
@@ -102,18 +104,23 @@ export function wischen(opt: WischOptionen): () => void {
     const a = aktiv;
     aktiv = null;
     if (a.achse !== 'waagrecht') return;
+    zurueck(null);
     zurueck(a.ziel);
     // Nach einem Wisch soll kein Tipp daraus werden.
     window.addEventListener('click', schluckeKlick, { capture: true, once: true });
     setTimeout(() => window.removeEventListener('click', schluckeKlick, { capture: true }), 120);
     const r = wischErgebnis({ dx: e.clientX - a.x, dy: e.clientY - a.y }, schwelle);
-    if (r === 'links') opt.links?.(a.ziel);
-    else if (r === 'rechts') opt.rechts?.(a.ziel);
+    if (r === 'links') {
+      if (!opt.zeilen || a.ziel) opt.links?.(a.ziel);
+    } else if (r === 'rechts') opt.rechts?.(null);
   };
 
   const abbruch = (e: PointerEvent) => {
     if (!aktiv || e.pointerId !== aktiv.id) return;
-    if (aktiv.achse === 'waagrecht') zurueck(aktiv.ziel);
+    if (aktiv.achse === 'waagrecht') {
+      zurueck(null);
+      zurueck(aktiv.ziel);
+    }
     aktiv = null;
   };
 
