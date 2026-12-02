@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.37.2.1 – Online-Laden: gleiche Schriftgrösse bei ausgeblendetem Warenkorb (2026-12-03)
+
+Art: Layout
+
+- In Online-Läden stand die Reiterleiste immer in der kleineren Schrift für vier Reiter (0,76 rem), auch wenn der Warenkorb ausgeblendet war und nur drei Reiter da sind. Jetzt gilt die kleinere Schrift **nur noch bei vier sichtbaren Reitern**. Mit ausgeblendetem Warenkorb haben Online-Läden dieselbe Schrift wie jeder andere Laden (0,86 rem)
+- Das Wort bricht bei drei Reitern ebenfalls nicht um, notfalls lässt sich die Leiste wischen
+
+Geprüft: Typprüfung, 214 Tests, Browsertest bei 412 und 360 px (Warenkorb an: vier Reiter in kleiner Schrift; Warenkorb aus: drei Reiter, Schrift 13,76 px wie in einem normalen Laden, kein Umbruch), alle bisherigen Browsertests der normalen App und der Testversion.
+Nicht geprüft: Echtes Handy. Bei eingeschaltetem Warenkorb und Online-Laden bleibt die Schrift klein.
+
 ## 0.37.2.0 – Reiter der Online-Bestellungen umbenennen, kein Umbruch mehr (2026-12-03)
 
 Art: Neue Funktion

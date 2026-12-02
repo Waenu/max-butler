@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.37.2.1",
+    "datum": "2026-12-03",
+    "titel": "Online-Laden: gleiche Schriftgrösse bei ausgeblendetem Warenkorb",
+    "art": "Layout",
+    "punkte": [
+      "Die kleinere Schrift der Reiterleiste gilt nur noch bei vier sichtbaren Reitern",
+      "Mit ausgeblendetem Warenkorb haben Online-Läden dieselbe Schrift wie alle anderen Läden"
+    ],
+    "geprueft": [
+      "Typprüfung, 214 Tests",
+      "Browsertest bei 412 und 360 px",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy"
+    ]
+  },
+  {
     "version": "0.37.2.0",
     "datum": "2026-12-03",
     "titel": "Reiter der Online-Bestellungen umbenennen, kein Umbruch mehr",

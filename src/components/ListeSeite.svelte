@@ -397,7 +397,8 @@
   </div>
 {/if}
 
-<div class="tabs" class:vier={istOnline} role="tablist">
+<!-- Die kleinere Schrift braucht nur die Leiste mit vier Reitern. Mit ausgeblendetem Warenkorb sind es drei, dann gilt dieselbe Schrift wie in jedem anderen Laden. -->
+<div class="tabs" class:vier={istOnline && anzeige.warenkorb} class:drei={istOnline && !anzeige.warenkorb} role="tablist">
   <button role="tab" aria-selected={tab === 'b'} onclick={(e) => { tab = 'b'; zeigeReiter(e); }}>{rubrik.bezeichnungBenoetigt} <span class="n">{anzahlB}</span></button>
   {#if anzeige.warenkorb}
     <button role="tab" aria-selected={tab === 'w'} onclick={(e) => { tab = 'w'; zeigeReiter(e); }}>{wkName} <span class="n">{anzahlW}</span></button>

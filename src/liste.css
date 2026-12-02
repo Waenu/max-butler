@@ -178,6 +178,10 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 /* Vier Reiter: Das Wort bricht nie um (der Zähler rutschte unter das Wort). Passt es nicht, wischt man die Leiste. */
 .tabs.vier button { flex: 1 0 auto; padding-inline: 6px; font-size: 0.76rem; white-space: nowrap; min-width: 0; }
 .tabs.vier .n { margin-left: 2px; }
+/* Online-Laden mit drei Reitern (Warenkorb aus): gleiche Schriftgrösse wie überall, das Wort bricht nie um, notfalls wischbar. */
+.tabs.drei { overflow-x: auto; scrollbar-width: none; }
+.tabs.drei::-webkit-scrollbar { display: none; }
+.tabs.drei button { flex: 1 0 auto; white-space: nowrap; }
 
 .aliste { list-style: none; margin: 0; padding: 0; }
 .aliste li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 2px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
