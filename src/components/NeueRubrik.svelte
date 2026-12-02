@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { NEU_SICHTBAR } from '../lib/variante';
   import { VORLAGEN, type VorlagenId } from '../lib/rubriken';
   import Sheet from './Sheet.svelte';
 
@@ -29,7 +30,7 @@
     <input id="rubrikname" class="field" bind:value={name} maxlength="40" autocomplete="off" />
     <p class="lbl">Vorlage</p>
     <div class="vorlagen">
-      {#each VORLAGEN as v (v.id)}
+      {#each VORLAGEN.filter((x) => NEU_SICHTBAR || x.id !== 'abos') as v (v.id)}
         <button type="button" class="vorlage" aria-pressed={vorlage === v.id} onclick={() => (vorlage = v.id)}>
           <b>{v.name}</b><span>{v.text}</span>
         </button>

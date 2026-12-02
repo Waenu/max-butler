@@ -5,7 +5,7 @@ import type { Rubrik } from './types';
 /** Solange es kein Login gibt, gehört alles dem lokalen Benutzer. */
 export const LOKALER_BENUTZER = 'lokal';
 
-export type VorlagenId = 'shoppen' | 'reisen' | 'todo' | 'lager' | 'leer';
+export type VorlagenId = 'shoppen' | 'reisen' | 'todo' | 'lager' | 'leer' | 'abos';
 
 export interface Vorlage {
   id: VorlagenId;
@@ -17,6 +17,8 @@ export interface Vorlage {
   bezeichnungListe: string;
   symbol: Rubrik['symbol'];
   farbe: string;
+  /** «abos»: wiederkehrende Zahlungen statt Artikellisten. */
+  typ?: 'artikel' | 'abos';
 }
 
 /** Bezeichnungen laut Konzept; jede Rubrik darf sie später umbenennen. */
@@ -25,6 +27,7 @@ export const VORLAGEN: readonly Vorlage[] = [
   { id: 'reisen', name: 'Reisen', text: 'Packen und Auswahl', bezeichnungBenoetigt: 'Packen', bezeichnungVorhanden: 'Auswahl', bezeichnungWarenkorb: 'Eingepackt', bezeichnungListe: 'Listen', symbol: 'case', farbe: '205' },
   { id: 'todo', name: 'ToDo', text: 'Offen und Erledigt', bezeichnungBenoetigt: 'Offen', bezeichnungVorhanden: 'Erledigt', bezeichnungWarenkorb: 'In Arbeit', bezeichnungListe: 'Listen', symbol: 'todo', farbe: '150' },
   { id: 'lager', name: 'Lager', text: 'Nachkaufen und Bestand, die Listen heissen Lager', bezeichnungBenoetigt: 'Nachkaufen', bezeichnungVorhanden: 'Bestand', bezeichnungWarenkorb: 'Unterwegs', bezeichnungListe: 'Lager', symbol: 'box', farbe: '280' },
+  { id: 'abos', name: 'Abos', text: 'Wiederkehrende Zahlungen: Betrag, monatlich oder jährlich, automatisch oder von Hand', bezeichnungBenoetigt: 'Offen', bezeichnungVorhanden: 'Bezahlt', bezeichnungWarenkorb: 'Unterwegs', bezeichnungListe: 'Abos', symbol: 'repeat', farbe: '320', typ: 'abos' },
   { id: 'leer', name: 'Leer', text: 'Neutrale Bezeichnungen, später anpassbar', bezeichnungBenoetigt: 'Liste', bezeichnungVorhanden: 'Auswahl', bezeichnungWarenkorb: 'Unterwegs', bezeichnungListe: 'Listen', symbol: 'list', farbe: '175' },
 ];
 
@@ -66,6 +69,7 @@ export async function legeRubrikAn(
     bezeichnungListe: vorlage.bezeichnungListe,
     farbe: vorlage.farbe,
     symbol: vorlage.symbol,
+    ...(vorlage.typ ? { typ: vorlage.typ } : {}),
     position,
     besitzerId,
     freigegebenFuer: null,

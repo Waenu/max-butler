@@ -89,3 +89,81 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .kopfblock { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 104px); z-index: 4; background: var(--bg); padding-top: 2px; }
 .kopfblock .tabs { margin-bottom: 8px; }
 .vladen { cursor: pointer; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; padding: 3px 2px; margin: -3px 0; }
+
+/* Grosse Auswahlfelder (Anbieter, Zahlungsart) */
+.wahlliste { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.wahlzeile { display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface2); text-align: left; font-weight: 700; font-size: 1.05rem; width: 100%; }
+.wahlzeile[aria-checked='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--surface2)); }
+.wahlzeile .kasten { flex: none; width: 30px; height: 30px; border-radius: 8px; border: 2px solid var(--muted); display: grid; place-items: center; color: var(--on-accent); }
+.wahlzeile[aria-checked='true'] .kasten { background: var(--accent); border-color: var(--accent); }
+.wahlzeile .keine { color: var(--muted); font-weight: 600; }
+.neuzeile { display: flex; gap: 8px; align-items: stretch; }
+.neuzeile .field { flex: 1; min-width: 0; }
+.neuzeile .btn { width: auto; padding-inline: 16px; margin-top: 0; }
+
+/* Bestellung bearbeiten */
+.zweispalt { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.zweispalt .field { width: 100%; min-width: 0; }
+.position { border: 1.5px solid var(--line); border-radius: 12px; padding: 8px; margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.pzeile { display: flex; gap: 6px; align-items: center; }
+.pzeile .ptext { flex: 1; min-width: 0; }
+.pzeile .panzahl { width: 64px; flex: none; text-align: center; }
+.pnote { margin: 0; font-size: 0.8rem; }
+.vorschlag { text-align: left; padding: 8px 10px; border-radius: 10px; background: var(--surface2); font-weight: 600; }
+.vorschlag small { color: var(--muted); font-weight: 400; }
+
+/* Monatsübersicht */
+.monatwahl { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.monatwahl b { font-family: var(--font-display); font-size: 1.15rem; text-transform: capitalize; }
+.monatwahl .iconbtn { font-size: 1.6rem; font-weight: 700; }
+.monatwahl .iconbtn:disabled { opacity: 0.3; }
+.mkarte { border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; margin-top: 10px; background: var(--surface2); }
+.mkarte.geprueft { border-color: var(--ok); }
+.mkopf { display: flex; justify-content: space-between; gap: 10px; font-size: 1.05rem; }
+.msumme { font-variant-numeric: tabular-nums; }
+.mteil { margin: 2px 0 8px; }
+.mrechnung { display: flex; align-items: center; gap: 10px; }
+.mrechnung label { flex: 1; font-size: 0.9rem; color: var(--muted); }
+.mrechnung .field { width: 120px; flex: none; text-align: right; }
+.mdiff { margin: 6px 0 0; font-weight: 600; }
+.mdiff.gut { color: var(--ok); }
+.mdiff.schlecht { color: var(--err); }
+.mhaken { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 6px; font-weight: 600; }
+.mhaken input { width: 26px; height: 26px; accent-color: var(--accent); }
+.mtotal { display: flex; justify-content: space-between; padding: 14px 4px 4px; font-size: 1.1rem; border-top: 1px solid var(--line); margin-top: 14px; }
+
+/* Bestellungen im Online-Laden */
+.bkopf { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 4px; }
+.bstatus { font-weight: 700; color: var(--ok); }
+.bstatus.rot { color: var(--err); }
+.bklein { width: auto; margin: 0; min-height: 40px; padding: 0 14px; font-size: 0.9rem; }
+.bmonat { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 16px 2px 6px; }
+.bzeile { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; background: var(--surface); }
+.bzeile.rot { border-color: var(--err); background: color-mix(in srgb, var(--err) 10%, var(--surface)); }
+.bmain { display: flex; flex-direction: column; text-align: left; min-width: 0; gap: 1px; }
+.bname { font-weight: 700; font-size: 1.05rem; }
+.bsub { color: var(--muted); font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.bpos { font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.baktion { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.bchip { font-size: 0.78rem; font-weight: 700; color: var(--err); }
+.bchip.gut { color: var(--ok); }
+.blinks { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.blinks a { color: var(--accent); font-size: 0.88rem; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 6px 0; }
+
+.grosshaken { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 10px 14px; margin-top: 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface2); cursor: pointer; }
+.grosshaken input { flex: none; width: 30px; height: 30px; accent-color: var(--accent); }
+.grosshaken span { display: flex; flex-direction: column; gap: 2px; }
+.grosshaken small { color: var(--muted); font-weight: 400; }
+
+/* Abos */
+.asumme { display: flex; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--surface2); margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+.asumme span { display: flex; flex-direction: column; font-size: 0.8rem; color: var(--muted); }
+.asumme b { font-size: 1.1rem; color: var(--fg); }
+.azeile { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; background: var(--surface); }
+.azeile.rot { border-color: var(--err); background: color-mix(in srgb, var(--err) 10%, var(--surface)); }
+.achip { font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--surface2); color: var(--muted); }
+.achip.auto { color: var(--ok); }
+.afaellig { grid-column: 1 / -1; font-size: 0.88rem; color: var(--muted); }
+.afaellig.rot { color: var(--err); font-weight: 700; }
+
+.tabs button.rotertab .n { background: var(--err); color: #fff; }

@@ -1,7 +1,9 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { ButlerDB, holeMeta, setzeMeta } from '../db';
+import { legeAboAn } from '../abos';
 import { aendereRubrik, ladeRubriken } from '../rubriken';
+import { stelleStandardSicher } from '../zahlung';
 import { ersterStart } from '../seed';
 import { gleicheAb, uebernehmeVonGegenstelle } from './engine';
 import { FakeGegenstelle } from './fake';
@@ -154,6 +156,31 @@ describe('Abgleich zwischen zwei Geräten', () => {
     handy.beiAenderung = (t) => meldungen.push(t);
     await gleicheAb(handy, g);
     expect(meldungen).toEqual([]);
+  });
+});
+
+describe('Neue Tabellen im Abgleich', () => {
+  it('Abos, Anbieter und Zahlungsarten gehen mit, auch die Prüfung des Monats', async () => {
+    const g = new FakeGegenstelle();
+    const pc = neueDb();
+    await ersterStart(pc);
+    await stelleStandardSicher(pc);
+    const r = (await ladeRubriken(pc))[0]!;
+    await legeAboAn(pc, r.id, { name: 'Spotify', betrag: 13.9, rhythmus: 'monatlich', tag: 5, monat: null, zahlungsartId: 'zahlungsart-debit', automatisch: true, notiz: null });
+    await setzeMeta(pc, 'monat-pruefung:2026-12:zahlungsart-debit', { rechnung: 13.9, geprueft: true });
+    await gleicheAb(pc, g);
+    expect(g.dateien.has('daten/abos.json') && g.dateien.has('daten/anbieter.json') && g.dateien.has('daten/zahlungsarten.json')).toBe(true);
+    const handy = neueDb();
+    await uebernehmeVonGegenstelle(handy, g);
+    expect((await handy.abos.toArray()).map((a) => a.name)).toEqual(['Spotify']);
+    expect(await handy.zahlungsarten.count()).toBe(4);
+    expect(await holeMeta(handy, 'monat-pruefung:2026-12:zahlungsart-debit')).toEqual({ rechnung: 13.9, geprueft: true });
+    // Beide Geräte legen die Vorgaben an: dank fester Ids entsteht nichts doppelt
+    await stelleStandardSicher(handy);
+    await gleicheAb(handy, g);
+    await gleicheAb(pc, g);
+    expect(await pc.anbieter.count()).toBe(5);
+    expect(await pc.zahlungsarten.count()).toBe(4);
   });
 });
 

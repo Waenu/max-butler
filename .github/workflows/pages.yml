@@ -27,6 +27,11 @@ jobs:
       - run: npm run check
         env:
           BASE: /max-butler/
+      # Testversion: dieselbe App unter /test/, mit eigener Datenbank und ohne Abgleich.
+      - run: npm run build:test
+        env:
+          BASE: /max-butler/test/
+          VITE_TEST: '1'
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

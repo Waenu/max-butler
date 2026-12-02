@@ -25,6 +25,9 @@
   import SchnellAnzahl from './SchnellAnzahl.svelte';
   import SchnellLaeden from './SchnellLaeden.svelte';
   import SchnellNotiz from './SchnellNotiz.svelte';
+  import { NEU_SICHTBAR } from '../lib/variante';
+  import { zaehleNichtErhalten } from '../lib/bestellungen';
+  import BestellungenListe from './BestellungenListe.svelte';
   import Vorschau from './Vorschau.svelte';
   import SchnellPrio from './SchnellPrio.svelte';
 
@@ -39,7 +42,15 @@
   // Kommt man aus der Suche, wird der gefundene Artikel geöffnet, angezeigt und gelb hinterlegt.
   let fokusId = $state<string | null>(untrack(() => fokusArtikelId));
 
-  let tab = $state<'b' | 'w' | 'v'>('b');
+  let tab = $state<'b' | 'w' | 'v' | 'o'>('b');
+  // Online-Läden haben zusätzlich den Reiter «Bestellungen» (zuerst nur in der Testversion).
+  const istOnline = $derived(NEU_SICHTBAR && (liste.onlineHaendler || /^online/i.test(liste.name)));
+  let bestellNeu = $state(0);
+  let nichtErhalten = $state(0);
+  async function zaehleBestellungen() {
+    if (istOnline) nichtErhalten = (await zaehleNichtErhalten(db))[liste.id] ?? 0;
+  }
+  onMount(zaehleBestellungen);
   let eintraege = $state.raw<ListenEintrag[]>([]);
   let gruppen = $state.raw<KategorieGruppe[]>([]);
   let eigeneReihenfolge = $state.raw<string[]>([]);
@@ -310,7 +321,7 @@
     {#if anzeige.knopfRechner}
       <button class="iconbtn" onclick={onRechner} aria-label="Preisrechner"><Icon name="calc" /></button>
     {/if}
-    <button class="iconbtn" onclick={() => (sheet = { typ: 'neu', name: '' })} aria-label="Artikel hinzufügen"><Icon name="plus" /></button>
+    <button class="iconbtn" onclick={() => (tab === 'o' ? bestellNeu++ : (sheet = { typ: 'neu', name: '' }))} aria-label={tab === 'o' ? 'Bestellung hinzufügen' : 'Artikel hinzufügen'}><Icon name="plus" /></button>
   </div>
 </header>
 
@@ -327,6 +338,9 @@
     <button role="tab" aria-selected={tab === 'w'} onclick={() => (tab = 'w')}>{wkName} <span class="n">{anzahlW}</span></button>
   {/if}
   <button role="tab" aria-selected={tab === 'v'} onclick={() => (tab = 'v')}>{rubrik.bezeichnungVorhanden} <span class="n">{anzahlV}</span></button>
+  {#if istOnline}
+    <button role="tab" id="tab-bestellungen" class:rotertab={nichtErhalten > 0} aria-selected={tab === 'o'} onclick={() => (tab = 'o')}>Bestellungen <span class="n">{nichtErhalten}</span></button>
+  {/if}
 </div>
 </div>
 
@@ -357,6 +371,9 @@
   </div>
 {/snippet}
 
+{#if tab === 'o'}
+  <BestellungenListe {rubrik} {liste} neuSignal={bestellNeu} onAenderung={zaehleBestellungen} />
+{:else}
 {#if geladen && sichtbar.length === 0}
   <p class="empty">
     {#if schluessel}Kein Treffer unter «{tab === 'b' ? rubrik.bezeichnungBenoetigt : tab === 'w' ? wkName : rubrik.bezeichnungVorhanden}»{#if anderswo.length > 0}, aber {anderswo.map((a) => `${a.n} unter «${a.t}»`).join(' und ')}{/if}.{:else if eintraege.length === 0}Noch keine Artikel. Tippe auf «+», um den ersten anzulegen.{:else if tab === 'b'}Nichts auf der Liste.{:else if tab === 'w'}Noch nichts im Warenkorb.{:else}Hier ist nichts.{/if}
@@ -411,9 +428,11 @@
 </div>
 {/if}
 
+{/if}
+
 {#if tab === 'w' && anzahlW > 0}
   <div class="kassenbar"><button class="btn" type="button" onclick={kasse}>Zur Kasse: alle {anzahlW} abhaken{hatPreise ? ` · CHF ${summe.summe.toFixed(2)}` : ''}</button></div>
-{:else if anzeige.summenzeile && tab !== 'v' && hatPreise}
+{:else if anzeige.summenzeile && tab !== 'v' && tab !== 'o' && hatPreise}
   <div class="summenbar">{tab === 'w' ? wkName : 'Summe'}: CHF {summe.summe.toFixed(2)}{#if summe.ohnePreis > 0}{' '}<span>· {summe.ohnePreis} ohne Preis</span>{/if}</div>
 {/if}
 

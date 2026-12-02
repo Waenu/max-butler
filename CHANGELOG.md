@@ -2,6 +2,21 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.25.0.0 – Online-Bestellungen, Abos und Testversion (2026-12-02)
+
+Art: Neue Funktion. **Zuerst nur in der Testversion sichtbar**, die normale App bleibt unverändert.
+
+- **Testversion** unter `/max-butler/test/` (eigene Adresse, eigene Datenbank `max-butler-test`, kein Abgleich, roter Hinweis «TESTVERSION»). Sie lässt sich separat installieren. Mit «Sicherung herunterladen» in der normalen App und «Sicherung einspielen» in der Testversion kommen die echten Daten zum Ausprobieren dazu. Die echten Daten bleiben dabei unberührt
+- **Bestellungen** im Laden «Online …»: neuer Reiter «Bestellungen». Pro Bestellung Anbieter (grosse Auswahl, immer nur einer, Temu, Amazon, Brack, Digitec, Galaxus, eigene ergänzbar), Datum (heute vorgeschlagen), Betrag in CHF, Zahlungsart (Twint, Debit, Kreditkarte, Rechnung, eigene ergänzbar), Status und beliebig viele Positionen mit Text oder Artikel aus der Artikelliste und der Adresse (URL) der Seite. Nicht erhaltene Bestellungen sind **rot**, der Reiter zeigt ihre Zahl in Rot. «Erhalten» macht verknüpfte Artikel zu «vorhanden»
+- **Monatsübersicht:** je Monat und Zahlungsart die Summe aus Bestellungen und Abos, ein Feld «Betrag laut Rechnung» mit Differenz und das Kästchen «Rechnung geprüft» (zum Vergleich mit der Rechnung per Post)
+- **Abos** als eigene Rubrik (Vorlage «Abos»): Name, Betrag, monatlich oder jährlich (mit Monat), Tag, Zahlungsart und das Kästchen «wird automatisch bezahlt». Von Hand bezahlte Abos werden rot, sobald sie fällig sind, bis du «Bezahlt» tippst. Summen pro Monat und pro Jahr (jährliche geteilt durch 12). Ein neues Abo ist nicht gleich rot
+- Alles nur in CHF, so wie es abgebucht wird. Gespeichert wird nur der Name der Zahlungsart, nie Kartennummern oder IBAN
+- Neue Tabellen (Datenbank Version 3): Anbieter, Zahlungsarten, Abos. Die Datenbank der normalen App wird beim nächsten Start erweitert, vorhandene Daten bleiben. Die neuen Tabellen gehen über den Abgleich mit. Die Vorgaben haben feste Ids, damit sie auf zwei Geräten nicht doppelt entstehen
+- Der Abgleich wird von Gerätewerten (Anzeige, «zuletzt benutzt», Begrüssung) nicht mehr ausgelöst
+
+Geprüft: Typprüfung, 161 Tests (Fälligkeiten inkl. kurze Monate und Schaltjahr, Abos rot/bezahlt/automatisch, Monatssummen in Rappen, Bestellungen anlegen/ändern/erhalten, Adressprüfung, Upgrade der Datenbank von Version 2 auf 3 mit vorhandenen Daten, Abgleich der neuen Tabellen), alle Browsertests der normalen App (smoke3 bis smoke27, neue Funktionen dort unsichtbar) und der Testversion (smoke26: Anbieterwahl, Bestellung mit zwei Positionen und Adressen, rot und «Erhalten», Monatsübersicht mit Differenz, Abos rot/automatisch/bezahlt/löschen).
+Nicht geprüft: die Testversion unter ihrer echten Adresse auf GitHub Pages (lokal nur mit Basis `/`, gebaut mit Basis `/max-butler/test/` kontrolliert), Installation der Testversion als zweite App auf dem Handy, das Zusammenspiel der zwei Service Worker (siehe Hinweis in der README), die Darstellung auf dem echten Handy. Nicht gebaut: Erinnerungen vor der Fälligkeit (die App kann ohne Server nicht zuverlässig benachrichtigen), Fremdwährungen.
+
 ## 0.24.0.0 – Begrüssung mit Sprüchen (2026-12-02)
 
 Art: Neue Funktion

@@ -9,6 +9,7 @@
   import { NOTIZ_MODI, VORSCHAU_MODI, type Anzeige, type NotizModus, type VorschauModus } from '../lib/anzeigeKern';
   import { fotoStatistik, loescheAlleFotos } from '../lib/fotos';
   import { db } from '../lib/instanz';
+  import { TESTVERSION } from '../lib/variante';
   import { APP_VERSION } from '../lib/version';
   import { abgleich } from '../lib/abgleich/status.svelte';
   import AbgleichPanel from './AbgleichPanel.svelte';
@@ -54,7 +55,7 @@
     ['artikel', 'Artikel'],
     ['knoepfe', 'Knöpfe'],
     ['abgleich', 'Abgleich'],
-  ];
+  ].filter(([id]) => !TESTVERSION || id !== 'abgleich') as [Reiter, string][];
   type Schalter = { key: Exclude<keyof Anzeige, 'vorschau' | 'notiz'>; titel: string; text: string };
   const LAEDEN: Schalter[] = [
     { key: 'zaehler', titel: 'Zähler', text: 'Die Zahl der Artikel steht hinter jedem Laden.' },
@@ -258,5 +259,5 @@
   {#if reiter !== 'allgemein' && reiter !== 'abgleich'}
     <button class="btn zweit" type="button" onclick={() => setzeAnzeigeZurueck(db)}>Alles auf Standard zurücksetzen</button>
   {/if}
-  <p class="foot">Max Butler {APP_VERSION}</p>
+  <p class="foot">Max Butler {APP_VERSION}{TESTVERSION ? ' (Testversion)' : ''}</p>
 </Sheet>

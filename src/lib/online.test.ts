@@ -1,0 +1,224 @@
+import 'fake-indexeddb/auto';
+import { describe, expect, it } from 'vitest';
+import { aendereAbo, faelligkeitIm, heute, ladeAbos, legeAboAn, letzteFaelligkeit, loescheAbo, markiereAboBezahlt, naechsteFaelligkeit, offeneFaelligkeit, proJahr, proMonat, zaehleOffeneAbos, type AboEingabe } from './abos';
+import { aendereBestellung, ladeBestellungen, legeBestellungAn, markiereBestellungErhalten, normalisiereUrl, zaehleNichtErhalten, type BestellungEingabe } from './bestellungen';
+import { ButlerDB } from './db';
+import { legeListeAn } from './listen';
+import { ladeRubriken, legeRubrikAn } from './rubriken';
+import { differenz, monateMitDaten, monatsuebersicht } from './uebersicht';
+import { ladeAnbieter, ladeZahlungsarten, legeAnbieterAn, legeZahlungsartAn, stelleStandardSicher } from './zahlung';
+import { legeArtikelAn } from './artikel';
+import { ladeKategorien } from './kategorien';
+import { ersterStart } from './seed';
+
+const neueDb = () => new ButlerDB('test-' + crypto.randomUUID());
+const abo = (extra: Partial<AboEingabe> = {}): AboEingabe => ({ name: 'Spotify', betrag: 13.9, rhythmus: 'monatlich', tag: 15, monat: null, zahlungsartId: null, automatisch: false, notiz: null, ...extra });
+
+describe('Fälligkeiten', () => {
+  const monatlich = { rhythmus: 'monatlich' as const, tag: 31, monat: null };
+  it('kurze Monate nehmen ihren letzten Tag, Schaltjahr inklusive', () => {
+    expect(faelligkeitIm(monatlich, 2026, 2)).toBe('2026-02-28');
+    expect(faelligkeitIm(monatlich, 2028, 2)).toBe('2028-02-29');
+    expect(faelligkeitIm(monatlich, 2026, 4)).toBe('2026-04-30');
+  });
+  it('jährliche Abos nur in ihrem Monat', () => {
+    const j = { rhythmus: 'jaehrlich' as const, tag: 10, monat: 3 };
+    expect(faelligkeitIm(j, 2026, 3)).toBe('2026-03-10');
+    expect(faelligkeitIm(j, 2026, 4)).toBeNull();
+  });
+  it('letzte und nächste Fälligkeit, auch über den Jahreswechsel', () => {
+    const m = { rhythmus: 'monatlich' as const, tag: 15, monat: null };
+    expect(letzteFaelligkeit(m, '2026-12-02')).toBe('2026-11-15');
+    expect(letzteFaelligkeit(m, '2026-12-15')).toBe('2026-12-15');
+    expect(letzteFaelligkeit(m, '2027-01-02')).toBe('2026-12-15');
+    expect(naechsteFaelligkeit(m, '2026-12-16')).toBe('2027-01-15');
+    const j = { rhythmus: 'jaehrlich' as const, tag: 10, monat: 3 };
+    expect(letzteFaelligkeit(j, '2026-12-02')).toBe('2026-03-10');
+    expect(naechsteFaelligkeit(j, '2026-12-02')).toBe('2027-03-10');
+  });
+  it('Betrag pro Monat und Jahr', () => {
+    expect(proMonat({ betrag: 120, rhythmus: 'jaehrlich' })).toBe(10);
+    expect(proJahr({ betrag: 10, rhythmus: 'monatlich' })).toBe(120);
+  });
+});
+
+describe('Abos', () => {
+  it('ein neues Abo ist nicht gleich rot, wird es erst mit der nächsten Fälligkeit', async () => {
+    const db = neueDb();
+    const r = await legeRubrikAn(db, 'Abos', 'leer');
+    const a = await legeAboAn(db, r.id, abo(), '2026-12-02');
+    expect(a.bezahltBis).toBe('2026-11-15');
+    expect(offeneFaelligkeit(a, '2026-12-02')).toBeNull();
+    expect(offeneFaelligkeit(a, '2026-12-14')).toBeNull();
+    expect(offeneFaelligkeit(a, '2026-12-15')).toBe('2026-12-15');
+    expect(offeneFaelligkeit(a, '2027-01-20')).toBe('2026-12-15');
+  });
+  it('bezahlt haken geht Fälligkeit für Fälligkeit, auch bei mehreren verpassten', async () => {
+    const db = neueDb();
+    const r = await legeRubrikAn(db, 'Abos', 'leer');
+    const a = await legeAboAn(db, r.id, abo(), '2026-10-20');
+    expect(await markiereAboBezahlt(db, a.id, '2026-12-20')).toBe('2026-11-15');
+    expect(await markiereAboBezahlt(db, a.id, '2026-12-20')).toBe('2026-12-15');
+    expect(await markiereAboBezahlt(db, a.id, '2026-12-20')).toBeNull();
+  });
+  it('automatisch bezahlte Abos sind nie offen', async () => {
+    const db = neueDb();
+    const r = await legeRubrikAn(db, 'Abos', 'leer');
+    const a = await legeAboAn(db, r.id, abo({ automatisch: true }), '2026-01-01');
+    expect(offeneFaelligkeit(a, '2026-12-30')).toBeNull();
+    expect(await markiereAboBezahlt(db, a.id, '2026-12-30')).toBeNull();
+  });
+  it('Zähler der offenen Abos pro Rubrik', async () => {
+    const db = neueDb();
+    const r = await legeRubrikAn(db, 'Abos', 'leer');
+    await legeAboAn(db, r.id, abo({ name: 'A' }), '2026-11-01');
+    await legeAboAn(db, r.id, abo({ name: 'B', automatisch: true }), '2026-11-01');
+    expect(await zaehleOffeneAbos(db, '2026-12-20')).toEqual({ [r.id]: 1 });
+  });
+  it('prüft Eingaben: Name, Betrag, Tag, Monat bei jährlich, doppelt', async () => {
+    const db = neueDb();
+    const r = await legeRubrikAn(db, 'Abos', 'leer');
+    await expect(legeAboAn(db, r.id, abo({ name: '  ' }))).rejects.toThrow('Name');
+    await expect(legeAboAn(db, r.id, abo({ betrag: -1 }))).rejects.toThrow('Betrag');
+    await expect(legeAboAn(db, r.id, abo({ tag: 32 }))).rejects.toThrow('Tag');
+    await expect(legeAboAn(db, r.id, abo({ rhythmus: 'jaehrlich', monat: null }))).rejects.toThrow('Monat');
+    await legeAboAn(db, r.id, abo());
+    await expect(legeAboAn(db, r.id, abo({ name: 'spotify' }))).rejects.toThrow('schon');
+  });
+  it('ändern und löschen', async () => {
+    const db = neueDb();
+    const r = await legeRubrikAn(db, 'Abos', 'leer');
+    const a = await legeAboAn(db, r.id, abo());
+    await aendereAbo(db, a.id, abo({ betrag: 15, rhythmus: 'jaehrlich', monat: 6 }));
+    const g = (await ladeAbos(db, r.id))[0]!;
+    expect([g.betrag, g.rhythmus, g.monat]).toEqual([15, 'jaehrlich', 6]);
+    await loescheAbo(db, a.id);
+    expect(await ladeAbos(db, r.id)).toEqual([]);
+  });
+  it('heute() hat die Form JJJJ-MM-TT', () => expect(heute()).toMatch(/^\d{4}-\d{2}-\d{2}$/));
+});
+
+describe('Anbieter und Zahlungsarten', () => {
+  it('Vorgaben stehen mit festen Ids da, doppeltes Aufrufen ändert nichts', async () => {
+    const db = neueDb();
+    await stelleStandardSicher(db);
+    await stelleStandardSicher(db);
+    expect((await ladeAnbieter(db)).map((a) => a.name)).toEqual(['Amazon', 'Brack', 'Digitec', 'Galaxus', 'Temu']);
+    expect((await ladeZahlungsarten(db)).map((a) => a.name)).toEqual(['Twint', 'Debit', 'Kreditkarte', 'Rechnung']);
+    expect((await ladeAnbieter(db))[0]!.id).toBe('anbieter-amazon');
+  });
+  it('neue ergänzen, gleiche (anders geschrieben) nicht doppelt', async () => {
+    const db = neueDb();
+    await stelleStandardSicher(db);
+    const n = await legeAnbieterAn(db, '  aliexpress ');
+    expect(n.name).toBe('Aliexpress');
+    expect((await legeAnbieterAn(db, 'TEMU')).id).toBe('anbieter-temu');
+    expect((await legeZahlungsartAn(db, 'PayPal')).name).toBe('PayPal');
+    expect(await ladeAnbieter(db)).toHaveLength(6);
+    await expect(legeAnbieterAn(db, ' ')).rejects.toThrow('Namen');
+  });
+});
+
+describe('Bestellungen', () => {
+  const einr = async () => {
+    const db = neueDb();
+    await stelleStandardSicher(db);
+    await ersterStart(db);
+    const r = (await ladeRubriken(db))[0]!;
+    const l = await legeListeAn(db, r.id, 'Online (Amazon, Brack)');
+    return { db, r, l };
+  };
+  const eingabe = (extra: Partial<BestellungEingabe> = {}): BestellungEingabe => ({
+    anbieterId: 'anbieter-temu', zahlungsartId: 'zahlungsart-twint', bestelldatum: '2026-12-02', betrag: 23.45, status: 'bestellt', notiz: null,
+    positionen: [{ text: 'LED-Streifen', url: 'temu.com/led', artikelId: null, anzahl: 2 }], ...extra,
+  });
+  it('Adressen werden ergänzt und geprüft', () => {
+    expect(normalisiereUrl('temu.com/led')).toBe('https://temu.com/led');
+    expect(normalisiereUrl(' https://www.amazon.de/dp/B0 ')).toBe('https://www.amazon.de/dp/B0');
+    expect(normalisiereUrl('')).toBeNull();
+    expect(() => normalisiereUrl('kein url')).toThrow('ungültig');
+    expect(() => normalisiereUrl('javascript:alert(1)')).toThrow('ungültig');
+    expect(() => normalisiereUrl('https://localhost')).toThrow('ungültig');
+  });
+  it('anlegen: mehrere Positionen mit URL, neueste zuerst', async () => {
+    const { db, r, l } = await einr();
+    await legeBestellungAn(db, r.id, l.id, eingabe({ bestelldatum: '2026-11-20' }));
+    await legeBestellungAn(db, r.id, l.id, eingabe({ positionen: [{ text: 'A', url: null, artikelId: null, anzahl: 1 }, { text: 'B', url: 'https://x.ch/b', artikelId: null, anzahl: 3 }, { text: '', url: null, artikelId: null, anzahl: 1 }] }));
+    const alle = await ladeBestellungen(db, l.id);
+    expect(alle.map((b) => b.bestellung.bestelldatum)).toEqual(['2026-12-02', '2026-11-20']);
+    expect(alle[0]!.positionen.map((p) => [p.text, p.url, p.anzahl])).toEqual([['A', null, 1], ['B', 'https://x.ch/b', 3]]);
+  });
+  it('rot gilt für alle, die nicht erhalten sind, und verschwindet beim Erhalten', async () => {
+    const { db, r, l } = await einr();
+    const b = await legeBestellungAn(db, r.id, l.id, eingabe());
+    expect(await zaehleNichtErhalten(db)).toEqual({ [l.id]: 1 });
+    await markiereBestellungErhalten(db, b.id);
+    expect(await zaehleNichtErhalten(db)).toEqual({});
+  });
+  it('erhalten macht verknüpfte Artikel «vorhanden»', async () => {
+    const { db, r, l } = await einr();
+    const kategorieId = (await ladeKategorien(db)).kategorien[0]!.id;
+    const art = await legeArtikelAn(db, { name: 'Glühbirne', anzahl: 1, einheitId: null, kategorieId, rubrikId: r.id, listenIds: [l.id] });
+    const b = await legeBestellungAn(db, r.id, l.id, eingabe({ positionen: [{ text: '', url: null, artikelId: art.id, anzahl: 1 }] }));
+    expect((await db.artikelRubriken.where('artikelId').equals(art.id).first())!.status).toBe('benoetigt');
+    await markiereBestellungErhalten(db, b.id);
+    expect((await db.artikelRubriken.where('artikelId').equals(art.id).first())!.status).toBe('vorhanden');
+  });
+  it('ändern ersetzt die Positionen, prüft Eingaben', async () => {
+    const { db, r, l } = await einr();
+    const b = await legeBestellungAn(db, r.id, l.id, eingabe());
+    await aendereBestellung(db, b.id, eingabe({ betrag: 10, positionen: [{ text: 'Neu', url: null, artikelId: null, anzahl: 1 }] }));
+    const g = (await ladeBestellungen(db, l.id))[0]!;
+    expect(g.bestellung.betrag).toBe(10);
+    expect(g.positionen.map((p) => p.text)).toEqual(['Neu']);
+    await expect(legeBestellungAn(db, r.id, l.id, eingabe({ anbieterId: '' }))).rejects.toThrow('Anbieter');
+    await expect(legeBestellungAn(db, r.id, l.id, eingabe({ bestelldatum: '2.12.2026' }))).rejects.toThrow('Datum');
+    await expect(legeBestellungAn(db, r.id, l.id, eingabe({ betrag: -5 }))).rejects.toThrow('Betrag');
+    await expect(legeBestellungAn(db, r.id, l.id, eingabe({ positionen: [{ text: 'x', url: 'kein url', artikelId: null, anzahl: 1 }] }))).rejects.toThrow('ungültig');
+    await expect(legeBestellungAn(db, r.id, l.id, eingabe({ anbieterId: 'gibts-nicht' }))).rejects.toThrow('Anbieter');
+  });
+});
+
+describe('Monatsübersicht', () => {
+  const b = (d: string, betrag: number | null, z: string | null, g: string | null = null) => ({ bestelldatum: d, betrag, zahlungsartId: z, geloeschtAm: g });
+  const a = (extra: Partial<Parameters<typeof monatsuebersicht>[1][number]> = {}) => ({ id: 'x', erstelltAm: '', geaendertAm: '', geloeschtAm: null, rubrikId: 'r', name: 'S', betrag: 10, rhythmus: 'monatlich' as const, tag: 5, monat: null, zahlungsartId: 'k', automatisch: true, bezahltBis: null, notiz: null, ...extra });
+  it('summiert je Zahlungsart und rechnet Abos in ihrem Monat mit', () => {
+    const u = monatsuebersicht([b('2026-12-02', 10.1, 'k'), b('2026-12-20', 0.2, 'k'), b('2026-12-03', 5, 't'), b('2026-11-30', 99, 'k'), b('2026-12-04', 50, 'k', '2026-12-05')], [a(), a({ rhythmus: 'jaehrlich', monat: 3, betrag: 99 }), a({ rhythmus: 'jaehrlich', monat: 12, betrag: 120, zahlungsartId: 't' })], '2026-12');
+    const k = u.zeilen.find((z) => z.zahlungsartId === 'k')!;
+    expect([k.bestellungen, k.abos, k.summe]).toEqual([10.3, 10, 20.3]);
+    const t = u.zeilen.find((z) => z.zahlungsartId === 't')!;
+    expect([t.bestellungen, t.abos, t.summe]).toEqual([5, 120, 125]);
+    expect(u.total).toBe(145.3);
+  });
+  it('Bestellungen ohne Betrag werden gezählt, nicht gerechnet', () => {
+    expect(monatsuebersicht([b('2026-12-02', null, 'k')], [], '2026-12').ohneBetrag).toBe(1);
+  });
+  it('Monate, neuester zuerst, mit dem aktuellen', () => {
+    expect(monateMitDaten([b('2026-10-02', 1, null), b('2026-12-02', 1, null)], '2026-12')).toEqual(['2026-12', '2026-10']);
+    expect(monateMitDaten([], '2026-12')).toEqual(['2026-12']);
+  });
+  it('Differenz zur Rechnung ohne Fliesskomma-Reste', () => expect(differenz(145.3, 145.1)).toBe(0.2));
+});
+
+describe('Datenbank-Upgrade von Version 2 auf 3', () => {
+  it('bestehende Daten bleiben, die neuen Tabellen sind da', async () => {
+    const { default: Dexie } = await import('dexie');
+    const name = 'upgrade-' + crypto.randomUUID();
+    const alt = new Dexie(name);
+    alt.version(1).stores({ rubriken: 'id, besitzerId, geloeschtAm', meta: 'key', bestellungen: 'id, rubrikId, status' });
+    alt.version(2).stores({ rubriken: 'id, besitzerId, geloeschtAm', meta: 'key', bestellungen: 'id, rubrikId, status', fotos: 'id' });
+    await alt.open();
+    await alt.table('rubriken').add({ id: 'r1', name: 'Shoppen', besitzerId: 'lokal', geloeschtAm: null });
+    await alt.table('meta').add({ key: 'name', value: 'Wänu' });
+    alt.close();
+    const neu = new ButlerDB(name);
+    await neu.open();
+    expect((await neu.rubriken.get('r1'))?.name).toBe('Shoppen');
+    expect((await neu.meta.get('name'))?.value).toBe('Wänu');
+    expect(await neu.abos.count()).toBe(0);
+    expect(await neu.anbieter.count()).toBe(0);
+    await stelleStandardSicher(neu);
+    expect(await neu.zahlungsarten.count()).toBe(4);
+    neu.close();
+  });
+});

@@ -61,7 +61,7 @@ describe('legeRubrikAn', () => {
   });
 
   it('kennt alle fünf Vorlagen mit eindeutiger ID', () => {
-    expect(VORLAGEN.map((v) => v.id)).toEqual(['shoppen', 'reisen', 'todo', 'lager', 'leer']);
+    expect(VORLAGEN.map((v) => v.id)).toEqual(['shoppen', 'reisen', 'todo', 'lager', 'abos', 'leer']);
   });
 });
 

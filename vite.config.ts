@@ -4,6 +4,8 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 // Auf GitHub Pages läuft die App unter /<Repo-Name>/. Der Workflow setzt BASE entsprechend.
 const base = process.env.BASE ?? '/';
+// Testversion: eigene Adresse (z. B. /max-butler/test/), eigene Daten, neue Funktionen zuerst nur hier sichtbar.
+const test = process.env.VITE_TEST === '1';
 
 export default defineConfig({
   base,
@@ -13,8 +15,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/icon.svg'],
       manifest: {
-        name: 'Max Butler',
-        short_name: 'Max Butler',
+        name: test ? 'Max Butler Test' : 'Max Butler',
+        short_name: test ? 'MB Test' : 'Max Butler',
         description: 'Listen, Artikel und Vorräte für zwei Personen',
         lang: 'de-CH',
         display: 'standalone',
@@ -32,6 +34,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
         navigateFallback: `${base}index.html`,
+        // Die normale App darf die Seiten der Testversion (/test/) nicht mit ihrer eigenen Startseite beantworten.
+        navigateFallbackDenylist: test || base === '/' ? [] : [new RegExp(`^${base}test/`)],
       },
     }),
   ],

@@ -266,3 +266,5 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 
 /* Suchergebnis: Laden mit dem günstigsten Preis grün */
 .vladen.guenstig { background: var(--ok-bg); color: var(--ok); font-weight: 700; border-radius: 6px; padding: 1px 6px; }
+
+.testband { position: fixed; bottom: env(safe-area-inset-bottom, 0px); right: 0; z-index: 100; padding: 1px 10px; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.12em; color: #fff; background: #c0392b; border-radius: 8px 0 0 0; pointer-events: none; opacity: 0.9; }

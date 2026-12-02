@@ -2,7 +2,7 @@
 
 Listen, Artikel und Vorräte für zwei Personen, als installierbare Web-App (PWA) für Android.
 
-**Stand:** Version 0.24.0.0 (Begrüssung mit Sprüchen, Suche öffnet den gewählten Laden, Läden sortieren, Wischen zwischen Läden-Liste und Laden, Notiz als Symbol, Home-Knopf, Preisrechner, Abgleich zwischen Geräten über ein privates GitHub-Repo, Preis pro Packung, günstigster Laden in der Suche, «+» oben mit Vorschlägen, Sortierer im Laden, Warenkorb, Fotos bei Artikeln, Kontrolltafel mit Schaltern, Läden bearbeiten, Schnellmenü, Preise und Vergleichsrechner, Läden sortieren, Artikel bearbeiten, Kategorien verwalten, Suche, Schriftgrösse, Dunkelmodus). Die Daten liegen im Browser (IndexedDB) auf dem Gerät. Eine Sicherung als Datei lässt sich in den Einstellungen herunterladen und wieder einspielen.
+**Stand:** Version 0.25.0.0 (Testversion mit Online-Bestellungen und Abos, Begrüssung mit Sprüchen, Suche öffnet den gewählten Laden, Läden sortieren, Wischen zwischen Läden-Liste und Laden, Notiz als Symbol, Home-Knopf, Preisrechner, Abgleich zwischen Geräten über ein privates GitHub-Repo, Preis pro Packung, günstigster Laden in der Suche, «+» oben mit Vorschlägen, Sortierer im Laden, Warenkorb, Fotos bei Artikeln, Kontrolltafel mit Schaltern, Läden bearbeiten, Schnellmenü, Preise und Vergleichsrechner, Läden sortieren, Artikel bearbeiten, Kategorien verwalten, Suche, Schriftgrösse, Dunkelmodus). Die Daten liegen im Browser (IndexedDB) auf dem Gerät. Eine Sicherung als Datei lässt sich in den Einstellungen herunterladen und wieder einspielen.
 
 **Von rShopping umziehen:** Die Sicherungsdateien von rShopping (`.rShopping`, je Liste eine Datei) wandelt `scripts/rshopping_zu_sicherung.py` in eine einzige Sicherung für Max Butler um, auch mehrere Dateien auf einmal. Hilfe: `python3 -I scripts/rshopping_zu_sicherung.py --help`. Die erzeugte Datei enthält persönliche Daten und gehört nicht ins Repository.
 
@@ -31,3 +31,12 @@ Eine höhere Stelle setzt die tieferen auf 0. Pro Version gibt es einen Commit `
 ## Datenschutz
 
 Dieses Repo enthält keine Passwörter, Zugangscodes, Zahlungsdaten und keine Personendaten. Beispieldaten sind neutral.
+
+
+## Testversion
+
+Neue Funktionen kommen zuerst in eine **Testversion**: dieselbe App unter `/max-butler/test/` (also `https://<Konto>.github.io/max-butler/test/`), mit **eigener Datenbank** und **ohne Abgleich**. Sie berührt die echten Daten nicht. Die Testversion erkennst du am roten Hinweis «TESTVERSION».
+
+- Zuerst die normale App einmal öffnen, damit sie sich aktualisiert. Erst dann die Test-Adresse öffnen (die normale App hat ab dieser Version einen Eintrag, der ihre Seiten von `/test/` fernhält).
+- Echte Daten zum Ausprobieren: in der normalen App «Sicherung herunterladen», in der Testversion «Sicherung einspielen».
+- Gebaut wird sie mit `VITE_TEST=1` (siehe `npm run build:test` und `.github/workflows/pages.yml`). Sobald eine Funktion bestätigt ist, wird `NEU_SICHTBAR` in `src/lib/variante.ts` auf `true` gesetzt.

@@ -1,5 +1,28 @@
 [
   {
+    "version": "0.25.0.0",
+    "datum": "2026-12-02",
+    "titel": "Online-Bestellungen, Abos und Testversion",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Testversion unter /max-butler/test/ mit eigenen Daten, ohne Abgleich",
+      "Reiter «Bestellungen» im Online-Laden: Anbieter, Datum, Betrag, Zahlungsart, Status, Positionen mit URL, rot bis erhalten",
+      "Monatsübersicht mit Betrag laut Rechnung und Differenz",
+      "Abos als eigene Rubrik: monatlich oder jährlich, automatisch oder von Hand, rot wenn fällig",
+      "Neue Funktionen zuerst nur in der Testversion sichtbar"
+    ],
+    "geprueft": [
+      "Typprüfung, 161 Tests",
+      "Alle Browsertests der normalen App (neue Funktionen unsichtbar)",
+      "Browsertest der Testversion mit Bestellungen, Monatsübersicht und Abos"
+    ],
+    "nichtGeprueft": [
+      "Testversion unter der echten Adresse auf GitHub Pages",
+      "Installation als zweite App und Service Worker",
+      "Darstellung auf dem echten Handy"
+    ]
+  },
+  {
     "version": "0.24.0.0",
     "datum": "2026-12-02",
     "titel": "Begrüssung mit Sprüchen",

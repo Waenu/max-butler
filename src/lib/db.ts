@@ -1,6 +1,8 @@
 import Dexie, { type Table } from 'dexie';
 import { istSyncMeta } from './abgleich/kern';
 import type {
+  Abo,
+  Anbieter,
   Anforderung,
   Artikel,
   ArtikelListe,
@@ -16,6 +18,7 @@ import type {
   Oberkategorie,
   Rubrik,
   Verlauf,
+  Zahlungsart,
 } from './types';
 
 /** Foto eines Artikels, auf dem Gerät verkleinert (JPEG). Liegt bewusst nicht in der Sicherung (zu gross). */
@@ -35,8 +38,8 @@ export interface MetaEintrag {
   geaendertAm?: string;
 }
 
-/** Tabellen mit Indizes. Alle IDs sind UUIDs (Text). Änderungen am Schema brauchen eine neue Version. */
-export const TABELLEN_SCHEMA = {
+/** Tabellen der ersten Version. Bleibt unverändert, damit Dexie spätere Tabellen als Upgrade erkennt. */
+const SCHEMA_V1 = {
   benutzer: 'id',
   rubriken: 'id, besitzerId, geloeschtAm',
   oberkategorien: 'id, position',
@@ -53,6 +56,15 @@ export const TABELLEN_SCHEMA = {
   bestellungen: 'id, rubrikId, status',
   bestellPositionen: 'id, bestellungId',
   meta: 'key',
+} as const;
+
+/** Alle Tabellen mit Indizes. Alle IDs sind UUIDs (Text). Änderungen am Schema brauchen eine neue Version. */
+export const TABELLEN_SCHEMA = {
+  ...SCHEMA_V1,
+  // Version 3: Online-Bestellungen (Anbieter, Zahlungsarten) und Abos
+  anbieter: 'id, position',
+  zahlungsarten: 'id, position',
+  abos: 'id, rubrikId',
 } as const;
 
 export type TabellenName = keyof typeof TABELLEN_SCHEMA;
@@ -75,15 +87,20 @@ export class ButlerDB extends Dexie {
   bestellungen!: Table<Bestellung, string>;
   bestellPositionen!: Table<BestellPosition, string>;
   meta!: Table<MetaEintrag, string>;
+  anbieter!: Table<Anbieter, string>;
+  zahlungsarten!: Table<Zahlungsart, string>;
+  abos!: Table<Abo, string>;
   fotos!: Table<FotoRecord, string>;
   /** Wird bei jeder Änderung einer Tabelle gerufen (Abgleich). */
   beiAenderung: ((tabelle: TabellenName) => void) | null = null;
 
   constructor(name = 'max-butler') {
     super(name);
-    this.version(1).stores(TABELLEN_SCHEMA);
+    this.version(1).stores(SCHEMA_V1);
     // Version 2: Fotos. Die Tabelle gehört nicht zu TABELLEN_SCHEMA, damit sie nicht in die Sicherung kommt.
-    this.version(2).stores({ ...TABELLEN_SCHEMA, fotos: 'id' });
+    this.version(2).stores({ ...SCHEMA_V1, fotos: 'id' });
+    // Version 3: Anbieter, Zahlungsarten und Abos.
+    this.version(3).stores({ ...TABELLEN_SCHEMA, fotos: 'id' });
     // Jede Änderung meldet sich beim Abgleich (er legt `beiAenderung` fest). Der Abgleich selbst schaltet die Meldung ab.
     for (const name of [...TABELLEN_NAMEN]) {
       const t = this.table(name);

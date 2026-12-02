@@ -4,8 +4,10 @@
   import { ladeAnzeige } from './lib/anzeige.svelte';
   import { holeMeta, setzeMeta } from './lib/db';
   import { starteAbgleich } from './lib/abgleich/status.svelte';
+  import { zaehleOffeneAbos } from './lib/abos';
   import { waehleSpruch } from './lib/begruessung';
   import { db } from './lib/instanz';
+  import { TESTVERSION } from './lib/variante';
   import { aendereRubrik, ladeRubriken, legeRubrikAn, loescheRubrik, setzeReihenfolge, stelleRubrikWiederHer, zaehleRubrikInhalt, type VorlagenId } from './lib/rubriken';
   import { ersterStart, META } from './lib/seed';
   import { zeigeToast } from './lib/toast.svelte';
@@ -17,6 +19,7 @@
   import RubrikBearbeiten from './components/RubrikBearbeiten.svelte';
   import NeueRubrik from './components/NeueRubrik.svelte';
   import Preisrechner from './components/Preisrechner.svelte';
+  import AbosSeite from './components/AbosSeite.svelte';
   import RubrikSeite from './components/RubrikSeite.svelte';
   import Start from './components/Start.svelte';
   import Toast from './components/Toast.svelte';
@@ -65,7 +68,7 @@
   }
 
   async function ladeZahlen() {
-    zahlen = await zaehleBenoetigtProRubrik(db);
+    zahlen = { ...(await zaehleBenoetigtProRubrik(db)), ...(await zaehleOffeneAbos(db)) };
   }
 
   async function laden() {
@@ -102,7 +105,8 @@
 
   // Abgleich mit GitHub (nur wenn eingerichtet). Holt er etwas, werden Rubriken und Zahlen neu gelesen, ohne die Ansicht zu wechseln.
   $effect(() => {
-    if (status !== 'bereit') return;
+    // Die Testversion gleicht nie ab: Sie darf die echten Daten auf GitHub nicht anfassen.
+    if (status !== 'bereit' || TESTVERSION) return;
     return untrack(() => starteAbgleich(db, () => {
       void (async () => {
         rubriken = await ladeRubriken(db);
@@ -222,7 +226,11 @@
   {:else if ansicht.typ === 'liste' && aktuelleRubrik}
     {#key neuLadung}<ListeSeite rubrik={aktuelleRubrik} liste={ansicht.liste} fokusArtikelId={ansicht.fokusArtikelId ?? null} onZurueck={() => zurRubrik(aktuelleRubrik.id)} onHome={zumStart} onRechner={() => (sheet = 'rechner')} />{/key}
   {:else if ansicht.typ === 'rubrik' && aktuelleRubrik}
+    {#if aktuelleRubrik.typ === 'abos'}
+      {#key neuLadung}<AbosSeite rubrik={aktuelleRubrik} onZurueck={zumStart} onHome={zumStart} onRechner={() => (sheet = 'rechner')} onAenderung={ladeZahlen} />{/key}
+    {:else}
     {#key neuLadung}<RubrikSeite rubrik={aktuelleRubrik} onZurueck={zumStart} onOeffne={(l) => (ansicht = { typ: 'liste', rubrikId: l.rubrikId, liste: l })} onSuche={() => (sheet = 'suche')} onHome={zumStart} onRechner={() => (sheet = 'rechner')} />{/key}
+    {/if}
   {:else}
     <Start
       {rubriken}
@@ -289,4 +297,5 @@
   {/if}
 
   <Toast />
+  {#if TESTVERSION}<div class="testband" aria-hidden="true">TESTVERSION</div>{/if}
 </div>

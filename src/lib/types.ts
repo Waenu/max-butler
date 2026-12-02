@@ -31,7 +31,9 @@ export interface Rubrik extends Basis {
   /** Farbton (0 bis 360) als Text, z.B. "40". */
   farbe: string | null;
   /** Symbol der Kachel. */
-  symbol: 'bag' | 'cart' | 'case' | 'todo' | 'box' | 'list';
+  symbol: 'bag' | 'cart' | 'case' | 'todo' | 'box' | 'list' | 'repeat';
+  /** «abos»: wiederkehrende Zahlungen statt Artikellisten. Fehlt bei den normalen Rubriken. */
+  typ?: 'artikel' | 'abos';
   /** Grundreihenfolge der Kacheln. Die persönliche Reihenfolge pro Benutzer kommt später. */
   position: number;
   besitzerId: string;
@@ -152,6 +154,10 @@ export type BestellStatus = 'bestellt' | 'erhalten';
 
 export interface Bestellung extends Basis {
   rubrikId: string;
+  /** Anbieter aus der Auswahlliste (Amazon, Temu …). Fehlt bei älteren Daten. */
+  anbieterId?: string | null;
+  /** Zahlungsart aus der Auswahlliste (Twint, Debit …). */
+  zahlungsartId?: string | null;
   /** Online-Händler (Liste). */
   listeId: string;
   bestelldatum: string;
@@ -166,6 +172,45 @@ export interface Bestellung extends Basis {
 
 export interface BestellPosition extends Basis {
   bestellungId: string;
-  artikelId: string;
+  /** Artikel aus der Artikelliste, oder leer bei freiem Text. */
+  artikelId: string | null;
+  /** Freier Text, wenn kein Artikel gewählt ist (oder zusätzlich zur Anzeige). */
+  text?: string;
+  /** Adresse der Seite, auf der bestellt wurde. */
+  url?: string | null;
   anzahl: number;
+  /** Reihenfolge innerhalb der Bestellung. */
+  position?: number;
+}
+
+/** Online-Anbieter in der Auswahlliste der Bestellungen. */
+export interface Anbieter extends Basis {
+  name: string;
+  position: number;
+}
+
+/** Zahlungsart (Twint, Debit, Kreditkarte, Rechnung …). Nur der Name, nie Kartennummern. */
+export interface Zahlungsart extends Basis {
+  name: string;
+  position: number;
+}
+
+export type Rhythmus = 'monatlich' | 'jaehrlich';
+
+/** Wiederkehrende Zahlung (Abo), Betrag immer in CHF. */
+export interface Abo extends Basis {
+  rubrikId: string;
+  name: string;
+  betrag: number;
+  rhythmus: Rhythmus;
+  /** Tag im Monat (1 bis 31), an dem bezahlt wird. Kürzere Monate nehmen ihren letzten Tag. */
+  tag: number;
+  /** Bei jährlichen Abos der Monat (1 bis 12), sonst leer. */
+  monat: number | null;
+  zahlungsartId: string | null;
+  /** Wird automatisch abgebucht: wird nie rot und muss nicht abgehakt werden. */
+  automatisch: boolean;
+  /** Letzte Fälligkeit (JJJJ-MM-TT), die bezahlt ist. Alles danach bis heute ist offen. */
+  bezahltBis: string | null;
+  notiz: string | null;
 }

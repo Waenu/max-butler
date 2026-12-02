@@ -259,6 +259,7 @@ Risiken, die wir abfangen:
 Stand 2026-12-01. Das Repo ist `Waenu/max-butler`, die App läuft unter https://waenu.github.io/max-butler/ (Version 0.1.0.0 veröffentlicht, Tag `v0.1.0.0`).
 
 - **0.1.0.0 Grundgerüst** (veröffentlicht): PWA, Startscreen, Rubriken anlegen, lokale Datenbank mit dem Datenmodell, Einstellungen, Sicherung herunterladen und einspielen.
+- **0.25.0.0 Online-Bestellungen und Abos** (zuerst nur in der Testversion): Reiter «Bestellungen» im Online-Laden mit Anbieter, Zahlungsart, Status (rot bis erhalten), Positionen mit URL, Monatsübersicht mit Rechnungsvergleich. Rubrik «Abos» für wiederkehrende Zahlungen (monatlich/jährlich, automatisch oder von Hand). Nur CHF.
 - **0.24.0.0 Begrüssung**: 19 Sprüche, zufällig bei jedem App-Start, Platzhalter für den Namen.
 - **0.23.0.0 Suche und Läden**: Laden in der Suche einzeln antippbar, Läden-Fenster sortierbar (Liste, A–Z, zuletzt benutzt).
 - **0.22.0.0 Wischen**: Laden nach links wischen öffnet, im Laden nach rechts zurück (Touch, Schalter).
