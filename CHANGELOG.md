@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.37.1.1 – Fehler: Farbquadrate und Farbkreise unterschiedlich gerahmt (2026-12-03)
+
+Art: Fehlerbehebung
+
+- **Fehler:** Seit 0.37.1.0 hatten bei den Läden einige Farbquadrate einen weissen Rand, andere keinen (im dunklen Modus bei Gelb, Grün und Türkis). Die Ursache lag bei mir: Ich hatte als Rand die Textfarbe der Kachel genommen. Die ist auf hellen Farben dunkel und auf dunklen hell, also verschwand der Rand dort im dunklen Hintergrund. Dasselbe galt für die Farbkreise in der Auswahl
+- **Behebung:** Der Rand hat eine eigene Farbe: im dunklen Modus immer hell, im hellen immer dunkel, im Ton der jeweiligen Farbe. So sehen alle Quadrate und Farbkreise gleich gerahmt aus
+
+Geprüft: Typprüfung, 213 Tests (neu: Rand ist in beiden Modi für alle Farbtöne gleich hell oder dunkel), Browsertest in hellem und dunklem Modus (15 Farbkreise und 14 Läden-Quadrate mit acht Farbtönen, gemessene Randhelligkeit überall gleich), Screenshot angesehen, alle bisherigen Browsertests der normalen App und der Testversion.
+Nicht geprüft: Echtes Handy.
+
 ## 0.37.1.0 – Farben: Stufe 4 statt matt oder grell (2026-12-03)
 
 Art: Regeländerung

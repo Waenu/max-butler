@@ -45,6 +45,16 @@ describe('Kachelfarben (Stufe 4)', () => {
     expect(dunkel).toMatch(/--kt-fg:hsl\(225 25% 98%\)/); // dunkler Modus: Königsblau-Kachel bekommt hellen Text
   });
 
+  it('Der Rand der Quadrate und Farbkreise ist im dunklen Modus immer hell und im hellen immer dunkel, egal welche Textfarbe die Kachel hat', () => {
+    const l = (t: string) => Number(t.match(/--kt-rand:hsl\([\d.]+ [\d.]+% ([\d.]+)%\)/)![1]);
+    thema.dunkel = true;
+    const dunkel = [10, 55, 135, 175, 225, 280].map((h) => l(farbStil(String(h))));
+    thema.dunkel = false;
+    const hell = [10, 55, 135, 175, 225, 280].map((h) => l(farbStil(String(h))));
+    expect(new Set(dunkel)).toEqual(new Set([85]));
+    expect(new Set(hell)).toEqual(new Set([24]));
+  });
+
   it('Die Zahlen in der CSS-Datei stimmen mit der Stufe überein', () => {
     const css = readFileSync(new URL('../app.css', import.meta.url), 'utf8');
     expect(css).toContain(`--kachel-s: ${KACHEL_STUFE.hell.s}%; --kachel-l: ${KACHEL_STUFE.hell.l}%;`);

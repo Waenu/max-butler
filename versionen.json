@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.37.1.1",
+    "datum": "2026-12-03",
+    "titel": "Fehler: Farbquadrate und Farbkreise unterschiedlich gerahmt",
+    "art": "Fehlerbehebung",
+    "punkte": [
+      "Einige Farbquadrate bei den Läden hatten einen weissen Rand, andere nicht (Rand war die Textfarbe der Kachel)",
+      "Der Rand hat jetzt eine eigene Farbe: dunkler Modus hell, heller Modus dunkel"
+    ],
+    "geprueft": [
+      "Typprüfung, 213 Tests",
+      "Browsertest hell und dunkel mit gemessener Randhelligkeit",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy"
+    ]
+  },
+  {
     "version": "0.37.1.0",
     "datum": "2026-12-03",
     "titel": "Farben: Stufe 4 statt matt oder grell",

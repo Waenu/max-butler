@@ -133,7 +133,7 @@ h1, h2, p { margin: 0; }
 
 .tile { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .farben { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 10px; margin-bottom: 16px; }
-.farbe { aspect-ratio: 1; border-radius: 50%; background: hsl(var(--th) var(--kachel-s) var(--kachel-l)); border: 4px solid var(--kt-ic, hsl(var(--th) 60% var(--kachel-ic))); }
+.farbe { aspect-ratio: 1; border-radius: 50%; background: hsl(var(--th) var(--kachel-s) var(--kachel-l)); border: 4px solid var(--kt-rand, hsl(var(--th) 60% var(--kachel-ic))); }
 .farbe[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--fg); }
 .gefahr { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
 .btn.danger { background: var(--err); color: #fff; }
@@ -261,7 +261,7 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 .wahlknopf .pfeil svg { transform: rotate(180deg); }
 .wahlknopf .foto { width: 32px !important; height: 32px !important; }
 /* Farbe eines Ladens: Quadrat (Kategorien bleiben rund) */
-.lquad { display: inline-block; box-sizing: border-box; width: 14px; height: 14px; border-radius: 4px; background: hsl(var(--ch, 40) var(--kachel-s) var(--kachel-l)); border: 2px solid var(--kt-ic, hsl(var(--ch, 40) 60% var(--kachel-ic))); margin-right: 8px; flex: none; vertical-align: middle; }
+.lquad { display: inline-block; box-sizing: border-box; width: 14px; height: 14px; border-radius: 4px; background: hsl(var(--ch, 40) var(--kachel-s) var(--kachel-l)); border: 2px solid var(--kt-rand, hsl(var(--ch, 40) 60% var(--kachel-ic))); margin-right: 8px; flex: none; vertical-align: middle; }
 .t1 .lquad { width: 14px; height: 14px; margin-right: 9px; vertical-align: -1px; }
 
 /* Suchergebnis: Laden mit dem günstigsten Preis grün */

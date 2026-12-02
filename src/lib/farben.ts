@@ -90,5 +90,7 @@ export function kachelFarben(h: number, dunkel: boolean): KachelFarben {
 export function farbStil(farbe: string | null | undefined, variable: 'th' | 'ch' = 'th'): string {
   const h = farbton(farbe);
   const k = kachelFarben(h, thema.dunkel);
-  return `--${variable}:${h};--kt-fg:${k.name};--kt-ic:${k.symbol};--kt-tc:${k.zaehler}`;
+  // Der Rand der Quadrate und Farbkreise ist immer hell (dunkler Modus) oder dunkel (heller Modus), unabhängig von der Textfarbe der Kachel.
+  const rand = thema.dunkel ? `hsl(${h} 60% 85%)` : `hsl(${h} 60% 24%)`;
+  return `--${variable}:${h};--kt-fg:${k.name};--kt-ic:${k.symbol};--kt-tc:${k.zaehler};--kt-rand:${rand}`;
 }
