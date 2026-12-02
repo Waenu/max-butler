@@ -26,6 +26,8 @@ export interface Rubrik extends Basis {
   bezeichnungVorhanden: string;
   /** Mittlerer Status («Im Warenkorb»). Fehlt bei älteren Daten, dann gilt `warenkorbName`. */
   bezeichnungWarenkorb?: string;
+  /** Name des Reiters «Bestellungen» in Online-Läden. Fehlt: «Bestellungen». */
+  bezeichnungBestellungen?: string;
   /** Wie die Listen dieser Rubrik heissen: «Laden», «Lager», «Ort» ... */
   bezeichnungListe: string;
   /** Farbton (0 bis 360) als Text, z.B. "40". */

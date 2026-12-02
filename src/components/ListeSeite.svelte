@@ -8,7 +8,7 @@
   import { normalisiereName, suchSchluessel } from '../lib/normalisieren';
   import { gesamtsumme } from '../lib/summe';
   import { holeMeta, setzeMeta } from '../lib/db';
-  import { LOKALER_BENUTZER, warenkorbName } from '../lib/rubriken';
+  import { bestellungenName, LOKALER_BENUTZER, warenkorbName } from '../lib/rubriken';
   import { merkeLadenGeoeffnet } from '../lib/listen';
   import { zeigeToast } from '../lib/toast.svelte';
   import type { Artikel, ArtikelStatus, Kategorie, Liste, Oberkategorie, Rubrik } from '../lib/types';
@@ -341,6 +341,11 @@
     });
   }
 
+  /** Rollt den angetippten Reiter ins Bild, falls die Leiste (vier Reiter) wischbar ist. */
+  function zeigeReiter(e: MouseEvent) {
+    (e.currentTarget as HTMLElement).scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  }
+
   const ersterText = (e: ListenEintrag) => {
     const t = reiterVon(e);
     return t === 'b' ? (anzeige.warenkorb ? `In den ${wkName === 'Im Warenkorb' ? 'Warenkorb' : wkName} legen` : 'Abhaken') : t === 'w' ? 'Abhaken' : 'Auf die Liste setzen';
@@ -393,13 +398,13 @@
 {/if}
 
 <div class="tabs" class:vier={istOnline} role="tablist">
-  <button role="tab" aria-selected={tab === 'b'} onclick={() => (tab = 'b')}>{rubrik.bezeichnungBenoetigt} <span class="n">{anzahlB}</span></button>
+  <button role="tab" aria-selected={tab === 'b'} onclick={(e) => { tab = 'b'; zeigeReiter(e); }}>{rubrik.bezeichnungBenoetigt} <span class="n">{anzahlB}</span></button>
   {#if anzeige.warenkorb}
-    <button role="tab" aria-selected={tab === 'w'} onclick={() => (tab = 'w')}>{wkName} <span class="n">{anzahlW}</span></button>
+    <button role="tab" aria-selected={tab === 'w'} onclick={(e) => { tab = 'w'; zeigeReiter(e); }}>{wkName} <span class="n">{anzahlW}</span></button>
   {/if}
-  <button role="tab" aria-selected={tab === 'v'} onclick={() => (tab = 'v')}>{rubrik.bezeichnungVorhanden} <span class="n">{anzahlV}</span></button>
+  <button role="tab" aria-selected={tab === 'v'} onclick={(e) => { tab = 'v'; zeigeReiter(e); }}>{rubrik.bezeichnungVorhanden} <span class="n">{anzahlV}</span></button>
   {#if istOnline}
-    <button role="tab" id="tab-bestellungen" class:rotertab={nichtErhalten > 0} aria-selected={tab === 'o'} onclick={() => (tab = 'o')}>Bestellungen <span class="n">{nichtErhalten}</span></button>
+    <button role="tab" id="tab-bestellungen" class:rotertab={nichtErhalten > 0} aria-selected={tab === 'o'} onclick={(e) => { tab = 'o'; zeigeReiter(e); }}>{bestellungenName(rubrik)} <span class="n">{nichtErhalten}</span></button>
   {/if}
 </div>
 </div>

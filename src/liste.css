@@ -173,7 +173,10 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .tabs button.rotertab .n { background: var(--err); color: #fff; }
 
 /* Vier Reiter (Online-Läden): enger, damit nichts über den Rand ragt */
-.tabs.vier button { padding-inline: 4px; font-size: 0.82rem; min-width: 0; overflow-wrap: anywhere; }
+.tabs.vier { overflow-x: auto; scrollbar-width: none; }
+.tabs.vier::-webkit-scrollbar { display: none; }
+/* Vier Reiter: Das Wort bricht nie um (der Zähler rutschte unter das Wort). Passt es nicht, wischt man die Leiste. */
+.tabs.vier button { flex: 1 0 auto; padding-inline: 6px; font-size: 0.76rem; white-space: nowrap; min-width: 0; }
 .tabs.vier .n { margin-left: 2px; }
 
 .aliste { list-style: none; margin: 0; padding: 0; }

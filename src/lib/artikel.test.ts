@@ -43,7 +43,7 @@ import {
 import { aendereListe, loescheListe, stelleListeWiederHer, zaehleListeInhalt, ladeListen, ladeListenGeordnet, ladeSortierung, legeListeAn, naechsteSortierung, pinneListe, setzeListenReihenfolge, setzeSortierung, verschiebeListe, verschiebeListeZurueck } from './listen';
 import { holeSchrift, SCHRIFTEN, schriftVariablen } from './schriften';
 import { META } from './meta';
-import { aendereRubrik, ALLE_FARBEN, belegteFarben, ersteFreieFarbe, istBekannteFarbe, ladeRubriken, legeRubrikAn, VORLAGEN, warenkorbName } from './rubriken';
+import { aendereRubrik, bestellungenName, STANDARD_BESTELLUNGEN, ALLE_FARBEN, belegteFarben, ersteFreieFarbe, istBekannteFarbe, ladeRubriken, legeRubrikAn, VORLAGEN, warenkorbName } from './rubriken';
 import { ersterStart } from './seed';
 
 async function aufgebaut() {
@@ -914,5 +914,27 @@ describe('Farben', () => {
     await expect(aendereRubrik(db, reisen.id, { farbe: '385' }, { sperre: true })).rejects.toThrow(`«${shoppen.name}»`);
     await aendereRubrik(db, shoppen.id, { name: 'Shoppen 3', farbe: '385' }, { sperre: true });
     expect((await ladeRubriken(db)).find((r) => r.id === shoppen.id)!.farbe).toBe('385');
+  });
+});
+
+describe('Reiter der Online-Bestellungen', () => {
+  it('heisst standardmässig «Bestellungen», lässt sich pro Rubrik umbenennen und mit leerem Feld oder dem Standardnamen zurücksetzen', async () => {
+    const { db, shoppen } = await aufgebaut();
+    expect(STANDARD_BESTELLUNGEN).toBe('Bestellungen');
+    expect(bestellungenName(shoppen)).toBe('Bestellungen');
+    await aendereRubrik(db, shoppen.id, { bezeichnungBestellungen: '  Aufträge   online ' });
+    let r = (await ladeRubriken(db)).find((x) => x.id === shoppen.id)!;
+    expect(r.bezeichnungBestellungen).toBe('Aufträge online');
+    expect(bestellungenName(r)).toBe('Aufträge online');
+    await aendereRubrik(db, shoppen.id, { name: 'Shoppen 5' }); // andere Änderungen lassen den Namen stehen
+    r = (await ladeRubriken(db)).find((x) => x.id === shoppen.id)!;
+    expect(r.bezeichnungBestellungen).toBe('Aufträge online');
+    await aendereRubrik(db, shoppen.id, { bezeichnungBestellungen: 'Bestellungen' });
+    r = (await ladeRubriken(db)).find((x) => x.id === shoppen.id)!;
+    expect(r.bezeichnungBestellungen).toBeUndefined();
+    expect(bestellungenName(r)).toBe('Bestellungen');
+    await aendereRubrik(db, shoppen.id, { bezeichnungBestellungen: 'Bestellt' });
+    await aendereRubrik(db, shoppen.id, { bezeichnungBestellungen: '' });
+    expect(bestellungenName((await ladeRubriken(db)).find((x) => x.id === shoppen.id)!)).toBe('Bestellungen');
   });
 });

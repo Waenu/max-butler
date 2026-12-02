@@ -149,9 +149,9 @@
     await setzeReihenfolge(db, ids);
     rubriken = await ladeRubriken(db);
   }
-  async function rubrikSpeichern(name: string, farbe: string, woerter: { benoetigt: string; warenkorb: string; vorhanden: string } | null) {
+  async function rubrikSpeichern(name: string, farbe: string, woerter: { benoetigt: string; warenkorb: string; vorhanden: string; bestellungen: string } | null) {
     if (!bearbeite) return;
-    await aendereRubrik(db, bearbeite.rubrik.id, { name, farbe, ...(woerter ? { bezeichnungBenoetigt: woerter.benoetigt, bezeichnungWarenkorb: woerter.warenkorb, bezeichnungVorhanden: woerter.vorhanden } : {}) });
+    await aendereRubrik(db, bearbeite.rubrik.id, { name, farbe, ...(woerter ? { bezeichnungBenoetigt: woerter.benoetigt, bezeichnungWarenkorb: woerter.warenkorb, bezeichnungVorhanden: woerter.vorhanden, bezeichnungBestellungen: woerter.bestellungen } : {}) });
     rubriken = await ladeRubriken(db);
     bearbeite = null;
   }

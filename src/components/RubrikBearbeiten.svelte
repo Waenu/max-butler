@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { KACHEL_FARBEN, warenkorbName } from '../lib/rubriken';
+  import { bestellungenName, KACHEL_FARBEN, warenkorbName } from '../lib/rubriken';
   import { farbStil } from '../lib/farben';
   import type { Rubrik } from '../lib/types';
   import Sheet from './Sheet.svelte';
@@ -18,7 +18,7 @@
     /** Farben, die eine andere Rubrik schon hat (Farbton → Rubrikname). Leer, wo es keine Sperre gibt. */
     belegt?: Map<string, string>;
     onSchliessen: () => void;
-    onSpeichern: (name: string, farbe: string, woerter: { benoetigt: string; warenkorb: string; vorhanden: string } | null) => Promise<void>;
+    onSpeichern: (name: string, farbe: string, woerter: { benoetigt: string; warenkorb: string; vorhanden: string; bestellungen: string } | null) => Promise<void>;
     onLoeschen: () => Promise<void>;
   } = $props();
 
@@ -29,6 +29,7 @@
   let benoetigt = $state(untrack(() => rubrik.bezeichnungBenoetigt));
   let warenkorb = $state(untrack(() => warenkorbName(rubrik)));
   let vorhanden = $state(untrack(() => rubrik.bezeichnungVorhanden));
+  let bestellungen = $state(untrack(() => bestellungenName(rubrik)));
   // Hat die Rubrik eine Farbe, die es in der Auswahl nicht mehr gibt, bleibt sie als «Bisherige Farbe» wählbar.
   const farbenListe = untrack(() => (!rubrik.farbe || KACHEL_FARBEN.some((f) => f.farbe === rubrik.farbe) ? [...KACHEL_FARBEN] : [{ farbe: rubrik.farbe, name: 'Bisherige Farbe' }, ...KACHEL_FARBEN]));
   let fehler = $state('');
@@ -39,7 +40,7 @@
     fehler = '';
     laeuft = true;
     try {
-      await onSpeichern(name, farbe, istAbos ? null : { benoetigt, warenkorb, vorhanden });
+      await onSpeichern(name, farbe, istAbos ? null : { benoetigt, warenkorb, vorhanden, bestellungen });
     } catch (err) {
       fehler = err instanceof Error ? err.message : 'Das hat nicht geklappt.';
       verwerfenAngeboten = true;
@@ -47,7 +48,7 @@
       laeuft = false;
     }
   }
-  const zustand = () => JSON.stringify([name, farbe, benoetigt, warenkorb, vorhanden]);
+  const zustand = () => JSON.stringify([name, farbe, benoetigt, warenkorb, vorhanden, bestellungen]);
   const anfang = untrack(() => zustand());
   let verwerfenAngeboten = $state(false);
 
@@ -88,6 +89,9 @@
         <input class="field" aria-label="Mittlerer Reiter" bind:value={warenkorb} maxlength="20" autocomplete="off" />
         <input class="field" aria-label="Letzter Reiter" bind:value={vorhanden} maxlength="20" autocomplete="off" />
       </div>
+      <label class="lbl2" for="reiterbestellungen">Reiter der Online-Läden</label>
+      <p class="muted" style="margin-top:0">Der vierte Reiter in Läden, die als Online-Händler markiert sind.</p>
+      <input id="reiterbestellungen" class="field" bind:value={bestellungen} maxlength="20" autocomplete="off" />
     {/if}
 
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}

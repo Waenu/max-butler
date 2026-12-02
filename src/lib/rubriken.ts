@@ -150,7 +150,7 @@ async function holeRubrik(db: ButlerDB, id: string): Promise<Rubrik> {
 export async function aendereRubrik(
   db: ButlerDB,
   id: string,
-  aenderung: { name?: string; farbe?: string; bezeichnungBenoetigt?: string; bezeichnungWarenkorb?: string; bezeichnungVorhanden?: string },
+  aenderung: { name?: string; farbe?: string; bezeichnungBenoetigt?: string; bezeichnungWarenkorb?: string; bezeichnungVorhanden?: string; bezeichnungBestellungen?: string },
   optionen: { sperre?: boolean } = {},
 ): Promise<void> {
   const r = await holeRubrik(db, id);
@@ -180,6 +180,11 @@ export async function aendereRubrik(
     const sauber = wert.trim().replace(/\s+/g, ' ');
     if (!sauber) throw new Error('Die Reiter brauchen einen Namen.');
     neu[feld] = sauber;
+  }
+  if (aenderung.bezeichnungBestellungen !== undefined) {
+    const sauber = aenderung.bezeichnungBestellungen.trim().replace(/\s+/g, ' ');
+    // Leer oder gleich der Vorgabe: zurück auf «Bestellungen» (kein eigener Wert gespeichert).
+    neu.bezeichnungBestellungen = sauber && sauber !== STANDARD_BESTELLUNGEN ? sauber : undefined;
   }
   await db.rubriken.update(r.id, neu);
 }
@@ -216,6 +221,14 @@ export async function setzeReihenfolge(db: ButlerDB, ids: string[]): Promise<voi
   await db.transaction('rw', db.rubriken, async () => {
     for (const [position, id] of ids.entries()) await db.rubriken.update(id, { position, geaendertAm: t });
   });
+}
+
+/** Vorgabe für den Reiter der Online-Bestellungen. */
+export const STANDARD_BESTELLUNGEN = 'Bestellungen';
+
+/** Name des Reiters der Online-Bestellungen einer Rubrik. */
+export function bestellungenName(r: Pick<Rubrik, 'bezeichnungBestellungen'>): string {
+  return r.bezeichnungBestellungen || STANDARD_BESTELLUNGEN;
 }
 
 /** Name des mittleren Status einer Rubrik. Ältere Rubriken ohne Feld bekommen einen Namen nach ihrem Symbol. */

@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.37.2.0 – Reiter der Online-Bestellungen umbenennen, kein Umbruch mehr (2026-12-03)
+
+Art: Neue Funktion
+
+- **Der Reiter «Bestellungen» lässt sich umbenennen.** In «Rubrik bearbeiten» (Kachel halten) steht unter den drei Reiternamen ein neues Feld **«Reiter der Online-Läden»**. Es gilt für alle Online-Läden dieser Rubrik. Standard bleibt «Bestellungen»; ein leeres Feld oder der Standardname setzt es zurück. Bei Abos gibt es das Feld nicht
+- **Kein Umbruch mehr bei vier Reitern:** In Online-Läden bricht das Wort «Bestellungen» nicht mehr um (vorher stand «Bestellung» und darunter «en 1»). Die Schrift in der Leiste ist etwas kleiner (0,76 rem), jedes Wort steht in einer Zeile mit dem Zähler. Wird es zu eng, lässt sich die Leiste seitlich wischen, und ein angetippter Reiter rollt voll ins Bild
+- Neu im Datenmodell: `bezeichnungBestellungen` an der Rubrik (nur gesetzt, wenn du einen eigenen Namen vergibst). Ein Gerät mit älterer Version zeigt weiter «Bestellungen»
+
+Geprüft: Typprüfung, 214 Tests (neu: Standardname, Umbenennen mit Leerzeichen, andere Änderungen lassen ihn stehen, Zurücksetzen mit Standardnamen und leerem Feld), Browsertest bei 380 und 340 px Breite (vier Reiter in einer Zeile, nichts überlappt, Feld zeigt den Standard, Umbenennen auf «Aufträge» wirkt im Laden, leeres Feld stellt zurück, der angetippte Reiter liegt voll im Bild), Screenshots angesehen, alle bisherigen Browsertests der normalen App und der Testversion.
+Nicht geprüft: Echtes Handy. Bei 340 px und deinen längeren Reiternamen (Verfügbar, Warenkorb, Sortiment) ist die Leiste vermutlich etwas breiter als das Fenster und lässt sich wischen. Auf einem Handy mit 412 px sollte alles ohne Wischen passen, das habe ich nicht gemessen.
+
 ## 0.37.1.2 – Farbquadrate ohne Rahmen (2026-12-03)
 
 Art: Layout

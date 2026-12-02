@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.37.2.0",
+    "datum": "2026-12-03",
+    "titel": "Reiter der Online-Bestellungen umbenennen, kein Umbruch mehr",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Neues Feld «Reiter der Online-Läden» in «Rubrik bearbeiten»: Name des Reiters «Bestellungen» (pro Rubrik, Standard «Bestellungen»)",
+      "Bei vier Reitern bricht kein Wort mehr um, die Leiste ist wischbar und der angetippte Reiter rollt ins Bild"
+    ],
+    "geprueft": [
+      "Typprüfung, 214 Tests",
+      "Browsertest bei 380 und 340 px mit Screenshots",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Genaue Breite der Leiste bei deinen Reiternamen auf 412 px"
+    ]
+  },
+  {
     "version": "0.37.1.2",
     "datum": "2026-12-03",
     "titel": "Farbquadrate ohne Rahmen",
