@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.36.0.1",
+    "datum": "2026-12-03",
+    "titel": "Einstellungen: Probe in den Grössenzeilen",
+    "art": "Layout",
+    "punkte": [
+      "Jede Grössenzeile (klein, mittel, gross) zeigt eine Probe in den gewählten Schriften und in der Grösse dieser Stufe",
+      "Die Probe ändert sich sofort mit «−» und «+» und beim Schriftwechsel"
+    ],
+    "geprueft": [
+      "Typprüfung, 207 Tests",
+      "Browsertest mit Screenshot",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Name auf der echten Kachel kann kleiner sein (gleiche Grösse für alle Kacheln)"
+    ]
+  },
+  {
     "version": "0.36.0.0",
     "datum": "2026-12-03",
     "titel": "Kräftige Farben für Rubriken",

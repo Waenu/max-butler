@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.36.0.1 – Einstellungen: Probe in den Grössenzeilen (2026-12-03)
+
+Art: Layout
+
+- In **Einstellungen → Darstellung → Schriftgrösse** zeigt jede der drei Zeilen (klein, mittel, gross) eine **Probe**: «Shoppen» in der Kachel-Schrift, «Migros» in der Läden-Schrift und «Notiz» in der Notiz-Schrift, jeweils in genau der Grösse dieser Stufe. Mit «−» und «+» wird die Probe sofort grösser oder kleiner, und wenn du oben eine andere Schrift wählst, ändert sie sich ebenfalls sofort. Vorher war das Fenster über der App und du musstest es schliessen, um die Wirkung zu sehen
+- Die Probe nimmt die Grösse der Schrift in der App (Kachelname 1,45 rem, Ladenname 1 rem, Notiz 0,85 rem, mal Faktor der Stufe). Auf der echten Kachel kann der Name kleiner sein, wenn ein anderer Rubrikname sehr lang ist, weil dort alle Namen gleich gross sein müssen
+
+Geprüft: Typprüfung, 207 Tests, Browsertest (Proben in den gewählten Schriften, wachsen von klein über mittel bis gross, «+» ändert nur die Probe dieser Stufe, Schriftwechsel wirkt sofort, Screenshot angesehen), alle bisherigen Browsertests der normalen App und der Testversion.
+Nicht geprüft: Echtes Handy.
+
 ## 0.36.0.0 – Kräftige Farben für Rubriken (Testversion) (2026-12-03)
 
 Art: Neue Funktion (nur in der Testversion sichtbar, Schalter `FARBEN_SICHTBAR`)

@@ -237,7 +237,15 @@
     <div class="groesse">
       {#each GROESSEN as g (g.id)}
         <div class="zeile">
-          <button type="button" class="wahl" aria-pressed={schriftStufe === g.id} onclick={() => onStufe(g.id)}>{g.text}</button>
+          <button type="button" class="wahl" aria-pressed={schriftStufe === g.id} aria-label="Stufe {g.text}" onclick={() => onStufe(g.id)}>
+            <span class="stufe">{g.text}</span>
+            <!-- Probe in den gewählten Schriften und in genau der Grösse dieser Stufe -->
+            <span class="probe">
+              <span class="probe-k" style="font-size:{1.45 * anzeige[g.key]}rem">Shoppen</span>
+              <span class="probe-l" style="font-size:{anzeige[g.key]}rem">Migros</span>
+              <span class="notiztext" style="font-size:{0.85 * anzeige[g.key]}rem">Notiz</span>
+            </span>
+          </button>
           <div class="stepper">
             <button type="button" aria-label="Stufe {g.text} verkleinern" onclick={() => { onStufe(g.id); void setzeAnzeige(db, g.key, rundeSkala(anzeige[g.key] - SKALA_SCHRITT)); }}>−</button>
             <output aria-label="Stufe {g.text} in Prozent">{Math.round(anzeige[g.key] * 100)} %</output>
