@@ -260,7 +260,7 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 .wahlknopf .pfeil svg { transform: rotate(180deg); }
 .wahlknopf .foto { width: 32px !important; height: 32px !important; }
 /* Farbe eines Ladens: Quadrat (Kategorien bleiben rund) */
-.lquad { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: hsl(var(--ch, 40) 58% 50%); margin-right: 8px; flex: none; vertical-align: middle; }
+.lquad { display: inline-block; box-sizing: border-box; width: 14px; height: 14px; border-radius: 4px; background: hsl(var(--ch, 40) var(--kachel-s) var(--kachel-l)); border: 2px solid hsl(var(--ch, 40) 60% var(--kachel-ic)); margin-right: 8px; flex: none; vertical-align: middle; }
 .t1 .lquad { width: 14px; height: 14px; margin-right: 9px; vertical-align: -1px; }
 
 /* Suchergebnis: Laden mit dem günstigsten Preis grün */

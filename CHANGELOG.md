@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.36.1.0 – Farbquadrat bei der Rubrik, Läden in den Farben der Kacheln (2026-12-03)
+
+Art: Regeländerung
+
+- **Titelzeile einer Rubrik** (zum Beispiel «Shoppen»): Vor dem Namen steht jetzt ein Farbquadrat in der Farbe der Rubrik. Dasselbe gilt für die Rubrik «Abos»
+- **Die Farbquadrate bei den Läden** (Ladenliste und Titelzeile des Ladens) haben jetzt **dieselben Farben wie die Kacheln und die Farbauswahl**: Füllung in der Kachelfarbe (hell pastellig, dunkel gedämpft) mit einem Rand in der Symbolfarbe. Vorher waren es satte Mitteltöne, die nicht zu den Kacheln passten
+- **Läden: dieselbe Auswahl wie die Rubriken.** In der Testversion stehen in den Laden-Optionen auch die drei kräftigen Farben (Orange, Gelb, Königsblau kräftig) zur Auswahl. In der normalen App bleibt es bei den bisherigen 9 Farben
+- Kategorien behalten ihre Punkte und Farben wie bisher
+
+Geprüft: Typprüfung, 207 Tests, Browsertest in hellem und dunklem Modus (Quadrat bei «Shoppen» hat genau die Farbe der Kachel, Läden-Quadrate stimmen mit Kacheln gleichen Farbtons überein, Screenshot angesehen), Laden-Optionen in der Testversion (19 Schaltflächen, «Orange kräftig» gibt ein kräftig oranges Quadrat) und in der normalen App (10), alle bisherigen Browsertests der normalen App und der Testversion.
+Nicht geprüft: Echtes Handy. Ein Laden mit einer kräftigen Farbe in der Ladenliste auf einem kleinen Quadrat (der Kontrast zum dunklen Hintergrund ist dort gut, nur auf dem Screenshot gesehen).
+
 ## 0.36.0.1 – Einstellungen: Probe in den Grössenzeilen (2026-12-03)
 
 Art: Layout

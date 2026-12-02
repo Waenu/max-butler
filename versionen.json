@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.36.1.0",
+    "datum": "2026-12-03",
+    "titel": "Farbquadrat bei der Rubrik, Läden in den Farben der Kacheln",
+    "art": "Regeländerung",
+    "punkte": [
+      "Titelzeile einer Rubrik (und Abos) hat ein Farbquadrat in der Rubrikfarbe",
+      "Farbquadrate bei den Läden haben dieselben Farben wie die Kacheln (pastellig hell, gedämpft dunkel, mit Rand)",
+      "Läden: in der Testversion auch die kräftigen Farben zur Auswahl",
+      "Kategorien unverändert"
+    ],
+    "geprueft": [
+      "Typprüfung, 207 Tests",
+      "Browsertest hell und dunkel mit Screenshot",
+      "Laden-Optionen in Testversion und normaler App",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy"
+    ]
+  },
+  {
     "version": "0.36.0.1",
     "datum": "2026-12-03",
     "titel": "Einstellungen: Probe in den Grössenzeilen",

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { farbStil } from '../lib/farben';
   import { onMount } from 'svelte';
   import { ladeListenUebersicht, type ListenUebersicht } from '../lib/artikel';
   import { anzeige } from '../lib/anzeige.svelte';
@@ -155,7 +156,7 @@
 <header class="bar bar2">
   <div class="bz1">
     <div class="ttl">
-      <div class="t1 kachelname">{rubrik.name}</div>
+      <div class="t1 kachelname"><i class="lquad" style={farbStil(rubrik.farbe, 'ch')} aria-hidden="true"></i>{rubrik.name}</div>
       <div class="t2">{rubrik.bezeichnungListe.toUpperCase()} · {SORT_KURZ[sortierung]}</div>
     </div>
   </div>
@@ -206,7 +207,7 @@
         oncontextmenu={(e) => e.preventDefault()}
       >
         <span class="lmain">
-          <span class="lname ladenname">{#if u.liste.farbe}<i class="lquad" style="--ch:{u.liste.farbe}" aria-hidden="true"></i>{/if}{#if u.gepinnt}<span class="pinicon" aria-label="angeheftet"><Icon name="pin" size={15} /></span>{/if}{u.liste.name}</span>
+          <span class="lname ladenname">{#if u.liste.farbe}<i class="lquad" style={farbStil(u.liste.farbe, 'ch')} aria-hidden="true"></i>{/if}{#if u.gepinnt}<span class="pinicon" aria-label="angeheftet"><Icon name="pin" size={15} /></span>{/if}{u.liste.name}</span>
           {#if anzeige.vorschau !== 'aus'}<Vorschau namen={u.namen} modus={anzeige.vorschau} />{/if}
         </span>
         {#if anzeige.ladenSumme && u.summe > 0}<span class="lsum">CHF {u.summe.toFixed(2)}</span>{/if}

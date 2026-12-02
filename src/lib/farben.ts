@@ -31,10 +31,13 @@ export function rubrikFarben(grund: readonly { farbe: string; name: string }[]):
   return FARBEN_SICHTBAR ? [...grund, ...KRAEFTIGE_FARBEN.map(({ farbe, name }) => ({ farbe, name }))] : grund;
 }
 
-/** Inline-Stil für eine Rubrikfarbe: nur der Farbton, bei kräftigen Farben zusätzlich Sättigung, Helligkeit und Textfarben. */
-export function farbStil(farbe: string | null | undefined): string {
+/**
+ * Inline-Stil für eine Farbe: nur der Farbton, bei kräftigen Farben zusätzlich Sättigung, Helligkeit und Textfarben.
+ * `variable` ist der Name der Farbton-Variable: `th` für Kacheln und Auswahl, `ch` für die kleinen Quadrate bei Rubrik und Laden.
+ */
+export function farbStil(farbe: string | null | undefined, variable: 'th' | 'ch' = 'th'): string {
   const f = farbe ?? '40';
   const k = KRAEFTIGE_FARBEN.find((x) => x.farbe === f);
-  if (!k) return `--th:${f}`;
-  return `--th:${k.h};--kachel-s:${k.s}%;--kachel-l:${k.l}%;--kachel-ic:${k.ic}%;--kachel-tx:${k.tx}%;--tile-fg:${k.fg}`;
+  if (!k) return `--${variable}:${f}`;
+  return `--${variable}:${k.h};--kachel-s:${k.s}%;--kachel-l:${k.l}%;--kachel-ic:${k.ic}%;--kachel-tx:${k.tx}%;--tile-fg:${k.fg}`;
 }
