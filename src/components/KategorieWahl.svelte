@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { farbStil } from '../lib/farben';
   import { onMount } from 'svelte';
   import Icon from './Icon.svelte';
   import { db } from '../lib/instanz';
@@ -140,7 +139,7 @@
             class:gehoben={z.gehobenId === k.id}
             data-id={k.id}
             data-gruppe={g.ober.id}
-            style="{farbStil(k.farbe, 'ch')};{z.stil(k.id)}"
+            style="--ch:{k.farbe};{z.stil(k.id)}"
             aria-pressed={gewaehlt === k.id}
             onclick={() => z.klick(() => onWaehlen(k.id))}
             onpointerdown={(e) => z.beginn(e, k.id)}

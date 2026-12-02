@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.38.0.2",
+    "datum": "2026-12-03",
+    "titel": "Kategorien im Auswahlfenster wieder matt",
+    "art": "Layout (Korrektur)",
+    "punkte": [
+      "Die Kategorien im Fenster «Kategorie wählen» haben wieder die matten Farben von vorher",
+      "Kacheln, Farbquadrate und Farbkreise bleiben bei der gewählten Stufe"
+    ],
+    "geprueft": [
+      "Typprüfung, 214 Tests",
+      "Browsertest hell und dunkel mit Screenshot",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy"
+    ]
+  },
+  {
     "version": "0.38.0.1",
     "datum": "2026-12-03",
     "titel": "Haken grün, Plus blau",

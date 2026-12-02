@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.38.0.2 – Kategorien im Auswahlfenster wieder matt (2026-12-03)
+
+Art: Layout (Korrektur)
+
+- **Fehler von 0.37.1.0:** Die Kategorien im Fenster «Kategorie wählen» waren plötzlich so bunt wie die Kacheln. Das war nie beschlossen. Du hattest die Farbstufe für die Kacheln der Rubriken gewählt («Zeile 4»), ich habe sie fälschlich für alles übernommen, was die Kachelfarbe benutzt, auch für diese Kategorieflächen, und im Änderungstext ausserdem geschrieben, es gelte für «die Kategorien im Auswahlfenster». Das hätte ich nicht tun sollen, ohne zu fragen
+- **Jetzt:** Die Kategorieflächen haben wieder die matten Farben von vorher (hell: Sättigung 62 %, Helligkeit 83 %; dunkel: 42 %, 25 %) mit der normalen Textfarbe. Die Kacheln der Rubriken, die Farbquadrate bei Rubrik und Laden und die Farbkreise in der Auswahl bleiben bei der gewählten Stufe
+
+Geprüft: Typprüfung, 214 Tests, Browsertest in hellem und dunklem Modus (zwölf Kategorien haben genau die matte Farbe, Text mit Kontrast mindestens 5,4 zu 1, Screenshot angesehen), alle bisherigen Browsertests der normalen App und der Testversion.
+Nicht geprüft: Echtes Handy. Das Fenster «Kategorie bearbeiten» zeigt die Farbkreise weiter in der kräftigeren Stufe, die Fläche der Kategorie im Auswahlfenster ist matt (leichter Unterschied zur Vorschau dort).
+
 ## 0.38.0.1 – Haken grün, Plus blau (2026-12-03)
 
 Art: Layout

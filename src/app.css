@@ -8,6 +8,8 @@
   --on-accent: #ffffff;
   --tile-l: 92%; --tile-ic: 30%;
   --kachel-s: 86%; --kachel-l: 62%; --kachel-ic: 14%; --kachel-tx: 16%;
+  /* Kategorien im Auswahlfenster bleiben matt, die Kacheln der Rubriken sind kräftiger. */
+  --kk-s: 62%; --kk-l: 83%; --kk-tx: 26%;
   --warn: #8a5110; --warn-bg: #fbefd9; --ok: #27704a; --ok-bg: #ddf0e4; --info: #1f5fa8; --err: #a1262b;
   --font-ui: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
@@ -20,6 +22,7 @@
     --al: 64%; --al-soft: 20%; --on-accent: #10141a;
     --tile-l: 19%; --tile-ic: 70%;
     --kachel-s: 66%; --kachel-l: 43%; --kachel-ic: 96%; --kachel-tx: 96%;
+  --kk-s: 42%; --kk-l: 25%; --kk-tx: 82%;
     --warn: #e8b76b; --warn-bg: #3a2d16; --ok: #6ccb97; --ok-bg: #183326; --info: #7ab4f0; --err: #ff8f94;
     color-scheme: dark;
   }
@@ -30,6 +33,7 @@
   --al: 64%; --al-soft: 20%; --on-accent: #10141a;
   --tile-l: 19%; --tile-ic: 70%;
   --kachel-s: 66%; --kachel-l: 43%; --kachel-ic: 96%; --kachel-tx: 96%;
+  --kk-s: 42%; --kk-l: 25%; --kk-tx: 82%;
   --warn: #e8b76b; --warn-bg: #3a2d16; --ok: #6ccb97; --ok-bg: #183326; --info: #7ab4f0; --err: #ff8f94;
   color-scheme: dark;
 }
@@ -154,10 +158,9 @@ mark { background: #ffe94d; color: #1a2130; border-radius: 3px; padding: 0 1px; 
 .kgkopf .kgname { flex: 1; min-width: 0; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
 .kgkopf .chev { display: inline-flex; color: var(--muted); transition: transform 0.15s; }
 .kgkopf .chev.zu { transform: rotate(-90deg); }
-.kk { position: relative; min-width: 0; width: 100%; min-height: 54px; border-radius: 14px; background: hsl(var(--ch, 40) var(--kachel-s) var(--kachel-l)); border: 3px solid transparent; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 7px 44px 7px 12px; text-align: left; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.kk { color: var(--kt-fg, var(--fg)); }
+.kk { position: relative; min-width: 0; width: 100%; min-height: 54px; border-radius: 14px; background: hsl(var(--ch, 40) var(--kk-s) var(--kk-l)); border: 3px solid transparent; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 7px 44px 7px 12px; text-align: left; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .kk .kt { font-weight: 700; line-height: 1.2; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.kk .kb { font-size: 0.78rem; line-height: 1.25; max-width: 100%; color: var(--kt-tc, hsl(var(--ch, 40) 25% var(--kachel-tx))); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kk .kb { font-size: 0.78rem; line-height: 1.25; max-width: 100%; color: hsl(var(--ch, 40) 25% var(--kk-tx)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kk .dot { width: 12px; height: 12px; margin-right: 8px; }
 .kk[aria-pressed='true'] { border-color: var(--fg); }
 .kk[aria-pressed='true']::after { content: '\2713'; position: absolute; top: 50%; right: 14px; transform: translateY(-50%); font-weight: 800; font-size: 1.1rem; }
