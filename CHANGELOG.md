@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.38.0.1 – Haken grün, Plus blau (2026-12-03)
+
+Art: Layout
+
+- Das Symbol links bei jedem Artikel hat jetzt eine Farbe, damit man in der gemischten Liste «Alle» sofort sieht, wo er steht: **Haken und Wagen grün** (das brauchst du, tippen zum Abhaken), **Plus blau** (das hast du, tippen zum Auf-die-Liste-Setzen, gestrichelter Rand wie bisher). Das gilt in allen Reitern, nicht nur in «Alle»
+- Farben: hell Grün `#27704a` und Blau `#1f5fa8`, dunkel Grün `#6ccb97` und Blau `#7ab4f0`. Die Symbole sind weniger blass (Deckkraft 0,8 statt 0,4). Kontrast zum Knopf mindestens 6 zu 1
+
+Geprüft: Typprüfung, 214 Tests, Browsertest in hellem und dunklem Modus (alle Haken gleich grün, alle Plus gleich blau, Kontrast gemessen, Screenshot angesehen), alle bisherigen Browsertests der normalen App.
+Nicht geprüft: Echtes Handy. Der Fall mit eingeschaltetem Warenkorb (Wagen ist dann grün wie der Haken).
+
 ## 0.38.0.0 – Reiter «Alle» (2026-12-03)
 
 Art: Neue Funktion

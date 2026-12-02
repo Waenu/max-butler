@@ -23,10 +23,11 @@
 .cn { color: var(--muted); font-weight: 500; }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: hsl(var(--ch, 40) 58% 50%); margin-right: 5px; flex: none; vertical-align: middle; }
 .row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.chk { flex: none; width: 46px; height: 46px; border-radius: 13px; border: 1.5px solid var(--line); display: grid; place-items: center; color: var(--accent); background: var(--surface); }
-.chk .ic { opacity: 0.4; }
+.chk { flex: none; width: 46px; height: 46px; border-radius: 13px; border: 1.5px solid var(--line); display: grid; place-items: center; color: var(--ok); background: var(--surface); }
+/* Haken und Wagen (das brauchst du, tippen zum Abhaken) grün, Plus (das hast du, tippen zum Aufsetzen) blau: so sind sie in der gemischten Liste «Alle» gut zu unterscheiden. */
+.chk .ic { opacity: 0.8; }
 .chk:hover .ic, .chk:active .ic { opacity: 1; }
-.chk.plus { border-style: dashed; }
+.chk.plus { border-style: dashed; color: var(--info); }
 .rmain { flex: 1; min-width: 0; padding-top: 3px; }
 .rname { font-weight: 600; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .rsub { color: var(--muted); font-size: 0.85rem; }

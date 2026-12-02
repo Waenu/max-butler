@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.38.0.1",
+    "datum": "2026-12-03",
+    "titel": "Haken grün, Plus blau",
+    "art": "Layout",
+    "punkte": [
+      "Haken und Wagen links bei den Artikeln sind grün, das Plus ist blau",
+      "Gilt in allen Reitern, hilft besonders im Reiter «Alle»",
+      "Symbole weniger blass, Kontrast mindestens 6 zu 1"
+    ],
+    "geprueft": [
+      "Typprüfung, 214 Tests",
+      "Browsertest hell und dunkel mit Kontrastmessung und Screenshot",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Wagen bei eingeschaltetem Warenkorb"
+    ]
+  },
+  {
     "version": "0.38.0.0",
     "datum": "2026-12-03",
     "titel": "Reiter «Alle»",

@@ -8,7 +8,7 @@
   --on-accent: #ffffff;
   --tile-l: 92%; --tile-ic: 30%;
   --kachel-s: 86%; --kachel-l: 62%; --kachel-ic: 14%; --kachel-tx: 16%;
-  --warn: #8a5110; --warn-bg: #fbefd9; --ok: #27704a; --ok-bg: #ddf0e4; --err: #a1262b;
+  --warn: #8a5110; --warn-bg: #fbefd9; --ok: #27704a; --ok-bg: #ddf0e4; --info: #1f5fa8; --err: #a1262b;
   --font-ui: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
   color-scheme: light;
@@ -20,7 +20,7 @@
     --al: 64%; --al-soft: 20%; --on-accent: #10141a;
     --tile-l: 19%; --tile-ic: 70%;
     --kachel-s: 66%; --kachel-l: 43%; --kachel-ic: 96%; --kachel-tx: 96%;
-    --warn: #e8b76b; --warn-bg: #3a2d16; --ok: #6ccb97; --ok-bg: #183326; --err: #ff8f94;
+    --warn: #e8b76b; --warn-bg: #3a2d16; --ok: #6ccb97; --ok-bg: #183326; --info: #7ab4f0; --err: #ff8f94;
     color-scheme: dark;
   }
 }
@@ -30,7 +30,7 @@
   --al: 64%; --al-soft: 20%; --on-accent: #10141a;
   --tile-l: 19%; --tile-ic: 70%;
   --kachel-s: 66%; --kachel-l: 43%; --kachel-ic: 96%; --kachel-tx: 96%;
-  --warn: #e8b76b; --warn-bg: #3a2d16; --ok: #6ccb97; --ok-bg: #183326; --err: #ff8f94;
+  --warn: #e8b76b; --warn-bg: #3a2d16; --ok: #6ccb97; --ok-bg: #183326; --info: #7ab4f0; --err: #ff8f94;
   color-scheme: dark;
 }
 [data-accent='gruen'] { --ah: 150; --as: 42%; }
