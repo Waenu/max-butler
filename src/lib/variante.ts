@@ -10,5 +10,5 @@ export const TESTVERSION: boolean = import.meta.env?.VITE_TEST === '1';
  */
 export const NEU_SICHTBAR: boolean = true;
 
-/** Strichcode-Scanner: zuerst nur in der Testversion sichtbar (Kamera, Kataloge). */
-export const SCANNER_SICHTBAR: boolean = TESTVERSION;
+/** Strichcode-Scanner (Kamera, Kataloge): seit 0.30.0.0 für alle freigeschaltet. Für die nächste neue Funktion steht hier wieder `TESTVERSION`. */
+export const SCANNER_SICHTBAR: boolean = true;

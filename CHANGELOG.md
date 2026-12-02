@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.30.0.0 – Strichcode-Scanner für alle (2026-12-03)
+
+Art: Neue Funktion (Freischaltung)
+
+- **Der Strichcode-Scanner ist in der normalen App sichtbar:** Scan-Symbol neben dem «+» in jedem Laden. Funktion wie in der Testversion (0.29.1.0): Strichcodes und QR-Codes lesen, bekannte Artikel sofort erkennen, unbekannte aus den freien Katalogen vorbefüllen oder Namen und Foto selbst erfassen
+- Auf dem Handy mit Chrome an einer Milchflasche getestet: Nummer richtig gelesen, Name, Menge und Bild aus dem Katalog
+- Die Kamera braucht in Chrome einmalig die Erlaubnis für `waenu.github.io`. Ohne Kamera lässt sich die Nummer von Hand eintippen
+- Produkte, die kein Katalog kennt (Haushalt, Baumarkt), erfasst du einmal mit Name und Foto. Ab dem zweiten Scan sind sie bekannt
+
+Geprüft: Typprüfung, 193 Tests, alle Browsertests der normalen App (smoke27: Scan-Symbol da) und der Testversion (smoke31), dazu der Handytest mit der Milch.
+Nicht geprüft: Scannen im Laden unterwegs, die Trefferquote bei Schweizer Haushalts- und Baumarktware (die freien Kataloge kennen sie meist nicht).
+
 ## 0.29.1.0 – Scanner liest zuverlässiger, Katalog-Diagnose (2026-12-03)
 
 Art: Fehlerbehebung. Weiter nur in der Testversion.
