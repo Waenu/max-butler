@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.30.1.0",
+    "datum": "2026-12-03",
+    "titel": "«Zur Kasse» nur noch beim Shoppen",
+    "art": "Regeländerung",
+    "punkte": [
+      "Knopf im mittleren Reiter: beim Shoppen «Zur Kasse: alle N abhaken», sonst «Alle N abhaken»",
+      "Leere Klammer «1 ( )» bleibt als Hinweis auf fehlende Einheit"
+    ],
+    "geprueft": [
+      "Typprüfung, 193 Tests",
+      "Browsertests Reisen und Shoppen"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Eigenes Wort für Reisen (ins Auto)"
+    ]
+  },
+  {
     "version": "0.30.0.1",
     "datum": "2026-12-03",
     "titel": "Einstellungen: Reiter scrollbar",

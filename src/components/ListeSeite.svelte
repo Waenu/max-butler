@@ -488,7 +488,7 @@
 {/if}
 
 {#if tab === 'w' && anzahlW > 0}
-  <div class="kassenbar"><button class="btn" type="button" onclick={kasse}>Zur Kasse: alle {anzahlW} abhaken{hatPreise ? ` · CHF ${summe.summe.toFixed(2)}` : ''}</button></div>
+  <div class="kassenbar"><button class="btn" type="button" onclick={kasse}>{rubrik.symbol === 'cart' || rubrik.symbol === 'bag' ? 'Zur Kasse: alle' : 'Alle'} {anzahlW} abhaken{hatPreise ? ` · CHF ${summe.summe.toFixed(2)}` : ''}</button></div>
 {:else if anzeige.summenzeile && tab !== 'v' && tab !== 'o' && hatPreise}
   <div class="summenbar">{tab === 'w' ? wkName : 'Summe'}: CHF {summe.summe.toFixed(2)}{#if summe.ohnePreis > 0}{' '}<span>· {summe.ohnePreis} ohne Preis</span>{/if}</div>
 {/if}

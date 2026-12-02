@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.30.1.0 – «Zur Kasse» nur noch beim Shoppen (2026-12-03)
+
+Art: Regeländerung
+
+- Der Knopf unter dem mittleren Reiter hiess überall «Zur Kasse: alle N abhaken». Das passt nur zum Einkauf. Bei Reisen, ToDo, Lager und anderen Rubriken heisst er jetzt «Alle N abhaken»; beim Shoppen bleibt «Zur Kasse»
+- Die leere Klammer «1 ( )» in der Mengenzeile bleibt: Sie zeigt, dass für den Artikel noch keine Einheit gewählt ist
+
+Geprüft: Typprüfung, 193 Tests, Browsertests: Reisen (Ferien Inland, «Alle 1 abhaken») und Shoppen (smoke17, «Zur Kasse: alle 1 abhaken · CHF 5.50»).
+Nicht geprüft: Echtes Handy. Ein eigenes Wort für Reisen (z. B. «ins Auto geladen») gibt es noch nicht.
+
 ## 0.30.0.1 – Einstellungen: Reiter scrollbar (2026-12-03)
 
 Art: Layout
