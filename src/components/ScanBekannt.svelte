@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EinheitWahl from './EinheitWahl.svelte';
   import { onMount, untrack } from 'svelte';
   import { ladeEinheitenSortiert } from '../lib/einheitenVerwaltung';
   import { db } from '../lib/instanz';
@@ -66,10 +67,7 @@
       </div>
       <div>
         <label class="lbl2" for="scaneinheit">Einheit</label>
-        <select id="scaneinheit" class="field" bind:value={einheitId}>
-          <option value="">keine</option>
-          {#each einheiten as e (e.id)}<option value={e.id}>{e.name}</option>{/each}
-        </select>
+        <EinheitWahl id="scaneinheit" bind:wert={einheitId} bind:einheiten />
       </div>
     </div>
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}

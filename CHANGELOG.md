@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.33.0.0 – Einheit an Ort und Stelle anlegen (2026-12-03)
+
+Art: Neue Funktion
+
+- In der Einheiten-Auswahl steht ganz unten **«+ Neue Einheit …»**. Ein Tipp öffnet unter dem Feld ein Namensfeld, «Ergänzen» (oder Enter) legt die Einheit an und wählt sie gleich aus. «Abbrechen» lässt die bisherige Auswahl stehen
+- Gilt in «Neuer Artikel», im Artikelblatt (Detail), in der Schnell-Anzahl und im Scan-Fenster für bekannte Artikel. Nicht in den Preisfenstern und im Preisrechner: Dort braucht der Vergleich Einheiten mit Umrechnung
+- Es gelten dieselben Regeln wie in den Einstellungen: Der Name wird mit grossem Anfangsbuchstaben gespeichert, einen vorhandenen Namen meldet die App
+- Die vier Felder teilen sich eine Komponente (`EinheitWahl.svelte`)
+
+Geprüft: Typprüfung, 197 Tests, Browsertest in «Neuer Artikel» (letzter Eintrag, Auswahl springt zurück, Fokus im Namensfeld, vorhandener Name wird gemeldet, neu mit Enter, die Einheit ist gewählt und liegt einmal in der Datenbank, das Fenster bleibt offen, Abbrechen; Screenshot angesehen), alle bisherigen Browsertests der normalen App und der Testversion.
+Nicht geprüft: Echtes Handy (die Auswahlliste des Handys ist ein eigenes Element, ihr Aussehen kann ich nicht sehen). Die drei anderen Fenster (Artikelblatt, Schnell-Anzahl, Scan) sind nur durch den gemeinsamen Code und die bestehenden Browsertests abgedeckt, nicht je einzeln mit der neuen Auswahl durchgespielt.
+
 ## 0.32.1.0 – «hinzufügen» auch beim Suchen im Laden (2026-12-03)
 
 Art: Regeländerung

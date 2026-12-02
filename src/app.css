@@ -281,3 +281,5 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 .schrift { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; text-align: left; padding: 12px 14px; border-radius: 14px; background: var(--surface2); border: 2px solid transparent; font-size: 1.25rem; color: var(--fg); overflow: hidden; }
 .schrift small { font: 500 0.75rem var(--font-ui); color: var(--muted); white-space: nowrap; }
 .schrift[aria-checked='true'] { border-color: var(--accent); }
+.neueeinheit { display: grid; gap: 8px; margin-top: 8px; }
+.neueeinheit .btn { margin-top: 0; padding-block: 10px; }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EinheitWahl from './EinheitWahl.svelte';
   import { onMount, untrack } from 'svelte';
   import { ladeEinheitenSortiert } from '../lib/einheitenVerwaltung';
   import { db } from '../lib/instanz';
@@ -76,10 +77,7 @@
       <button type="button" class="iconbtn" aria-label="Eins mehr" onclick={() => schritt(1)}>+</button>
     </div>
     <label class="lbl" for="schnelleinheit">Einheit</label>
-    <select id="schnelleinheit" class="field" bind:value={einheitId}>
-      <option value="">keine</option>
-      {#each einheiten as e (e.id)}<option value={e.id}>{e.name}</option>{/each}
-    </select>
+    <EinheitWahl id="schnelleinheit" bind:wert={einheitId} bind:einheiten />
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
     {#if verwerfenAngeboten}<button class="btn zweit" type="button" onclick={onSchliessen}>Ohne Speichern schliessen</button>{/if}
   </form>
