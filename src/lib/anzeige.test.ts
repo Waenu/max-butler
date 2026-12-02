@@ -7,8 +7,9 @@ describe('bereinigeAnzeige', () => {
     expect(bereinigeAnzeige(null)).toEqual(STANDARD_ANZEIGE);
     expect(STANDARD_ANZEIGE.vorschau).toBe('aus');
     expect(STANDARD_ANZEIGE.fotos).toBe(false);
+    expect(STANDARD_ANZEIGE.reiterAlle).toBe(false); // der Reiter «Alle» ist erst einmal aus
     expect(STANDARD_ANZEIGE.ladenSumme).toBe(false);
-    expect(Object.entries(STANDARD_ANZEIGE).filter(([k, v]) => k !== 'vorschau' && k !== 'fotos' && k !== 'ladenSumme' && k !== 'ladenSummeKorb' && k !== 'notiz' && typeof v === 'boolean' && v !== true)).toEqual([]);
+    expect(Object.entries(STANDARD_ANZEIGE).filter(([k, v]) => k !== 'vorschau' && k !== 'fotos' && k !== 'ladenSumme' && k !== 'ladenSummeKorb' && k !== 'notiz' && k !== 'reiterAlle' && typeof v === 'boolean' && v !== true)).toEqual([]);
   });
 
   it('übernimmt gültige Werte und füllt Fehlendes auf', () => {

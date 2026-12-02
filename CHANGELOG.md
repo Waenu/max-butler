@@ -2,6 +2,19 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.38.0.0 – Reiter «Alle» (2026-12-03)
+
+Art: Neue Funktion
+
+- **Neuer Reiter «Alle»** in jedem Laden: Er zeigt Einkauf, Auswahl (und den Warenkorb, falls er an ist) zusammen in einer Liste, nach Kategorien gruppiert wie sonst. Das Symbol links zeigt bei jedem Artikel, wo er steht: Wagen oder Haken für das, was du brauchst, gestricheltes Plus für das, was du hast. Ein Tipp darauf wechselt den Zustand, und du bleibst im Reiter «Alle»
+- **Ein- und ausblenden:** Einstellungen → Artikel → **«Reiter «Alle»»**. Standard: aus, damit sich für dich nichts ändert, bis du ihn willst. Er steht ganz rechts, in Online-Läden vor «Bestellungen»
+- Der Zähler hinter «Alle» ist die Summe der anderen Reiter. Die Suche im Laden gilt auch in «Alle», ohne Treffer steht dort «Kein Treffer»
+- Die Summenzeile zeigt «Alle» nicht an, weil eine Summe über beide Zustände nichts aussagt
+- Bei vier oder mehr Reitern gilt die kleinere Schrift und die Leiste ist wischbar (zum Beispiel Online-Laden mit Warenkorb und «Alle»)
+
+Geprüft: Typprüfung, 214 Tests (Standard «aus»), Browsertest (kein Reiter im Standard, Einschalten, Zähler gleich der Summe, 214 Artikel in einer Liste mit Wagen und Plus, Antippen wechselt den Zustand und bleibt in «Alle», Suche ohne Treffer, Online-Laden mit fünf Reitern, Ausschalten; Screenshot angesehen), alle bisherigen Browsertests der normalen App und der Testversion.
+Nicht geprüft: Echtes Handy. Die Übersicht bei sehr vielen Artikeln (214 im Test) und das Verschieben von Artikeln per Ziehen innerhalb der gemischten Liste.
+
 ## 0.37.3.0 – Messing aus der Farbauswahl (2026-12-03)
 
 Art: Regeländerung

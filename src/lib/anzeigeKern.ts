@@ -33,6 +33,8 @@ export interface Anzeige {
   gruppenZu: boolean;
   /** Mittlerer Status «Im Warenkorb» mit eigenem Reiter und «Zur Kasse». */
   warenkorb: boolean;
+  /** Zusätzlicher Reiter «Alle»: zeigt alle Zustände zusammen in einer Liste. */
+  reiterAlle: boolean;
   /** Artikel können ein Foto haben (benötigt Platz auf dem Gerät). */
   fotos: boolean;
   knopfSortieren: boolean;
@@ -82,6 +84,7 @@ export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   summenzeile: true,
   gruppenZu: true,
   warenkorb: true,
+  reiterAlle: false,
   fotos: false,
   knopfSortieren: true,
   knopfListenSuche: true,

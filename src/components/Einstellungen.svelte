@@ -79,6 +79,7 @@
   ];
   const ARTIKEL: Schalter[] = [
     { key: 'warenkorb', titel: 'Warenkorb', text: 'Ein Artikel wandert erst in den Warenkorb und an der Kasse mit einem Tipp auf «vorhanden». Aus: Abhaken setzt ihn direkt auf vorhanden.' },
+    { key: 'reiterAlle', titel: 'Reiter «Alle»', text: 'Ein zusätzlicher Reiter zeigt alles in einer Liste: was du brauchst und was du hast. Das Symbol links zeigt bei jedem Artikel, wo er steht.' },
     { key: 'gruppenZu', titel: 'Gruppen eingeklappt', text: 'Die Kategorien in einem Laden sind beim Öffnen eingeklappt.' },
     { key: 'menue', titel: 'Weitere Optionen', text: 'Hinter jedem Artikel steht ein ⋮ mit den Schnellaktionen.' },
     { key: 'sterne', titel: 'Prioritäten anzeigen', text: 'Die Sterne stehen in der Liste unter dem Namen.' },

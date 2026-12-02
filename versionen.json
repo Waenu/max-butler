@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.38.0.0",
+    "datum": "2026-12-03",
+    "titel": "Reiter «Alle»",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Neuer Reiter «Alle»: Einkauf, Auswahl (und Warenkorb) zusammen in einer Liste, das Symbol links zeigt den Zustand",
+      "Ein- und ausblenden in Einstellungen → Artikel, Standard aus",
+      "Suche gilt auch in «Alle», Summenzeile nicht",
+      "Bei vier oder mehr Reitern kleinere Schrift und wischbare Leiste"
+    ],
+    "geprueft": [
+      "Typprüfung, 214 Tests",
+      "Browsertest mit Screenshot",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Ziehen von Artikeln in der gemischten Liste"
+    ]
+  },
+  {
     "version": "0.37.3.0",
     "datum": "2026-12-03",
     "titel": "Messing aus der Farbauswahl",

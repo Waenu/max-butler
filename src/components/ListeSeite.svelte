@@ -46,7 +46,7 @@
   // Kommt man aus der Suche, wird der gefundene Artikel geöffnet, angezeigt und gelb hinterlegt.
   let fokusId = $state<string | null>(untrack(() => fokusArtikelId));
 
-  let tab = $state<'b' | 'w' | 'v' | 'o'>('b');
+  let tab = $state<'b' | 'w' | 'v' | 'a' | 'o'>('b');
   // Online-Läden haben zusätzlich den Reiter «Bestellungen» (zuerst nur in der Testversion).
   const istOnline = $derived(NEU_SICHTBAR && (liste.onlineHaendler || /^online/i.test(liste.name)));
   let bestellNeu = $state(0);
@@ -173,16 +173,20 @@
 
   $effect(() => {
     if (!anzeige.warenkorb && tab === 'w') tab = 'b';
+    if (!anzeige.reiterAlle && tab === 'a') tab = 'b';
   });
   const schluessel = $derived(filterOffen ? suchSchluessel(filter) : '');
   /** Beim Suchen in der Liste: «hinzufügen» für einen Namen, den es in dieser Liste noch nicht gibt. */
   const neuName = $derived(schluessel && !eintraege.some((e) => e.artikel.nameNorm === schluessel) ? normalisiereName(filter) : '');
   // Die Lupe in der Liste sucht nur in dieser Liste (beide Reiter bleiben gezählt).
   const imFilter = $derived(schluessel ? eintraege.filter((e) => e.artikel.nameNorm.includes(schluessel)) : eintraege);
-  const sichtbar = $derived(imFilter.filter((e) => reiterVon(e) === tab));
+  const sichtbar = $derived(tab === 'a' ? imFilter : imFilter.filter((e) => reiterVon(e) === tab));
   const anzahlB = $derived(imFilter.filter((e) => reiterVon(e) === 'b').length);
   const anzahlW = $derived(imFilter.filter((e) => reiterVon(e) === 'w').length);
   const anzahlV = $derived(imFilter.filter((e) => reiterVon(e) === 'v').length);
+  const anzahlAlle = $derived(imFilter.length);
+  /** Wie viele Reiter die Leiste zeigt: Einkauf und Auswahl immer, dazu Warenkorb, Alle und die Bestellungen der Online-Läden. */
+  const anzahlReiter = $derived(2 + (anzeige.warenkorb ? 1 : 0) + (anzeige.reiterAlle ? 1 : 0) + (istOnline ? 1 : 0));
   const anderswo = $derived(
     [
       { k: 'b', n: anzahlB, t: rubrik.bezeichnungBenoetigt },
@@ -397,13 +401,16 @@
   </div>
 {/if}
 
-<!-- Die kleinere Schrift braucht nur die Leiste mit vier Reitern. Mit ausgeblendetem Warenkorb sind es drei, dann gilt dieselbe Schrift wie in jedem anderen Laden. -->
-<div class="tabs" class:vier={istOnline && anzeige.warenkorb} class:drei={istOnline && !anzeige.warenkorb} role="tablist">
+<!-- Die kleinere Schrift braucht nur die Leiste mit vier oder mehr Reitern. Bei drei Reitern im Online-Laden gilt dieselbe Schrift wie in jedem anderen Laden. -->
+<div class="tabs" class:vier={anzahlReiter >= 4} class:drei={istOnline && anzahlReiter === 3} role="tablist">
   <button role="tab" aria-selected={tab === 'b'} onclick={(e) => { tab = 'b'; zeigeReiter(e); }}>{rubrik.bezeichnungBenoetigt} <span class="n">{anzahlB}</span></button>
   {#if anzeige.warenkorb}
     <button role="tab" aria-selected={tab === 'w'} onclick={(e) => { tab = 'w'; zeigeReiter(e); }}>{wkName} <span class="n">{anzahlW}</span></button>
   {/if}
   <button role="tab" aria-selected={tab === 'v'} onclick={(e) => { tab = 'v'; zeigeReiter(e); }}>{rubrik.bezeichnungVorhanden} <span class="n">{anzahlV}</span></button>
+  {#if anzeige.reiterAlle}
+    <button role="tab" id="tab-alle" aria-selected={tab === 'a'} onclick={(e) => { tab = 'a'; zeigeReiter(e); }}>Alle <span class="n">{anzahlAlle}</span></button>
+  {/if}
   {#if istOnline}
     <button role="tab" id="tab-bestellungen" class:rotertab={nichtErhalten > 0} aria-selected={tab === 'o'} onclick={(e) => { tab = 'o'; zeigeReiter(e); }}>{bestellungenName(rubrik)} <span class="n">{nichtErhalten}</span></button>
   {/if}
@@ -448,7 +455,7 @@
 {:else}
 {#if geladen && sichtbar.length === 0}
   <p class="empty">
-    {#if schluessel}Kein Treffer unter «{tab === 'b' ? rubrik.bezeichnungBenoetigt : tab === 'w' ? wkName : rubrik.bezeichnungVorhanden}»{#if anderswo.length > 0}, aber {anderswo.map((a) => `${a.n} unter «${a.t}»`).join(' und ')}{/if}.{:else if eintraege.length === 0}Noch keine Artikel. Tippe auf «+», um den ersten anzulegen.{:else if tab === 'b'}Nichts auf der Liste.{:else if tab === 'w'}Nichts unter «{wkName}».{:else}Hier ist nichts.{/if}
+    {#if schluessel}Kein Treffer{tab === 'a' ? '' : ` unter «${tab === 'b' ? rubrik.bezeichnungBenoetigt : tab === 'w' ? wkName : rubrik.bezeichnungVorhanden}»`}{#if anderswo.length > 0}, aber {anderswo.map((a) => `${a.n} unter «${a.t}»`).join(' und ')}{/if}.{:else if eintraege.length === 0}Noch keine Artikel. Tippe auf «+», um den ersten anzulegen.{:else if tab === 'b'}Nichts auf der Liste.{:else if tab === 'w'}Nichts unter «{wkName}».{:else}Hier ist nichts.{/if}
   </p>
   {@render neuZeile()}
 {/if}
@@ -507,7 +514,7 @@
 
 {#if tab === 'w' && anzahlW > 0}
   <div class="kassenbar"><button class="btn" type="button" onclick={kasse}>{rubrik.symbol === 'cart' || rubrik.symbol === 'bag' ? 'Zur Kasse: alle' : 'Alle'} {anzahlW} abhaken{hatPreise ? ` · CHF ${summe.summe.toFixed(2)}` : ''}</button></div>
-{:else if anzeige.summenzeile && tab !== 'v' && tab !== 'o' && hatPreise}
+{:else if anzeige.summenzeile && tab !== 'v' && tab !== 'a' && tab !== 'o' && hatPreise}
   <div class="summenbar">{tab === 'w' ? wkName : 'Summe'}: CHF {summe.summe.toFixed(2)}{#if summe.ohnePreis > 0}{' '}<span>· {summe.ohnePreis} ohne Preis</span>{/if}</div>
 {/if}
 
