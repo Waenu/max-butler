@@ -7,7 +7,7 @@ export interface Einheit {
   faktor: number;
 }
 
-/** Vorschläge. Eigene Einheiten legt der Benutzer selbst an. */
+/** Vorschläge. Eigene Einheiten legt der Benutzer selbst an. «Stk» steht zuoberst, dann Volumen, Länge, Gewicht (siehe `STANDARD_REIHENFOLGE`). */
 export const STANDARD_EINHEITEN: readonly Einheit[] = [
   { name: 'g', art: 'gewicht', faktor: 1 },
   { name: 'kg', art: 'gewicht', faktor: 1000 },
@@ -15,7 +15,6 @@ export const STANDARD_EINHEITEN: readonly Einheit[] = [
   { name: 'cl', art: 'volumen', faktor: 10 },
   { name: 'dl', art: 'volumen', faktor: 100 },
   { name: 'l', art: 'volumen', faktor: 1000 },
-  { name: 'cm', art: 'laenge', faktor: 0.01 },
   { name: 'm', art: 'laenge', faktor: 1 },
   { name: 'Stk', art: 'stueck', faktor: 1 },
 ];

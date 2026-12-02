@@ -14,7 +14,7 @@ describe('ersterStart', () => {
     const rubriken = await ladeRubriken(db);
     expect(rubriken.map((r) => r.name)).toEqual(['Shoppen', 'Reisen', 'ToDo']);
     expect(rubriken[0]).toMatchObject({ bezeichnungBenoetigt: 'Einkauf', bezeichnungVorhanden: 'Auswahl', bezeichnungListe: 'Läden' });
-    expect(await db.einheiten.count()).toBe(9);
+    expect(await db.einheiten.count()).toBe(8);
     expect(await holeMeta(db, META.seed)).toBe(1);
   });
 
@@ -23,7 +23,7 @@ describe('ersterStart', () => {
     await ersterStart(db);
     await ersterStart(db);
     expect(await db.rubriken.count()).toBe(3);
-    expect(await db.einheiten.count()).toBe(9);
+    expect(await db.einheiten.count()).toBe(8);
   });
 });
 

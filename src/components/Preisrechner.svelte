@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { ladeEinheitenSortiert } from '../lib/einheitenVerwaltung';
   import { db } from '../lib/instanz';
   import { vergleiche } from '../lib/preisrechner';
   import type { EinheitRecord } from '../lib/types';
@@ -14,7 +15,7 @@
   let b = $state<Angebot>({ preis: '', menge: '', einheitId: '' });
 
   onMount(async () => {
-    einheiten = (await db.einheiten.toArray()).filter((e) => e.geloeschtAm === null).sort((x, y) => x.name.localeCompare(y.name, 'de-CH'));
+    einheiten = (await ladeEinheitenSortiert(db));
     const standard = einheiten.find((e) => e.name === 'g') ?? einheiten.find((e) => e.name === 'Stk') ?? einheiten[0];
     if (standard) {
       a.einheitId = standard.id;

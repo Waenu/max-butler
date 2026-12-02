@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
+  import { ladeEinheitenSortiert } from '../lib/einheitenVerwaltung';
   import { db } from '../lib/instanz';
   import { parseZahl } from '../lib/zahlen';
   import { berechneGrundpreis, vergleiche } from '../lib/preisrechner';
@@ -38,7 +39,7 @@
   let laeuft = $state(false);
 
   onMount(async () => {
-    einheiten = (await db.einheiten.toArray()).filter((e) => e.geloeschtAm === null).sort((x, y) => x.name.localeCompare(y.name, 'de-CH'));
+    einheiten = (await ladeEinheitenSortiert(db));
     // Messbare Einheiten des Artikels (g, kg, ml, l …) übernehmen, sonst «Stk» (eine «Packung» lässt sich nicht umrechnen).
     const eigene = einheiten.find((e) => e.id === startEinheit);
     const standard = (eigene && eigene.art !== 'sonstige' ? eigene : undefined) ?? einheiten.find((e) => e.name === 'Stk') ?? einheiten[0];
@@ -84,8 +85,7 @@
     return berechneGrundpreis(preis, menge, { name: e.name, art: e.art, faktor: e.faktor });
   });
 
-  async function speichern(e: SubmitEvent) {
-    e.preventDefault();
+  async function sichere() {
     fehler = '';
     const t = preisText.trim();
     const wert = t === '' ? null : parseZahl(t);
@@ -115,10 +115,26 @@
       laeuft = false;
     }
   }
+
+  const zustand = () => JSON.stringify([preisText.trim(), packMenge.trim(), packEinheit]);
+  const anfang = untrack(() => zustand());
+  // Automatisch speichern: Schliessen speichert, sobald etwas geändert ist.
+  async function schliessen() {
+    if (laeuft) return;
+    if (zustand() === anfang) {
+      onSchliessen();
+      return;
+    }
+    await sichere();
+  }
+  async function absenden(e: SubmitEvent) {
+    e.preventDefault();
+    await schliessen();
+  }
 </script>
 
-<Sheet titel="Preis · {name}" {onSchliessen}>
-  <form onsubmit={speichern}>
+<Sheet titel="Preis · {name}" onSchliessen={schliessen} speichert>
+  <form class="form" onsubmit={absenden}>
     <label class="lbl" for="preisfeld">Preis in {liste.name} (CHF)</label>
     <input id="preisfeld" class="field" inputmode="decimal" placeholder="z.B. 7.50" bind:value={preisText} autocomplete="off" />
 
@@ -131,7 +147,7 @@
     </div>
     {#if grundpreis}<p class="muted grundpreis">= {grundpreis.wert.toFixed(2)} CHF {grundpreis.basis}</p>{/if}
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
-    <button class="btn" type="submit" disabled={laeuft}>Speichern</button>
+    {#if fehler}<button class="btn zweit" type="button" onclick={onSchliessen}>Ohne Speichern schliessen</button>{/if}
   </form>
 
   <p class="lbl">Preise vergleichen</p>

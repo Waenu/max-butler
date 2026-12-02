@@ -6,6 +6,7 @@
   import { starteAbgleich } from './lib/abgleich/status.svelte';
   import { zaehleOffeneAbos } from './lib/abos';
   import { waehleSpruch } from './lib/begruessung';
+  import { migriereEinheiten } from './lib/einheitenVerwaltung';
   import { db } from './lib/instanz';
   import { TESTVERSION } from './lib/variante';
   import { aendereRubrik, ladeRubriken, legeRubrikAn, loescheRubrik, setzeReihenfolge, stelleRubrikWiederHer, zaehleRubrikInhalt, type VorlagenId } from './lib/rubriken';
@@ -90,6 +91,7 @@
       }
       name = gespeichert;
       await ersterStart(db);
+      await migriereEinheiten(db);
       rubriken = await ladeRubriken(db);
       await ladeZahlen();
       ansicht = { typ: 'start' };

@@ -13,6 +13,7 @@
   import { APP_VERSION } from '../lib/version';
   import { abgleich } from '../lib/abgleich/status.svelte';
   import AbgleichPanel from './AbgleichPanel.svelte';
+  import EinheitenPanel from './EinheitenPanel.svelte';
   import Sheet from './Sheet.svelte';
 
   let {
@@ -46,13 +47,14 @@
     ['bordeaux', 'hsl(350 52% 40%)', 'Bordeaux'],
   ];
 
-  type Reiter = 'allgemein' | 'laeden' | 'artikel' | 'knoepfe' | 'abgleich';
+  type Reiter = 'allgemein' | 'laeden' | 'artikel' | 'einheiten' | 'knoepfe' | 'abgleich';
   let reiter = $state<Reiter>(untrack(() => abgleich.zeigeReiter) ? 'abgleich' : 'allgemein');
   abgleich.zeigeReiter = false;
   const REITER: [Reiter, string][] = [
     ['allgemein', 'Allgemein'],
     ['laeden', 'Läden'],
     ['artikel', 'Artikel'],
+    ['einheiten', 'Einheiten'],
     ['knoepfe', 'Knöpfe'],
     ['abgleich', 'Abgleich'],
   ].filter(([id]) => !TESTVERSION || id !== 'abgleich') as [Reiter, string][];
@@ -249,6 +251,8 @@
       {/if}
     {/if}
     {#if meldung}<p class="ok">{meldung}</p>{/if}
+  {:else if reiter === 'einheiten'}
+    <EinheitenPanel />
   {:else if reiter === 'abgleich'}
     <AbgleichPanel />
   {:else}
@@ -256,7 +260,7 @@
     {@render schalterZeilen(KNOEPFE)}
   {/if}
 
-  {#if reiter !== 'allgemein' && reiter !== 'abgleich'}
+  {#if reiter !== 'allgemein' && reiter !== 'abgleich' && reiter !== 'einheiten'}
     <button class="btn zweit" type="button" onclick={() => setzeAnzeigeZurueck(db)}>Alles auf Standard zurücksetzen</button>
   {/if}
   <p class="foot">Max Butler {APP_VERSION}{TESTVERSION ? ' (Testversion)' : ''}</p>

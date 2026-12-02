@@ -89,7 +89,6 @@
       <button class="iconbtn" onclick={onZurueck} aria-label="Zurück"><Icon name="back" /></button>
       {#if anzeige.knopfHome}<button class="iconbtn" onclick={onHome} aria-label="Zum Startbildschirm"><Icon name="home" /></button>{/if}
     </div>
-    {#if anzeige.knopfRechner}<button class="iconbtn" onclick={onRechner} aria-label="Preisrechner"><Icon name="calc" /></button>{/if}
     <button class="iconbtn" onclick={() => (sheet = { typ: 'abo', abo: null })} aria-label="Abo hinzufügen"><Icon name="plus" /></button>
   </div>
 </header>

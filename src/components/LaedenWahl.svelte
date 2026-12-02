@@ -51,7 +51,7 @@
   }
 </script>
 
-<Sheet titel="Wo gibt es den Artikel?" {onSchliessen}>
+<Sheet titel="Wo gibt es den Artikel?" {onSchliessen} speichert>
   <div class="seg" role="group" aria-label="Läden sortieren">
     {#each SORT as [id, text] (id)}
       <button type="button" aria-pressed={sort === id} onclick={() => waehle(id)}>{text}</button>
@@ -69,5 +69,4 @@
     {/each}
     {#if bloecke.length === 0}<p class="muted">Lege zuerst einen Laden oder eine Liste an.</p>{/if}
   </div>
-  <button class="btn" type="button" onclick={onSchliessen}>Fertig</button>
 </Sheet>

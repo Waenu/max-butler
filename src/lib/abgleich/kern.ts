@@ -4,7 +4,7 @@
  * gelöschte Zeile ist also nur eine Zeile mit Datum und gewinnt, wenn sie später geändert wurde.
  */
 /** Meta-Schlüssel, die zwischen den Geräten abgeglichen werden (Sortierungen). Name, Theme, Schrift, Anzeige und «zuletzt benutzt» bleiben je Gerät. */
-export const SYNC_META_PRAEFIXE = ['laeden-sortierung:', 'liste-kategorien:', 'artikel-sortierung:', 'monat-pruefung:'];
+export const SYNC_META_PRAEFIXE = ['laeden-sortierung:', 'liste-kategorien:', 'artikel-sortierung:', 'monat-pruefung:', 'einheiten-sortierung'];
 export const istSyncMeta = (key: string): boolean => SYNC_META_PRAEFIXE.some((p) => key.startsWith(p));
 
 export interface Zeile {

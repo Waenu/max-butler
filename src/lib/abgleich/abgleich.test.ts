@@ -65,7 +65,7 @@ describe('Abgleich zwischen zwei Geräten', () => {
     const n = await uebernehmeVonGegenstelle(handy, g);
     expect(n).toBeGreaterThan(10);
     expect((await ladeRubriken(handy)).map((x) => x.id)).toEqual((await ladeRubriken(pc)).map((x) => x.id));
-    expect(await handy.einheiten.count()).toBe(9);
+    expect(await handy.einheiten.count()).toBe(8);
   });
 
   it('Änderung auf einem Gerät kommt auf dem anderen an, die spätere gewinnt', async () => {

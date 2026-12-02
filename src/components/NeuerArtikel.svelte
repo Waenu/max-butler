@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { fuegeZuRubrikHinzu, ladeRubrikZeilen, ladeSuchArtikel, legeArtikelUeberallAn, ordneListeZu, setzeStatus, type SuchEintrag } from '../lib/artikel';
+  import { ladeEinheitenSortiert } from '../lib/einheitenVerwaltung';
   import { db } from '../lib/instanz';
   import { ladeKategorien } from '../lib/kategorien';
   import { ladeListen } from '../lib/listen';
@@ -114,7 +115,7 @@
     const geladen = await Promise.all(alleRubriken.map(async (r) => ({ rubrik: r, listen: await ladeListen(db, r.id) })));
     // Die Rubrik, aus der man kommt, steht zuoberst.
     bloecke = geladen.filter((b) => b.listen.length > 0).sort((a, b) => Number(b.rubrik.id === vorgabe.rubrikId) - Number(a.rubrik.id === vorgabe.rubrikId));
-    einheiten = (await db.einheiten.toArray()).filter((e) => e.geloeschtAm === null).sort((a, b) => a.name.localeCompare(b.name, 'de-CH'));
+    einheiten = (await ladeEinheitenSortiert(db));
     gewaehlt = vorgabe.listeId ? [vorgabe.listeId] : [];
   });
 

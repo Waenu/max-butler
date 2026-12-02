@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { ladeVorkommen, setzePreis, speichereArtikel, type ArtikelAenderung } from '../lib/artikel';
+  import { ladeEinheitenSortiert } from '../lib/einheitenVerwaltung';
   import { db } from '../lib/instanz';
   import { ladeKategorien } from '../lib/kategorien';
   import { ladeListen } from '../lib/listen';
@@ -80,7 +81,7 @@
     const alle = await ladeRubriken(db);
     const g = await Promise.all(alle.map(async (r) => ({ rubrik: r, listen: await ladeListen(db, r.id) })));
     bloecke = g.filter((b) => b.listen.length > 0).sort((a, b) => Number(b.rubrik.id === rubrik.id) - Number(a.rubrik.id === rubrik.id));
-    einheiten = (await db.einheiten.toArray()).filter((e) => e.geloeschtAm === null).sort((a, b) => a.name.localeCompare(b.name, 'de-CH'));
+    einheiten = (await ladeEinheitenSortiert(db));
     gewaehlt = (await ladeVorkommen(db, artikelId)).flatMap((v) => v.listen.map((l) => l.id));
     anfang = stand();
     geladen = true;

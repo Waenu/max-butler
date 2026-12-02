@@ -47,14 +47,32 @@
       laeuft = false;
     }
   }
-  function speichern(e: SubmitEvent) {
-    e.preventDefault();
-    void ausfuehren(() => onSpeichern(name, farbe));
+  async function sichere() {
+    await ausfuehren(() => onSpeichern(name, farbe));
+    if (fehler) verwerfenAngeboten = true;
   }
+  const zustand = () => JSON.stringify([name, farbe]);
+  const anfang = untrack(() => zustand());
+  let verwerfenAngeboten = $state(false);
+
+  // Automatisch speichern: Schliessen speichert, sobald etwas geändert ist.
+  async function schliessen() {
+    if (laeuft) return;
+    if (zustand() === anfang || !name.trim()) {
+      onSchliessen();
+      return;
+    }
+    await sichere();
+  }
+  async function absenden(e: SubmitEvent) {
+    e.preventDefault();
+    await schliessen();
+  }
+
 </script>
 
-<Sheet titel={liste.name} {onSchliessen}>
-  <form onsubmit={speichern}>
+<Sheet titel={liste.name} onSchliessen={schliessen} speichert>
+  <form onsubmit={absenden}>
     <label class="lbl" for="ladenname">Name</label>
     <input id="ladenname" class="field" bind:value={name} maxlength="60" autocomplete="off" />
 
@@ -67,7 +85,7 @@
     </div>
 
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
-    <button class="btn" type="submit" disabled={!name.trim() || laeuft}>Speichern</button>
+    {#if verwerfenAngeboten}<button class="btn zweit" type="button" onclick={onSchliessen}>Ohne Speichern schliessen</button>{/if}
   </form>
 
   <div class="gefahr">

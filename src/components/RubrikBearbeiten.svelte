@@ -25,22 +25,40 @@
   let laeuft = $state(false);
   let frage = $state(false);
 
-  async function speichern(e: SubmitEvent) {
-    e.preventDefault();
+  async function sichere() {
     fehler = '';
     laeuft = true;
     try {
       await onSpeichern(name, farbe);
     } catch (err) {
       fehler = err instanceof Error ? err.message : 'Das hat nicht geklappt.';
+      verwerfenAngeboten = true;
     } finally {
       laeuft = false;
     }
   }
+  const zustand = () => JSON.stringify([name, farbe]);
+  const anfang = untrack(() => zustand());
+  let verwerfenAngeboten = $state(false);
+
+  // Automatisch speichern: Schliessen speichert, sobald etwas geändert ist.
+  async function schliessen() {
+    if (laeuft) return;
+    if (zustand() === anfang || !name.trim()) {
+      onSchliessen();
+      return;
+    }
+    await sichere();
+  }
+  async function absenden(e: SubmitEvent) {
+    e.preventDefault();
+    await schliessen();
+  }
+
 </script>
 
-<Sheet titel="Rubrik bearbeiten" {onSchliessen}>
-  <form onsubmit={speichern}>
+<Sheet titel="Rubrik bearbeiten" onSchliessen={schliessen} speichert>
+  <form onsubmit={absenden}>
     <label class="lbl" for="rubrikname2">Name</label>
     <input id="rubrikname2" class="field" bind:value={name} maxlength="40" autocomplete="off" />
 
@@ -52,7 +70,7 @@
     </div>
 
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
-    <button class="btn" type="submit" disabled={!name.trim() || laeuft}>Speichern</button>
+    {#if verwerfenAngeboten}<button class="btn zweit" type="button" onclick={onSchliessen}>Ohne Speichern schliessen</button>{/if}
   </form>
 
   <div class="gefahr">

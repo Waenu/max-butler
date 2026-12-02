@@ -77,7 +77,10 @@ export interface BenutzerListe extends Basis {
   position: number;
 }
 
-export interface EinheitRecord extends Basis, Einheit {}
+export interface EinheitRecord extends Basis, Einheit {
+  /** Eigene Reihenfolge in den Auswahllisten. Fehlt bei älteren Daten. */
+  position?: number;
+}
 
 export interface Artikel extends Basis {
   name: string;

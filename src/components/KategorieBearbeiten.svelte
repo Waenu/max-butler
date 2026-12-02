@@ -36,22 +36,40 @@
     KACHEL_FARBEN.some((f) => f.farbe === farbe) ? [...KACHEL_FARBEN] : [{ farbe, name: 'Bisherige Farbe' }, ...KACHEL_FARBEN],
   );
 
-  async function speichern(e: SubmitEvent) {
-    e.preventDefault();
+  async function sichere() {
     fehler = '';
     laeuft = true;
     try {
       await onSpeichern(name, farbe, wahlOber);
     } catch (err) {
       fehler = err instanceof Error ? err.message : 'Das hat nicht geklappt.';
+      verwerfenAngeboten = true;
     } finally {
       laeuft = false;
     }
   }
+  const zustand = () => JSON.stringify([name, farbe, wahlOber]);
+  const anfang = untrack(() => zustand());
+  let verwerfenAngeboten = $state(false);
+
+  // Automatisch speichern: Schliessen speichert, sobald etwas geändert ist.
+  async function schliessen() {
+    if (laeuft) return;
+    if (zustand() === anfang || !name.trim()) {
+      onSchliessen();
+      return;
+    }
+    await sichere();
+  }
+  async function absenden(e: SubmitEvent) {
+    e.preventDefault();
+    await schliessen();
+  }
+
 </script>
 
-<Sheet titel={kategorie ? 'Kategorie bearbeiten' : 'Neue Kategorie'} {onSchliessen}>
-  <form onsubmit={speichern}>
+<Sheet titel={kategorie ? 'Kategorie bearbeiten' : 'Neue Kategorie'} onSchliessen={schliessen} speichert>
+  <form onsubmit={absenden}>
     <label class="lbl" for="katname">Name</label>
     <input id="katname" class="field" bind:value={name} maxlength="60" autocomplete="off" disabled={fest} />
 
@@ -69,7 +87,7 @@
     {#if fest}<p class="muted">Diese Kategorie ist fest vorgegeben, nur die Farbe lässt sich ändern.</p>{/if}
 
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
-    <button class="btn" type="submit" disabled={!name.trim() || laeuft}>{kategorie ? 'Speichern' : 'Anlegen'}</button>
+    {#if verwerfenAngeboten}<button class="btn zweit" type="button" onclick={onSchliessen}>Ohne Speichern schliessen</button>{/if}
   </form>
 
   {#if kategorie && !fest}
