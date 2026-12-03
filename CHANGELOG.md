@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.39.1.1 – Fehler: Kachel «Abos» meldete «Noch leer» (2026-12-03)
+
+Art: Fehlerbehebung
+
+- **Fehler:** Die Kachel der Rubrik «Abos» auf dem Startbildschirm zeigte «Noch leer», obwohl Abos erfasst waren. Die Kachel zählte die **offenen Zahlungen** (rote Abos) und schrieb dafür «Artikel». Waren alle Abos bezahlt oder automatisch, stand dort immer «Noch leer»
+- **Behebung:** Die Kachel zählt jetzt die **Abos selbst**: «3 Abos» (bei einem «1 Abo»). Sind Zahlungen offen, steht dahinter «· 2 offen». Ohne Abos steht «Noch keine Abos». Die Beschriftung für Vorlesehilfen stimmt ebenfalls
+- Gelöschte Abos zählen weder bei den Abos noch bei den offenen mit. Vorher wurden gelöschte, noch nicht bezahlte Abos bei den offenen mitgezählt
+
+Geprüft: Typprüfung, 217 Tests (neu: Zählung der Abos pro Rubrik, gelöschte nicht, offene getrennt), Browsertest (leere Abos-Rubrik «Noch keine Abos», nach dem Eintragen von drei Abos mit einem gelöschten und einem automatischen steht «3 Abos · 2 offen», Screenshot angesehen), alle bisherigen Browsertests der normalen App und der Testversion.
+Nicht geprüft: Echtes Handy mit deinen echten Abos. Die anderen Rubriken zählen weiter nur, was du brauchst («benötigt»), und schreiben «Artikel» dafür. Das ist unverändert.
+
 ## 0.39.1.0 – Pfeile an Reiterleisten (2026-12-03)
 
 Art: Neue Funktion

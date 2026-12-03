@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { aendereAbo, faelligkeitIm, heute, ladeAbos, legeAboAn, letzteFaelligkeit, loescheAbo, markiereAboBezahlt, naechsteFaelligkeit, offeneFaelligkeit, proJahr, proMonat, zaehleOffeneAbos, type AboEingabe } from './abos';
+import { aendereAbo, zaehleAbosProRubrik, faelligkeitIm, heute, ladeAbos, legeAboAn, letzteFaelligkeit, loescheAbo, markiereAboBezahlt, naechsteFaelligkeit, offeneFaelligkeit, proJahr, proMonat, zaehleOffeneAbos, type AboEingabe } from './abos';
 import { aendereBestellung, ladeBestellungen, legeBestellungAn, markiereBestellungErhalten, normalisiereUrl, zaehleNichtErhalten, type BestellungEingabe } from './bestellungen';
 import { ButlerDB } from './db';
 import { legeListeAn } from './listen';
@@ -67,6 +67,21 @@ describe('Abos', () => {
     const a = await legeAboAn(db, r.id, abo({ automatisch: true }), '2026-01-01');
     expect(offeneFaelligkeit(a, '2026-12-30')).toBeNull();
     expect(await markiereAboBezahlt(db, a.id, '2026-12-30')).toBeNull();
+  });
+  it('Zähler der Abos pro Rubrik für die Kachel: alle aktiven, gelöschte nicht, offene getrennt', async () => {
+    const db = neueDb();
+    const r = await legeRubrikAn(db, 'Abos', 'leer');
+    const a = await legeAboAn(db, r.id, abo({ name: 'A' }), '2026-11-01');
+    await legeAboAn(db, r.id, abo({ name: 'B', automatisch: true }), '2026-11-01');
+    const c = await legeAboAn(db, r.id, abo({ name: 'C' }), '2026-11-01');
+    expect(await zaehleAbosProRubrik(db)).toEqual({ [r.id]: 3 });
+    expect(await zaehleOffeneAbos(db, '2026-12-20')).toEqual({ [r.id]: 2 }); // A und C, B ist automatisch
+    await loescheAbo(db, c.id);
+    expect(await zaehleAbosProRubrik(db)).toEqual({ [r.id]: 2 });
+    expect(await zaehleOffeneAbos(db, '2026-12-20')).toEqual({ [r.id]: 1 }); // das gelöschte C zählt nicht mehr
+    await loescheAbo(db, a.id);
+    expect(await zaehleOffeneAbos(db, '2026-12-20')).toEqual({});
+    expect(await zaehleAbosProRubrik(db)).toEqual({ [r.id]: 1 });
   });
   it('Zähler der offenen Abos pro Rubrik', async () => {
     const db = neueDb();

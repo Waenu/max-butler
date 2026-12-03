@@ -117,9 +117,16 @@ export async function markiereAboBezahlt(db: ButlerDB, id: string, tag: string =
   return offen;
 }
 
-/** Wie viele Abos gerade offen (rot) sind, pro Rubrik. */
+/** Wie viele Abos gerade offen (rot) sind, pro Rubrik. Gelöschte zählen nicht. */
 export async function zaehleOffeneAbos(db: ButlerDB, tag: string = heute()): Promise<Record<string, number>> {
   const aus: Record<string, number> = {};
-  for (const a of await db.abos.toArray()) if (offeneFaelligkeit(a, tag)) aus[a.rubrikId] = (aus[a.rubrikId] ?? 0) + 1;
+  for (const a of await db.abos.toArray()) if (a.geloeschtAm === null && offeneFaelligkeit(a, tag)) aus[a.rubrikId] = (aus[a.rubrikId] ?? 0) + 1;
+  return aus;
+}
+
+/** Wie viele Abos es pro Rubrik gibt (ohne gelöschte), für die Kachel auf dem Startbildschirm. */
+export async function zaehleAbosProRubrik(db: ButlerDB): Promise<Record<string, number>> {
+  const aus: Record<string, number> = {};
+  for (const a of await db.abos.toArray()) if (a.geloeschtAm === null) aus[a.rubrikId] = (aus[a.rubrikId] ?? 0) + 1;
   return aus;
 }

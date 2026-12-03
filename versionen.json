@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.39.1.1",
+    "datum": "2026-12-03",
+    "titel": "Fehler: Kachel «Abos» meldete «Noch leer»",
+    "art": "Fehlerbehebung",
+    "punkte": [
+      "Die Kachel «Abos» zählt jetzt die Abos selbst («3 Abos»), nicht die offenen Zahlungen",
+      "Offene Zahlungen stehen dahinter («· 2 offen»), ohne Abos «Noch keine Abos»",
+      "Gelöschte Abos zählen nicht mehr bei den offenen"
+    ],
+    "geprueft": [
+      "Typprüfung, 217 Tests",
+      "Browsertest mit Screenshot",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy mit deinen Abos"
+    ]
+  },
+  {
     "version": "0.39.1.0",
     "datum": "2026-12-03",
     "titel": "Pfeile an Reiterleisten",

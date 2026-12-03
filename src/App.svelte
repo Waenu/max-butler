@@ -6,7 +6,7 @@
   import { schriftVariablen } from './lib/schriften';
   import { holeMeta, setzeMeta } from './lib/db';
   import { starteAbgleich } from './lib/abgleich/status.svelte';
-  import { zaehleOffeneAbos } from './lib/abos';
+  import { zaehleAbosProRubrik, zaehleOffeneAbos } from './lib/abos';
   import { waehleSpruch } from './lib/begruessung';
   import { migriereEinheiten } from './lib/einheitenVerwaltung';
   import { db } from './lib/instanz';
@@ -47,6 +47,7 @@
   const dunkel = $derived(theme === 'dark' || (theme === 'system' && systemDunkel));
   let rubriken = $state.raw<Rubrik[]>([]);
   let zahlen = $state.raw<Record<string, number>>({});
+  let abosOffen = $state.raw<Record<string, number>>({});
   let ansicht = $state<Ansicht>({ typ: 'start' });
   let spruch = $state('');
   let sheet = $state<null | 'einstellungen' | 'neueRubrik' | 'suche' | 'rechner'>(null);
@@ -71,7 +72,9 @@
   }
 
   async function ladeZahlen() {
-    zahlen = { ...(await zaehleBenoetigtProRubrik(db)), ...(await zaehleOffeneAbos(db)) };
+    // Bei Abos zählt die Kachel die Abos selbst, nicht die offenen Zahlungen. Die offenen stehen zusätzlich dabei.
+    zahlen = { ...(await zaehleBenoetigtProRubrik(db)), ...(await zaehleAbosProRubrik(db)) };
+    abosOffen = await zaehleOffeneAbos(db);
   }
 
   async function laden() {
@@ -255,6 +258,7 @@
     <Start
       {rubriken}
       {zahlen}
+      {abosOffen}
       {name}
       {begruessung}
       onOeffnen={zurRubrik}

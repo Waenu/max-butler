@@ -11,6 +11,7 @@
   let {
     rubriken,
     zahlen,
+    abosOffen,
     name,
     begruessung,
     spruch,
@@ -27,6 +28,8 @@
   }: {
     rubriken: Rubrik[];
     zahlen: Record<string, number>;
+    /** Pro Abo-Rubrik: wie viele Zahlungen gerade offen sind. */
+    abosOffen: Record<string, number>;
     name: string;
     begruessung: boolean;
     /** Spruch der Begrüssung, wird bei jedem App-Start neu gewählt. */
@@ -198,6 +201,7 @@
 <div class="grid" use:einpassenGruppe={`${schriftStufe}|${anzeige.skalaNormal}|${anzeige.skalaGross}|${anzeige.skalaSehrgross}|${anzeige.schriftKachel}|${rubriken.map((x) => x.name).join(',')}`}>
   {#each rubriken as r (r.id)}
     {@const n = zahlen[r.id] ?? 0}
+    {@const kachelText = r.typ === 'abos' ? (n > 0 ? `${n} ${n === 1 ? 'Abo' : 'Abos'}${(abosOffen[r.id] ?? 0) > 0 ? ` · ${abosOffen[r.id]} offen` : ''}` : 'Noch keine Abos') : n > 0 ? `${n} Artikel` : 'Noch leer'}
     <button
       class="tile"
       class:gehoben={gehobenId === r.id}
@@ -212,10 +216,10 @@
         if (!gehobenId) clearTimeout(druckTimer);
       }}
       oncontextmenu={(e) => e.preventDefault()}
-      aria-label="{r.name}, {n > 0 ? `${n} Artikel` : 'noch leer'}. 1 Sekunde halten zum Bearbeiten oder Verschieben"
+      aria-label="{r.name}, {kachelText}. 1 Sekunde halten zum Bearbeiten oder Verschieben"
     >
       <Icon name={r.symbol === 'bag' ? 'cart' : r.symbol} size={52} />
-      <span class="tb"><span class="tn">{r.name}</span><span class="tc">{n > 0 ? `${n} Artikel` : 'Noch leer'}</span></span>
+      <span class="tb"><span class="tn">{r.name}</span><span class="tc">{kachelText}</span></span>
     </button>
   {/each}
   {#if gehobenId}
