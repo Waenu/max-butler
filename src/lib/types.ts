@@ -63,6 +63,8 @@ export interface Liste extends Basis {
   name: string;
   /** Farbton (0 bis 360) als Text für den Farbpunkt vor dem Namen. Fehlt bei älteren Daten. */
   farbe?: string | null;
+  /** Website für das Symbol des Ladens (zum Beispiel migros.ch). Fehlt sie, rät die App aus dem Namen. */
+  website?: string | null;
   /** Abhaken öffnet eine Bestellung statt «gekauft» (Konzept 11a). */
   onlineHaendler: boolean;
   /** Entwurf (Konzept 12a): Die Liste ist ein Lagerort mit Bestand pro Artikel. */

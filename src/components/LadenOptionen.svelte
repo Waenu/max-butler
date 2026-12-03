@@ -3,6 +3,8 @@
   import { MAX_PINS } from '../lib/listen';
   import { einzahlListe, KACHEL_FARBEN } from '../lib/rubriken';
   import { farbStil } from '../lib/farben';
+  import { ladenWebsite, schlageLadenWebsiteVor } from '../lib/abosIcon';
+  import WebsiteFeld from './WebsiteFeld.svelte';
   import type { Liste, Rubrik } from '../lib/types';
   import Sheet from './Sheet.svelte';
 
@@ -27,7 +29,7 @@
     bezeichnung: string;
     inhalt: { artikel: number; nurHier: number };
     onSchliessen: () => void;
-    onSpeichern: (name: string, farbe: string | null) => Promise<void>;
+    onSpeichern: (name: string, farbe: string | null, website: string) => Promise<void>;
     onPin: () => Promise<void>;
     /** Rubriken, in die sich die Liste verschieben lässt (ohne die eigene und ohne Abos). */
     ziele: Rubrik[];
@@ -38,6 +40,9 @@
   // Startwerte bewusst nur einmal übernommen, danach gehören die Felder dem Benutzer.
   let name = $state(untrack(() => liste.name));
   let farbe = $state<string | null>(untrack(() => liste.farbe ?? null));
+  // Gespeichert oder, wenn es nichts gibt, der Vorschlag aus dem Namen. Der Vorschlag wird erst gespeichert, wenn du etwas änderst.
+  let website = $state(untrack(() => ladenWebsite(liste) ?? ''));
+  let websiteSelbst = $state(untrack(() => !!liste.website));
   const farbenListe = untrack(() => (!liste.farbe || KACHEL_FARBEN.some((f) => f.farbe === liste.farbe) ? [...KACHEL_FARBEN] : [{ farbe: liste.farbe, name: 'Bisherige Farbe' }, ...KACHEL_FARBEN]));
   let fehler = $state('');
   let laeuft = $state(false);
@@ -56,10 +61,10 @@
     }
   }
   async function sichere() {
-    await ausfuehren(() => onSpeichern(name, farbe));
+    await ausfuehren(() => onSpeichern(name, farbe, website));
     if (fehler) verwerfenAngeboten = true;
   }
-  const zustand = () => JSON.stringify([name, farbe]);
+  const zustand = () => JSON.stringify([name, farbe, website]);
   const anfang = untrack(() => zustand());
   let verwerfenAngeboten = $state(false);
 
@@ -82,7 +87,9 @@
 <Sheet titel={liste.name} onSchliessen={schliessen} speichert>
   <form onsubmit={absenden}>
     <label class="lbl" for="ladenname">Name</label>
-    <input id="ladenname" class="field" bind:value={name} maxlength="60" autocomplete="off" />
+    <input id="ladenname" class="field" bind:value={name} maxlength="60" autocomplete="off" oninput={() => { if (!websiteSelbst) website = schlageLadenWebsiteVor(name) ?? ''; }} />
+
+    <WebsiteFeld id="ladenwebsite" {name} bind:website onTippen={() => (websiteSelbst = true)} />
 
     <p class="lbl">Farbe</p>
     <div class="farben">

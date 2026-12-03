@@ -1,10 +1,10 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { normalisiereWebsite, schlageWebsiteVor, symbolUrl, symbolUrl2, MIN_BREITE, anfangsbuchstabe } from './abosIcon';
+import { ladenWebsite, schlageLadenWebsiteVor, normalisiereWebsite, schlageWebsiteVor, symbolUrl, symbolUrl2, MIN_BREITE, anfangsbuchstabe } from './abosIcon';
 import { aendereAbo, zaehleAbosProRubrik, faelligkeitIm, heute, ladeAbos, legeAboAn, letzteFaelligkeit, loescheAbo, markiereAboBezahlt, naechsteFaelligkeit, offeneFaelligkeit, proJahr, proMonat, zaehleOffeneAbos, type AboEingabe } from './abos';
 import { aendereBestellung, ladeBestellungen, legeBestellungAn, markiereBestellungErhalten, normalisiereUrl, zaehleNichtErhalten, type BestellungEingabe } from './bestellungen';
 import { ButlerDB } from './db';
-import { legeListeAn } from './listen';
+import { aendereListe, legeListeAn } from './listen';
 import { ladeRubriken, legeRubrikAn } from './rubriken';
 import { abosMonate, abosPerMonatsende, differenz, monateMitDaten, monatsuebersicht } from './uebersicht';
 import { ladeAnbieter, ladeZahlungsarten, legeAnbieterAn, legeZahlungsartAn, stelleStandardSicher } from './zahlung';
@@ -327,5 +327,39 @@ describe('Symbole der Abos', () => {
     await aendereAbo(db, a.id, abo({ name: 'Spotify', website: 'spotify.com' }));
     expect((await db.abos.get(a.id))!.website).toBe('spotify.com');
     await expect(legeAboAn(db, r.id, abo({ name: 'Schlecht', website: 'ohne punkt' }), '2026-11-01')).rejects.toThrow('Website');
+  });
+});
+
+describe('Symbole der Läden', () => {
+  it('bekannte Läden bekommen einen Vorschlag, unbekannte und Mehrdeutige nicht', () => {
+    expect(schlageLadenWebsiteVor('Migros')).toBe('migros.ch');
+    expect(schlageLadenWebsiteVor('Coop')).toBe('coop.ch');
+    expect(schlageLadenWebsiteVor('Toom Baumarkt')).toBe('toom.ch');
+    expect(schlageLadenWebsiteVor('Coop Pronto')).toBe('coop-pronto.ch');
+    expect(schlageLadenWebsiteVor('Migrolino Densbüren')).toBe('migrolino.ch');
+    expect(schlageLadenWebsiteVor('Bäckerei Müller')).toBeNull();
+    expect(schlageLadenWebsiteVor('Online (Amazon, Brack, Digitec)')).toBeNull();
+    expect(schlageLadenWebsiteVor('')).toBeNull();
+  });
+  it('die Anzeige nimmt die gespeicherte Website, sonst den Vorschlag', () => {
+    expect(ladenWebsite({ name: 'Migros', website: null })).toBe('migros.ch');
+    expect(ladenWebsite({ name: 'Migros', website: 'migros.ch/de' })).toBe('migros.ch/de');
+    expect(ladenWebsite({ name: 'Metzg Hans' })).toBeNull();
+  });
+  it('anlegen, ändern und leeren der Website eines Ladens', async () => {
+    const db = neueDb();
+    await ersterStart(db);
+    const r = (await ladeRubriken(db))[0]!;
+    const l = await legeListeAn(db, r.id, 'Landi', { website: 'https://www.Landi.ch/de/' });
+    expect((await db.listen.get(l.id))?.website).toBe('landi.ch');
+    await aendereListe(db, l.id, { website: 'landi.com' });
+    expect((await db.listen.get(l.id))?.website).toBe('landi.com');
+    await aendereListe(db, l.id, { name: 'Landi Schinznach' });
+    expect((await db.listen.get(l.id))?.website).toBe('landi.com');
+    await aendereListe(db, l.id, { website: '' });
+    expect((await db.listen.get(l.id))?.website).toBeNull();
+    await expect(aendereListe(db, l.id, { website: 'kaputt' })).rejects.toThrow('Website');
+    const ohne = await legeListeAn(db, r.id, 'Metzg');
+    expect(ohne.website).toBeNull();
   });
 });

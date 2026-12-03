@@ -4,6 +4,8 @@
   import { db } from '../lib/instanz';
   import { ZULETZT_PRAEFIX } from '../lib/listen';
   import type { Liste, Rubrik } from '../lib/types';
+  import { ladenWebsite } from '../lib/abosIcon';
+  import AboIcon from './AboIcon.svelte';
   import Sheet from './Sheet.svelte';
 
   // Wie bei rShopping: eine Liste mit Häkchen. Gespeichert wird erst im Artikel selbst.
@@ -63,6 +65,7 @@
       {#each sortiert(b.listen) as l (l.id)}
         <label class="chkzeile">
           <input type="checkbox" checked={gewaehlt.includes(l.id)} onchange={() => onSchalten(l.id)} />
+          <AboIcon name={l.name} website={ladenWebsite(l)} farbton={l.farbe ?? null} groesse={28} />
           <span>{l.name}</span>
         </label>
       {/each}

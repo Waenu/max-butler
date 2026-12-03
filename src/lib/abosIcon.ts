@@ -47,13 +47,66 @@ const BEKANNT: readonly (readonly [string, string])[] = [
   ['canon', 'canon.ch'],
 ];
 
+const trifft = (n: string, stichwort: string): boolean => new RegExp(`(^|\\s)${stichwort.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s|$|\\d)`).test(n);
+
 /** Eine Website zum Namen, wenn er ein bekannter Anbieter ist, sonst null. Der Vorschlag steht nur im Feld, die Wahl bleibt bei dir. */
 export function schlageWebsiteVor(name: string): string | null {
   const n = suchSchluessel(name);
   if (!n) return null;
-  const wort = (stichwort: string) => new RegExp(`(^|\\s)${stichwort.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s|$|\\d)`).test(n);
-  return BEKANNT.find(([stichwort]) => wort(stichwort))?.[1] ?? null;
+  return BEKANNT.find(([stichwort]) => trifft(n, stichwort))?.[1] ?? null;
 }
+
+/** Bekannte Läden (Schweiz) → Website. Spezifischeres zuerst ist nicht nötig, «coop pronto» schlägt «coop» von selbst. */
+const LADEN_BEKANNT: readonly (readonly [string, string])[] = [
+  ['coop pronto', 'coop-pronto.ch'],
+  ['coop', 'coop.ch'],
+  ['migrolino', 'migrolino.ch'],
+  ['migros', 'migros.ch'],
+  ['toom', 'toom.ch'],
+  ['denner', 'denner.ch'],
+  ['volg', 'volg.ch'],
+  ['lidl', 'lidl.ch'],
+  ['aldi', 'aldi-suisse.ch'],
+  ['spar', 'spar.ch'],
+  ['landi', 'landi.ch'],
+  ['jumbo', 'jumbo.ch'],
+  ['hornbach', 'hornbach.ch'],
+  ['bauhaus', 'bauhaus.ch'],
+  ['obi', 'obi.ch'],
+  ['ottos', 'ottos.ch'],
+  ["otto's", 'ottos.ch'],
+  ['ikea', 'ikea.com'],
+  ['manor', 'manor.ch'],
+  ['fust', 'fust.ch'],
+  ['interdiscount', 'interdiscount.ch'],
+  ['mediamarkt', 'mediamarkt.ch'],
+  ['media markt', 'mediamarkt.ch'],
+  ['digitec', 'digitec.ch'],
+  ['galaxus', 'galaxus.ch'],
+  ['brack', 'brack.ch'],
+  ['amazon', 'amazon.de'],
+  ['aliexpress', 'aliexpress.com'],
+  ['conrad', 'conrad.ch'],
+  ['pearl', 'pearl.ch'],
+  ['prusa', 'prusa3d.com'],
+  ['sunrise', 'sunrise.ch'],
+];
+
+/**
+ * Eine Website zum Laden-Namen. Nennt der Name mehrere Anbieter («Online (Amazon, Brack, Digitec)»), gibt es keinen Vorschlag,
+ * weil sich nicht sagen lässt, welcher gemeint ist.
+ */
+export function schlageLadenWebsiteVor(name: string): string | null {
+  const n = suchSchluessel(name);
+  if (!n) return null;
+  const treffer = LADEN_BEKANNT.filter(([stichwort]) => trifft(n, stichwort));
+  const spezifisch = treffer.filter(([a]) => !treffer.some(([b]) => b !== a && b.includes(a)));
+  const seiten = new Set(spezifisch.map(([, w]) => w));
+  return seiten.size === 1 ? [...seiten][0]! : null;
+}
+
+/** Die Website, deren Symbol ein Laden zeigt: die gespeicherte, sonst der Vorschlag aus dem Namen (nur zur Anzeige, nichts wird gespeichert). */
+export const ladenWebsite = (l: { name: string; website?: string | null }): string | null => l.website || schlageLadenWebsiteVor(l.name);
 
 /** Adresse des Symbols bei Google. sz=128 verlangt die grösste Fassung, kleinere liefert Google selbst, wenn es nicht mehr gibt. */
 export const symbolUrl = (website: string): string => `https://www.google.com/s2/favicons?domain=${encodeURIComponent(website)}&sz=128`;

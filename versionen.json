@@ -1,5 +1,29 @@
 [
   {
+    "version": "0.41.0.0",
+    "datum": "2026-12-03",
+    "titel": "Symbole für Läden",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Neues Feld «Website (für das Symbol)» bei Läden und Listen, mit Vorschau",
+      "Symbol statt Farbquadrat in Läden-Liste, Kopf des Ladens, Laden-Auswahl und Suche",
+      "Ohne Symbol steht ein Kreis mit dem Anfangsbuchstaben (in der Farbe des Ladens, falls gesetzt)",
+      "Vorschlag für rund 30 bekannte Läden, bei mehreren Anbietern im Namen keiner",
+      "Bestehende Läden zeigen den Vorschlag sofort, gespeichert wird nur, was du änderst"
+    ],
+    "geprueft": [
+      "Typprüfung, 224 Tests",
+      "Browsertest mit nachgebauten Antworten und Screenshots",
+      "Alle bisherigen Browsertests (drei ältere an den Buchstaben im Kreis angepasst)"
+    ],
+    "nichtGeprueft": [
+      "Die echten Dienste von Google (von hier nicht erreichbar)",
+      "Laden-Auswahl und Suche nur über den gemeinsamen Baustein",
+      "Zwischenspeicher ohne Netz",
+      "Echtes Handy"
+    ]
+  },
+  {
     "version": "0.40.0.1",
     "datum": "2026-12-03",
     "titel": "Fehler: Symbole fehlten oder waren schwarz",

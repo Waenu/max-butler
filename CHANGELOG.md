@@ -2,6 +2,20 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.41.0.0 – Symbole für Läden (2026-12-03)
+
+Art: Neue Funktion
+
+- **Jeder Laden und jede Liste kann ein Symbol haben.** Im Fenster «Laden bearbeiten» und beim Anlegen steht das Feld **«Website (für das Symbol)»**, zum Beispiel `migros.ch`, mit Vorschau. Das Symbol steht vor dem Namen in der **Läden-Liste**, im **Kopf des geöffneten Ladens**, im Fenster **«Wo gibt es den Artikel?»** und in der **Suche überall**
+- **Statt des Farbquadrats:** Das Farbquadrat vor den Läden ist weg. Hat der Laden kein Symbol, steht ein Kreis mit dem Anfangsbuchstaben. Hast du dem Laden eine Farbe gegeben, hat der Kreis diese Farbe, sonst eine aus dem Namen
+- **Vorschlag aus dem Namen:** Rund 30 bekannte Läden (Migros, Coop, Coop Pronto, Migrolino, Toom, Denner, Volg, Lidl, Aldi, Landi, Jumbo, Hornbach, Bauhaus, Ikea, Manor, Digitec, Galaxus, Brack, Amazon ...). Bestehende Läden zeigen das Symbol sofort, **ohne dass etwas gespeichert wird**. Gespeichert wird die Website erst, wenn du im Fenster etwas änderst
+- **Mehrere Anbieter im Namen** («Coop & Jumbo Do-it», «Landi & Volg», «Online (Amazon, Brack, Digitec)») bekommen **keinen** Vorschlag, weil die App nicht raten kann, welcher gemeint ist. Dort steht der Buchstabe, bis du von Hand eine Website einträgst
+- Gleiche Technik wie bei den Abos: weisser Grund, zweite Quelle bei Google, Zwischenspeicher (jetzt bis 200 Symbole). Die Website geht mit dem Abgleich auf alle Geräte
+- Der Buchstabe im Symbol steht jetzt per Gestaltung (nicht mehr als Text) im Kreis. Der Name des Ladens bleibt damit rein, Suche und Vorlesehilfen sehen nur den Namen
+
+Geprüft: Typprüfung, 224 Tests (neu: Vorschläge, mehrdeutige Namen, Anzeige, Website anlegen, ändern, leeren), Browsertest mit nachgebauten Antworten (Migros, Coop, Toom mit Symbol, Brocki und mehrdeutige Namen mit Buchstabe, Vorschlag im Fenster, Schliessen ohne Änderung speichert nichts, Website von Hand, neuer Laden «Landi» mit Vorschlag, Kopf im Laden; Screenshots angesehen), alle bisherigen Browsertests der normalen App und der Testversion. Drei ältere Tests prüften das Farbquadrat der Läden und wurden auf den Buchstaben im Kreis umgestellt.
+Nicht geprüft: Die echten Dienste von Google (von hier nicht erreichbar), also ob für jeden deiner Läden ein gutes Bild kommt. Die Symbole im Fenster «Wo gibt es den Artikel?» und in der Suche habe ich nur über den gemeinsamen Baustein geprüft, nicht mit eigenem Browsertest. Offline-Zwischenspeicher nicht ohne Netz durchgespielt. Das Löschen eines Vorschlags geht nicht: Ein Laden mit bekanntem Namen und leerem Feld zeigt immer den Vorschlag.
+
 ## 0.40.0.1 – Fehler: Symbole fehlten oder waren schwarz (2026-12-03)
 
 Art: Fehlerbehebung

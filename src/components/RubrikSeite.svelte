@@ -1,5 +1,7 @@
 <script lang="ts">
   import { farbStil } from '../lib/farben';
+  import { ladenWebsite } from '../lib/abosIcon';
+  import AboIcon from './AboIcon.svelte';
   import { onMount } from 'svelte';
   import { ladeListenUebersicht, type ListenUebersicht } from '../lib/artikel';
   import { anzeige } from '../lib/anzeige.svelte';
@@ -102,9 +104,9 @@
     zeigeToast(`Sortierung: ${SORT_TEXT[n]}`);
   }
 
-  async function ladenSpeichern(name: string, farbe: string | null) {
+  async function ladenSpeichern(name: string, farbe: string | null, website: string) {
     if (!bearbeite) return;
-    await aendereListe(db, bearbeite.u.liste.id, { name, farbe });
+    await aendereListe(db, bearbeite.u.liste.id, { name, farbe, website });
     bearbeite = null;
     await laden();
   }
@@ -146,8 +148,8 @@
     });
   }
 
-  async function erstellen(name: string) {
-    await legeListeAn(db, rubrik.id, name);
+  async function erstellen(name: string, website: string) {
+    await legeListeAn(db, rubrik.id, name, { website });
     neu = false;
     await laden();
   }
@@ -207,7 +209,7 @@
         oncontextmenu={(e) => e.preventDefault()}
       >
         <span class="lmain">
-          <span class="lname ladenname">{#if u.liste.farbe}<i class="lquad" style={farbStil(u.liste.farbe, 'ch')} aria-hidden="true"></i>{/if}{#if u.gepinnt}<span class="pinicon" aria-label="angeheftet"><Icon name="pin" size={15} /></span>{/if}{u.liste.name}</span>
+          <span class="lname ladenname"><AboIcon name={u.liste.name} website={ladenWebsite(u.liste)} farbton={u.liste.farbe ?? null} groesse={28} />{#if u.gepinnt}<span class="pinicon" aria-label="angeheftet"><Icon name="pin" size={15} /></span>{/if}{u.liste.name}</span>
           {#if anzeige.vorschau !== 'aus'}<Vorschau namen={u.namen} modus={anzeige.vorschau} />{/if}
         </span>
         {#if anzeige.ladenSumme && u.summe > 0}<span class="lsum">CHF {u.summe.toFixed(2)}</span>{/if}

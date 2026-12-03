@@ -3,7 +3,7 @@
 
   // Symbol eines Abos: das Bild der Website, sonst ein Kreis mit dem Anfangsbuchstaben. Zuerst fragt die App die erste Quelle.
   // Liefert sie nichts oder nur ein winziges Bild (Weltkugel), kommt die zweite. Hat auch sie nichts, steht der Buchstabe.
-  let { name, website = null, groesse = 40 }: { name: string; website?: string | null; groesse?: number } = $props();
+  let { name, website = null, groesse = 40, farbton = null }: { name: string; website?: string | null; groesse?: number; farbton?: string | null } = $props();
 
   let quelle = $state(0);
   const urls = $derived(website ? [symbolUrl(website), symbolUrl2(website)] : []);
@@ -21,12 +21,10 @@
   }
 </script>
 
-<span class="aboicon" class:buchstabe={!url} style="--g:{groesse}px;--h:{farbtonAusName(name)}" aria-hidden="true">
+<span class="aboicon" class:buchstabe={!url} style="--g:{groesse}px;--h:{farbton ?? farbtonAusName(name)}" data-b={url ? null : anfangsbuchstabe(name)} aria-hidden="true">
   {#if url}
     {#key url}
       <img src={url} alt="" width={groesse} height={groesse} loading="lazy" decoding="async" referrerpolicy="no-referrer" onload={geladen} onerror={weiter} />
     {/key}
-  {:else}
-    <b>{anfangsbuchstabe(name)}</b>
   {/if}
 </span>

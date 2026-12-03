@@ -8,6 +8,8 @@
   import Icon from './Icon.svelte';
   import type { Liste } from '../lib/types';
   import Markiert from './Markiert.svelte';
+  import { ladenWebsite } from '../lib/abosIcon';
+  import AboIcon from './AboIcon.svelte';
   import Sheet from './Sheet.svelte';
 
   /** Tipp neben den Laden-Namen: der günstigste Laden, sonst der erste. */
@@ -64,7 +66,7 @@
           <div class="rname"><Markiert text={t.artikel.name} suche={eingabe} /></div>
           {#each alle as v (v.rubrik.id)}
             <div class="vk" role="button" tabindex="0" onclick={() => onOeffne(v.rubrik.id, bester(v, guenstig), t.artikel.id)} onkeydown={(ev) => { if (ev.key === 'Enter') onOeffne(v.rubrik.id, bester(v, guenstig), t.artikel.id); }}>
-              <b>{v.rubrik.name}</b> · {v.zeile.status === 'benoetigt' ? v.rubrik.bezeichnungBenoetigt : v.zeile.status === 'imWarenkorb' ? warenkorbName(v.rubrik) : v.rubrik.bezeichnungVorhanden}{#if v.listen.length}{' · '}{#each v.listen as l, i (l.id)}{#if i > 0}{', '}{/if}<span class="vladen" role="button" tabindex="0" class:guenstig={guenstig.has(l.id)} title={guenstig.has(l.id) ? 'günstigster Preis' : '' + l.name + ' öffnen'} onclick={(ev) => { ev.stopPropagation(); onOeffne(v.rubrik.id, l, t.artikel.id); }} onkeydown={(ev) => { if (ev.key === 'Enter') { ev.stopPropagation(); onOeffne(v.rubrik.id, l, t.artikel.id); } }}>{l.name}{#if v.preise[l.id] != null}{' '}{v.preise[l.id]!.toFixed(2)}{#if vgl.grundpreise.get(l.id)}<small class="gp">{' · '}{vgl.grundpreise.get(l.id)!.wert.toFixed(2)} {vgl.grundpreise.get(l.id)!.basis}</small>{/if}{/if}</span>{/each}{/if}
+              <b>{v.rubrik.name}</b> · {v.zeile.status === 'benoetigt' ? v.rubrik.bezeichnungBenoetigt : v.zeile.status === 'imWarenkorb' ? warenkorbName(v.rubrik) : v.rubrik.bezeichnungVorhanden}{#if v.listen.length}{' · '}{#each v.listen as l, i (l.id)}{#if i > 0}{', '}{/if}<span class="vladen" role="button" tabindex="0" class:guenstig={guenstig.has(l.id)} title={guenstig.has(l.id) ? 'günstigster Preis' : '' + l.name + ' öffnen'} onclick={(ev) => { ev.stopPropagation(); onOeffne(v.rubrik.id, l, t.artikel.id); }} onkeydown={(ev) => { if (ev.key === 'Enter') { ev.stopPropagation(); onOeffne(v.rubrik.id, l, t.artikel.id); } }}><AboIcon name={l.name} website={ladenWebsite(l)} farbton={l.farbe ?? null} groesse={18} />{l.name}{#if v.preise[l.id] != null}{' '}{v.preise[l.id]!.toFixed(2)}{#if vgl.grundpreise.get(l.id)}<small class="gp">{' · '}{vgl.grundpreise.get(l.id)!.wert.toFixed(2)} {vgl.grundpreise.get(l.id)!.basis}</small>{/if}{/if}</span>{/each}{/if}
             </div>
           {/each}
         </div>

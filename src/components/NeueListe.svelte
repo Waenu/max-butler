@@ -1,10 +1,14 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import { schlageLadenWebsiteVor } from '../lib/abosIcon';
   import Sheet from './Sheet.svelte';
+  import WebsiteFeld from './WebsiteFeld.svelte';
 
-  let { titel, onSchliessen, onErstellen }: { titel: string; onSchliessen: () => void; onErstellen: (name: string) => Promise<void> } = $props();
+  let { titel, onSchliessen, onErstellen }: { titel: string; onSchliessen: () => void; onErstellen: (name: string, website: string) => Promise<void> } = $props();
 
   let name = $state('');
+  let website = $state('');
+  let websiteSelbst = $state(false);
   let fehler = $state('');
   let laeuft = $state(false);
 
@@ -12,7 +16,7 @@
     fehler = '';
     laeuft = true;
     try {
-      await onErstellen(name);
+      await onErstellen(name, website);
     } catch (err) {
       fehler = err instanceof Error ? err.message : 'Das hat nicht geklappt.';
       verwerfenAngeboten = true;
@@ -20,7 +24,7 @@
       laeuft = false;
     }
   }
-  const zustand = () => JSON.stringify([name]);
+  const zustand = () => JSON.stringify([name, website]);
   const anfang = untrack(() => zustand());
   let verwerfenAngeboten = $state(false);
 
@@ -43,7 +47,8 @@
 <Sheet {titel} onSchliessen={schliessen} speichert>
   <form onsubmit={absenden}>
     <label class="lbl" for="listenname">Name</label>
-    <input id="listenname" class="field" bind:value={name} maxlength="60" autocomplete="off" />
+    <input id="listenname" class="field" bind:value={name} maxlength="60" autocomplete="off" oninput={() => { if (!websiteSelbst) website = schlageLadenWebsiteVor(name) ?? ''; }} />
+    <WebsiteFeld id="listenwebsite" {name} bind:website onTippen={() => (websiteSelbst = true)} />
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
     {#if verwerfenAngeboten}<button class="btn zweit" type="button" onclick={onSchliessen}>Ohne Speichern schliessen</button>{/if}
   </form>

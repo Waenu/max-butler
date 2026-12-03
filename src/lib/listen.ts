@@ -1,4 +1,5 @@
 import { holeMeta, setzeMeta, type ButlerDB } from './db';
+import { normalisiereWebsite } from './abosIcon';
 import { normalisiereName, suchSchluessel } from './normalisieren';
 import { istBekannteFarbe, jetzt, LOKALER_BENUTZER, neueId } from './rubriken';
 import type { ArtikelRubrik, BenutzerListe, Bestellung, Liste } from './types';
@@ -111,7 +112,7 @@ export async function legeListeAn(
   db: ButlerDB,
   rubrikId: string,
   name: string,
-  optionen: { onlineHaendler?: boolean } = {},
+  optionen: { onlineHaendler?: boolean; website?: string | null } = {},
   benutzerId: string = LOKALER_BENUTZER,
 ): Promise<Liste> {
   const sauber = normalisiereName(name);
@@ -127,6 +128,7 @@ export async function legeListeAn(
     geloeschtAm: null,
     rubrikId,
     name: sauber,
+    website: normalisiereWebsite(optionen.website),
     onlineHaendler: optionen.onlineHaendler ?? false,
     bestandFuehren: false,
     bestandQuelleListeId: null,
@@ -147,8 +149,8 @@ async function holeListe(db: ButlerDB, id: string): Promise<Liste> {
   return l;
 }
 
-/** Ändert Name und/oder Farbe einer Liste. Der Name bleibt in der Rubrik eindeutig. */
-export async function aendereListe(db: ButlerDB, id: string, a: { name?: string; farbe?: string | null }): Promise<void> {
+/** Ändert Name, Farbe und/oder Website einer Liste. Der Name bleibt in der Rubrik eindeutig. */
+export async function aendereListe(db: ButlerDB, id: string, a: { name?: string; farbe?: string | null; website?: string | null }): Promise<void> {
   const l = await holeListe(db, id);
   const neu: Partial<Liste> = { geaendertAm: jetzt() };
   if (a.name !== undefined) {
@@ -163,6 +165,7 @@ export async function aendereListe(db: ButlerDB, id: string, a: { name?: string;
     if (a.farbe !== null && !istBekannteFarbe(a.farbe)) throw new Error('Unbekannte Farbe.');
     neu.farbe = a.farbe;
   }
+  if (a.website !== undefined) neu.website = normalisiereWebsite(a.website);
   await db.listen.update(id, neu);
 }
 
