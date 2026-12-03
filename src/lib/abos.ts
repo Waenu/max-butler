@@ -1,4 +1,5 @@
 import type { ButlerDB } from './db';
+import { normalisiereWebsite } from './abosIcon';
 import { normalisiereName } from './normalisieren';
 import type { Abo, Rhythmus } from './types';
 
@@ -64,6 +65,8 @@ export interface AboEingabe {
   zahlungsartId: string | null;
   automatisch: boolean;
   notiz: string | null;
+  /** Website des Anbieters für das Symbol, leer ohne. */
+  website?: string | null;
 }
 
 function pruefe(e: AboEingabe): AboEingabe {
@@ -72,7 +75,7 @@ function pruefe(e: AboEingabe): AboEingabe {
   if (!Number.isFinite(e.betrag) || e.betrag < 0) throw new Error('Der Betrag ist ungültig.');
   if (!Number.isInteger(e.tag) || e.tag < 1 || e.tag > 31) throw new Error('Der Tag muss zwischen 1 und 31 liegen.');
   if (e.rhythmus === 'jaehrlich' && (!e.monat || !Number.isInteger(e.monat) || e.monat < 1 || e.monat > 12)) throw new Error('Bei jährlichen Abos braucht es einen Monat.');
-  return { ...e, name, betrag: Math.round(e.betrag * 100) / 100, monat: e.rhythmus === 'jaehrlich' ? e.monat : null, notiz: e.notiz?.trim() || null };
+  return { ...e, name, betrag: Math.round(e.betrag * 100) / 100, monat: e.rhythmus === 'jaehrlich' ? e.monat : null, notiz: e.notiz?.trim() || null, website: normalisiereWebsite(e.website) };
 }
 
 const jetzt = () => new Date().toISOString();

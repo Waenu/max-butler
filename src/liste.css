@@ -153,7 +153,8 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .bmonat { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 16px 2px 6px; }
 .bzeile { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; background: var(--surface); }
 .bzeile.rot { border-color: var(--err); background: color-mix(in srgb, var(--err) 10%, var(--surface)); }
-.bmain { display: flex; flex-direction: column; text-align: left; min-width: 0; gap: 1px; }
+.bmain { display: flex; align-items: center; text-align: left; min-width: 0; gap: 12px; }
+.bmain .btext { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
 .bname { font-weight: 700; font-size: 1.05rem; }
 .bsub { color: var(--muted); font-size: 0.88rem; font-variant-numeric: tabular-nums; }
 .bpos { font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -193,8 +194,9 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .tabs.drei button { flex: 1 0 auto; white-space: nowrap; }
 
 .aliste { list-style: none; margin: 0; padding: 0; }
-.aliste li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 2px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
-.aliste .aname { display: flex; flex-direction: column; font-weight: 600; min-width: 0; }
+.aliste li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 2px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.aliste .aname { display: flex; flex-direction: column; font-weight: 600; min-width: 0; flex: 1; }
+.aliste li .aboicon { align-self: center; }
 .aliste .aname small { color: var(--muted); font-weight: 400; }
 .aliste .abetrag { font-weight: 700; white-space: nowrap; }
 .abuttons { display: flex; gap: 8px; margin-bottom: 10px; }
@@ -212,3 +214,10 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .gefunden b { font-size: 1.15rem; }
 .scanvorschau { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
 .scanvorschau img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; background: var(--surface2); }
+
+/* Symbol eines Abos: Bild der Website oder Kreis mit dem Anfangsbuchstaben. */
+.aboicon { flex: none; width: var(--g, 40px); height: var(--g, 40px); border-radius: 22%; display: grid; place-items: center; overflow: hidden; background: var(--surface2); }
+.aboicon img { width: 76%; height: 76%; object-fit: contain; border-radius: 10%; }
+.aboicon.buchstabe { background: hsl(var(--h, 40) 45% 40%); color: #fff; font-weight: 700; font-size: calc(var(--g, 40px) * 0.46); border-radius: 50%; }
+.websitezeile { display: flex; align-items: center; gap: 10px; }
+.websitezeile .field { flex: 1; min-width: 0; }

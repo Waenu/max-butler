@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AboIcon from './AboIcon.svelte';
   import { farbStil } from '../lib/farben';
   import { onMount, untrack } from 'svelte';
   import { aendereAbo, heute, ladeAbos, legeAboAn, loescheAbo, markiereAboBezahlt, naechsteFaelligkeit, offeneFaelligkeit, proJahr, proMonat, stelleAboWiederHer, type AboEingabe } from '../lib/abos';
@@ -112,8 +113,11 @@
   {#each zeilen as z (z.abo.id)}
     <div class="azeile" class:rot={!!z.offen} data-abo={z.abo.id}>
       <button type="button" class="bmain" onclick={() => (sheet = { typ: 'abo', abo: z.abo })} aria-label="{z.abo.name} bearbeiten">
-        <span class="bname">{z.abo.name}</span>
-        <span class="bsub">CHF {z.abo.betrag.toFixed(2)} · {z.abo.rhythmus === 'monatlich' ? 'monatlich' : 'jährlich'}{#if zName(z.abo.zahlungsartId)}{' · '}{zName(z.abo.zahlungsartId)}{/if}</span>
+        <AboIcon name={z.abo.name} website={z.abo.website ?? null} groesse={44} />
+        <span class="btext">
+          <span class="bname">{z.abo.name}</span>
+          <span class="bsub">CHF {z.abo.betrag.toFixed(2)} · {z.abo.rhythmus === 'monatlich' ? 'monatlich' : 'jährlich'}{#if zName(z.abo.zahlungsartId)}{' · '}{zName(z.abo.zahlungsartId)}{/if}</span>
+        </span>
       </button>
       <div class="baktion">
         {#if z.abo.automatisch}<span class="achip auto">automatisch</span>{/if}

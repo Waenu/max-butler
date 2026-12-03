@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AboIcon from './AboIcon.svelte';
   import { onMount } from 'svelte';
   import { heute } from '../lib/abos';
   import { db } from '../lib/instanz';
@@ -39,6 +40,7 @@
   <ul class="aliste">
     {#each u.zeilen as z (z.abo.id)}
       <li>
+        <AboIcon name={z.abo.name} website={z.abo.website ?? null} groesse={32} />
         <span class="aname">{z.abo.name}{#if z.abo.rhythmus === 'jaehrlich'}<small>1/12 von CHF {chf(z.abo.betrag)} jährlich</small>{/if}</span>
         <span class="abetrag">CHF {chf(z.betrag)}</span>
       </li>

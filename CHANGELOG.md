@@ -2,6 +2,21 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.40.0.0 – Symbole für Abos (2026-12-03)
+
+Art: Neue Funktion
+
+- **Jedes Abo kann ein Symbol haben.** Im Abo steht ein neues Feld **«Website (für das Symbol)»**, zum Beispiel `spotify.com`. Die App holt das Symbol der Website (das kleine Bild im Browser-Tab) über den Symboldienst von Google und zeigt es links vor dem Namen: in der Abo-Liste (44 px) und in der **Liste pro Monat** (32 px). Das Feld zeigt rechts eine Vorschau
+- **Vorschlag aus dem Namen:** Tippst du einen bekannten Anbieter, trägt die App die Website selbst ein (Spotify, Netflix, Microsoft OneDrive, Google One, Evernote, Claude, Wingo, Pricelabs und rund 20 weitere). Du kannst sie ändern oder leeren. Hast du das Feld einmal selbst angefasst, überschreibt der Name es nicht mehr
+- **Ohne Bild:** Gibt es keine Website, kein Bild, kein Netz oder ist das Bild sehr klein (unter 24 px, zum Beispiel das Weltkugel-Symbol, das Google liefert, wenn es nichts findet), steht stattdessen ein Kreis mit dem Anfangsbuchstaben in einer Farbe aus dem Namen
+- **Eingabe wird bereinigt:** Aus `https://www.Spotify.com/de/` wird `spotify.com`. Eine unbrauchbare Adresse wird mit einer Meldung abgelehnt
+- **Wenig Anfragen:** Die Vorschau fragt erst, wenn das Feld kurz ruht und eine ganze Adresse da steht, nicht bei jedem Buchstaben. Beim Tippen von `tippen.ch` geht genau eine Anfrage hinaus. Zu Google geht nur die Adresse der Website, nie Name, Betrag oder die Adresse der App (Referrer wird nicht mitgeschickt)
+- **Bleibt gespeichert:** Das Bild liegt nach dem ersten Laden im Zwischenspeicher der App (ein Jahr, bis 80 Symbole) und erscheint auch offline
+- **Abgleich:** Die Website steht im Abo und geht mit dem Abgleich auf PC und Handy mit. Die Bilder holt jedes Gerät selbst. Ältere Abos haben keine Website und zeigen den Buchstaben, bis du eine einträgst
+
+Geprüft: Typprüfung, 221 Tests (neu: Website bereinigen, Vorschläge, Adresse, Speichern, Ändern und Leeren), Browsertest mit nachgebauten Antworten des Symboldienstes (Vorschlag «Spotify» → `spotify.com`, Symbol im Formular, Bild in der Liste, 16-px-Bild und nicht erreichbares Bild zeigen den Buchstaben, ohne Website keine Anfrage, nur eine Anfrage beim Tippen, nur bereinigte Adressen, Liste pro Monat, Bearbeiten und Leeren; Screenshots angesehen), alle bisherigen Browsertests der normalen App und der Testversion. Die Tests der Testversion (smoke26, smoke28) ignorieren den Netzfehler für die Symbole, weil meine Umgebung Google nicht erreicht.
+Nicht geprüft: **Der echte Symboldienst von Google.** Meine Umgebung erreicht ihn nicht. Ob Google für deine Anbieter gute Bilder liefert (Spotify, OneDrive, Wingo ...) und das Weltkugel-Symbol wirklich unter 24 px bleibt, siehst du erst auf dem Handy. Ebenso der Zwischenspeicher für den Offline-Betrieb: Er ist eingerichtet, aber nicht ohne Netz durchgespielt.
+
 ## 0.39.1.1 – Fehler: Kachel «Abos» meldete «Noch leer» (2026-12-03)
 
 Art: Fehlerbehebung

@@ -215,6 +215,8 @@ export interface Abo extends Basis {
   zahlungsartId: string | null;
   /** Wird automatisch abgebucht: wird nie rot und muss nicht abgehakt werden. */
   automatisch: boolean;
+  /** Website des Anbieters («spotify.com»), aus der die App das Symbol holt. Fehlt bei älteren Abos. */
+  website?: string | null;
   /** Letzte Fälligkeit (JJJJ-MM-TT), die bezahlt ist. Alles danach bis heute ist offen. */
   bezahltBis: string | null;
   notiz: string | null;

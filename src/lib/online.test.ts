@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
+import { normalisiereWebsite, schlageWebsiteVor, symbolUrl, anfangsbuchstabe } from './abosIcon';
 import { aendereAbo, zaehleAbosProRubrik, faelligkeitIm, heute, ladeAbos, legeAboAn, letzteFaelligkeit, loescheAbo, markiereAboBezahlt, naechsteFaelligkeit, offeneFaelligkeit, proJahr, proMonat, zaehleOffeneAbos, type AboEingabe } from './abos';
 import { aendereBestellung, ladeBestellungen, legeBestellungAn, markiereBestellungErhalten, normalisiereUrl, zaehleNichtErhalten, type BestellungEingabe } from './bestellungen';
 import { ButlerDB } from './db';
@@ -278,5 +279,51 @@ describe('Kategorien: Sonstiges ganz unten', () => {
     const { ober } = await ladeKategorien(db);
     expect(ober[ober.length - 1]!.name).toBe('Sonstiges');
     expect(ober.map((o) => o.name)).toContain('Reise & Freizeit');
+  });
+});
+
+describe('Symbole der Abos', () => {
+  it('Website normalisieren: Adresse, Protokoll, www und Pfad weg, Leeres ist null, Unbrauchbares wirft', () => {
+    expect(normalisiereWebsite('spotify.com')).toBe('spotify.com');
+    expect(normalisiereWebsite(' https://www.Spotify.com/de/premium?x=1#a ')).toBe('spotify.com');
+    expect(normalisiereWebsite('http://wingo.ch:8080/')).toBe('wingo.ch');
+    expect(normalisiereWebsite('one.google.com')).toBe('one.google.com');
+    expect(normalisiereWebsite('')).toBeNull();
+    expect(normalisiereWebsite(null)).toBeNull();
+    expect(normalisiereWebsite('   ')).toBeNull();
+    expect(() => normalisiereWebsite('spotify')).toThrow('Website');
+    expect(() => normalisiereWebsite('spo tify.com')).toThrow('Website');
+    expect(() => normalisiereWebsite('javascript:alert(1)')).toThrow('Website');
+  });
+  it('schlägt zu bekannten Namen eine Website vor, nicht zu unbekannten', () => {
+    expect(schlageWebsiteVor('Spotify')).toBe('spotify.com');
+    expect(schlageWebsiteVor('Spotify Premium')).toBe('spotify.com');
+    expect(schlageWebsiteVor('Microsoft OneDrive')).toBe('onedrive.com');
+    expect(schlageWebsiteVor('Google One')).toBe('one.google.com');
+    expect(schlageWebsiteVor('Google Fotos')).toBe('google.com');
+    expect(schlageWebsiteVor('Wingo')).toBe('wingo.ch');
+    expect(schlageWebsiteVor('Claude')).toBe('claude.ai');
+    expect(schlageWebsiteVor('Salzstreuer')).toBeNull(); // «salt» ist nur ein ganzes Wort
+    expect(schlageWebsiteVor('Mein Verein')).toBeNull();
+    expect(schlageWebsiteVor('')).toBeNull();
+  });
+  it('Symbol-Adresse und Anfangsbuchstabe', () => {
+    expect(symbolUrl('spotify.com')).toBe('https://www.google.com/s2/favicons?domain=spotify.com&sz=128');
+    expect(anfangsbuchstabe('wingo')).toBe('W');
+    expect(anfangsbuchstabe('  äpfel')).toBe('Ä');
+    expect(anfangsbuchstabe('')).toBe('?');
+  });
+  it('das Abo speichert die Website, ältere Abos haben keine, Ändern und Leeren geht', async () => {
+    const db = neueDb();
+    const r = await legeRubrikAn(db, 'Abos', 'leer');
+    const a = await legeAboAn(db, r.id, abo({ name: 'Spotify', website: 'https://www.spotify.com/ch' }), '2026-11-01');
+    expect((await db.abos.get(a.id))!.website).toBe('spotify.com');
+    const b = await legeAboAn(db, r.id, abo({ name: 'Ohne' }), '2026-11-01');
+    expect((await db.abos.get(b.id))!.website).toBeNull();
+    await aendereAbo(db, a.id, abo({ name: 'Spotify', website: '' }));
+    expect((await db.abos.get(a.id))!.website).toBeNull();
+    await aendereAbo(db, a.id, abo({ name: 'Spotify', website: 'spotify.com' }));
+    expect((await db.abos.get(a.id))!.website).toBe('spotify.com');
+    await expect(legeAboAn(db, r.id, abo({ name: 'Schlecht', website: 'ohne punkt' }), '2026-11-01')).rejects.toThrow('Website');
   });
 });

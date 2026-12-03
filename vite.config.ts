@@ -48,6 +48,14 @@ export default defineConfig({
         navigateFallback: `${base}index.html`,
         // Die normale App darf die Seiten der Testversion (/test/) nicht mit ihrer eigenen Startseite beantworten.
         navigateFallbackDenylist: test || base === '/' ? [] : [new RegExp(`^${base}test/`)],
+        // Symbole der Abos (von Google geholt) bleiben nach dem ersten Laden gespeichert, damit sie auch ohne Netz da sind.
+        runtimeCaching: [
+          {
+            urlPattern: /^https:\/\/www\.google\.com\/s2\/favicons\?/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'abo-symbole', expiration: { maxEntries: 80, maxAgeSeconds: 60 * 60 * 24 * 365 }, cacheableResponse: { statuses: [0, 200] } },
+          },
+        ],
       },
     }),
   ],

@@ -1,6 +1,8 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import type { AboEingabe } from '../lib/abos';
+  import { normalisiereWebsite, schlageWebsiteVor } from '../lib/abosIcon';
+  import AboIcon from './AboIcon.svelte';
   import { parseZahl } from '../lib/zahlen';
   import type { Abo, Rhythmus, Zahlungsart } from '../lib/types';
   import Icon from './Icon.svelte';
@@ -34,13 +36,31 @@
   let zahlungsartId = $state<string | null>(a?.zahlungsartId ?? null);
   let automatisch = $state(a?.automatisch ?? false);
   let notiz = $state(a?.notiz ?? '');
+  let website = $state(a?.website ?? '');
+  // Der Vorschlag aus dem Namen füllt die Website nur, solange du sie nicht selbst angefasst hast.
+  let websiteSelbst = $state(!!a?.website);
+  // Die Vorschau holt das Symbol erst, wenn das Feld kurz ruht und eine brauchbare Adresse enthält. Sonst ginge bei jedem Buchstaben
+  // eine Anfrage hinaus («s», «sp», «spo» ...), und halbfertige Adressen gehörten niemanden.
+  let vorschauWebsite = $state<string | null>(null);
+  $effect(() => {
+    const eingabe = website;
+    const t = setTimeout(() => {
+      try {
+        const w = normalisiereWebsite(eingabe);
+        vorschauWebsite = w && /\.[a-z]{2,}$/.test(w) ? w : null;
+      } catch {
+        vorschauWebsite = null;
+      }
+    }, 600);
+    return () => clearTimeout(t);
+  });
   let wahl = $state(false);
   let fehler = $state('');
   let laeuft = $state(false);
   const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
   const zahlungName = $derived(zahlungsarten.find((z) => z.id === zahlungsartId)?.name ?? null);
 
-  const zustand = () => JSON.stringify([name, betrag, rhythmus, tag, rhythmus === 'jaehrlich' ? monat : null, zahlungsartId, automatisch, notiz]);
+  const zustand = () => JSON.stringify([name, betrag, rhythmus, tag, rhythmus === 'jaehrlich' ? monat : null, zahlungsartId, automatisch, notiz, website]);
   const anfang = untrack(() => zustand());
   let verwerfenAngeboten = $state(false);
 
@@ -54,7 +74,7 @@
     }
     laeuft = true;
     try {
-      await onSpeichern({ name, betrag: b, rhythmus, tag: Number(tag), monat: rhythmus === 'jaehrlich' ? Number(monat) : null, zahlungsartId, automatisch, notiz: notiz || null });
+      await onSpeichern({ name, betrag: b, rhythmus, tag: Number(tag), monat: rhythmus === 'jaehrlich' ? Number(monat) : null, zahlungsartId, automatisch, notiz: notiz || null, website: website.trim() || null });
     } catch (err) {
       fehler = err instanceof Error ? err.message : 'Das hat nicht geklappt.';
       verwerfenAngeboten = true;
@@ -81,7 +101,14 @@
 <Sheet titel={abo ? 'Abo' : 'Neues Abo'} onSchliessen={schliessen} speichert>
   <form class="form" onsubmit={absenden}>
     <label class="lbl2" for="aboname">Name</label>
-    <input id="aboname" class="field" bind:value={name} placeholder="z.B. Spotify, Wingo, Evernote" maxlength="60" autocomplete="off" />
+    <input id="aboname" class="field" bind:value={name} placeholder="z.B. Spotify, Wingo, Evernote" maxlength="60" autocomplete="off" oninput={() => { if (!websiteSelbst) website = schlageWebsiteVor(name) ?? ''; }} />
+
+    <label class="lbl2" for="abowebsite">Website (für das Symbol)</label>
+    <div class="websitezeile">
+      <AboIcon {name} website={vorschauWebsite} groesse={44} />
+      <input id="abowebsite" class="field" inputmode="url" bind:value={website} placeholder="z.B. spotify.com" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" oninput={() => (websiteSelbst = true)} />
+    </div>
+    <p class="muted" style="margin-top:4px">Das Symbol holt die App dort. Ohne Website steht der Anfangsbuchstabe.</p>
 
     <div class="zweispalt">
       <div>

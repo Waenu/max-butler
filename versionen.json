@@ -1,5 +1,28 @@
 [
   {
+    "version": "0.40.0.0",
+    "datum": "2026-12-03",
+    "titel": "Symbole für Abos",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Neues Feld «Website (für das Symbol)» im Abo, das Symbol holt die App über den Symboldienst von Google",
+      "Symbol in der Abo-Liste und in der Liste pro Monat",
+      "Vorschlag der Website bei bekannten Anbietern (Spotify, Netflix, OneDrive, Google One, Wingo ...)",
+      "Ohne Bild steht ein Kreis mit dem Anfangsbuchstaben",
+      "Bild bleibt nach dem ersten Laden gespeichert, Website geht mit dem Abgleich mit"
+    ],
+    "geprueft": [
+      "Typprüfung, 221 Tests",
+      "Browsertest mit nachgebauten Antworten des Symboldienstes und Screenshots",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Der echte Symboldienst von Google (von hier nicht erreichbar)",
+      "Zwischenspeicher ohne Netz",
+      "Echtes Handy"
+    ]
+  },
+  {
     "version": "0.39.1.1",
     "datum": "2026-12-03",
     "titel": "Fehler: Kachel «Abos» meldete «Noch leer»",
