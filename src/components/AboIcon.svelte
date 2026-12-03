@@ -1,25 +1,31 @@
 <script lang="ts">
-  import { anfangsbuchstabe, farbtonAusName, symbolUrl } from '../lib/abosIcon';
+  import { anfangsbuchstabe, farbtonAusName, MIN_BREITE, symbolUrl, symbolUrl2 } from '../lib/abosIcon';
 
-  // Symbol eines Abos: das Bild der Website, sonst ein Kreis mit dem Anfangsbuchstaben. Sehr kleine Bilder (unter 24 px, zum Beispiel
-  // das Weltkugel-Symbol, das Google liefert, wenn es nichts findet) zeigt die App nicht, dann steht der Buchstabe.
+  // Symbol eines Abos: das Bild der Website, sonst ein Kreis mit dem Anfangsbuchstaben. Zuerst fragt die App die erste Quelle.
+  // Liefert sie nichts oder nur ein winziges Bild (Weltkugel), kommt die zweite. Hat auch sie nichts, steht der Buchstabe.
   let { name, website = null, groesse = 40 }: { name: string; website?: string | null; groesse?: number } = $props();
 
-  let fehlt = $state(false);
-  const url = $derived(website ? symbolUrl(website) : null);
+  let quelle = $state(0);
+  const urls = $derived(website ? [symbolUrl(website), symbolUrl2(website)] : []);
+  const url = $derived(urls[quelle] ?? null);
   $effect(() => {
-    void url;
-    fehlt = false;
+    void website;
+    quelle = 0;
   });
 
+  function weiter() {
+    quelle += 1;
+  }
   function geladen(e: Event) {
-    if ((e.currentTarget as HTMLImageElement).naturalWidth < 24) fehlt = true;
+    if ((e.currentTarget as HTMLImageElement).naturalWidth < (MIN_BREITE[quelle] ?? 16)) weiter();
   }
 </script>
 
-<span class="aboicon" class:buchstabe={!url || fehlt} style="--g:{groesse}px;--h:{farbtonAusName(name)}" aria-hidden="true">
-  {#if url && !fehlt}
-    <img src={url} alt="" width={groesse} height={groesse} loading="lazy" decoding="async" referrerpolicy="no-referrer" onload={geladen} onerror={() => (fehlt = true)} />
+<span class="aboicon" class:buchstabe={!url} style="--g:{groesse}px;--h:{farbtonAusName(name)}" aria-hidden="true">
+  {#if url}
+    {#key url}
+      <img src={url} alt="" width={groesse} height={groesse} loading="lazy" decoding="async" referrerpolicy="no-referrer" onload={geladen} onerror={weiter} />
+    {/key}
   {:else}
     <b>{anfangsbuchstabe(name)}</b>
   {/if}

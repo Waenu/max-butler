@@ -55,6 +55,11 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: { cacheName: 'abo-symbole', expiration: { maxEntries: 80, maxAgeSeconds: 60 * 60 * 24 * 365 }, cacheableResponse: { statuses: [0, 200] } },
           },
+          {
+            urlPattern: /^https:\/\/t0\.gstatic\.com\/faviconV2\?/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'abo-symbole-2', expiration: { maxEntries: 80, maxAgeSeconds: 60 * 60 * 24 * 365 }, cacheableResponse: { statuses: [0, 200] } },
+          },
         ],
       },
     }),

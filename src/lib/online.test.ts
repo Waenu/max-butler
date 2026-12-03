@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { normalisiereWebsite, schlageWebsiteVor, symbolUrl, anfangsbuchstabe } from './abosIcon';
+import { normalisiereWebsite, schlageWebsiteVor, symbolUrl, symbolUrl2, MIN_BREITE, anfangsbuchstabe } from './abosIcon';
 import { aendereAbo, zaehleAbosProRubrik, faelligkeitIm, heute, ladeAbos, legeAboAn, letzteFaelligkeit, loescheAbo, markiereAboBezahlt, naechsteFaelligkeit, offeneFaelligkeit, proJahr, proMonat, zaehleOffeneAbos, type AboEingabe } from './abos';
 import { aendereBestellung, ladeBestellungen, legeBestellungAn, markiereBestellungErhalten, normalisiereUrl, zaehleNichtErhalten, type BestellungEingabe } from './bestellungen';
 import { ButlerDB } from './db';
@@ -299,7 +299,7 @@ describe('Symbole der Abos', () => {
     expect(schlageWebsiteVor('Spotify')).toBe('spotify.com');
     expect(schlageWebsiteVor('Spotify Premium')).toBe('spotify.com');
     expect(schlageWebsiteVor('Microsoft OneDrive')).toBe('onedrive.com');
-    expect(schlageWebsiteVor('Google One')).toBe('one.google.com');
+    expect(schlageWebsiteVor('Google One')).toBe('google.com');
     expect(schlageWebsiteVor('Google Fotos')).toBe('google.com');
     expect(schlageWebsiteVor('Wingo')).toBe('wingo.ch');
     expect(schlageWebsiteVor('Claude')).toBe('claude.ai');
@@ -309,6 +309,8 @@ describe('Symbole der Abos', () => {
   });
   it('Symbol-Adresse und Anfangsbuchstabe', () => {
     expect(symbolUrl('spotify.com')).toBe('https://www.google.com/s2/favicons?domain=spotify.com&sz=128');
+    expect(symbolUrl2('pricelabs.co')).toBe('https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https%3A%2F%2Fpricelabs.co&size=128');
+    expect(MIN_BREITE).toEqual([32, 16]);
     expect(anfangsbuchstabe('wingo')).toBe('W');
     expect(anfangsbuchstabe('  äpfel')).toBe('Ä');
     expect(anfangsbuchstabe('')).toBe('?');

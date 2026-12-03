@@ -18,7 +18,7 @@ export function normalisiereWebsite(eingabe: string | null | undefined): string 
 
 /** Stichwort im Namen → Website. Die Reihenfolge zählt (das Spezifischere zuerst). */
 const BEKANNT: readonly (readonly [string, string])[] = [
-  ['google one', 'one.google.com'],
+  ['google one', 'google.com'],
   ['onedrive', 'onedrive.com'],
   ['microsoft', 'microsoft.com'],
   ['spotify', 'spotify.com'],
@@ -38,6 +38,7 @@ const BEKANNT: readonly (readonly [string, string])[] = [
   ['github', 'github.com'],
   ['airbnb', 'airbnb.ch'],
   ['pricelabs', 'pricelabs.co'],
+  ['roboform', 'roboform.com'],
   ['wingo', 'wingo.ch'],
   ['swisscom', 'swisscom.ch'],
   ['sunrise', 'sunrise.ch'],
@@ -56,6 +57,13 @@ export function schlageWebsiteVor(name: string): string | null {
 
 /** Adresse des Symbols bei Google. sz=128 verlangt die grösste Fassung, kleinere liefert Google selbst, wenn es nicht mehr gibt. */
 export const symbolUrl = (website: string): string => `https://www.google.com/s2/favicons?domain=${encodeURIComponent(website)}&sz=128`;
+
+/** Zweite Quelle, falls die erste nichts oder nur ein winziges Bild liefert (Google gibt dann ein 16-px-Weltkugel-Symbol). Sie meldet «nicht gefunden», wenn es kein Symbol gibt. */
+export const symbolUrl2 = (website: string): string =>
+  `https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=${encodeURIComponent(`https://${website}`)}&size=128`;
+
+/** Kleinste Breite (Pixel), die ein Bild haben muss, damit es zählt: bei der ersten Quelle 32 (darunter ist es meist die Weltkugel), bei der zweiten 16. */
+export const MIN_BREITE: readonly number[] = [32, 16];
 
 /** Der Anfangsbuchstabe für den Ersatzkreis. */
 export const anfangsbuchstabe = (name: string): string => (Array.from(name.trim())[0] ?? '?').toLocaleUpperCase('de-CH');

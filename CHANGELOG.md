@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.40.0.1 – Fehler: Symbole fehlten oder waren schwarz (2026-12-03)
+
+Art: Fehlerbehebung
+
+- **Weisser Grund:** Das Symbol sitzt jetzt auf einem weissen Quadrat. Dunkle Symbole (Spotify) verschwinden nicht mehr im dunklen Hintergrund
+- **Zweite Quelle:** Liefert Google nichts oder nur ein kleines Bild (unter 32 px), fragt die App den zweiten Dienst von Google (faviconV2, ab 16 px). Erst wenn beide nichts haben, steht der Buchstabe. Auch dieser Dienst wird zwischengespeichert
+- **Vorschläge:** «Google One» → `google.com`, «RoboForm» → `roboform.com`
+
+Geprüft: Typprüfung, 221 Tests, Browsertest mit nachgebauten Antworten (zweite Quelle, Buchstabe, weisser Grund), alle bisherigen Browsertests der normalen App und der Testversion.
+Nicht geprüft: Die echten Dienste von Google (von hier nicht erreichbar). Ob Pricelabs und RoboForm damit ein Bild bekommen, zeigt erst dein Gerät. Fehlt es weiter, trage unter «Website» die Adresse ein, die im Browser-Tab das richtige Symbol zeigt.
+
 ## 0.40.0.0 – Symbole für Abos (2026-12-03)
 
 Art: Neue Funktion

@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.40.0.1",
+    "datum": "2026-12-03",
+    "titel": "Fehler: Symbole fehlten oder waren schwarz",
+    "art": "Fehlerbehebung",
+    "punkte": [
+      "Symbol auf weissem Grund, damit dunkle Symbole sichtbar bleiben",
+      "Zweite Quelle bei Google, wenn die erste nichts oder nur ein kleines Bild liefert",
+      "Vorschläge für «Google One» und «RoboForm»"
+    ],
+    "geprueft": [
+      "Typprüfung, 221 Tests",
+      "Browsertest mit nachgebauten Antworten",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Die echten Dienste von Google (von hier nicht erreichbar)",
+      "Zwischenspeicher ohne Netz",
+      "Echtes Handy"
+    ]
+  },
+  {
     "version": "0.40.0.0",
     "datum": "2026-12-03",
     "titel": "Symbole für Abos",
