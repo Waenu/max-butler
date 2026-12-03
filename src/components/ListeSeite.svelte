@@ -19,6 +19,7 @@
   import FotoBild from './FotoBild.svelte';
   import FotoBlatt from './FotoBlatt.svelte';
   import Icon from './Icon.svelte';
+  import ReiterLeiste from './ReiterLeiste.svelte';
   import KategorieWahl from './KategorieWahl.svelte';
   import Markiert from './Markiert.svelte';
   import NeuerArtikel from './NeuerArtikel.svelte';
@@ -402,7 +403,7 @@
 {/if}
 
 <!-- Die kleinere Schrift braucht nur die Leiste mit vier oder mehr Reitern. Bei drei Reitern im Online-Laden gilt dieselbe Schrift wie in jedem anderen Laden. -->
-<div class="tabs" class:vier={anzahlReiter >= 4} class:drei={istOnline && anzahlReiter === 3} role="tablist">
+<ReiterLeiste klasse="{anzahlReiter >= 4 ? 'vier' : ''} {istOnline && anzahlReiter === 3 ? 'drei' : ''}">
   <button role="tab" aria-selected={tab === 'b'} onclick={(e) => { tab = 'b'; zeigeReiter(e); }}>{rubrik.bezeichnungBenoetigt} <span class="n">{anzahlB}</span></button>
   {#if anzeige.warenkorb}
     <button role="tab" aria-selected={tab === 'w'} onclick={(e) => { tab = 'w'; zeigeReiter(e); }}>{wkName} <span class="n">{anzahlW}</span></button>
@@ -414,7 +415,7 @@
   {#if istOnline}
     <button role="tab" id="tab-bestellungen" class:rotertab={nichtErhalten > 0} aria-selected={tab === 'o'} onclick={(e) => { tab = 'o'; zeigeReiter(e); }}>{bestellungenName(rubrik)} <span class="n">{nichtErhalten}</span></button>
   {/if}
-</div>
+</ReiterLeiste>
 </div>
 
 {#snippet neuZeile()}

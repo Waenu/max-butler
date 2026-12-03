@@ -16,6 +16,7 @@
   import { abgleich } from '../lib/abgleich/status.svelte';
   import AbgleichPanel from './AbgleichPanel.svelte';
   import EinheitenPanel from './EinheitenPanel.svelte';
+  import ReiterLeiste from './ReiterLeiste.svelte';
   import Sheet from './Sheet.svelte';
 
   const GROESSEN = [
@@ -181,11 +182,11 @@
 {/snippet}
 
 <Sheet titel="Einstellungen" {onSchliessen} speichert>
-  <div class="tabs scroll" role="tablist">
+  <ReiterLeiste klasse="scroll">
     {#each REITER as [id, text] (id)}
       <button role="tab" aria-selected={reiter === id} onclick={(e) => { reiter = id; e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }}>{text}</button>
     {/each}
-  </div>
+  </ReiterLeiste>
 
   {#if reiter === 'allgemein'}
     <label class="lbl" for="meinname">Dein Name</label>

@@ -8,7 +8,15 @@
 .count.zero { background: var(--surface2); color: var(--muted); }
 .addbtn { margin-left: auto; }
 
-.tabs { display: flex; background: var(--surface2); border-radius: 13px; padding: 3px; gap: 2px; margin: 2px 0 12px; }
+.tabwrap { position: relative; margin: 2px 0 12px; }
+.tabs { display: flex; background: var(--surface2); border-radius: 13px; padding: 3px; gap: 2px; }
+/* Pfeile an Leisten, die überlaufen: zeigen, dass es weitergeht, und schieben mit der Maus (am PC kann man nicht wischen). */
+.tabpfeil { position: absolute; top: 3px; bottom: 3px; z-index: 2; width: 34px; display: grid; place-items: center; color: var(--fg); cursor: pointer; }
+.tabpfeil.l { left: 3px; border-radius: 10px 0 0 10px; background: linear-gradient(to right, var(--surface2) 55%, transparent); }
+.tabpfeil.r { right: 3px; border-radius: 0 10px 10px 0; background: linear-gradient(to left, var(--surface2) 55%, transparent); }
+.tabpfeil.l .ic { transform: rotate(90deg); }
+.tabpfeil.r .ic { transform: rotate(-90deg); }
+.tabpfeil:hover .ic { color: var(--accent); }
 .tabs button { flex: 1; padding: 9px 4px; border-radius: 10px; font-weight: 600; font-size: 0.86rem; color: var(--muted); min-width: 0; }
 .tabs button[aria-selected='true'] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14); }
 .tabs .n { font-variant-numeric: tabular-nums; opacity: 0.8; }
@@ -92,7 +100,7 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 
 /* Kopf der Artikelliste (Suchfeld und Reiter) bleibt beim Scrollen unter der Kopfzeile stehen */
 .kopfblock { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 104px); z-index: 4; background: var(--bg); padding-top: 2px; }
-.kopfblock .tabs { margin-bottom: 8px; }
+.kopfblock .tabwrap { margin-bottom: 8px; }
 .vladen { cursor: pointer; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; padding: 3px 2px; margin: -3px 0; }
 
 /* Grosse Auswahlfelder (Anbieter, Zahlungsart) */

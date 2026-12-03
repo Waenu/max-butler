@@ -2,6 +2,19 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.39.1.0 – Pfeile an Reiterleisten (2026-12-03)
+
+Art: Neue Funktion
+
+- **Reiterleisten, die nicht ganz ins Fenster passen, haben einen Pfeil nach links und nach rechts.** Das sind die Einstellungen (sieben Reiter) und die Laden-Reiter bei vier oder mehr Reitern (Online-Laden, Warenkorb, «Alle»). Ein Klick schiebt die Leiste um etwa zwei Reiter. Der Rand läuft mit einem sanften Übergang aus, damit man sieht, dass es weitergeht
+- **Die Pfeile erscheinen nur, wo es etwas zu scrollen gibt.** Ganz links fehlt der linke Pfeil, ganz rechts der rechte. Passt die Leiste ganz ins Fenster, gibt es keine Pfeile
+- **Das Mausrad** über der Leiste schiebt sie seitlich (nur wenn sie überläuft). Am PC kann man nicht wischen, am Handy geht das Wischen wie bisher
+- Der Warenkorb ist damit auch auf dem Handy bequem wieder einschaltbar (Einstellungen → Artikel → «Warenkorb»), ohne dass der Reiter «Bestellungen» oder «Alle» verschwindet: Man schiebt oder tippt den Pfeil
+- Neue Komponente `ReiterLeiste.svelte`, die beide Leisten verwendet
+
+Geprüft: Typprüfung, 216 Tests, Browsertest bei 380 und 1100 px Fensterbreite (nur rechter Pfeil am Anfang, Klick schiebt die Leiste, danach der linke Pfeil, am Ende nur noch der linke, Mausrad schiebt, ein Reiter lässt sich weiter wählen, Online-Laden mit fünf Reitern: Pfeil genau dann, wenn es überläuft; Screenshots angesehen), alle bisherigen Browsertests der normalen App und der Testversion.
+Nicht geprüft: Echtes Handy und echter PC mit Maus oder Touchpad (das Mausrad habe ich nur im Browsertest simuliert). Die App-Spalte ist am PC höchstens 440 px breit, auch in einem sehr breiten Fenster. Die Pfeile erscheinen dort bei fünf Reitern, anders als bei deinem Bild mit weniger Reitern.
+
 ## 0.39.0.0 – Erster Buchstabe schon beim Tippen gross (2026-12-03)
 
 Art: Neue Funktion

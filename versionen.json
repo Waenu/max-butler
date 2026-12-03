@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.39.1.0",
+    "datum": "2026-12-03",
+    "titel": "Pfeile an Reiterleisten",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Pfeil nach links und rechts an Reiterleisten, die nicht ganz ins Fenster passen (Einstellungen, Laden mit vier oder mehr Reitern)",
+      "Die Pfeile erscheinen nur, wo es etwas zu scrollen gibt",
+      "Mausrad über der Leiste schiebt sie seitlich"
+    ],
+    "geprueft": [
+      "Typprüfung, 216 Tests",
+      "Browsertest bei 380 und 1100 px mit Screenshots",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy, echter PC mit Maus oder Touchpad"
+    ]
+  },
+  {
     "version": "0.39.0.0",
     "datum": "2026-12-03",
     "titel": "Erster Buchstabe schon beim Tippen gross",
