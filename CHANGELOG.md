@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.39.0.0 – Erster Buchstabe schon beim Tippen gross (2026-12-03)
+
+Art: Neue Funktion
+
+- **Der Name eines Artikels beginnt schon beim Tippen mit einem grossen Buchstaben**, nicht erst nach dem Speichern. Das gilt im Feld «Name» von «Neuer Artikel» und im Artikelblatt. Das zweite und jedes weitere Wort bleibt, wie du es tippst («Milch bio vollrahm» bleibt so)
+- **Schalter:** Einstellungen → Artikel → **«Erster Buchstabe gross»**, Standard an. Ausgeschaltet bleibt der erste Buchstabe beim Tippen so, wie du ihn schreibst. **Beim Speichern ist er trotzdem immer gross**, das war schon vorher so und gilt unabhängig vom Schalter
+- Die Schreibmarke bleibt beim Umschreiben an ihrer Stelle. Beginnt der Text mit einem Leerzeichen, wird er nicht verändert (das Leerzeichen entfernt erst das Speichern). Ziffern am Anfang bleiben, wie sie sind
+- Gilt nicht für Namen von Rubriken, Läden und Kategorien: Dort wird der erste Buchstabe wie bisher beim Speichern gross
+
+Geprüft: Typprüfung, 216 Tests (neu: nur der erste Buchstabe wird gross, zweites Wort bleibt, Leerzeichen und Ziffern bleiben), Browsertest («milch» wird beim Tippen sofort «Milch», «milch bio vollrahm» bleibt «Milch bio vollrahm», Schreibmarke bleibt beim Umschreiben, Schalter steht standardmässig an, ausgeschaltet bleibt «brot» klein, im Artikelblatt «käse und brot» wird «Käse und brot»; Screenshot kontrolliert), alle bisherigen Browsertests der normalen App und der Testversion.
+Nicht geprüft: Echtes Handy mit SwiftKey. Dort kann die Tastatur den Buchstaben zusätzlich selbst gross schreiben oder beim Ersetzen kurz flackern.
+
 ## 0.38.1.0 – Kategorien im Auswahlfenster neutral (2026-12-03)
 
 Art: Regeländerung

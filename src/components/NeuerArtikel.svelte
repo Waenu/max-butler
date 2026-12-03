@@ -6,7 +6,8 @@
   import { db } from '../lib/instanz';
   import { ladeKategorien } from '../lib/kategorien';
   import { ladeListen } from '../lib/listen';
-  import { normalisiereName } from '../lib/normalisieren';
+  import { ersterGross, normalisiereName } from '../lib/normalisieren';
+  import { anzeige } from '../lib/anzeige.svelte';
   import { ladeRubriken, LOKALER_BENUTZER } from '../lib/rubriken';
   import { sucheArtikel } from '../lib/suche';
   import { zeigeToast } from '../lib/toast.svelte';
@@ -80,6 +81,19 @@
     bildUrl = u;
     return () => URL.revokeObjectURL(u);
   });
+  /** Erster Buchstabe schon beim Tippen gross, die Schreibmarke bleibt, wo sie ist. */
+  function gross(e: Event) {
+    if (!anzeige.ersterGross) return;
+    const el = e.currentTarget as HTMLInputElement;
+    const neu = ersterGross(el.value);
+    if (neu === el.value) return;
+    const von = el.selectionStart;
+    const bis = el.selectionEnd;
+    el.value = neu;
+    el.setSelectionRange(von, bis);
+    name = neu;
+  }
+
   async function fotoGewaehlt(e: Event) {
     const f = (e.currentTarget as HTMLInputElement).files?.[0];
     if (f) bildBlob = f;
@@ -280,7 +294,7 @@
 <Sheet titel="Neuer Artikel" onSchliessen={schliessen} speichert>
   <form class="form" onsubmit={speichern}>
     <label class="lbl2" for="artname">Name</label>
-    <input id="artname" class="field" bind:value={name} autocapitalize="sentences" autocomplete="off" />
+    <input id="artname" class="field" bind:value={name} oninput={gross} autocapitalize="sentences" autocomplete="off" />
     {#if scanCode}
       <div class="scanvorschau" aria-label="Strichcode {scanCode}">
         {#if bildUrl}<img src={bildUrl} alt="Produktbild" />{/if}

@@ -11,6 +11,16 @@ export function normalisiereName(eingabe: string): string {
   return erstes.toLocaleUpperCase('de-CH') + rest.join('');
 }
 
+/**
+ * Für das Tippen: macht nur den ersten Buchstaben gross und lässt alles andere stehen, auch Leerzeichen am Anfang oder Ende
+ * (die dürfen beim Tippen bleiben, das Trimmen macht erst das Speichern). Beginnt der Text mit Leerzeichen, bleibt er unverändert.
+ */
+export function ersterGross(eingabe: string): string {
+  if (eingabe === '' || /^\s/u.test(eingabe)) return eingabe;
+  const [erstes = '', ...rest] = Array.from(eingabe);
+  return erstes.toLocaleUpperCase('de-CH') + rest.join('');
+}
+
 /** Kleinschreibung ohne Akzente/Umlaute («Äpfel» -> «apfel»), für Suche und Vergleich. */
 export function suchSchluessel(text: string): string {
   return text

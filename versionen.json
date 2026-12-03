@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.39.0.0",
+    "datum": "2026-12-03",
+    "titel": "Erster Buchstabe schon beim Tippen gross",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Der Name eines Artikels beginnt schon beim Tippen mit einem grossen Buchstaben (Neuer Artikel und Artikelblatt)",
+      "Das zweite Wort bleibt, wie getippt",
+      "Schalter «Erster Buchstabe gross» in Einstellungen → Artikel, Standard an; beim Speichern ist er immer gross"
+    ],
+    "geprueft": [
+      "Typprüfung, 216 Tests",
+      "Browsertest mit Schreibmarke, Schalter aus und Artikelblatt",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy mit SwiftKey"
+    ]
+  },
+  {
     "version": "0.38.1.0",
     "datum": "2026-12-03",
     "titel": "Kategorien im Auswahlfenster neutral",

@@ -7,6 +7,7 @@
   import { ladeKategorien } from '../lib/kategorien';
   import { ladeListen } from '../lib/listen';
   import { ladeRubriken } from '../lib/rubriken';
+  import { ersterGross } from '../lib/normalisieren';
   import type { Artikel, ArtikelRubrik, EinheitRecord, Kategorie, Liste, Rubrik } from '../lib/types';
   import { anzeige } from '../lib/anzeige.svelte';
   import FotoBild from './FotoBild.svelte';
@@ -72,6 +73,19 @@
   let anfang: Stand | null = null;
   let stillGespeichert = false;
   const geaendert = () => !!anfang && JSON.stringify(stand()) !== JSON.stringify(anfang);
+
+  /** Erster Buchstabe schon beim Tippen gross, die Schreibmarke bleibt, wo sie ist. */
+  function gross(e: Event) {
+    if (!anzeige.ersterGross) return;
+    const el = e.currentTarget as HTMLInputElement;
+    const neu = ersterGross(el.value);
+    if (neu === el.value) return;
+    const von = el.selectionStart;
+    const bis = el.selectionEnd;
+    el.value = neu;
+    el.setSelectionRange(von, bis);
+    name = neu;
+  }
 
   async function ladeKat() {
     kategorien = (await ladeKategorien(db)).kategorien;
@@ -162,7 +176,7 @@
 <Sheet titel="Artikel" onSchliessen={schliessen} speichert>
   <form class="form" onsubmit={formAbsenden}>
     <label class="lbl2" for="detname">Name</label>
-    <input id="detname" class="field" bind:value={name} autocapitalize="sentences" autocomplete="off" />
+    <input id="detname" class="field" bind:value={name} oninput={gross} autocapitalize="sentences" autocomplete="off" />
 
     <div class="two">
       <div>

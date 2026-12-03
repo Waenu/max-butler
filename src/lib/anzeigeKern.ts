@@ -33,6 +33,8 @@ export interface Anzeige {
   gruppenZu: boolean;
   /** Mittlerer Status «Im Warenkorb» mit eigenem Reiter und «Zur Kasse». */
   warenkorb: boolean;
+  /** Der Name eines Artikels beginnt schon beim Tippen mit einem grossen Buchstaben (beim Speichern geschieht es immer). */
+  ersterGross: boolean;
   /** Zusätzlicher Reiter «Alle»: zeigt alle Zustände zusammen in einer Liste. */
   reiterAlle: boolean;
   /** Artikel können ein Foto haben (benötigt Platz auf dem Gerät). */
@@ -85,6 +87,7 @@ export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   gruppenZu: true,
   warenkorb: true,
   reiterAlle: false,
+  ersterGross: true,
   fotos: false,
   knopfSortieren: true,
   knopfListenSuche: true,

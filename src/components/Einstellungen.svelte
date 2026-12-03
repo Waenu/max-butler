@@ -79,6 +79,7 @@
   ];
   const ARTIKEL: Schalter[] = [
     { key: 'warenkorb', titel: 'Warenkorb', text: 'Ein Artikel wandert erst in den Warenkorb und an der Kasse mit einem Tipp auf «vorhanden». Aus: Abhaken setzt ihn direkt auf vorhanden.' },
+    { key: 'ersterGross', titel: 'Erster Buchstabe gross', text: 'Der Name eines Artikels beginnt schon beim Tippen mit einem grossen Buchstaben. Das zweite Wort schreibst du, wie du willst. Beim Speichern ist der erste Buchstabe immer gross, auch mit ausgeschaltetem Schalter.' },
     { key: 'reiterAlle', titel: 'Reiter «Alle»', text: 'Ein zusätzlicher Reiter zeigt alles in einer Liste: was du brauchst und was du hast. Das Symbol links zeigt bei jedem Artikel, wo er steht.' },
     { key: 'gruppenZu', titel: 'Gruppen eingeklappt', text: 'Die Kategorien in einem Laden sind beim Öffnen eingeklappt.' },
     { key: 'menue', titel: 'Weitere Optionen', text: 'Hinter jedem Artikel steht ein ⋮ mit den Schnellaktionen.' },
