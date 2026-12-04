@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.41.0.1 – Fehler: Nach dem Bezahlen stand das heutige Datum (2026-12-04)
+
+Art: Fehlerbehebung
+
+- **Fehler:** Hast du ein Abo am Fälligkeitstag als bezahlt abgehakt (Wingo am 04.12.), stand in der Liste weiter «Nächste Zahlung 04.12.2026». Die App suchte die nächste Fälligkeit «heute oder später» und fand dabei den heutigen, schon bezahlten Tag
+- **Behebung:** Ist das Abo bis heute oder darüber hinaus bezahlt, zeigt die Liste die Zahlung danach: «Nächste Zahlung 04.01.2027». Gilt auch für jährliche Abos (Folgejahr) und kurze Monate (letzter Tag des Monats). Die Sortierung der Liste nach nächster Zahlung nimmt dasselbe Datum
+- Ein Abo, das du heute neu anlegst und dessen Tag heute ist, gilt als bis heute bezahlt und zeigt jetzt ebenfalls das Datum danach. Offene Abos (rot, «Fällig seit …») und die Zahlungen im Plan ändern sich nicht
+
+Geprüft: Typprüfung, 229 Tests (neu: monatlich, offen, nie bezahlt, jährlich, Monatsende), Browsertest (Abo mit Fälligkeit heute und Vormonat bezahlt: rot, nach «Bezahlt» steht der Folgemonat), alle bisherigen Browsertests der normalen App und der Testversion.
+Nicht geprüft: Echtes Handy mit deinen echten Abos. Die «Liste pro Monat» habe ich nicht angefasst: Sie zeigt die Fälligkeiten pro Monat, nicht «Nächste Zahlung».
+
 ## 0.41.0.0 – Symbole für Läden (2026-12-03)
 
 Art: Neue Funktion

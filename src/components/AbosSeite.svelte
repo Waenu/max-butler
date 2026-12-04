@@ -2,7 +2,7 @@
   import AboIcon from './AboIcon.svelte';
   import { farbStil } from '../lib/farben';
   import { onMount, untrack } from 'svelte';
-  import { aendereAbo, heute, ladeAbos, legeAboAn, loescheAbo, markiereAboBezahlt, naechsteFaelligkeit, offeneFaelligkeit, proJahr, proMonat, stelleAboWiederHer, type AboEingabe } from '../lib/abos';
+  import { aendereAbo, heute, ladeAbos, legeAboAn, loescheAbo, markiereAboBezahlt, naechsteZahlung, offeneFaelligkeit, proJahr, proMonat, stelleAboWiederHer, type AboEingabe } from '../lib/abos';
   import { anzeige } from '../lib/anzeige.svelte';
   import { wischen } from '../lib/wischen';
   import { db } from '../lib/instanz';
@@ -40,7 +40,7 @@
   const tag = heute();
   const zeilen = $derived(
     abos
-      .map((a) => ({ abo: a, offen: offeneFaelligkeit(a, tag), naechste: naechsteFaelligkeit(a, tag) }))
+      .map((a) => ({ abo: a, offen: offeneFaelligkeit(a, tag), naechste: naechsteZahlung(a, tag) }))
       .sort((x, y) => Number(!!y.offen) - Number(!!x.offen) || x.naechste.localeCompare(y.naechste) || x.abo.name.localeCompare(y.abo.name, 'de-CH')),
   );
   const offene = $derived(zeilen.filter((z) => z.offen).length);

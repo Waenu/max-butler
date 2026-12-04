@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { ladenWebsite, schlageLadenWebsiteVor, normalisiereWebsite, schlageWebsiteVor, symbolUrl, symbolUrl2, MIN_BREITE, anfangsbuchstabe } from './abosIcon';
-import { aendereAbo, zaehleAbosProRubrik, faelligkeitIm, heute, ladeAbos, legeAboAn, letzteFaelligkeit, loescheAbo, markiereAboBezahlt, naechsteFaelligkeit, offeneFaelligkeit, proJahr, proMonat, zaehleOffeneAbos, type AboEingabe } from './abos';
+import { aendereAbo, zaehleAbosProRubrik, faelligkeitIm, heute, ladeAbos, legeAboAn, letzteFaelligkeit, loescheAbo, markiereAboBezahlt, naechsteFaelligkeit, naechsteZahlung, offeneFaelligkeit, proJahr, proMonat, zaehleOffeneAbos, type AboEingabe } from './abos';
 import { aendereBestellung, ladeBestellungen, legeBestellungAn, markiereBestellungErhalten, normalisiereUrl, zaehleNichtErhalten, type BestellungEingabe } from './bestellungen';
 import { ButlerDB } from './db';
 import { aendereListe, legeListeAn } from './listen';
@@ -361,5 +361,25 @@ describe('Symbole der Läden', () => {
     await expect(aendereListe(db, l.id, { website: 'kaputt' })).rejects.toThrow('Website');
     const ohne = await legeListeAn(db, r.id, 'Metzg');
     expect(ohne.website).toBeNull();
+  });
+});
+
+describe('Nächste Zahlung nach dem Bezahlen', () => {
+  const monatlich = { rhythmus: 'monatlich' as const, tag: 4, monat: null };
+  it('heute fällig und bezahlt: die Zahlung danach, nicht heute', () => {
+    expect(naechsteZahlung({ ...monatlich, bezahltBis: '2026-12-04' }, '2026-12-04')).toBe('2027-01-04');
+  });
+  it('heute fällig und noch offen: heute', () => {
+    expect(naechsteZahlung({ ...monatlich, bezahltBis: '2026-11-04' }, '2026-12-04')).toBe('2026-12-04');
+  });
+  it('früher bezahlt oder nie bezahlt: wie bisher', () => {
+    expect(naechsteZahlung({ ...monatlich, bezahltBis: null }, '2026-12-02')).toBe('2026-12-04');
+    expect(naechsteZahlung({ ...monatlich, bezahltBis: '2026-12-04' }, '2026-12-10')).toBe('2027-01-04');
+  });
+  it('jährlich: nach dem Bezahlen in einem Jahr', () => {
+    expect(naechsteZahlung({ rhythmus: 'jaehrlich', tag: 2, monat: 12, bezahltBis: '2026-12-02' }, '2026-12-02')).toBe('2027-12-02');
+  });
+  it('Monatsende: bezahlt am 31., nächste Zahlung am letzten Tag des Folgemonats', () => {
+    expect(naechsteZahlung({ rhythmus: 'monatlich', tag: 31, monat: null, bezahltBis: '2026-12-31' }, '2026-12-31')).toBe('2027-01-31');
   });
 });

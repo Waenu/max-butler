@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.41.0.1",
+    "datum": "2026-12-04",
+    "titel": "Fehler: Nach dem Bezahlen stand das heutige Datum",
+    "art": "Fehlerbehebung",
+    "punkte": [
+      "Am Fälligkeitstag bezahlt: «Nächste Zahlung» zeigt jetzt die Zahlung danach (04.01.2027), nicht den heutigen Tag",
+      "Gilt auch für jährliche Abos und kurze Monate",
+      "Sortierung der Liste nimmt dasselbe Datum"
+    ],
+    "geprueft": [
+      "Typprüfung, 229 Tests",
+      "Browsertest: fällig heute, Bezahlt, Folgemonat",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy mit echten Abos",
+      "Liste pro Monat (unverändert)"
+    ]
+  },
+  {
     "version": "0.41.0.0",
     "datum": "2026-12-03",
     "titel": "Symbole für Läden",

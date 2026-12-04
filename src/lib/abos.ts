@@ -43,6 +43,18 @@ export function naechsteFaelligkeit(abo: Plan, tag: string): string {
   return faelligkeiten(abo, j, m, j + 2, m).find((d) => d >= tag)!;
 }
 
+/**
+ * Die nächste Zahlung, die noch zu leisten ist. Wie `naechsteFaelligkeit`, aber ein heute fälliges und schon bezahltes Abo
+ * zeigt die Zahlung danach (sonst stünde heute nach dem Bezahlen noch das heutige Datum da).
+ */
+export function naechsteZahlung(abo: Pick<Abo, 'rhythmus' | 'tag' | 'monat' | 'bezahltBis'>, tag: string): string {
+  if (abo.bezahltBis && abo.bezahltBis >= tag) {
+    const [j, m, t] = teile(abo.bezahltBis);
+    return naechsteFaelligkeit(abo, datumText(new Date(j, m - 1, t + 1)));
+  }
+  return naechsteFaelligkeit(abo, tag);
+}
+
 /** Älteste noch nicht bezahlte Fälligkeit bis heute. Automatische Abos sind nie offen. */
 export function offeneFaelligkeit(abo: Abo, tag: string): string | null {
   if (abo.automatisch || abo.geloeschtAm !== null) return null;
