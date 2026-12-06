@@ -125,3 +125,22 @@ export function berechneGrundpreis(preis: number, menge: number, einheit: Einhei
     basis: basisBezeichnung(einheit),
   };
 }
+
+/**
+ * Reihenfolge der Zeilen nach Grundpreis. `preise` hat pro Zeile den Grundpreis oder null (noch nicht vollständig).
+ * Zeilen mit Preis kommen zuerst (aufsteigend oder absteigend, bei Gleichstand bleibt die Reihenfolge), die übrigen danach in ihrer Reihenfolge.
+ * Die Rückgabe sind die alten Zeilennummern in der neuen Reihenfolge.
+ */
+export function ordneNachGrundpreis(preise: readonly (number | null)[], richtung: 'auf' | 'ab'): number[] {
+  const mit = preise.map((p, i) => ({ p, i })).filter((x): x is { p: number; i: number } => x.p !== null);
+  const ohne = preise.map((p, i) => ({ p, i })).filter((x) => x.p === null);
+  mit.sort((a, b) => (richtung === 'auf' ? a.p - b.p : b.p - a.p) || a.i - b.i);
+  return [...mit, ...ohne].map((x) => x.i);
+}
+
+/** Ob die Zeilen mit Grundpreis schon in dieser Richtung stehen (Zeilen ohne Preis zählen nicht, kleine Abweichungen ebenfalls nicht). Mit weniger als zwei Preisen immer false. */
+export function istGeordnet(preise: readonly (number | null)[], richtung: 'auf' | 'ab'): boolean {
+  const p = preise.filter((x): x is number => x !== null);
+  if (p.length < 2) return false;
+  return p.every((x, i) => i === 0 || (richtung === 'auf' ? p[i - 1]! <= x || gleich(p[i - 1]!, x) : p[i - 1]! >= x || gleich(p[i - 1]!, x)));
+}

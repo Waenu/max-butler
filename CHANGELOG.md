@@ -2,6 +2,19 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.42.0.0 – Preisrechner: mehr Zeilen, Einheit nach unten, Sortieren (2026-12-06)
+
+Art: Neue Funktion
+
+- **Einheit steht auf «Stk».** Vorher stand sie auf «g»
+- **Wählst du bei einer Zeile eine andere Einheit, übernehmen die Zeilen darunter sie.** Hast du in einer Zeile selbst etwas gewählt, bleibt ihre Einheit stehen, auch wenn darüber etwas wechselt. Eine neue Zeile übernimmt die Einheit der vorigen
+- **Weitere Zeilen:** Der Rechner beginnt mit A und B. Ist die letzte Zeile ausgefüllt (Preis und Menge), kommt die nächste dazu (C, D ... bis J). Wird die vorletzte und letzte Zeile wieder ganz leer, geht die überzählige weg. «Felder leeren» setzt auf zwei Zeilen und «Stk» zurück
+- **Sortieren oben im Rechner:** «↑ günstigste» ordnet die Zeilen nach dem Preis pro 100 g, 100 ml oder Stück mit der günstigsten in A, «↓ teuerste» mit der teuersten in A. Die günstigste Zeile ist wie bisher grün (steht sie in A, ist A grün). Zeilen ohne vollständige Angaben stehen danach unten, die leere Zeile am Schluss. Die Pfeile sind gesperrt, bis zwei Angebote vollständig sind
+- **Die Zeilen springen nicht beim Tippen**, sondern nur, wenn du auf einen Pfeil tippst. Sonst würde die Zeile, in der du schreibst, unter dem Finger wegrutschen. Ändert sich danach ein Preis, ist der Pfeil nicht mehr als gewählt markiert
+
+Geprüft: Typprüfung, 233 Tests (neu: Reihenfolge aufsteigend und absteigend, Gleichstand, Zeilen ohne Preis), neuer Browsertest (Start mit zwei Zeilen, «Stk», Einheit nach unten, eigene Wahl bleibt, C und D erscheinen, Ergebnisse 8.49 / 8.85 / 10.00, beide Pfeile, grüne Zeile, leere Zeile am Ende, leeren, gesperrte Pfeile; Screenshot angesehen), alle bisherigen Browsertests der normalen App und der Testversion. Zwei ältere Tests rechneten mit der Einheit «g» als Start und wurden angepasst.
+Nicht geprüft: Echtes Handy mit der Bildschirmtastatur (auf deinem Screenshot verdeckt sie unten Platz, mit mehr Zeilen scrollt das Fenster). Die Obergrenze von 10 Zeilen ist meine Annahme.
+
 ## 0.41.0.1 – Fehler: Nach dem Bezahlen stand das heutige Datum (2026-12-04)
 
 Art: Fehlerbehebung

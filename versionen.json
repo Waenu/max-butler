@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.42.0.0",
+    "datum": "2026-12-06",
+    "titel": "Preisrechner: mehr Zeilen, Einheit nach unten, Sortieren",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Einheit steht auf «Stk»",
+      "Eine andere Einheit bei einer Zeile übernehmen die Zeilen darunter, eigene Wahl bleibt",
+      "Ist die letzte Zeile ausgefüllt, kommt eine weitere (bis 10)",
+      "Pfeile «günstigste» und «teuerste» ordnen die Zeilen, die günstigste steht in A und ist grün"
+    ],
+    "geprueft": [
+      "Typprüfung, 233 Tests",
+      "Neuer Browsertest mit Screenshot",
+      "Alle bisherigen Browsertests (zwei ältere angepasst)"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy mit der Bildschirmtastatur",
+      "Obergrenze von 10 Zeilen ist eine Annahme"
+    ]
+  },
+  {
     "version": "0.41.0.1",
     "datum": "2026-12-04",
     "titel": "Fehler: Nach dem Bezahlen stand das heutige Datum",

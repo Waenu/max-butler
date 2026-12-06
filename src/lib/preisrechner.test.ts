@@ -121,3 +121,25 @@ describe('vergleiche', () => {
     expect(vergleiche([]).ok).toBe(false);
   });
 });
+
+import { istGeordnet, ordneNachGrundpreis } from './preisrechner';
+
+describe('Reihenfolge im Preisrechner', () => {
+  it('aufsteigend: günstigste zuerst, Zeilen ohne Preis ans Ende', () => {
+    expect(ordneNachGrundpreis([3, null, 1, 2], 'auf')).toEqual([2, 3, 0, 1]);
+  });
+  it('absteigend: teuerste zuerst', () => {
+    expect(ordneNachGrundpreis([3, null, 1, 2], 'ab')).toEqual([0, 3, 2, 1]);
+  });
+  it('bei Gleichstand bleibt die Reihenfolge', () => {
+    expect(ordneNachGrundpreis([2, 1, 2, 1], 'auf')).toEqual([1, 3, 0, 2]);
+    expect(ordneNachGrundpreis([2, 1, 2, 1], 'ab')).toEqual([0, 2, 1, 3]);
+  });
+  it('istGeordnet erkennt die Richtung', () => {
+    expect(istGeordnet([1, null, 2, 3], 'auf')).toBe(true);
+    expect(istGeordnet([1, null, 2, 3], 'ab')).toBe(false);
+    expect(istGeordnet([3, 2, 2, 1], 'ab')).toBe(true);
+    expect(istGeordnet([1], 'auf')).toBe(false);
+    expect(istGeordnet([null, null], 'auf')).toBe(false);
+  });
+});
