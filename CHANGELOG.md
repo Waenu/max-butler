@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.46.0.0 – Android-Zurück-Knopf in der App (2026-12-08, Testversion)
+
+Art: Neue Funktion (zuerst nur in der Testversion aktiv)
+
+- **Zurück-Knopf und Zurück-Geste von Android bleiben in der App:** Zurück schliesst zuerst das oberste offene Fenster (Einstellungen, Suche, Artikel ...), danach geht es eine Ebene hoch (Liste → Rubrik → Startbildschirm)
+- **Auf dem Startbildschirm:** das erste Zurück zeigt «Nochmals zurück zum Beenden», erst ein zweites Zurück innerhalb von 2 Sekunden verlässt die App. Aus Versehen draussen ist man so nicht mehr
+- Technik: Die App legt einen Puffer-Eintrag im Browserverlauf an und fängt das popstate-Ereignis ab. Den Android-Knopf selbst kann keine Web-App abschalten, nur abfangen
+
+Geprüft: Typprüfung, neuer Browsertest in der Testversion (Fenster schliessen, Rubrik → Start, Hinweis, zweites Zurück verlässt die App), Browsertests der Testversion und der normalen App.
+Nicht geprüft: Echtes Android-Handy (Zurück-Knopf und Gestennavigation, installierte PWA gegenüber Browser-Tab), Fenster, die nicht das übliche Fenster-Bauteil nutzen, schliessen sich eventuell nicht. Ein Schalter «Wie bisher» in den Einstellungen fehlt noch.
+
 ## 0.45.0.0 – Einstellungen → Kacheln (2026-12-08, Testversion)
 
 Art: Neue Funktion (zuerst nur in der Testversion sichtbar)

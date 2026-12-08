@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
+  import { aktiviereZurueck } from './lib/zurueck';
   import { zaehleBenoetigtProRubrik } from './lib/artikel';
   import { anzeige, ladeAnzeige, setzeAnzeige } from './lib/anzeige.svelte';
   import { thema } from './lib/thema.svelte';
@@ -109,6 +110,24 @@
   }
 
   onMount(laden);
+
+  // Zurück-Knopf von Android: zuerst offene Fenster schliessen, dann eine Ebene hoch, auf dem Startbildschirm doppelt zum Beenden.
+  function zurueckSchritt(): boolean {
+    if (document.querySelector('.scrim')) {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      return true;
+    }
+    if (ansicht.typ === 'liste' && aktuelleRubrik) {
+      zurRubrik(aktuelleRubrik.id);
+      return true;
+    }
+    if (ansicht.typ === 'rubrik') {
+      zumStart();
+      return true;
+    }
+    return false;
+  }
+  onMount(() => (TESTVERSION ? aktiviereZurueck(zurueckSchritt, () => zeigeToast('Nochmals zurück zum Beenden')) : undefined));
 
   // Abgleich mit GitHub (nur wenn eingerichtet). Holt er etwas, werden Rubriken und Zahlen neu gelesen, ohne die Ansicht zu wechseln.
   $effect(() => {

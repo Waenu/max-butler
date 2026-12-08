@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.46.0.0",
+    "datum": "2026-12-08",
+    "titel": "Android-Zurück-Knopf in der App",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Zurück schliesst Fenster und geht eine Ebene hoch",
+      "Auf dem Startbildschirm: zweimal Zurück zum Beenden",
+      "Zuerst nur Testversion"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "Neuer Browsertest in der Testversion",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Android-Handy, installierte PWA, Gestennavigation",
+      "Schalter «Wie bisher» fehlt noch"
+    ]
+  },
+  {
     "version": "0.45.0.0",
     "datum": "2026-12-08",
     "titel": "Einstellungen → Kacheln",
