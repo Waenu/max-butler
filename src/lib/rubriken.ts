@@ -149,7 +149,7 @@ async function holeRubrik(db: ButlerDB, id: string): Promise<Rubrik> {
 export async function aendereRubrik(
   db: ButlerDB,
   id: string,
-  aenderung: { name?: string; farbe?: string; bezeichnungBenoetigt?: string; bezeichnungWarenkorb?: string; bezeichnungVorhanden?: string; bezeichnungBestellungen?: string },
+  aenderung: { name?: string; versteckt?: boolean; farbe?: string; bezeichnungBenoetigt?: string; bezeichnungWarenkorb?: string; bezeichnungVorhanden?: string; bezeichnungBestellungen?: string },
   optionen: { sperre?: boolean } = {},
 ): Promise<void> {
   const r = await holeRubrik(db, id);
@@ -161,6 +161,7 @@ export async function aendereRubrik(
     if ((await ladeRubriken(db)).some((x) => x.id !== id && suchSchluessel(x.name) === schluessel)) throw new Error('Eine Rubrik mit diesem Namen gibt es schon.');
     neu.name = sauber;
   }
+  if (aenderung.versteckt !== undefined) neu.versteckt = aenderung.versteckt ? true : undefined;
   if (aenderung.farbe !== undefined) {
     if (!istBekannteFarbe(aenderung.farbe)) throw new Error('Unbekannte Farbe.');
     if ((optionen.sperre ?? FARBEN_SICHTBAR) && aenderung.farbe !== r.farbe) {

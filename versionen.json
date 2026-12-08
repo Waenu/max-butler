@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.45.0.0",
+    "datum": "2026-12-08",
+    "titel": "Einstellungen → Kacheln",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Reiter «Kacheln»: Kachel wählen, Probekachel, Name, Sichtbar/Versteckt",
+      "Farbe, Reiter-Namen und Löschen über das Bearbeiten-Fenster",
+      "Lange halten auf der Kachel nur noch zum Verschieben (Testversion)"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "Browsertest in der Testversion mit Screenshot",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Abgleich von «versteckt» zwischen zwei Geräten"
+    ]
+  },
+  {
     "version": "0.44.1.0",
     "datum": "2026-12-08",
     "titel": "Einstellungen: ein Knopf für mehrere Möglichkeiten",

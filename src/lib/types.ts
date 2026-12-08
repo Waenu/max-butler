@@ -32,6 +32,8 @@ export interface Rubrik extends Basis {
   bezeichnungListe: string;
   /** Farbton (0 bis 360) als Text, z.B. "40". */
   farbe: string | null;
+  /** Auf dem Startbildschirm ausgeblendet (die Rubrik gibt es weiter, in der Suche und in den Einstellungen). */
+  versteckt?: boolean;
   /** Symbol der Kachel. */
   symbol: 'bag' | 'cart' | 'case' | 'todo' | 'box' | 'list' | 'repeat';
   /** «abos»: wiederkehrende Zahlungen statt Artikellisten. Fehlt bei den normalen Rubriken. */

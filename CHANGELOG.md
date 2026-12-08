@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.45.0.0 – Einstellungen → Kacheln (2026-12-08, Testversion)
+
+Art: Neue Funktion (zuerst nur in der Testversion sichtbar)
+
+- **Neuer Reiter «Kacheln»** in den Einstellungen: oben eine Reihe kleiner Kacheln zum Wählen (die gewählte hat einen Ring), darunter eine **Probekachel**, dann **Name** (speichert beim Verlassen des Feldes; doppelte Namen werden abgelehnt), **Auf der Startseite: Sichtbar / Versteckt** und der Knopf «Farbe, Reiter und Löschen …», der das bekannte Fenster «Rubrik bearbeiten» öffnet (Farbe, Namen der Reiter wie «vorhanden» und «am Lager», Löschen mit Rückfrage)
+- **Versteckte Rubriken** stehen nicht auf dem Startbildschirm, bleiben aber erhalten, behalten ihren Platz in der Reihenfolge und sind hier wieder einblendbar. Die Einstellung gehört zur Rubrik und wird mit dem Abgleich übertragen (ältere App-Stände ignorieren sie)
+- **Lange halten auf der Kachel nur noch zum Verschieben:** loslassen ohne Bewegung öffnet kein «Rubrik bearbeiten» mehr, der Hinweis unter den Kacheln sagt, wo man es findet
+- Noch nicht in dieser Version: Farbmischer mit «Farbe merken», Stufen, Schriftfarbe, Zurücksetzen (kommt als Nächstes)
+
+Geprüft: Typprüfung, Browsertest in der Testversion (drei Kacheln, Halten und Loslassen öffnet nichts, Wahl, Probekachel, Umbenennen, Verstecken und Einblenden, Bearbeiten-Fenster; Screenshot angesehen), Browsertests der Testversion und der normalen App.
+Nicht geprüft: Echtes Handy. Der Abgleich der neuen Eigenschaft «versteckt» zwischen zwei Geräten.
+
 ## 0.44.1.0 – Einstellungen: ein Knopf für mehrere Möglichkeiten (2026-12-08)
 
 Art: Änderung der Bedienung

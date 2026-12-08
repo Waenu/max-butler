@@ -16,6 +16,8 @@
   import { abgleich } from '../lib/abgleich/status.svelte';
   import AbgleichPanel from './AbgleichPanel.svelte';
   import EinheitenPanel from './EinheitenPanel.svelte';
+  import KachelEinstellungen from './KachelEinstellungen.svelte';
+  import type { Rubrik } from '../lib/types';
   import WertKnopf from './WertKnopf.svelte';
   import ReiterLeiste from './ReiterLeiste.svelte';
   import Sheet from './Sheet.svelte';
@@ -40,6 +42,10 @@
     onAkzent,
     onBegruessung,
     onEingespielt,
+    rubriken,
+    zahlen,
+    onRubrikAendern,
+    onRubrikBearbeiten,
     onSchliessen,
   }: {
     name: string;
@@ -53,6 +59,10 @@
     onAkzent: (a: string) => void;
     onBegruessung: (b: boolean) => void;
     onEingespielt: () => void;
+    rubriken: Rubrik[];
+    zahlen: Record<string, number>;
+    onRubrikAendern: (id: string, aenderung: { name?: string; versteckt?: boolean }) => Promise<void>;
+    onRubrikBearbeiten: (id: string) => void;
     onSchliessen: () => void;
   } = $props();
 
@@ -63,7 +73,7 @@
     ['bordeaux', 'hsl(350 52% 40%)', 'Bordeaux'],
   ];
 
-  type Reiter = 'allgemein' | 'darstellung' | 'laeden' | 'artikel' | 'einheiten' | 'knoepfe' | 'abgleich';
+  type Reiter = 'allgemein' | 'darstellung' | 'laeden' | 'artikel' | 'einheiten' | 'knoepfe' | 'kacheln' | 'abgleich';
   let reiter = $state<Reiter>(untrack(() => abgleich.zeigeReiter) ? 'abgleich' : 'allgemein');
   abgleich.zeigeReiter = false;
   const REITER: [Reiter, string][] = [
@@ -72,9 +82,10 @@
     ['laeden', 'Läden'],
     ['artikel', 'Artikel'],
     ['einheiten', 'Einheiten'],
+    ['kacheln', 'Kacheln'],
     ['knoepfe', 'Knöpfe'],
     ['abgleich', 'Abgleich'],
-  ].filter(([id]) => !TESTVERSION || id !== 'abgleich') as [Reiter, string][];
+  ].filter(([id]) => (!TESTVERSION || id !== 'abgleich') && (TESTVERSION || id !== 'kacheln')) as [Reiter, string][];
   type Schalter = { key: { [K in keyof Anzeige]: Anzeige[K] extends boolean ? K : never }[keyof Anzeige]; titel: string; text: string };
   const LAEDEN: Schalter[] = [
     { key: 'zaehler', titel: 'Zähler', text: 'Die Zahl der Artikel steht hinter jedem Laden.' },
@@ -317,6 +328,8 @@
       {/if}
     {/if}
     {#if meldung}<p class="ok">{meldung}</p>{/if}
+  {:else if reiter === 'kacheln'}
+    <KachelEinstellungen {rubriken} {zahlen} onAendern={onRubrikAendern} onBearbeiten={onRubrikBearbeiten} />
   {:else if reiter === 'einheiten'}
     <EinheitenPanel />
   {:else if reiter === 'abgleich'}
@@ -348,7 +361,7 @@
     {@render schalterZeilen(KNOEPFE)}
   {/if}
 
-  {#if reiter !== 'allgemein' && reiter !== 'abgleich' && reiter !== 'einheiten'}
+  {#if reiter !== 'allgemein' && reiter !== 'abgleich' && reiter !== 'einheiten' && reiter !== 'kacheln'}
     <button class="btn zweit" type="button" onclick={() => setzeAnzeigeZurueck(db)}>Alles auf Standard zurücksetzen</button>
   {/if}
   <p class="foot">Max Butler {APP_VERSION}{TESTVERSION ? ' (Testversion)' : ''}</p>

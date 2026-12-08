@@ -149,7 +149,8 @@
     bearbeite = { rubrik, inhalt: await zaehleRubrikInhalt(db, id) };
   }
   async function reihenfolgeAendern(ids: string[]) {
-    await setzeReihenfolge(db, ids);
+    // Versteckte Rubriken stehen nicht auf dem Startbildschirm, behalten aber ihren Platz (hinten).
+    await setzeReihenfolge(db, [...ids, ...rubriken.filter((r) => !ids.includes(r.id)).map((r) => r.id)]);
     rubriken = await ladeRubriken(db);
   }
   async function rubrikSpeichern(name: string, farbe: string, woerter: { benoetigt: string; warenkorb: string; vorhanden: string; bestellungen: string } | null) {
@@ -303,6 +304,13 @@
       onAkzent={speichereAkzent}
       onBegruessung={speichereBegruessung}
       onEingespielt={laden}
+      {rubriken}
+      {zahlen}
+      onRubrikAendern={async (id, aenderung) => {
+        await aendereRubrik(db, id, aenderung);
+        rubriken = await ladeRubriken(db);
+      }}
+      onRubrikBearbeiten={rubrikBearbeiten}
       onSchliessen={() => (sheet = null)}
     />
   {/if}
