@@ -136,7 +136,7 @@
     }
     return false;
   }
-  onMount(() => (TESTVERSION ? aktiviereZurueck(zurueckSchritt, () => zeigeToast('Nochmals zurück zum Beenden')) : undefined));
+  $effect(() => (TESTVERSION && anzeige.zurueckInApp ? aktiviereZurueck(zurueckSchritt, () => zeigeToast('Nochmals zurück zum Beenden')) : undefined));
 
   // Abgleich mit GitHub (nur wenn eingerichtet). Holt er etwas, werden Rubriken und Zahlen neu gelesen, ohne die Ansicht zu wechseln.
   $effect(() => {

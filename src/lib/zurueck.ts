@@ -21,5 +21,9 @@ export function aktiviereZurueck(schritt: () => boolean, hinweis: () => void, fe
     history.pushState({ mb: 'app' }, '');
   };
   window.addEventListener('popstate', bei);
-  return () => window.removeEventListener('popstate', bei);
+  return () => {
+    window.removeEventListener('popstate', bei);
+    // Puffer wieder abbauen, damit «Zurück» danach wie bisher die App verlässt (kein zusätzlicher Tipp nötig).
+    if (history.state?.mb === 'app') history.back();
+  };
 }

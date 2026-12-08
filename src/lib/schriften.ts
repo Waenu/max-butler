@@ -17,6 +17,7 @@ export const SCHRIFTEN: readonly Schrift[] = [
   { id: 'bebas', name: 'Bebas Neue', familie: "'Bebas Neue', Impact, 'Arial Narrow', sans-serif", titel: 400, text: 400 },
   { id: 'slab', name: 'Roboto Slab', familie: "'Roboto Slab', Rockwell, 'Courier New', serif", titel: 700, text: 400 },
   { id: 'mono', name: 'Space Mono', familie: "'Space Mono', ui-monospace, 'Courier New', monospace", titel: 700, text: 400 },
+  { id: 'atkinson', name: 'Atkinson Hyperlegible', familie: "'Atkinson Hyperlegible', system-ui, sans-serif", titel: 700, text: 400 },
   { id: 'hand', name: 'Caveat', familie: "'Caveat', 'Comic Sans MS', cursive", titel: 700, text: 700 },
 ];
 

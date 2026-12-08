@@ -284,6 +284,7 @@
     {/if}
 
     {#if TESTVERSION}
+      <WertKnopf titel="Zurück-Knopf von Android" text="In der App: Zurück schliesst Fenster und geht eine Ebene hoch, erst zweimal Zurück auf dem Startbildschirm beendet die App. Wie bisher: Zurück verlässt die App sofort." optionen={[{ id: 'ein', text: 'In der App' }, { id: 'aus', text: 'Wie bisher' }]} wert={anzeige.zurueckInApp ? 'ein' : 'aus'} onWahl={(id) => setzeAnzeige(db, 'zurueckInApp', id === 'ein')} />
       <WertKnopf titel="Rückgängig-Knopf" text="Nach dem Löschen und Abhaken erscheint ein kleiner runder Knopf (6 Sekunden), den du verschieben kannst. Aus: keine Hinweise und kein Rückgängig, nur Fehler bleiben sichtbar." optionen={AUS_EIN} wert={eiaus(anzeige.rueckgaengig)} onWahl={(id) => setzeAnzeige(db, 'rueckgaengig', id === 'ein')} />
       <p class="lbl">Kacheln</p>
       <WertKnopf titel="Spalten der Kacheln" optionen={[{ id: '2', text: '2 Spalten' }, { id: '3', text: '3 Spalten' }]} wert={String(anzeige.spalten)} onWahl={(id) => setzeAnzeige(db, 'spalten', id === '3' ? 3 : 2)} />

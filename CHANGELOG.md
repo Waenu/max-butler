@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.51.0.0 – Atkinson Hyperlegible und Zurück-Schalter (2026-12-08, Testversion)
+
+Art: Neue Funktion
+
+- **Neue Schrift «Atkinson Hyperlegible»** in der Schriftwahl (Kacheln, Läden, Notizen), besonders gut lesbar, liegt in der App (offline da). Sie steht auch in der normalen Version zur Wahl
+- **Einstellungen → Darstellung → «Zurück-Knopf von Android»: In der App / Wie bisher.** In der App (Standard, Testversion): Zurück schliesst Fenster und geht eine Ebene hoch. Wie bisher: Zurück verlässt die App sofort, der Puffer im Verlauf wird abgebaut
+
+Geprüft: Typprüfung; 248 Tests; neuer Browsertest (Atkinson wählbar, Schriftdatei geladen, Schalter schaltet, bei «Wie bisher» verlässt Zurück die App sofort); Browsertest Zurück-Knopf wiederholt; Screenshot der Schrift gemacht. Ältere Tests: gesammelt am Ende von 0.54.0.0.
+Nicht geprüft: Echter Android-Zurück-Knopf auf dem Handy; Aussehen der Schrift auf dem Handy
+
 ## 0.50.0.0 – Papierkorb (2026-12-08, Testversion)
 
 Art: Neue Funktion (zuerst nur in der Testversion sichtbar)

@@ -49,6 +49,8 @@ export interface Anzeige {
   seiten: boolean;
   /** Rückgängig-Knopf (rund, verschiebbar) nach dem Löschen und ähnlichen Aktionen; ausgeschaltet gibt es weder Knopf noch Hinweise. */
   rueckgaengig: boolean;
+  /** Android-Zurück bleibt in der App (true) oder verlässt sie wie bisher (false). */
+  zurueckInApp: boolean;
   /** Nach wie vielen Tagen der Papierkorb sich selbst leert (0: nie). */
   papierkorbTage: 0 | 7 | 30 | 90;
   /** Spalten der Kacheln auf dem Startbildschirm. */
@@ -124,6 +126,7 @@ export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   knopfSpalten: false,
   seiten: false,
   rueckgaengig: true,
+  zurueckInApp: true,
   papierkorbTage: 30,
   spalten: 2,
   vorschau: 'aus',
