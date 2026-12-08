@@ -90,7 +90,10 @@
   );
   type Reiter = 'allgemein' | 'darstellung' | 'laeden' | 'artikel' | 'einheiten' | 'knoepfe' | 'kacheln' | 'papierkorb' | 'abgleich';
   let reiter = $state<Reiter>(untrack(() => abgleich.zeigeReiter) ? 'abgleich' : 'allgemein');
+  const startReiter = untrack(() => reiter);
   abgleich.zeigeReiter = false;
+  // Testversion: Einstellungen beginnen mit einer Übersicht aus grossen Knöpfen, ein Tipp öffnet den Bereich.
+  let uebersicht = $state(TESTVERSION && startReiter !== 'abgleich');
   const REITER: [Reiter, string][] = [
     ['allgemein', 'Allgemein'],
     ['darstellung', 'Darstellung'],
@@ -102,6 +105,18 @@
     ['knoepfe', 'Knöpfe'],
     ['abgleich', 'Abgleich'],
   ].filter(([id]) => (!TESTVERSION || id !== 'abgleich') && (TESTVERSION || (id !== 'kacheln' && id !== 'papierkorb'))) as [Reiter, string][];
+  const BESCHREIBUNG: Record<Reiter, string> = {
+    allgemein: 'Name, Hell/Dunkel, Sicherung',
+    darstellung: 'Schrift, Akzent, Rückgängig, Zurück-Knopf',
+    laeden: 'Zähler und Summen bei den Läden',
+    artikel: 'Warenkorb, Reiter, Preis, Sterne',
+    einheiten: 'Einheiten verwalten',
+    kacheln: 'Farbe, Stufe, Name, Reiternamen',
+    papierkorb: 'Gelöschtes zurückholen',
+    knoepfe: 'Knopfzeile und Kopfzeilen',
+    abgleich: 'Geräte abgleichen',
+  };
+  const BEREICH_TITEL = $derived(REITER.find(([id]) => id === reiter)?.[1] ?? '');
   type Schalter = { key: { [K in keyof Anzeige]: Anzeige[K] extends boolean ? K : never }[keyof Anzeige]; titel: string; text: string };
   const LAEDEN: Schalter[] = [
     { key: 'zaehler', titel: 'Zähler', text: 'Die Zahl der Artikel steht hinter jedem Laden.' },
@@ -243,13 +258,28 @@
 {/snippet}
 
 <Sheet titel="Einstellungen" {onSchliessen} speichert>
-  <ReiterLeiste klasse="scroll">
-    {#each REITER as [id, text] (id)}
-      <button role="tab" aria-selected={reiter === id} onclick={(e) => { reiter = id; e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }}>{text}</button>
-    {/each}
-  </ReiterLeiste>
+  {#if TESTVERSION}
+    {#if uebersicht}
+      <div class="uebersicht" role="tablist" aria-label="Bereiche">
+        {#each REITER as [id, text] (id)}
+          <button type="button" class="ukachel" role="tab" aria-selected={false} onclick={() => { reiter = id; uebersicht = false; }}><b>{text}</b><span>{BESCHREIBUNG[id]}</span></button>
+        {/each}
+      </div>
+    {:else}
+      <button type="button" class="uzurueck" onclick={() => (uebersicht = true)}>‹ Übersicht</button>
+      <h3 class="ubereich">{BEREICH_TITEL}</h3>
+    {/if}
+  {:else}
+    <ReiterLeiste klasse="scroll">
+      {#each REITER as [id, text] (id)}
+        <button role="tab" aria-selected={reiter === id} onclick={(e) => { reiter = id; e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }}>{text}</button>
+      {/each}
+    </ReiterLeiste>
+  {/if}
 
-  {#if reiter === 'allgemein'}
+  {#if TESTVERSION && uebersicht}
+    <p class="muted">Tippe einen Bereich an.</p>
+  {:else if reiter === 'allgemein'}
     <label class="lbl" for="meinname">Dein Name</label>
     <input id="meinname" class="field" bind:value={neuerName} maxlength="40" onchange={() => neuerName.trim() && onName(neuerName.trim())} />
 
@@ -385,7 +415,7 @@
     {@render schalterZeilen(KNOEPFE)}
   {/if}
 
-  {#if reiter !== 'allgemein' && reiter !== 'abgleich' && reiter !== 'einheiten' && reiter !== 'kacheln' && reiter !== 'papierkorb'}
+  {#if !(TESTVERSION && uebersicht) && reiter !== 'allgemein' && reiter !== 'abgleich' && reiter !== 'einheiten' && reiter !== 'kacheln' && reiter !== 'papierkorb'}
     <button class="btn zweit" type="button" onclick={() => setzeAnzeigeZurueck(db)}>Alles auf Standard zurücksetzen</button>
   {/if}
   <p class="foot">Max Butler {APP_VERSION}{TESTVERSION ? ' (Testversion)' : ''}</p>

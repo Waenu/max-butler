@@ -1,5 +1,28 @@
 [
   {
+    "version": "0.53.0.0",
+    "datum": "2026-12-08",
+    "titel": "Einstellungen als Übersicht",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Einstellungen öffnen mit einer Übersicht aus grossen Knöpfen (zwei Spalten, mit Kurzbeschreibung): Allgemein, Darstellung, Läden, Artikel, Einheiten, Kacheln, Papierkorb, Knöpfe",
+      "Ein Tipp öffnet den Bereich mit Titel; «‹ Übersicht» führt zurück. Die Reiterleiste entfällt in der Testversion",
+      "In der normalen Version bleibt die Reiterleiste unverändert"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "251 Tests",
+      "neuer Browsertest (acht Bereiche, zwei Spalten, Öffnen, Zurück zur Übersicht, Kacheln",
+      "Screenshot angesehen)",
+      "die vier Browsertests, die Reiter anklickten, an die Übersicht angepasst und bestanden. Ältere Tests: ganze Reihe am Ende dieser Version."
+    ],
+    "nichtGeprueft": [
+      "Finger auf dem Handy",
+      "Android-Zurück im Bereich (schliesst die Einstellungen, geht nicht zur Übersicht)",
+      "Dunkelmodus der grossen Knöpfe"
+    ]
+  },
+  {
     "version": "0.52.0.0",
     "datum": "2026-12-08",
     "titel": "Kacheln: Stufe, Schriftfarbe, Reiternamen, Zurücksetzen",

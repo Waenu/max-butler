@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.53.0.0 – Einstellungen als Übersicht (2026-12-08, Testversion)
+
+Art: Neue Funktion
+
+- **Einstellungen öffnen mit einer Übersicht aus grossen Knöpfen** (zwei Spalten, mit Kurzbeschreibung): Allgemein, Darstellung, Läden, Artikel, Einheiten, Kacheln, Papierkorb, Knöpfe
+- Ein Tipp öffnet den Bereich mit Titel; **«‹ Übersicht»** führt zurück. Die Reiterleiste entfällt in der Testversion
+- In der normalen Version bleibt die Reiterleiste unverändert
+
+Geprüft: Typprüfung; 251 Tests; neuer Browsertest (acht Bereiche, zwei Spalten, Öffnen, Zurück zur Übersicht, Kacheln; Screenshot angesehen); die vier Browsertests, die Reiter anklickten, an die Übersicht angepasst und bestanden. Alle älteren Browsertests (ausser den sechs schon vorher fehlerhaften 6, 9, 14, 16, 23, 24) bestanden, auch für 0.51.0.0 und 0.52.0.0.
+Nicht geprüft: Finger auf dem Handy; Android-Zurück im Bereich (schliesst die Einstellungen, geht nicht zur Übersicht); Dunkelmodus der grossen Knöpfe
+
 ## 0.52.0.0 – Kacheln: Stufe, Schriftfarbe, Reiternamen, Zurücksetzen (2026-12-08, Testversion)
 
 Art: Neue Funktion
