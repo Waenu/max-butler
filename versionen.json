@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.44.0.0",
+    "datum": "2026-12-08",
+    "titel": "Startbildschirm in Seiten mit Wischen und Punkten",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Seiten mit je 3 Zeilen, seitlich wischen oder Punkt antippen",
+      "Nur auf dem Startbildschirm, zuerst nur Testversion",
+      "Verschieben der Kacheln innerhalb einer Seite"
+    ],
+    "geprueft": [
+      "Typprüfung, 237 Tests",
+      "Neuer Browsertest in der Testversion mit Screenshot"
+    ],
+    "nichtGeprueft": [
+      "Wischen mit dem Finger auf dem echten Handy",
+      "Verschieben über den Seitenrand"
+    ]
+  },
+  {
     "version": "0.43.0.0",
     "datum": "2026-12-08",
     "titel": "Knopfzeile wählbar, 2 oder 3 Spalten",

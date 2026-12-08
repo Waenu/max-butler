@@ -45,6 +45,8 @@ export interface Anzeige {
   knopfStartRechner: boolean;
   /** Knopf «Spalten» (2 oder 3) auf dem Startbildschirm. */
   knopfSpalten: boolean;
+  /** Startbildschirm in Seiten (3 Zeilen), seitlich wischen, Punkte zeigen die Seite. */
+  seiten: boolean;
   /** Spalten der Kacheln auf dem Startbildschirm. */
   spalten: 2 | 3;
   /** Vorschauzeile unter dem Laden-Namen mit dem, was benötigt wird. */
@@ -116,6 +118,7 @@ export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   knopfOrdnung: [...KNOPF_IDS],
   knopfStartRechner: false,
   knopfSpalten: false,
+  seiten: false,
   spalten: 2,
   vorschau: 'aus',
   zaehler: true,

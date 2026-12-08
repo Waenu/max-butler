@@ -309,3 +309,11 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 .krow .griff { width: 36px; height: 44px; display: grid; place-items: center; font-size: 1.4rem; color: var(--muted); touch-action: none; cursor: grab; }
 .krow .kicon { width: 36px; text-align: center; font-weight: 700; color: var(--muted); }
 .krow .ktext { flex: 1; min-width: 0; }
+
+.seiten { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; margin: 0 -2px; }
+.seiten::-webkit-scrollbar { display: none; }
+.seite { flex: 0 0 100%; scroll-snap-align: start; padding: 0 2px; box-sizing: border-box; }
+.punkte { display: flex; justify-content: center; gap: 4px; margin-top: 4px; }
+.punkt { width: 24px; height: 24px; display: grid; place-items: center; }
+.punkt::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.punkt.an::after { background: var(--accent); width: 10px; height: 10px; }

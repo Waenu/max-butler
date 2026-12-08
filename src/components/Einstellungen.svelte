@@ -353,6 +353,10 @@
         <button aria-pressed={anzeige.spalten === 2} onclick={() => setzeAnzeige(db, 'spalten', 2)}>2 Spalten</button>
         <button aria-pressed={anzeige.spalten === 3} onclick={() => setzeAnzeige(db, 'spalten', 3)}>3 Spalten</button>
       </div>
+      <div class="einrow">
+        <span class="et"><b>Seiten mit Wischen</b><span>Der Startbildschirm hat Seiten mit je 3 Zeilen. Seitlich wischen oder auf die Punkte tippen. Verschieben geht innerhalb einer Seite.</span></span>
+        <button class="tog" role="switch" aria-checked={anzeige.seiten} aria-label="Seiten mit Wischen" onclick={() => setzeAnzeige(db, 'seiten', !anzeige.seiten)}></button>
+      </div>
       <p class="lbl">Reihenfolge</p>
       <p class="muted" style="margin-top:0">Am Griff ≡ ziehen oder mit ▲ ▼ verschieben.</p>
       <div class="knopfliste">

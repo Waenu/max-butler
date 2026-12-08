@@ -172,6 +172,23 @@
   }
 
   const knoepfe = $derived(startKnoepfe(anzeige));
+  // Seiten (zuerst nur Testversion): 3 Zeilen pro Seite, die Kachel «Rubrik hinzufügen» steht als letzte. Verschieben geht innerhalb der Seite.
+  const NEU_ID = '__neu';
+  const proSeite = $derived(anzeige.spalten * 3);
+  const seitenListe = $derived.by(() => {
+    const ids = [...reihenfolge, NEU_ID];
+    const aus: string[][] = [];
+    for (let i = 0; i < ids.length; i += proSeite) aus.push(ids.slice(i, i + proSeite));
+    return aus;
+  });
+  let seitenEl: HTMLElement | undefined = $state();
+  let seite = $state(0);
+  function seitenScroll() {
+    if (seitenEl) seite = Math.round(seitenEl.scrollLeft / Math.max(1, seitenEl.clientWidth));
+  }
+  function gehZuSeite(i: number) {
+    seitenEl?.scrollTo({ left: i * (seitenEl?.clientWidth ?? 0), behavior: 'smooth' });
+  }
   const stunde = new Date().getHours();
   const datum = new Date().toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long' });
 </script>
@@ -216,8 +233,7 @@
   <h1 class="hello">Rubriken</h1>
 {/if}
 
-<div class="grid" class:drei={anzeige.spalten === 3} use:einpassenGruppe={`${schriftStufe}|${anzeige.skalaNormal}|${anzeige.skalaGross}|${anzeige.skalaSehrgross}|${anzeige.schriftKachel}|${rubriken.map((x) => x.name).join(',')}`}>
-  {#each rubriken as r (r.id)}
+{#snippet kachel(r: Rubrik)}
     {@const n = zahlen[r.id] ?? 0}
     {@const kachelText = r.typ === 'abos' ? (n > 0 ? `${n} ${n === 1 ? 'Abo' : 'Abos'}${(abosOffen[r.id] ?? 0) > 0 ? ` · ${abosOffen[r.id]} offen` : ''}` : 'Noch keine Abos') : n > 0 ? `${n} Artikel` : 'Noch leer'}
     <button
@@ -239,15 +255,48 @@
       <Icon name={r.symbol === 'bag' ? 'cart' : r.symbol} size={anzeige.spalten === 3 ? 36 : 52} />
       <span class="tb"><span class="tn">{r.name}</span><span class="tc">{kachelText}</span></span>
     </button>
-  {/each}
-  {#if gehobenId}
-    <div class="tile platzhalter" style="order:{platz(gehobenId)}" aria-hidden="true"></div>
+  {#if gehobenId === r.id}
+    <div class="tile platzhalter" style="order:{platz(r.id)}" aria-hidden="true"></div>
   {/if}
+{/snippet}
+
+{#snippet neuKachel()}
+  <button class="tile add" style="order:1000" onclick={onNeu}>
+    <Icon name="plus" size={36} />
+    <span>Rubrik hinzufügen</span>
+  </button>
+{/snippet}
+
+{#if anzeige.seiten}
+  <div class="seiten" bind:this={seitenEl} onscroll={seitenScroll}>
+    {#each seitenListe as seite, si (si)}
+      <div class="seite">
+        <div class="grid" class:drei={anzeige.spalten === 3} use:einpassenGruppe={`${schriftStufe}|${anzeige.skalaNormal}|${anzeige.skalaGross}|${anzeige.skalaSehrgross}|${anzeige.schriftKachel}|${rubriken.map((x) => x.name).join(',')}`}>
+          {#each seite as id (id)}
+            {#if id === NEU_ID}{@render neuKachel()}{:else}{@const r = rubriken.find((x) => x.id === id)}{#if r}{@render kachel(r)}{/if}{/if}
+          {/each}
+        </div>
+      </div>
+    {/each}
+  </div>
+  {#if seitenListe.length > 1}
+    <div class="punkte" role="tablist" aria-label="Seiten">
+      {#each seitenListe as _, si (si)}
+        <button role="tab" class="punkt" class:an={si === seite} aria-selected={si === seite} aria-label="Seite {si + 1} von {seitenListe.length}" onclick={() => gehZuSeite(si)}></button>
+      {/each}
+    </div>
+  {/if}
+{:else}
+<div class="grid" class:drei={anzeige.spalten === 3} use:einpassenGruppe={`${schriftStufe}|${anzeige.skalaNormal}|${anzeige.skalaGross}|${anzeige.skalaSehrgross}|${anzeige.schriftKachel}|${rubriken.map((x) => x.name).join(',')}`}>
+  {#each rubriken as r (r.id)}
+    {@render kachel(r)}
+  {/each}
   <button class="tile add" style="order:1000" onclick={onNeu}>
     <Icon name="plus" size={36} />
     <span>Rubrik hinzufügen</span>
   </button>
 </div>
+{/if}
 {#if anzeige.knopfLage === 'unten'}
   <div class="knopfplatz" aria-hidden="true"></div>
   <nav class="knopfzeile unten" aria-label="Knöpfe">{#each knoepfe as id (id)}{@render knopf(id)}{/each}</nav>

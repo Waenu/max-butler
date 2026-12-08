@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.44.0.0 – Startbildschirm in Seiten mit Wischen und Punkten (2026-12-08, Testversion)
+
+Art: Neue Funktion (zuerst nur in der Testversion sichtbar)
+
+- **Seiten:** Einstellungen → Knöpfe → «Seiten mit Wischen». Der Startbildschirm hat Seiten mit je 3 Zeilen (6 Kacheln bei 2 Spalten, 9 bei 3 Spalten). Seitlich wischen oder auf einen **Punkt** unter den Kacheln tippen; der gefüllte Punkt zeigt die aktuelle Seite. «Rubrik hinzufügen» steht als letzte Kachel
+- Nur auf dem Startbildschirm, nicht in den Rubriken (dort wischt man zwischen Läden-Liste und Laden)
+- Verschieben der Kacheln (1 Sekunde halten und ziehen) geht innerhalb einer Seite, nicht über den Rand auf die nächste Seite. Das ist eine bekannte Einschränkung
+- Ausgeschaltet (Standard) bleibt alles wie bisher. Gilt pro Gerät
+
+Geprüft: Typprüfung, 237 Tests, neuer Browsertest in der Testversion (7 Rubriken: zwei Seiten, zwei Punkte, 6 Kacheln auf Seite 1, Tipp auf Punkt 2, «hinzufügen» zuletzt, zurück auf Seite 1, Kachel öffnet; Screenshot angesehen), Browsertests der Testversion und der normalen App.
+Nicht geprüft: Wischen mit dem Finger auf dem echten Handy (im Test per Scrollen ausgelöst), Verschieben nahe dem Rand der Seite. Die sechs seit 0.43.0.0 bekannten Altlast-Tests (smoke6, 9, 14, 16, 23, 24) fehlen weiterhin.
+
 ## 0.43.0.0 – Knopfzeile wählbar, 2 oder 3 Spalten (2026-12-08, Testversion)
 
 Art: Neue Funktion (zuerst nur in der Testversion sichtbar)
