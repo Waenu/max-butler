@@ -7,6 +7,7 @@
   import { mitName } from '../lib/begruessung';
   import Butler from './Butler.svelte';
   import Icon from './Icon.svelte';
+  import { startKnoepfe, type KnopfId } from '../lib/anzeigeKern';
 
   let {
     rubriken,
@@ -24,6 +25,8 @@
     dunkel,
     onDunkel,
     onSchrift,
+    onRechner,
+    onSpalten,
     schriftStufe,
   }: {
     rubriken: Rubrik[];
@@ -43,6 +46,8 @@
     dunkel: boolean;
     onDunkel: () => void;
     onSchrift: () => void;
+    onRechner: () => void;
+    onSpalten: () => void;
     schriftStufe: string;
   } = $props();
 
@@ -166,23 +171,36 @@
     onOeffnen(id);
   }
 
+  const knoepfe = $derived(startKnoepfe(anzeige));
   const stunde = new Date().getHours();
   const datum = new Date().toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long' });
 </script>
 
+{#snippet knopf(id: KnopfId)}
+  {#if id === 'schrift'}
+    <button class="aaa" onclick={onSchrift} aria-label="Schriftgrösse ändern, jetzt: {schriftStufe}"><span class="a1" class:an={schriftStufe === 'klein'}>A</span><span class="a2" class:an={schriftStufe === 'mittel'}>A</span><span class="a3" class:an={schriftStufe === 'gross'}>A</span></button>
+  {:else if id === 'dunkel'}
+    <button class="iconbtn" onclick={onDunkel} aria-label={dunkel ? 'Hellen Modus einschalten' : 'Dunklen Modus einschalten'}><Icon name={dunkel ? 'sun' : 'moon'} /></button>
+  {:else if id === 'suche'}
+    <button class="iconbtn" onclick={onSuche} aria-label="Suche überall"><Icon name="search" /></button>
+  {:else if id === 'rechner'}
+    <button class="iconbtn" onclick={onRechner} aria-label="Preisrechner"><Icon name="calc" /></button>
+  {:else if id === 'spalten'}
+    <button class="iconbtn spaltenknopf" onclick={onSpalten} aria-label={anzeige.spalten === 2 ? '3 Spalten einschalten' : '2 Spalten einschalten'}><span class="sp">{anzeige.spalten === 2 ? '3' : '2'}</span></button>
+  {:else}
+    <button class="iconbtn" onclick={onEinstellungen} aria-label="Einstellungen"><Icon name="sliders" /></button>
+  {/if}
+{/snippet}
+
 <header class="bar">
   <span class="wordmark"><Icon name="bow" size={26} />Max Butler</span>
-  {#if anzeige.knopfSchrift}
-  <button class="aaa" onclick={onSchrift} aria-label="Schriftgrösse ändern, jetzt: {schriftStufe}"><span class="a1" class:an={schriftStufe === 'klein'}>A</span><span class="a2" class:an={schriftStufe === 'mittel'}>A</span><span class="a3" class:an={schriftStufe === 'gross'}>A</span></button>
+  {#if anzeige.knopfLage === 'oben' && anzeige.knopfReihen === 1}
+    {#each knoepfe as id (id)}{@render knopf(id)}{/each}
   {/if}
-  {#if anzeige.knopfDunkel}
-  <button class="iconbtn" onclick={onDunkel} aria-label={dunkel ? 'Hellen Modus einschalten' : 'Dunklen Modus einschalten'}><Icon name={dunkel ? 'sun' : 'moon'} /></button>
-  {/if}
-  {#if anzeige.knopfSucheUeberall}
-  <button class="iconbtn" onclick={onSuche} aria-label="Suche überall"><Icon name="search" /></button>
-  {/if}
-  <button class="iconbtn" onclick={onEinstellungen} aria-label="Einstellungen"><Icon name="sliders" /></button>
 </header>
+{#if anzeige.knopfLage === 'oben' && anzeige.knopfReihen === 2}
+  <nav class="knopfzeile" aria-label="Knöpfe">{#each knoepfe as id (id)}{@render knopf(id)}{/each}</nav>
+{/if}
 <AbgleichStreifen onTippen={onEinstellungen} />
 
 {#if begruessung}
@@ -198,7 +216,7 @@
   <h1 class="hello">Rubriken</h1>
 {/if}
 
-<div class="grid" use:einpassenGruppe={`${schriftStufe}|${anzeige.skalaNormal}|${anzeige.skalaGross}|${anzeige.skalaSehrgross}|${anzeige.schriftKachel}|${rubriken.map((x) => x.name).join(',')}`}>
+<div class="grid" class:drei={anzeige.spalten === 3} use:einpassenGruppe={`${schriftStufe}|${anzeige.skalaNormal}|${anzeige.skalaGross}|${anzeige.skalaSehrgross}|${anzeige.schriftKachel}|${rubriken.map((x) => x.name).join(',')}`}>
   {#each rubriken as r (r.id)}
     {@const n = zahlen[r.id] ?? 0}
     {@const kachelText = r.typ === 'abos' ? (n > 0 ? `${n} ${n === 1 ? 'Abo' : 'Abos'}${(abosOffen[r.id] ?? 0) > 0 ? ` · ${abosOffen[r.id]} offen` : ''}` : 'Noch keine Abos') : n > 0 ? `${n} Artikel` : 'Noch leer'}
@@ -218,7 +236,7 @@
       oncontextmenu={(e) => e.preventDefault()}
       aria-label="{r.name}, {kachelText}. 1 Sekunde halten zum Bearbeiten oder Verschieben"
     >
-      <Icon name={r.symbol === 'bag' ? 'cart' : r.symbol} size={52} />
+      <Icon name={r.symbol === 'bag' ? 'cart' : r.symbol} size={anzeige.spalten === 3 ? 36 : 52} />
       <span class="tb"><span class="tn">{r.name}</span><span class="tc">{kachelText}</span></span>
     </button>
   {/each}
@@ -230,4 +248,8 @@
     <span>Rubrik hinzufügen</span>
   </button>
 </div>
+{#if anzeige.knopfLage === 'unten'}
+  <div class="knopfplatz" aria-hidden="true"></div>
+  <nav class="knopfzeile unten" aria-label="Knöpfe">{#each knoepfe as id (id)}{@render knopf(id)}{/each}</nav>
+{/if}
 <p class="hinweis">Kachel 1 Sekunde halten: bearbeiten oder verschieben</p>

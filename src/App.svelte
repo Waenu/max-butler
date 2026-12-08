@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { zaehleBenoetigtProRubrik } from './lib/artikel';
-  import { anzeige, ladeAnzeige } from './lib/anzeige.svelte';
+  import { anzeige, ladeAnzeige, setzeAnzeige } from './lib/anzeige.svelte';
   import { thema } from './lib/thema.svelte';
   import { schriftVariablen } from './lib/schriften';
   import { holeMeta, setzeMeta } from './lib/db';
@@ -271,6 +271,8 @@
       {dunkel}
       onDunkel={dunkelUmschalten}
       onSchrift={schriftWeiter}
+      onRechner={() => (sheet = 'rechner')}
+      onSpalten={() => void setzeAnzeige(db, 'spalten', anzeige.spalten === 2 ? 3 : 2)}
       schriftStufe={SCHRIFTEN.find((s) => s.id === schrift)?.text ?? 'klein'}
     />
   {/if}

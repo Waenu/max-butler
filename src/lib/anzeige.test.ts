@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bereinigeAnzeige, rundeSkala, STANDARD_ANZEIGE } from './anzeigeKern';
+import { bereinigeAnzeige, rundeSkala, STANDARD_ANZEIGE, bereinigeKnopfOrdnung, startKnoepfe } from './anzeigeKern';
 
 describe('bereinigeAnzeige', () => {
   it('nimmt ohne Gespeichertes die Vorgaben: alles an, nur Vorschauzeile und Fotos aus', () => {
@@ -9,7 +9,7 @@ describe('bereinigeAnzeige', () => {
     expect(STANDARD_ANZEIGE.fotos).toBe(false);
     expect(STANDARD_ANZEIGE.reiterAlle).toBe(false); // der Reiter «Alle» ist erst einmal aus
     expect(STANDARD_ANZEIGE.ladenSumme).toBe(false);
-    expect(Object.entries(STANDARD_ANZEIGE).filter(([k, v]) => k !== 'vorschau' && k !== 'fotos' && k !== 'ladenSumme' && k !== 'ladenSummeKorb' && k !== 'notiz' && k !== 'reiterAlle' && typeof v === 'boolean' && v !== true)).toEqual([]);
+    expect(Object.entries(STANDARD_ANZEIGE).filter(([k, v]) => k !== 'vorschau' && k !== 'fotos' && k !== 'ladenSumme' && k !== 'ladenSummeKorb' && k !== 'notiz' && k !== 'reiterAlle' && k !== 'knopfStartRechner' && k !== 'knopfSpalten' && typeof v === 'boolean' && v !== true)).toEqual([]);
   });
 
   it('übernimmt gültige Werte und füllt Fehlendes auf', () => {
@@ -47,5 +47,24 @@ describe('Schrift und Grösse in der Anzeige', () => {
     expect(rundeSkala(1.1 - 0.05)).toBe(1.05);
     expect(rundeSkala(0.6)).toBe(0.7);
     expect(rundeSkala(1.7)).toBe(1.6);
+  });
+});
+
+describe('Knopfzeile', () => {
+  const basis = { knopfOrdnung: bereinigeKnopfOrdnung(undefined), knopfReihen: 1 as const, knopfSchrift: true, knopfDunkel: true, knopfSucheUeberall: true, knopfStartRechner: false, knopfSpalten: false };
+  it('Vorgabe: vier Knöpfe wie bisher', () => {
+    expect(startKnoepfe(basis)).toEqual(['schrift', 'dunkel', 'suche', 'einstellungen']);
+  });
+  it('Rechner dazu: bei einer Reihe fällt der letzte andere weg, die Einstellungen bleiben', () => {
+    expect(startKnoepfe({ ...basis, knopfStartRechner: true })).toEqual(['schrift', 'dunkel', 'suche', 'einstellungen']);
+    expect(startKnoepfe({ ...basis, knopfStartRechner: true, knopfOrdnung: ['rechner', 'schrift', 'dunkel', 'suche', 'spalten', 'einstellungen'] })).toEqual(['rechner', 'schrift', 'dunkel', 'einstellungen']);
+  });
+  it('Zwei Reihen: bis zu acht', () => {
+    expect(startKnoepfe({ ...basis, knopfReihen: 2, knopfStartRechner: true, knopfSpalten: true })).toEqual(['schrift', 'dunkel', 'suche', 'rechner', 'spalten', 'einstellungen']);
+  });
+  it('Reihenfolge wird bereinigt', () => {
+    expect(bereinigeKnopfOrdnung(['einstellungen', 'x', 'dunkel', 'dunkel'])).toEqual(['einstellungen', 'dunkel', 'schrift', 'suche', 'rechner', 'spalten']);
+    expect(bereinigeAnzeige({ knopfLage: 'unten', knopfReihen: 2, spalten: 3, knopfOrdnung: ['suche'] })).toMatchObject({ knopfLage: 'unten', knopfReihen: 2, spalten: 3 });
+    expect(bereinigeAnzeige({ knopfLage: 'x', knopfReihen: 5, spalten: 4 })).toMatchObject({ knopfLage: 'oben', knopfReihen: 1, spalten: 2 });
   });
 });

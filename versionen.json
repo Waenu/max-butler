@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.43.0.0",
+    "datum": "2026-12-08",
+    "titel": "Knopfzeile wählbar, 2 oder 3 Spalten",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Knopfzeile oben oder unten, 1 oder 2 Reihen (4 oder 8 Knöpfe)",
+      "Reihenfolge der Knöpfe per Ziehen oder Pfeile",
+      "Neue Knöpfe: Preisrechner und Spalten 2/3 (zeigt den nächsten Zustand)",
+      "2 oder 3 Spalten der Kacheln (zuerst nur Testversion)"
+    ],
+    "geprueft": [
+      "Typprüfung, 237 Tests",
+      "Neuer Browsertest in der Testversion mit Screenshot",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy (Ziehen mit dem Finger, Leiste unten)",
+      "Ziehen direkt auf dem Startbildschirm fehlt noch"
+    ]
+  },
+  {
     "version": "0.42.0.0",
     "datum": "2026-12-06",
     "titel": "Preisrechner: mehr Zeilen, Einheit nach unten, Sortieren",

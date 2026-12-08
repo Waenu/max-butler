@@ -10,7 +10,43 @@ export const VORSCHAU_MODI: readonly VorschauModus[] = ['aus', 'laufschrift', 'w
 export type NotizModus = 'aus' | 'text' | 'icon' | 'laufschrift';
 export const NOTIZ_MODI: readonly NotizModus[] = ['aus', 'text', 'icon', 'laufschrift'];
 
+export type KnopfLage = 'oben' | 'unten';
+export type KnopfId = 'schrift' | 'dunkel' | 'suche' | 'rechner' | 'spalten' | 'einstellungen';
+/** Reihenfolge der Knöpfe auf dem Startbildschirm, wenn nichts gewählt ist. */
+export const KNOPF_IDS: readonly KnopfId[] = ['schrift', 'dunkel', 'suche', 'rechner', 'spalten', 'einstellungen'];
+
+/** Gültige Reihenfolge: bekannte Knöpfe, jeder einmal; Fehlende hängen hinten an (in Vorgabereihenfolge). */
+export function bereinigeKnopfOrdnung(roh: unknown): KnopfId[] {
+  const aus: KnopfId[] = [];
+  if (Array.isArray(roh)) for (const x of roh) if (KNOPF_IDS.includes(x as KnopfId) && !aus.includes(x as KnopfId)) aus.push(x as KnopfId);
+  for (const id of KNOPF_IDS) if (!aus.includes(id)) aus.push(id);
+  return aus;
+}
+
+/**
+ * Welche Knöpfe auf dem Startbildschirm stehen, in welcher Reihenfolge: nur die eingeschalteten, höchstens 4 (eine Reihe) oder 8 (zwei Reihen).
+ * Die Einstellungen sind immer dabei (sonst gäbe es keinen Weg dorthin); passt nicht alles, entfallen die letzten der anderen.
+ */
+export function startKnoepfe(a: Pick<Anzeige, 'knopfOrdnung' | 'knopfReihen' | 'knopfSchrift' | 'knopfDunkel' | 'knopfSucheUeberall' | 'knopfStartRechner' | 'knopfSpalten'>): KnopfId[] {
+  const an: Record<KnopfId, boolean> = { schrift: a.knopfSchrift, dunkel: a.knopfDunkel, suche: a.knopfSucheUeberall, rechner: a.knopfStartRechner, spalten: a.knopfSpalten, einstellungen: true };
+  const max = a.knopfReihen === 2 ? 8 : 4;
+  const andere = a.knopfOrdnung.filter((k) => an[k] && k !== 'einstellungen').slice(0, max - 1);
+  return a.knopfOrdnung.filter((k) => k === 'einstellungen' || andere.includes(k));
+}
+
 export interface Anzeige {
+  /** Knopfzeile des Startbildschirms: oben (in der Kopfzeile) oder unten am Bildschirmrand. */
+  knopfLage: KnopfLage;
+  /** Eine Reihe (4 Knöpfe) oder zwei Reihen (8 Knöpfe). */
+  knopfReihen: 1 | 2;
+  /** Reihenfolge der Knöpfe auf dem Startbildschirm. */
+  knopfOrdnung: KnopfId[];
+  /** Knopf «Preisrechner» auf dem Startbildschirm. */
+  knopfStartRechner: boolean;
+  /** Knopf «Spalten» (2 oder 3) auf dem Startbildschirm. */
+  knopfSpalten: boolean;
+  /** Spalten der Kacheln auf dem Startbildschirm. */
+  spalten: 2 | 3;
   /** Vorschauzeile unter dem Laden-Namen mit dem, was benötigt wird. */
   vorschau: VorschauModus;
   /** Zahl der Artikel hinter jedem Laden. */
@@ -75,6 +111,12 @@ export function rundeSkala(x: number): number {
 }
 
 export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
+  knopfLage: 'oben',
+  knopfReihen: 1,
+  knopfOrdnung: [...KNOPF_IDS],
+  knopfStartRechner: false,
+  knopfSpalten: false,
+  spalten: 2,
   vorschau: 'aus',
   zaehler: true,
   ladenSumme: false,
@@ -112,7 +154,15 @@ export function bereinigeAnzeige(roh: unknown): Anzeige {
   const quelle = roh as Record<string, unknown>;
   for (const key of Object.keys(STANDARD_ANZEIGE) as (keyof Anzeige)[]) {
     const wert = quelle[key];
-    if (key === 'vorschau') {
+    if (key === 'knopfLage') {
+      if (wert === 'oben' || wert === 'unten') aus.knopfLage = wert;
+    } else if (key === 'knopfReihen') {
+      if (wert === 1 || wert === 2) aus.knopfReihen = wert;
+    } else if (key === 'spalten') {
+      if (wert === 2 || wert === 3) aus.spalten = wert;
+    } else if (key === 'knopfOrdnung') {
+      aus.knopfOrdnung = bereinigeKnopfOrdnung(wert);
+    } else if (key === 'vorschau') {
       if (VORSCHAU_MODI.includes(wert as VorschauModus)) aus.vorschau = wert as VorschauModus;
     } else if (key === 'notiz') {
       // Früher ein Schalter (an/aus): an wird zu «text», damit sich nichts unerwartet ändert.

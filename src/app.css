@@ -79,7 +79,13 @@ h1, h2, p { margin: 0; }
 .hero { display: flex; align-items: flex-end; gap: 4px; margin-bottom: 14px; }
 .hl { flex: 1; min-width: 0; }
 .butler { width: clamp(140px, 42vw, 184px); height: auto; flex: none; margin-right: -4px; }
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.grid.drei { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.grid.drei .tile { padding: 10px; border-radius: 16px; }
+.knopfzeile { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; justify-items: center; padding: 4px 0 8px; }
+.knopfzeile.unten { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%, 440px); z-index: 5; background: var(--bg); border-top: 1px solid var(--line); padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
+.knopfplatz { height: 130px; }
+.spaltenknopf .sp { font-weight: 800; font-size: 1.1rem; color: var(--fg); }
+.grid {  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .tile { min-width: 0; min-height: 0; overflow: hidden; aspect-ratio: 1 / 1; border-radius: 22px; background: hsl(var(--th) var(--kachel-s) var(--kachel-l)); color: var(--kt-ic, hsl(var(--th) 60% var(--kachel-ic))); display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 16px; text-align: left; }
 .tile .tb { display: flex; flex-direction: column; gap: 2px; min-width: 0; width: 100%; }
 .tile .tn { display: block; overflow-wrap: normal; word-break: normal; hyphens: manual; font-family: var(--f-kachel); font-size: calc(1.45rem * var(--skala)); font-weight: var(--w-kachel); color: var(--kt-fg, var(--fg)); line-height: 1.1; }
@@ -296,3 +302,10 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 .neueeinheit { display: grid; gap: 8px; margin-top: 8px; }
 .neueeinheit .btn { margin-top: 0; padding-block: 10px; }
 .farbe:disabled { opacity: 0.22; cursor: not-allowed; }
+
+.knopfliste { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.krow { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px 8px; }
+.krow.zieht { border-color: var(--accent); }
+.krow .griff { width: 36px; height: 44px; display: grid; place-items: center; font-size: 1.4rem; color: var(--muted); touch-action: none; cursor: grab; }
+.krow .kicon { width: 36px; text-align: center; font-weight: 700; color: var(--muted); }
+.krow .ktext { flex: 1; min-width: 0; }

@@ -2,6 +2,20 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.43.0.0 – Knopfzeile wählbar, 2 oder 3 Spalten (2026-12-08, Testversion)
+
+Art: Neue Funktion (zuerst nur in der Testversion sichtbar)
+
+- **Knopfzeile auf dem Startbildschirm:** Einstellungen → Knöpfe. Lage **oben** (wie bisher in der Kopfzeile) oder **unten** am Bildschirmrand, **1 Reihe (4 Knöpfe)** oder **2 Reihen (8 Knöpfe)**. Die Einstellungen sind immer dabei; passt nicht alles, entfallen die letzten der anderen Knöpfe
+- **Reihenfolge ändern:** am Griff ≡ ziehen oder mit ▲ ▼ verschieben
+- **Neue Knöpfe:** Preisrechner (Rechner-Symbol) und Spalten 2/3. Der Spalten-Knopf zeigt den **nächsten** Zustand (bei 2 Spalten die «3», bei 3 die «2»)
+- **2 oder 3 Spalten** für die Kacheln (Einstellungen → Knöpfe oder per Knopf). Bei 3 Spalten sind Kachel, Rand und Symbol kleiner
+- Die Knöpfe haben keine Beschriftung (nur Symbole, für Vorlesehilfen steht der Name im aria-label)
+- Standard bleibt wie bisher: oben, eine Reihe, 2 Spalten, ohne Rechner und Spalten-Knopf. Gilt pro Gerät, wird nicht abgeglichen
+
+Geprüft: Typprüfung, 237 Tests (neu: Auswahl und Reihenfolge der Knöpfe, Bereinigung), neuer Browsertest in der Testversion (Standard 4 Knöpfe/2 Spalten, 3 Spalten, Leiste unten, 2 Reihen mit Rechner und Spalten-Knopf, Rechner öffnet, Spalten-Knopf schaltet zurück, Reihenfolge, bleibt nach Neuladen; Screenshot angesehen), alle bisherigen Browsertests.
+Nicht geprüft: Echtes Handy (Ziehen am Griff mit dem Finger, Leiste unten mit Gestenleiste/Tastatur). Ziehen der Knöpfe direkt auf dem Startbildschirm gibt es noch nicht, nur in den Einstellungen.
+
 ## 0.42.0.0 – Preisrechner: mehr Zeilen, Einheit nach unten, Sortieren (2026-12-06)
 
 Art: Neue Funktion
