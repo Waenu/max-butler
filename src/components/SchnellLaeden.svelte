@@ -4,7 +4,7 @@
   import { db } from '../lib/instanz';
   import { ladeListen } from '../lib/listen';
   import { ladeRubriken } from '../lib/rubriken';
-  import { zeigeToast } from '../lib/toast.svelte';
+  import { zeigeFehlerToast, zeigeToast } from '../lib/toast.svelte';
   import type { Liste, Rubrik } from '../lib/types';
   import LaedenWahl from './LaedenWahl.svelte';
 
@@ -45,7 +45,7 @@
     try {
       await onSpeichern(bloecke.map((b) => ({ rubrikId: b.rubrik.id, listenIds: b.listen.filter((l) => gewaehlt.includes(l.id)).map((l) => l.id) })));
     } catch (err) {
-      zeigeToast(err instanceof Error ? err.message : 'Das hat nicht geklappt.');
+      zeigeFehlerToast(err instanceof Error ? err.message : 'Das hat nicht geklappt.');
     }
   }
 </script>

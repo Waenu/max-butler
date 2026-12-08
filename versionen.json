@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.49.0.0",
+    "datum": "2026-12-08",
+    "titel": "Rückgängig als kleiner runder Knopf",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Runder, verschiebbarer Rückgängig-Knopf, 6 Sekunden",
+      "Einstellung Ein / Aus",
+      "Andere Hinweise einzeilig unten, Fehler immer sichtbar"
+    ],
+    "geprueft": [
+      "Typprüfung, 242 Tests",
+      "Neuer Browsertest in der Testversion mit Screenshot",
+      "Alle älteren Tests"
+    ],
+    "nichtGeprueft": [
+      "Finger auf dem Handy",
+      "Drehen des Geräts",
+      "Fehlermeldungen in der Praxis"
+    ]
+  },
+  {
     "version": "0.48.0.0",
     "datum": "2026-12-08",
     "titel": "Farbmischer für die Akzentfarbe",

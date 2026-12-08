@@ -22,7 +22,7 @@
     zaehleListeInhalt,
     type Sortierung,
   } from '../lib/listen';
-  import { zeigeToast } from '../lib/toast.svelte';
+  import { zeigeFehlerToast, zeigeToast } from '../lib/toast.svelte';
   import type { Liste, Rubrik } from '../lib/types';
   import { Ziehen } from '../lib/ziehen.svelte';
   import Icon from './Icon.svelte';
@@ -87,7 +87,7 @@
         await setzeListenReihenfolge(db, rubrik.id, ids);
         zeigeToast('Eigene Reihenfolge');
       } catch (e) {
-        zeigeToast(e instanceof Error ? e.message : 'Verschieben hat nicht geklappt.');
+        zeigeFehlerToast(e instanceof Error ? e.message : 'Verschieben hat nicht geklappt.');
       }
       await laden();
     },
@@ -127,7 +127,7 @@
       try {
         await verschiebeListeZurueck(db, spur);
       } catch (e) {
-        zeigeToast(e instanceof Error ? e.message : 'Rückgängig hat nicht geklappt.');
+        zeigeFehlerToast(e instanceof Error ? e.message : 'Rückgängig hat nicht geklappt.');
       }
       await laden();
     });
@@ -142,7 +142,7 @@
       try {
         await stelleListeWiederHer(db, liste.id, info.rubrikZeilenIds);
       } catch (e) {
-        zeigeToast(e instanceof Error ? e.message : 'Wiederherstellen hat nicht geklappt.');
+        zeigeFehlerToast(e instanceof Error ? e.message : 'Wiederherstellen hat nicht geklappt.');
       }
       await laden();
     });

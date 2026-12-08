@@ -47,6 +47,8 @@ export interface Anzeige {
   knopfSpalten: boolean;
   /** Startbildschirm in Seiten (3 Zeilen), seitlich wischen, Punkte zeigen die Seite. */
   seiten: boolean;
+  /** Rückgängig-Knopf (rund, verschiebbar) nach dem Löschen und ähnlichen Aktionen; ausgeschaltet gibt es weder Knopf noch Hinweise. */
+  rueckgaengig: boolean;
   /** Spalten der Kacheln auf dem Startbildschirm. */
   spalten: 2 | 3;
   /** Vorschauzeile unter dem Laden-Namen mit dem, was benötigt wird. */
@@ -119,6 +121,7 @@ export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   knopfStartRechner: false,
   knopfSpalten: false,
   seiten: false,
+  rueckgaengig: true,
   spalten: 2,
   vorschau: 'aus',
   zaehler: true,

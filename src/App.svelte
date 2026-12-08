@@ -15,7 +15,7 @@
   import { FARBEN_SICHTBAR, TESTVERSION } from './lib/variante';
   import { aendereRubrik, belegteFarben, ladeRubriken, legeRubrikAn, loescheRubrik, setzeReihenfolge, stelleRubrikWiederHer, zaehleRubrikInhalt, type VorlagenId } from './lib/rubriken';
   import { ersterStart, META } from './lib/seed';
-  import { zeigeToast } from './lib/toast.svelte';
+  import { zeigeFehlerToast, zeigeToast } from './lib/toast.svelte';
   import type { Liste, Rubrik } from './lib/types';
   import Einstellungen, { type Theme } from './components/Einstellungen.svelte';
   import NeuerArtikel from './components/NeuerArtikel.svelte';
@@ -195,7 +195,7 @@
       try {
         await stelleRubrikWiederHer(db, id);
       } catch (e) {
-        zeigeToast(e instanceof Error ? e.message : 'Wiederherstellen hat nicht geklappt.');
+        zeigeFehlerToast(e instanceof Error ? e.message : 'Wiederherstellen hat nicht geklappt.');
       }
       rubriken = await ladeRubriken(db);
       await ladeZahlen();

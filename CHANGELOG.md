@@ -2,6 +2,19 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.49.0.0 – Rückgängig als kleiner runder Knopf (2026-12-08, Testversion)
+
+Art: Neue Funktion (zuerst nur in der Testversion sichtbar)
+
+- **Einstellungen → Darstellung → «Rückgängig-Knopf»: Ein / Aus.** Ein (Standard): nach dem Löschen oder Abhaken erscheint ein **kleiner runder Knopf mit ↶**, **6 Sekunden** lang. Tippen macht es rückgängig. Die Meldung mit Text in der Mitte, die Zeilen verdeckt hat, fällt weg
+- **Verschiebbar:** den Knopf mit dem Finger an eine andere Stelle ziehen, das Gerät merkt sich die Stelle. Ziehen macht nichts rückgängig. Was passiert ist, steht im Beschriftungstext des Knopfes (für Vorlesehilfen), nicht auf dem Bildschirm
+- **Aus:** weder Knopf noch Hinweise, also auch kein Rückgängig
+- **Andere Meldungen** («Gespeichert», «Sortierung ...», «Schrift ...») sind jetzt eine kurze einzeilige Meldung ganz unten (bei Knopfzeile unten knapp darüber), 4 Sekunden. Bei «Aus» entfallen sie
+- **Fehlermeldungen** bleiben immer sichtbar (rote Zeile unten), auch bei «Aus»
+
+Geprüft: Typprüfung, 242 Tests, neuer Browsertest in der Testversion (Knopf statt Meldung, Beschriftung, Verschieben ohne Rückgängig, Tipp holt die Rubrik zurück, nach 6 Sekunden weg, Stelle gemerkt, «Aus» ohne Knopf und Meldung; Screenshot angesehen), alle älteren Tests.
+Nicht geprüft: Ziehen und Tippen mit dem Finger auf dem Handy, Verhalten bei Drehen des Geräts (der Knopf wird in den Bildschirm zurückgeholt, aber nicht getestet), Fehlermeldungen in der Praxis (rote Zeile nur im Code, nicht ausgelöst).
+
 ## 0.48.0.0 – Farbmischer für die Akzentfarbe (2026-12-08, Testversion)
 
 Art: Neue Funktion (zuerst nur in der Testversion sichtbar)

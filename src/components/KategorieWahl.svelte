@@ -15,7 +15,7 @@
     zaehleKategorieArtikel,
     type KategorieGruppe,
   } from '../lib/kategorien';
-  import { zeigeToast } from '../lib/toast.svelte';
+  import { zeigeFehlerToast, zeigeToast } from '../lib/toast.svelte';
   import type { Kategorie, Oberkategorie } from '../lib/types';
   import { Ziehen } from '../lib/ziehen.svelte';
   import KategorieBearbeiten from './KategorieBearbeiten.svelte';
@@ -81,7 +81,7 @@
           if (neu.join() !== alt.join()) await setzeKategorienReihenfolge(db, g.ober.id, neu);
         }
       } catch (e) {
-        zeigeToast(e instanceof Error ? e.message : 'Verschieben hat nicht geklappt.');
+        zeigeFehlerToast(e instanceof Error ? e.message : 'Verschieben hat nicht geklappt.');
       }
       await laden();
     },
@@ -112,7 +112,7 @@
         await stelleKategorieWiederHer(db, k.id, betroffen);
         if (gewaehlt === k.id || ohne?.id === gewaehlt) onGeloescht(k.id);
       } catch (e) {
-        zeigeToast(e instanceof Error ? e.message : 'Wiederherstellen hat nicht geklappt.');
+        zeigeFehlerToast(e instanceof Error ? e.message : 'Wiederherstellen hat nicht geklappt.');
       }
       await laden();
     });

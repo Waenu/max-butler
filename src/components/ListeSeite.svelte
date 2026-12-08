@@ -11,7 +11,7 @@
   import { holeMeta, setzeMeta } from '../lib/db';
   import { bestellungenName, LOKALER_BENUTZER, warenkorbName } from '../lib/rubriken';
   import { merkeLadenGeoeffnet } from '../lib/listen';
-  import { zeigeToast } from '../lib/toast.svelte';
+  import { zeigeFehlerToast, zeigeToast } from '../lib/toast.svelte';
   import type { Artikel, ArtikelStatus, Kategorie, Liste, Oberkategorie, Rubrik } from '../lib/types';
   import { wischen } from '../lib/wischen';
   import { Ziehen } from '../lib/ziehen.svelte';
@@ -250,7 +250,7 @@
         await setzeKategorieReihenfolge(db, liste.id, ordneTeilmenge(alleKategorien.map((x) => x.id), neu));
         zeigeToast('Reihenfolge für ' + liste.name + ' gespeichert');
       } catch (e) {
-        zeigeToast(e instanceof Error ? e.message : 'Verschieben hat nicht geklappt.');
+        zeigeFehlerToast(e instanceof Error ? e.message : 'Verschieben hat nicht geklappt.');
       }
       await laden();
     },
@@ -289,7 +289,7 @@
       try {
         await zurueck();
       } catch (err) {
-        zeigeToast(err instanceof Error ? err.message : 'Rückgängig hat nicht geklappt.');
+        zeigeFehlerToast(err instanceof Error ? err.message : 'Rückgängig hat nicht geklappt.');
       }
       await laden();
     });
@@ -312,7 +312,7 @@
       try {
         await stelleArtikelWiederHer(db, a.id);
       } catch (e) {
-        zeigeToast(e instanceof Error ? e.message : 'Wiederherstellen hat nicht geklappt.');
+        zeigeFehlerToast(e instanceof Error ? e.message : 'Wiederherstellen hat nicht geklappt.');
       }
       await laden();
     });
@@ -541,7 +541,7 @@
           try {
             await rueckgaengig();
           } catch (e) {
-            zeigeToast(e instanceof Error ? e.message : 'Rückgängig hat nicht geklappt.');
+            zeigeFehlerToast(e instanceof Error ? e.message : 'Rückgängig hat nicht geklappt.');
           }
           await laden();
         });

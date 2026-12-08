@@ -337,3 +337,10 @@ html[data-knopflage='unten'] .summenbar, html[data-knopflage='unten'] .kassenbar
 .gm { position: relative; }
 .gmfarbe { width: 44px; height: 44px; border-radius: 12px; background: var(--kachel-bg, hsl(var(--th) var(--kachel-s) var(--kachel-l))); color: var(--kt-fg); font-weight: 800; }
 .gmx { position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 50%; background: var(--surface2); color: var(--fg); font-size: 0.9rem; line-height: 22px; box-shadow: 0 0 0 1px var(--line); }
+
+.rueckknopf { position: fixed; z-index: 60; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); box-shadow: 0 6px 18px rgb(0 0 0 / 0.3); touch-action: none; animation: rueckaus var(--dauer, 6s) linear forwards; }
+@keyframes rueckaus { 0%, 85% { opacity: 1; } 100% { opacity: 0.25; } }
+.toast.kurz { padding: 8px 14px; font-size: 0.85rem; }
+.toast.fehler { background: var(--err); color: #fff; }
+.toast.kurz { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
+html[data-knopflage='unten'] .toast.kurz { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
