@@ -16,6 +16,8 @@
   import { abgleich } from '../lib/abgleich/status.svelte';
   import AbgleichPanel from './AbgleichPanel.svelte';
   import EinheitenPanel from './EinheitenPanel.svelte';
+  import Farbmischer from './Farbmischer.svelte';
+  import { eigeneFarbe, hslAlsHsv, leseEigeneFarbe } from '../lib/farben';
   import KachelEinstellungen from './KachelEinstellungen.svelte';
   import type { Rubrik } from '../lib/types';
   import WertKnopf from './WertKnopf.svelte';
@@ -40,6 +42,7 @@
     onName,
     onTheme,
     onAkzent,
+    onAkzentVorschau,
     onBegruessung,
     onEingespielt,
     rubriken,
@@ -57,6 +60,7 @@
     onName: (n: string) => void;
     onTheme: (t: Theme) => void;
     onAkzent: (a: string) => void;
+    onAkzentVorschau: (a: string) => void;
     onBegruessung: (b: boolean) => void;
     onEingespielt: () => void;
     rubriken: Rubrik[];
@@ -73,6 +77,14 @@
     ['bordeaux', 'hsl(350 52% 40%)', 'Bordeaux'],
   ];
 
+  // Akzent im Farbmischer: Start bei der jetzigen Akzentfarbe (Palette oder eigene Mischung).
+  const akzentWert = $derived(
+    leseEigeneFarbe(akzent) ??
+      (() => {
+        const m = AKZENTE.find(([id]) => id === akzent)?.[1].match(/hsl\((\d+) (\d+)% (\d+)%\)/);
+        return m ? hslAlsHsv(Number(m[1]), Number(m[2]), Number(m[3])) : { h: 40, s: 70, v: 60 };
+      })(),
+  );
   type Reiter = 'allgemein' | 'darstellung' | 'laeden' | 'artikel' | 'einheiten' | 'knoepfe' | 'kacheln' | 'abgleich';
   let reiter = $state<Reiter>(untrack(() => abgleich.zeigeReiter) ? 'abgleich' : 'allgemein');
   abgleich.zeigeReiter = false;
@@ -262,6 +274,10 @@
         <button class="sw" style="background:{farbe}" aria-pressed={akzent === id} aria-label={label} onclick={() => onAkzent(id)}></button>
       {/each}
     </div>
+    {#if TESTVERSION}
+      <Farbmischer wert={akzentWert} onAendern={(c) => onAkzentVorschau(eigeneFarbe(c))} onFertig={(c) => onAkzent(eigeneFarbe(c))} />
+      <button class="btn zweit" type="button" onclick={() => onAkzent('messing')}>Standard</button>
+    {/if}
 
     {#if TESTVERSION}
       <p class="lbl">Kacheln</p>

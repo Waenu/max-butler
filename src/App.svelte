@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
+  import { wendeEigenenAkzentAn } from './lib/farben';
   import { aktiviereZurueck } from './lib/zurueck';
   import { zaehleBenoetigtProRubrik } from './lib/artikel';
   import { anzeige, ladeAnzeige, setzeAnzeige } from './lib/anzeige.svelte';
@@ -66,7 +67,7 @@
     const r = document.documentElement;
     if (theme === 'system') r.removeAttribute('data-theme');
     else r.setAttribute('data-theme', theme);
-    r.setAttribute('data-accent', akzent);
+    r.setAttribute('data-accent', wendeEigenenAkzentAn(r, akzent) ? 'eigen' : akzent);
     if (schrift === 'normal') r.removeAttribute('data-schrift');
     else r.setAttribute('data-schrift', schrift);
     systemDunkel = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
@@ -219,6 +220,10 @@
     darstellungAnwenden();
     await setzeMeta(db, META.theme, t);
   }
+  function vorschauAkzent(a: string) {
+    akzent = a;
+    darstellungAnwenden();
+  }
   async function speichereAkzent(a: string) {
     akzent = a;
     darstellungAnwenden();
@@ -327,6 +332,7 @@
       onName={speichereName}
       onTheme={speichereTheme}
       onAkzent={speichereAkzent}
+      onAkzentVorschau={vorschauAkzent}
       onBegruessung={speichereBegruessung}
       onEingespielt={laden}
       {rubriken}

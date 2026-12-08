@@ -66,12 +66,30 @@ export function hsvZuRgb({ h, s, v }: Hsv): Rgb {
 }
 
 /** Die Standardfarbe eines Farbtons als HSV, damit der Farbmischer dort starten kann, wo die Kachel jetzt steht. */
-export function standardAlsHsv(h: number, dunkel: boolean): Hsv {
-  const st = dunkel ? KACHEL_STUFE.dunkel : KACHEL_STUFE.hell;
-  const sl = st.s / 100;
-  const l = st.l / 100;
+export function hslAlsHsv(h: number, sProzent: number, lProzent: number): Hsv {
+  const sl = sProzent / 100;
+  const l = lProzent / 100;
   const v = l + sl * Math.min(l, 1 - l);
   return { h, s: v === 0 ? 0 : 2 * (1 - l / v) * 100, v: v * 100 };
+}
+export function standardAlsHsv(h: number, dunkel: boolean): Hsv {
+  const st = dunkel ? KACHEL_STUFE.dunkel : KACHEL_STUFE.hell;
+  return hslAlsHsv(h, st.s, st.l);
+}
+
+/** Setzt die Akzentfarbe als eigene Farbe (aus «H:S:V») am Wurzelelement. Text auf dem Akzent wird hell oder dunkel nach Kontrast. */
+export function wendeEigenenAkzentAn(wurzel: HTMLElement, farbe: string | null | undefined): boolean {
+  const c = leseEigeneFarbe(farbe);
+  if (!c) {
+    for (const k of ['--accent', '--accent-soft', '--on-accent']) wurzel.style.removeProperty(k);
+    return false;
+  }
+  const rgb = hsvZuRgb(c);
+  const wert = `rgb(${rgb.map(Math.round).join(' ')})`;
+  wurzel.style.setProperty('--accent', wert);
+  wurzel.style.setProperty('--accent-soft', `color-mix(in srgb, ${wert} 16%, var(--surface))`);
+  wurzel.style.setProperty('--on-accent', kontrast(rgb, [255, 255, 255]) >= kontrast(rgb, [16, 20, 26]) ? '#ffffff' : '#10141a');
+  return true;
 }
 
 /** Farbton 0 bis 359. Werte über 360 (die kräftigen Farben aus 0.36.0.0) zeigen denselben Ton. */

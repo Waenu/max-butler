@@ -2,6 +2,19 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.48.0.0 – Farbmischer für die Akzentfarbe (2026-12-08, Testversion)
+
+Art: Neue Funktion (zuerst nur in der Testversion sichtbar)
+
+- **Einstellungen → Darstellung → Akzentfarbe:** unter den vier Farbquadraten steht der Farbmischer (Farbfeld und Helligkeit ab 15 %, wie bei den Kacheln). Beim Ziehen ändert sich die ganze App sofort (Häkchen, Knöpfe, Markierungen), gespeichert wird beim Loslassen. Der Mischer startet bei der jetzigen Akzentfarbe
+- **«Standard»** setzt auf Messing zurück. Die vier Quadrate (Messing, Tannengrün, Blau, Bordeaux) bleiben
+- **Schrift auf dem Akzent** (z. B. im gefüllten «Ein»-Knopf) wird nach Kontrast hell oder dunkel gewählt
+- Eine gemischte Akzentfarbe ist im hellen und im dunklen Modus gleich. Sie gilt pro Gerät und wird nicht abgeglichen
+- Noch offen: ob der Standard statt Messing ein Hellblau wie in Zeit Butler werden soll (deine Entscheidung)
+
+Geprüft: Typprüfung, neuer Browsertest in der Testversion (Ziehen ändert den Akzent sofort, bleibt nach dem Loslassen und nach dem Neuladen, Schrift hell oder dunkel, «Standard» zurück auf Messing, Palette-Quadrate gehen weiter; Screenshot angesehen), alle älteren Tests.
+Nicht geprüft: Handy mit dem Finger. Zu helle oder zu blasse Akzentfarben (z. B. Gelb auf Weiss) sind schlecht lesbar; die Schrift auf dem Akzent wird angepasst, Text in Akzentfarbe auf hellem Grund nicht.
+
 ## 0.47.0.0 – Farbmischer für die Kacheln (2026-12-08, Testversion)
 
 Art: Neue Funktion (zuerst nur in der Testversion sichtbar)
