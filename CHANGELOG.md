@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.46.1.0 – Knopfzeile unten gilt überall (2026-12-08, Testversion)
+
+Art: Änderung der Bedienung (zuerst nur in der Testversion)
+
+- **«Lage der Knopfzeile: Unten» gilt jetzt auch in Rubrik, Laden und Abos:** die Knöpfe Zurück, Home, Sortieren, Suche, Rechner und «+» stehen dann am unteren Bildschirmrand, wie auf dem Startbildschirm. Vorher blieben sie dort oben
+- Summen- und Kassenleiste in den Listen rutschen darüber, der Inhalt bekommt unten Platz
+- Die Einstellung bleibt «Oben» als Standard und gilt pro Gerät
+
+Geprüft: Typprüfung, neuer Browsertest in der Testversion (Rubrik: Knöpfe unten, Home-Knopf, zurück auf «Oben»; Screenshot angesehen), Browsertests der Testversion, drei Tests der normalen App.
+Nicht geprüft: Laden- und Abos-Seite unten im Browsertest (gleiche Regel, aber nicht einzeln angesehen), Summen- und Kassenleiste, Handy. In der Testversion verdeckt das rote Band «TESTVERSION» unten rechts etwas vom «+».
+
 ## 0.46.0.0 – Android-Zurück-Knopf in der App (2026-12-08, Testversion)
 
 Art: Neue Funktion (zuerst nur in der Testversion aktiv)

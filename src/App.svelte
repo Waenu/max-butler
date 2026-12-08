@@ -111,6 +111,12 @@
 
   onMount(laden);
 
+  // Lage der Knopfzeile gilt überall: am Wurzelelement vermerkt, damit auch die Knöpfe in Rubrik, Laden und Abos unten stehen können.
+  $effect(() => {
+    if (TESTVERSION && anzeige.knopfLage === 'unten') document.documentElement.setAttribute('data-knopflage', 'unten');
+    else document.documentElement.removeAttribute('data-knopflage');
+  });
+
   // Zurück-Knopf von Android: zuerst offene Fenster schliessen, dann eine Ebene hoch, auf dem Startbildschirm doppelt zum Beenden.
   function zurueckSchritt(): boolean {
     if (document.querySelector('.scrim')) {

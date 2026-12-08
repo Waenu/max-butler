@@ -326,3 +326,8 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 .kachelwahl .mini.aus { opacity: 0.4; }
 .probe-kachel { width: 170px; margin: 4px auto 8px; }
 .probe-kachel .tile.versteckt { opacity: 0.5; }
+
+/* Knopfzeile unten (Einstellung «Lage der Knopfzeile»): gilt auch für die Knöpfe in Rubrik, Laden und Abos. */
+html[data-knopflage='unten'] .bar2 .bz2 { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%, 440px); box-sizing: border-box; z-index: 6; background: var(--bg); border-top: 1px solid var(--line); padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
+html[data-knopflage='unten'] .app { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+html[data-knopflage='unten'] .summenbar, html[data-knopflage='unten'] .kassenbar { bottom: 62px; }
