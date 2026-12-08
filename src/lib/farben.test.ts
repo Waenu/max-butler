@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { farbStil, farbton, kachelFarben, KACHEL_STUFE, kontrast, hslZuRgb } from './farben';
+import { farbStil, farbton, kachelFarben, KACHEL_STUFE, kontrast, hslZuRgb, leseEigeneFarbe, hsvZuRgb, eigeneFarbe, standardAlsHsv } from './farben';
 import { thema } from './thema.svelte';
 
 describe('Kachelfarben (Stufe 4)', () => {
@@ -64,5 +64,38 @@ describe('Kachelfarben (Stufe 4)', () => {
   it('kontrast: Schwarz auf Weiss ist 21 zu 1', () => {
     expect(Math.round(kontrast([0, 0, 0], [255, 255, 255]))).toBe(21);
     expect(hslZuRgb(0, 100, 50).map(Math.round)).toEqual([255, 0, 0]);
+  });
+});
+
+describe('Eigene Farben (Farbmischer)', () => {
+  it('liest und prüft «H:S:V»', () => {
+    expect(leseEigeneFarbe('210:70:80')).toEqual({ h: 210, s: 70, v: 80 });
+    expect(leseEigeneFarbe('40')).toBeNull();
+    expect(leseEigeneFarbe('210:70:10')).toBeNull(); // Helligkeit unter 15 %
+    expect(leseEigeneFarbe('400:70:80')).toBeNull();
+    expect(leseEigeneFarbe('210:101:80')).toBeNull();
+    expect(leseEigeneFarbe(null)).toBeNull();
+  });
+  it('wandelt HSV in RGB um', () => {
+    expect(hsvZuRgb({ h: 0, s: 100, v: 100 }).map(Math.round)).toEqual([255, 0, 0]);
+    expect(hsvZuRgb({ h: 120, s: 100, v: 100 }).map(Math.round)).toEqual([0, 255, 0]);
+    expect(hsvZuRgb({ h: 240, s: 100, v: 50 }).map(Math.round)).toEqual([0, 0, 128]);
+    expect(hsvZuRgb({ h: 77, s: 0, v: 100 }).map(Math.round)).toEqual([255, 255, 255]);
+  });
+  it('schreibt und rundet', () => {
+    expect(eigeneFarbe({ h: 359.6, s: 70.4, v: 5 })).toBe('0:70:15');
+  });
+  it('Farbton und Stil: eigener Hintergrund und lesbarer Text', () => {
+    expect(farbton('210:70:80')).toBe(210);
+    expect(farbStil('210:70:80')).toContain('--kachel-bg:rgb(');
+    expect(farbStil('60:100:100')).toContain('--kt-fg:hsl(60 50% 7%)'); // gelb: dunkler Text
+    expect(farbStil('240:100:30')).toContain('--kt-fg:hsl(240 25% 98%)'); // dunkelblau: heller Text
+    expect(farbStil('40')).not.toContain('--kachel-bg');
+  });
+  it('Standardfarbe als HSV reproduziert den Farbton', () => {
+    const c = standardAlsHsv(200, false);
+    expect(c.h).toBe(200);
+    expect(c.s).toBeGreaterThan(0);
+    expect(c.v).toBeGreaterThan(50);
   });
 });

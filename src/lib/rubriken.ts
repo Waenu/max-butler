@@ -2,6 +2,7 @@ import type { ButlerDB } from './db';
 import { normalisiereName, suchSchluessel } from './normalisieren';
 import type { Rubrik } from './types';
 import { FARBEN_SICHTBAR } from './variante';
+import { leseEigeneFarbe } from './farben';
 
 /** Solange es kein Login gibt, gehört alles dem lokalen Benutzer. */
 export const LOKALER_BENUTZER = 'lokal';
@@ -122,7 +123,7 @@ export const ALLE_FARBEN: readonly { farbe: string; name: string }[] = [
  * Ist das ein gültiger Farbton? Jeder Wert von 0 bis 720 gilt (über 360: kräftige Farben, siehe `farben.ts`). Die Auswahl hat sich schon geändert (18, dann 15 Farben),
  * und was ein Gerät einmal gespeichert hat, muss sich weiter speichern lassen, auch wenn es nicht mehr angeboten wird.
  */
-export const istBekannteFarbe = (farbe: string): boolean => /^\d{1,3}$/.test(farbe) && Number(farbe) <= 720;
+export const istBekannteFarbe = (farbe: string): boolean => (/^\d{1,3}$/.test(farbe) && Number(farbe) <= 720) || leseEigeneFarbe(farbe) !== null;
 
 /** Farbtöne zur Auswahl für Kacheln, Läden und Kategorien. */
 export const KACHEL_FARBEN: readonly { farbe: string; name: string }[] = FARBEN_SICHTBAR ? ALLE_FARBEN : BASIS_FARBEN;
@@ -164,7 +165,7 @@ export async function aendereRubrik(
   if (aenderung.versteckt !== undefined) neu.versteckt = aenderung.versteckt ? true : undefined;
   if (aenderung.farbe !== undefined) {
     if (!istBekannteFarbe(aenderung.farbe)) throw new Error('Unbekannte Farbe.');
-    if ((optionen.sperre ?? FARBEN_SICHTBAR) && aenderung.farbe !== r.farbe) {
+    if ((optionen.sperre ?? FARBEN_SICHTBAR) && aenderung.farbe !== r.farbe && !leseEigeneFarbe(aenderung.farbe)) {
       const von = belegteFarben(await ladeRubriken(db), id).get(aenderung.farbe);
       if (von) throw new Error(`Diese Farbe hat schon «${von}».`);
     }

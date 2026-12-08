@@ -61,7 +61,7 @@
     onEingespielt: () => void;
     rubriken: Rubrik[];
     zahlen: Record<string, number>;
-    onRubrikAendern: (id: string, aenderung: { name?: string; versteckt?: boolean }) => Promise<void>;
+    onRubrikAendern: (id: string, aenderung: { name?: string; versteckt?: boolean; farbe?: string }) => Promise<void>;
     onRubrikBearbeiten: (id: string) => void;
     onSchliessen: () => void;
   } = $props();
@@ -114,7 +114,7 @@
     { key: 'knopfDunkel', titel: 'Hell und Dunkel', text: 'Knopf für den Wechsel zwischen hellem und dunklem Modus auf dem Startbildschirm.' },
   ];
   const KNOPF_TEXT: Record<KnopfId, string> = { schrift: 'Schriftgrösse (AAA)', dunkel: 'Hell / Dunkel', suche: 'Suche überall', rechner: 'Preisrechner', spalten: 'Spalten 2 / 3', einstellungen: 'Einstellungen' };
-  const KNOPF_ICON: Record<KnopfId, string> = { schrift: 'AAA', dunkel: '◐', suche: '🔍', rechner: '🖩', spalten: '2|3', einstellungen: '⚙' };
+  const KNOPF_ICON: Record<KnopfId, string> = { schrift: 'AAA', dunkel: '◐', suche: '🔍', rechner: '🖩', spalten: '▯▯▯', einstellungen: '⚙' };
   // Reihenfolge der Knöpfe: am Griff ziehen. Gewechselt wird, wenn der Finger die Mitte des Nachbarn erreicht.
   let ziehId = $state<KnopfId | null>(null);
   function ziehBeginn(e: PointerEvent, id: KnopfId) {

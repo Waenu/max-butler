@@ -38,8 +38,46 @@ export const kontrast = (a: Rgb, b: Rgb): number => {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 };
 
+/** Eigene Farbe aus dem Farbmischer: «Farbton:Sättigung:Helligkeit» in Grad und Prozent (HSV), z. B. «210:70:80». Helligkeit mindestens 15 %. */
+export interface Hsv {
+  h: number;
+  s: number;
+  v: number;
+}
+export const MIN_HELLIGKEIT = 15;
+export function leseEigeneFarbe(farbe: string | null | undefined): Hsv | null {
+  const m = /^(\d{1,3}):(\d{1,3}):(\d{1,3})$/.exec(farbe ?? '');
+  if (!m) return null;
+  const h = Number(m[1]);
+  const s = Number(m[2]);
+  const v = Number(m[3]);
+  if (h > 360 || s > 100 || v < MIN_HELLIGKEIT || v > 100) return null;
+  return { h: h % 360, s, v };
+}
+export const eigeneFarbe = (c: Hsv): string => `${Math.round(c.h) % 360}:${Math.round(Math.min(100, Math.max(0, c.s)))}:${Math.round(Math.min(100, Math.max(MIN_HELLIGKEIT, c.v)))}`;
+export function hsvZuRgb({ h, s, v }: Hsv): Rgb {
+  const sat = s / 100;
+  const val = v / 100;
+  const f = (n: number) => {
+    const k = (n + h / 60) % 6;
+    return (val - val * sat * Math.max(0, Math.min(k, 4 - k, 1))) * 255;
+  };
+  return [f(5), f(3), f(1)];
+}
+
+/** Die Standardfarbe eines Farbtons als HSV, damit der Farbmischer dort starten kann, wo die Kachel jetzt steht. */
+export function standardAlsHsv(h: number, dunkel: boolean): Hsv {
+  const st = dunkel ? KACHEL_STUFE.dunkel : KACHEL_STUFE.hell;
+  const sl = st.s / 100;
+  const l = st.l / 100;
+  const v = l + sl * Math.min(l, 1 - l);
+  return { h, s: v === 0 ? 0 : 2 * (1 - l / v) * 100, v: v * 100 };
+}
+
 /** Farbton 0 bis 359. Werte über 360 (die kräftigen Farben aus 0.36.0.0) zeigen denselben Ton. */
 export const farbton = (farbe: string | null | undefined): number => {
+  const eigen = leseEigeneFarbe(farbe);
+  if (eigen) return eigen.h;
   const n = Number(farbe ?? 40);
   return Number.isFinite(n) ? ((n % 360) + 360) % 360 : 40;
 };
@@ -60,9 +98,9 @@ export interface KachelFarben {
  * Die Textfarben auf einer Kachel dieses Farbtons. Je nach Helligkeit des Hintergrunds (Gelb, Grün und Türkis sind hell, Blau und Violett dunkel)
  * steht dunkler oder heller Text. Gewählt wird der Text mit dem grösseren Kontrast.
  */
-export function kachelFarben(h: number, dunkel: boolean): KachelFarben {
+export function kachelFarben(h: number, dunkel: boolean, eigenerHintergrund?: Rgb): KachelFarben {
   const st = dunkel ? KACHEL_STUFE.dunkel : KACHEL_STUFE.hell;
-  const bg = hslZuRgb(h, st.s, st.l);
+  const bg = eigenerHintergrund ?? hslZuRgb(h, st.s, st.l);
   const dunkelText = { name: `hsl(${h} 50% 7%)`, symbol: `hsl(${h} 50% 7%)`, zaehler: `hsl(${h} 50% 7%)` };
   const hellText = { name: `hsl(${h} 25% 98%)`, symbol: `hsl(${h} 25% 98%)`, zaehler: `hsl(${h} 25% 98%)` };
   const rgbVon = (t: string): Rgb => {
@@ -89,8 +127,11 @@ export function kachelFarben(h: number, dunkel: boolean): KachelFarben {
  */
 export function farbStil(farbe: string | null | undefined, variable: 'th' | 'ch' = 'th'): string {
   const h = farbton(farbe);
-  const k = kachelFarben(h, thema.dunkel);
+  const eigen = leseEigeneFarbe(farbe);
+  const bg = eigen ? hsvZuRgb(eigen) : undefined;
+  const k = kachelFarben(h, thema.dunkel, bg);
   // Der Rand der Quadrate und Farbkreise ist immer hell (dunkler Modus) oder dunkel (heller Modus), unabhängig von der Textfarbe der Kachel.
   const rand = thema.dunkel ? `hsl(${h} 60% 85%)` : `hsl(${h} 60% 24%)`;
-  return `--${variable}:${h};--kt-fg:${k.name};--kt-ic:${k.symbol};--kt-tc:${k.zaehler};--kt-rand:${rand}`;
+  const eigenStil = bg ? `--kachel-bg:rgb(${bg.map(Math.round).join(' ')});` : '';
+  return `${eigenStil}--${variable}:${h};--kt-fg:${k.name};--kt-ic:${k.symbol};--kt-tc:${k.zaehler};--kt-rand:${rand}`;
 }

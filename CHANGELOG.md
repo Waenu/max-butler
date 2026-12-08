@@ -2,6 +2,21 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.47.0.0 – Farbmischer für die Kacheln (2026-12-08, Testversion)
+
+Art: Neue Funktion (zuerst nur in der Testversion sichtbar)
+
+- **Farbmischer in Einstellungen → Kacheln** (wie in Zeit Butler): ein Feld mit dem Farbton waagrecht und der Sättigung senkrecht, darunter die Helligkeit (mindestens 15 %). Die Probekachel oben ändert sich beim Ziehen sofort, gespeichert wird beim Loslassen
+- **Textfarbe automatisch:** auf hellen Farben steht dunkler, auf dunklen heller Text (Kontrast wie bisher berechnet)
+- **«Standard»** setzt die Kachel auf die Farbe der Palette zurück (gleicher Farbton wie jetzt)
+- **«+ Farbe merken»** legt die gemischte Farbe in eine Reihe (bis 12, pro Gerät); Tippen verwendet sie, × entfernt sie
+- **Datenformat:** eine eigene Farbe wird als «Farbton:Sättigung:Helligkeit» (z. B. 210:70:80) bei der Rubrik gespeichert und mit dem Abgleich übertragen. Für gemischte Farben gilt die Farbsperre «jede Farbe nur einmal» nicht. Die Palette der 14 Farben im Fenster «Rubrik bearbeiten» bleibt
+- **Spalten-Knopf mit Symbol:** statt der Ziffer zeigt er 2 oder 3 schmale senkrechte Rechtecke, und zwar die Anzahl, auf die der Tipp umschaltet
+- Eine gemischte Farbe ist in hellem und dunklem Modus gleich (die Palettenfarben passen sich an)
+
+Geprüft: Typprüfung, 242 Tests (neu: Lesen und Prüfen von «H:S:V», Umrechnung HSV in RGB, Textfarbe hell und dunkel, Standardfarbe), neuer Browsertest in der Testversion (Ziehen ändert sofort, bleibt nach dem Loslassen, kleine Kachel gleich, Helligkeit 40 % mit hellem Text, Minimum 15 %, merken, Standard, gemerkte Farbe, nach Neuladen auf dem Startbildschirm, entfernen; Screenshot angesehen), Browsertests der Testversion und der normalen App.
+Nicht geprüft: Ziehen mit dem Finger auf dem echten Handy (das Feld sperrt das Scrollen, ist aber nur im Browsertest mit der Maus geprüft), Abgleich einer gemischten Farbe auf ein zweites Gerät. Ein altes Gerät ohne dieses Update zeigt eine gemischte Farbe nur näherungsweise (Farbton ohne Sättigung). Noch offen: Stufen (blass bis kräftig), Schriftfarbe wählbar, «Alle eigenen Farben zurücksetzen», Farbmischer für den Akzent.
+
 ## 0.46.1.0 – Knopfzeile unten gilt überall (2026-12-08, Testversion)
 
 Art: Änderung der Bedienung (zuerst nur in der Testversion)

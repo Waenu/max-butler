@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.47.0.0",
+    "datum": "2026-12-08",
+    "titel": "Farbmischer für die Kacheln",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Farbfeld (Farbton × Sättigung) und Helligkeit ab 15 %, Probekachel live",
+      "Textfarbe automatisch",
+      "«Standard» und «+ Farbe merken» (bis 12 pro Gerät)",
+      "Eigene Farbe als «Farbton:Sättigung:Helligkeit» bei der Rubrik gespeichert"
+    ],
+    "geprueft": [
+      "Typprüfung, 242 Tests",
+      "Neuer Browsertest in der Testversion mit Screenshot",
+      "Alle bisherigen Browsertests"
+    ],
+    "nichtGeprueft": [
+      "Ziehen mit dem Finger auf dem Handy",
+      "Abgleich auf ein zweites Gerät",
+      "Stufen, Schriftfarbe, Zurücksetzen und Akzent-Mischer fehlen noch"
+    ]
+  },
+  {
     "version": "0.46.1.0",
     "datum": "2026-12-08",
     "titel": "Knopfzeile unten gilt überall",

@@ -205,7 +205,7 @@
   {:else if id === 'rechner'}
     <button class="iconbtn" onclick={onRechner} aria-label="Preisrechner"><Icon name="calc" /></button>
   {:else if id === 'spalten'}
-    <button class="iconbtn spaltenknopf" onclick={onSpalten} aria-label={anzeige.spalten === 2 ? '3 Spalten einschalten' : '2 Spalten einschalten'}><span class="sp">{anzeige.spalten === 2 ? '3' : '2'}</span></button>
+    <button class="iconbtn spaltenknopf" onclick={onSpalten} aria-label={anzeige.spalten === 2 ? '3 Spalten einschalten' : '2 Spalten einschalten'}><Icon name={anzeige.spalten === 2 ? 'spalten3' : 'spalten2'} /></button>
   {:else}
     <button class="iconbtn" onclick={onEinstellungen} aria-label="Einstellungen"><Icon name="sliders" /></button>
   {/if}

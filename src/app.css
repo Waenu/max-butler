@@ -86,7 +86,7 @@ h1, h2, p { margin: 0; }
 .knopfplatz { height: 130px; }
 .spaltenknopf .sp { font-weight: 800; font-size: 1.1rem; color: var(--fg); }
 .grid {  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.tile { min-width: 0; min-height: 0; overflow: hidden; aspect-ratio: 1 / 1; border-radius: 22px; background: hsl(var(--th) var(--kachel-s) var(--kachel-l)); color: var(--kt-ic, hsl(var(--th) 60% var(--kachel-ic))); display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 16px; text-align: left; }
+.tile { min-width: 0; min-height: 0; overflow: hidden; aspect-ratio: 1 / 1; border-radius: 22px; background: var(--kachel-bg, hsl(var(--th) var(--kachel-s) var(--kachel-l))); color: var(--kt-ic, hsl(var(--th) 60% var(--kachel-ic))); display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 16px; text-align: left; }
 .tile .tb { display: flex; flex-direction: column; gap: 2px; min-width: 0; width: 100%; }
 .tile .tn { display: block; overflow-wrap: normal; word-break: normal; hyphens: manual; font-family: var(--f-kachel); font-size: calc(1.45rem * var(--skala)); font-weight: var(--w-kachel); color: var(--kt-fg, var(--fg)); line-height: 1.1; }
 .tile .tc { font-size: calc(0.85rem * var(--skala)); color: var(--kt-tc, hsl(var(--th) 25% var(--kachel-tx))); }
@@ -140,7 +140,7 @@ h1, h2, p { margin: 0; }
 
 .tile { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .farben { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 10px; margin-bottom: 16px; }
-.farbe { aspect-ratio: 1; border-radius: 50%; background: hsl(var(--th) var(--kachel-s) var(--kachel-l)); border: 4px solid var(--kt-rand, hsl(var(--th) 60% var(--kachel-ic))); }
+.farbe { aspect-ratio: 1; border-radius: 50%; background: var(--kachel-bg, hsl(var(--th) var(--kachel-s) var(--kachel-l))); border: 4px solid var(--kt-rand, hsl(var(--th) 60% var(--kachel-ic))); }
 .farbe[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--fg); }
 .gefahr { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
 .btn.danger { background: var(--err); color: #fff; }
@@ -267,7 +267,7 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 .wahlknopf .pfeil svg { transform: rotate(180deg); }
 .wahlknopf .foto { width: 32px !important; height: 32px !important; }
 /* Farbe eines Ladens: Quadrat (Kategorien bleiben rund) */
-.lquad { display: inline-block; box-sizing: border-box; width: 14px; height: 14px; border-radius: 4px; background: hsl(var(--ch, 40) var(--kachel-s) var(--kachel-l)); margin-right: 8px; flex: none; vertical-align: middle; }
+.lquad { display: inline-block; box-sizing: border-box; width: 14px; height: 14px; border-radius: 4px; background: var(--kachel-bg, hsl(var(--ch, 40) var(--kachel-s) var(--kachel-l))); margin-right: 8px; flex: none; vertical-align: middle; }
 .t1 .lquad { width: 14px; height: 14px; margin-right: 9px; vertical-align: -1px; }
 
 /* Suchergebnis: Laden mit dem günstigsten Preis grün */
@@ -321,7 +321,7 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 .wertknopf.ein { background: var(--accent); color: var(--on-accent); }
 .wertknopf:active { filter: brightness(0.92); }
 .kachelwahl { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: none; }
-.kachelwahl .mini { flex: none; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: hsl(var(--th) var(--kachel-s) var(--kachel-l)); color: var(--kt-ic, hsl(var(--th) 60% var(--kachel-ic))); }
+.kachelwahl .mini { flex: none; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--kachel-bg, hsl(var(--th) var(--kachel-s) var(--kachel-l))); color: var(--kt-ic, hsl(var(--th) 60% var(--kachel-ic))); }
 .kachelwahl .mini.an { outline: 3px solid var(--fg); outline-offset: 2px; }
 .kachelwahl .mini.aus { opacity: 0.4; }
 .probe-kachel { width: 170px; margin: 4px auto 8px; }
@@ -331,3 +331,9 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 html[data-knopflage='unten'] .bar2 .bz2 { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%, 440px); box-sizing: border-box; z-index: 6; background: var(--bg); border-top: 1px solid var(--line); padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
 html[data-knopflage='unten'] .app { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 html[data-knopflage='unten'] .summenbar, html[data-knopflage='unten'] .kassenbar { bottom: 62px; }
+.mknoepfe { display: flex; gap: 8px; }
+.mknoepfe .btn { flex: 1; margin-top: 0; }
+.gemerkt { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 14px; }
+.gm { position: relative; }
+.gmfarbe { width: 44px; height: 44px; border-radius: 12px; background: var(--kachel-bg, hsl(var(--th) var(--kachel-s) var(--kachel-l))); color: var(--kt-fg); font-weight: 800; }
+.gmx { position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 50%; background: var(--surface2); color: var(--fg); font-size: 0.9rem; line-height: 22px; box-shadow: 0 0 0 1px var(--line); }
