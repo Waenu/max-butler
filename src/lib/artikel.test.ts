@@ -830,8 +830,8 @@ describe('Liste in eine andere Rubrik verschieben', () => {
 });
 
 describe('Schriften', () => {
-  it('kennt fünf Schriften, unbekannte Ids ergeben die Standardschrift, die Variablen folgen der Wahl', () => {
-    expect(SCHRIFTEN).toHaveLength(5);
+  it('kennt sechs Schriften, unbekannte Ids ergeben die Standardschrift, die Variablen folgen der Wahl', () => {
+    expect(SCHRIFTEN).toHaveLength(6);
     expect(holeSchrift(undefined).id).toBe('manrope');
     expect(holeSchrift('gibtsnicht').id).toBe('manrope');
     const v = schriftVariablen('bebas', 'slab', 'hand');

@@ -2,6 +2,19 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.52.0.0 – Kacheln: Stufe, Schriftfarbe, Reiternamen, Zurücksetzen (2026-12-08, Testversion)
+
+Art: Neue Funktion
+
+- **Einstellungen → Kacheln → «Stufe»:** ein Knopf schaltet durch blass, hell, mittel, kräftig, satt (gleicher Farbton). Zeigt «eigene», wenn die Farbe zwischen den Stufen liegt
+- **«Schriftfarbe»:** automatisch (nach Kontrast), weiss oder dunkel, pro Kachel. Die Wahl steckt in der Farbe (vierter Teil), bleibt also beim Verschieben des Farbmischers erhalten
+- **«Reiternamen»** direkt bei der Kachel: benötigt, Warenkorb, vorhanden, Online-Läden (bei Abos nicht). Gespeichert wird beim Verlassen des Feldes; «Farbe, Reiter und Löschen …» bleibt zusätzlich
+- **«Alle eigenen Farben zurücksetzen …»** mit Rückfrage: jede Kachel behält ihren Farbton, Stufe und Schriftfarbe gehen auf Standard
+- Stufe und Schriftfarbe machen aus der Kachel eine eigene Farbe. Ältere App-Versionen zeigen sie nur ungefähr
+
+Geprüft: Typprüfung; 251 Tests (3 neu für Stufen und Schriftfarbe, ein alter Schrifttest auf sechs Schriften angepasst); neuer Browsertest (Stufe schaltet, Farbe ändert sich, Schriftfarbe ändert Text, Stufe bleibt, Reitername gespeichert, Zurücksetzen mit Rückfrage; Screenshot angesehen). Ältere Tests: gesammelt am Ende von 0.54.0.0.
+Nicht geprüft: Finger auf dem Handy; Aussehen der Stufen im Dunkelmodus; Anzeige des neuen Reiternamens im Laden (nur in der Datenbank geprüft); Rücksetzen aller Namen auf die Vorlage (gibt es nicht, weil Rubriken keine feste Vorlage kennen)
+
 ## 0.51.0.0 – Atkinson Hyperlegible und Zurück-Schalter (2026-12-08, Testversion)
 
 Art: Neue Funktion

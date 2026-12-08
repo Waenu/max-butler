@@ -43,18 +43,30 @@ export interface Hsv {
   h: number;
   s: number;
   v: number;
+  /** Schriftfarbe der Kachel: w = weiss, d = dunkel, ohne Angabe automatisch nach Kontrast. */
+  t?: 'w' | 'd';
 }
 export const MIN_HELLIGKEIT = 15;
 export function leseEigeneFarbe(farbe: string | null | undefined): Hsv | null {
-  const m = /^(\d{1,3}):(\d{1,3}):(\d{1,3})$/.exec(farbe ?? '');
+  const m = /^(\d{1,3}):(\d{1,3}):(\d{1,3})(?::([wd]))?$/.exec(farbe ?? '');
   if (!m) return null;
   const h = Number(m[1]);
   const s = Number(m[2]);
   const v = Number(m[3]);
   if (h > 360 || s > 100 || v < MIN_HELLIGKEIT || v > 100) return null;
-  return { h: h % 360, s, v };
+  return m[4] ? { h: h % 360, s, v, t: m[4] as 'w' | 'd' } : { h: h % 360, s, v };
 }
-export const eigeneFarbe = (c: Hsv): string => `${Math.round(c.h) % 360}:${Math.round(Math.min(100, Math.max(0, c.s)))}:${Math.round(Math.min(100, Math.max(MIN_HELLIGKEIT, c.v)))}`;
+export const eigeneFarbe = (c: Hsv): string => `${Math.round(c.h) % 360}:${Math.round(Math.min(100, Math.max(0, c.s)))}:${Math.round(Math.min(100, Math.max(MIN_HELLIGKEIT, c.v)))}${c.t ? ':' + c.t : ''}`;
+
+/** Die fünf Stufen der Kachelfarbe: Sättigung und Helligkeit (HSV, Prozent). */
+export const STUFEN: readonly { id: string; text: string; s: number; v: number }[] = [
+  { id: 'blass', text: 'blass', s: 28, v: 96 },
+  { id: 'hell', text: 'hell', s: 45, v: 92 },
+  { id: 'mittel', text: 'mittel', s: 62, v: 86 },
+  { id: 'kraeftig', text: 'kräftig', s: 80, v: 78 },
+  { id: 'satt', text: 'satt', s: 92, v: 66 },
+];
+export const stufeVon = (c: Hsv): string => STUFEN.find((x) => x.s === Math.round(c.s) && x.v === Math.round(c.v))?.id ?? 'eigen';
 export function hsvZuRgb({ h, s, v }: Hsv): Rgb {
   const sat = s / 100;
   const val = v / 100;
@@ -148,6 +160,10 @@ export function farbStil(farbe: string | null | undefined, variable: 'th' | 'ch'
   const eigen = leseEigeneFarbe(farbe);
   const bg = eigen ? hsvZuRgb(eigen) : undefined;
   const k = kachelFarben(h, thema.dunkel, bg);
+  if (eigen?.t) {
+    const t = eigen.t === 'w' ? `hsl(${h} 25% 98%)` : `hsl(${h} 50% 7%)`;
+    k.name = k.symbol = k.zaehler = t;
+  }
   // Der Rand der Quadrate und Farbkreise ist immer hell (dunkler Modus) oder dunkel (heller Modus), unabhängig von der Textfarbe der Kachel.
   const rand = thema.dunkel ? `hsl(${h} 60% 85%)` : `hsl(${h} 60% 24%)`;
   const eigenStil = bg ? `--kachel-bg:rgb(${bg.map(Math.round).join(' ')});` : '';

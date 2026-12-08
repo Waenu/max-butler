@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { farbStil, farbton, kachelFarben, KACHEL_STUFE, kontrast, hslZuRgb, leseEigeneFarbe, hsvZuRgb, eigeneFarbe, standardAlsHsv } from './farben';
+import { farbStil, farbton, kachelFarben, KACHEL_STUFE, kontrast, hslZuRgb, leseEigeneFarbe, hsvZuRgb, eigeneFarbe, standardAlsHsv, STUFEN, stufeVon } from './farben';
 import { thema } from './thema.svelte';
 
 describe('Kachelfarben (Stufe 4)', () => {
@@ -97,5 +97,22 @@ describe('Eigene Farben (Farbmischer)', () => {
     expect(c.h).toBe(200);
     expect(c.s).toBeGreaterThan(0);
     expect(c.v).toBeGreaterThan(50);
+  });
+});
+
+describe('Stufen und Schriftfarbe', () => {
+  it('liest und schreibt die Schriftfarbe als vierten Teil', () => {
+    expect(leseEigeneFarbe('210:62:86:w')).toEqual({ h: 210, s: 62, v: 86, t: 'w' });
+    expect(leseEigeneFarbe('210:62:86')).toEqual({ h: 210, s: 62, v: 86 });
+    expect(leseEigeneFarbe('210:62:86:x')).toBeNull();
+    expect(eigeneFarbe({ h: 210, s: 62, v: 86, t: 'd' })).toBe('210:62:86:d');
+  });
+  it('erkennt die fünf Stufen und sonst «eigen»', () => {
+    for (const st of STUFEN) expect(stufeVon({ h: 100, s: st.s, v: st.v })).toBe(st.id);
+    expect(stufeVon({ h: 100, s: 50, v: 50 })).toBe('eigen');
+  });
+  it('die Schriftfarbe überstimmt den Kontrast', () => {
+    expect(farbStil('50:28:96:w')).toContain('--kt-fg:hsl(50 25% 98%)');
+    expect(farbStil('50:28:96:d')).toContain('--kt-fg:hsl(50 50% 7%)');
   });
 });

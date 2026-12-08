@@ -1,9 +1,10 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { eigeneFarbe, farbStil, farbton, leseEigeneFarbe, standardAlsHsv, type Hsv } from '../lib/farben';
+  import { eigeneFarbe, farbStil, farbton, leseEigeneFarbe, standardAlsHsv, STUFEN, stufeVon, type Hsv } from '../lib/farben';
   import { thema } from '../lib/thema.svelte';
   import Farbmischer from './Farbmischer.svelte';
   import type { Rubrik } from '../lib/types';
+  import { bestellungenName, warenkorbName } from '../lib/rubriken';
   import Icon from './Icon.svelte';
   import WertKnopf from './WertKnopf.svelte';
 
@@ -16,7 +17,7 @@
   }: {
     rubriken: Rubrik[];
     zahlen: Record<string, number>;
-    onAendern: (id: string, aenderung: { name?: string; versteckt?: boolean; farbe?: string }) => Promise<void>;
+    onAendern: (id: string, aenderung: { name?: string; versteckt?: boolean; farbe?: string; bezeichnungBenoetigt?: string; bezeichnungWarenkorb?: string; bezeichnungVorhanden?: string; bezeichnungBestellungen?: string }) => Promise<void>;
     onBearbeiten: (id: string) => void;
   } = $props();
 
@@ -74,6 +75,47 @@
     speichereGemerkt();
   };
 
+  // Stufe und Schriftfarbe: beide machen aus der Kachel eine eigene Farbe (gleicher Farbton), damit sie sich merken lassen.
+  const aktuelleStufe = $derived(stufeVon(mischerWert));
+  const STUFE_OPTIONEN = $derived(aktuelleStufe === 'eigen' ? [{ id: 'eigen', text: 'eigene' }, ...STUFEN] : [...STUFEN]);
+  const SCHRIFTFARBEN = [{ id: 'auto', text: 'automatisch' }, { id: 'w', text: 'weiss' }, { id: 'd', text: 'dunkel' }];
+  const setzeStufe = (id: string) => {
+    const st = STUFEN.find((x) => x.id === id);
+    if (st) setzeFarbe(eigeneFarbe({ h: mischerWert.h, s: st.s, v: st.v, t: mischerWert.t }));
+  };
+  const setzeSchriftfarbe = (id: string) => setzeFarbe(eigeneFarbe({ ...mischerWert, t: id === 'w' || id === 'd' ? id : undefined }));
+
+  // Die Reiterwörter der Rubrik an einem Ort ändern (Abos haben keine).
+  const WOERTER = $derived(
+    rubrik && rubrik.typ !== 'abos'
+      ? ([
+          ['bezeichnungBenoetigt', 'Reiter «benötigt»', rubrik.bezeichnungBenoetigt],
+          ['bezeichnungWarenkorb', 'Reiter «Warenkorb»', warenkorbName(rubrik)],
+          ['bezeichnungVorhanden', 'Reiter «vorhanden»', rubrik.bezeichnungVorhanden],
+          ['bezeichnungBestellungen', 'Reiter «Online-Läden»', bestellungenName(rubrik)],
+        ] as const)
+      : [],
+  );
+  async function benenneWort(feld: 'bezeichnungBenoetigt' | 'bezeichnungWarenkorb' | 'bezeichnungVorhanden' | 'bezeichnungBestellungen', e: Event) {
+    if (!rubrik) return;
+    const el = e.currentTarget as HTMLInputElement;
+    fehler = '';
+    try {
+      await onAendern(rubrik.id, { [feld]: el.value });
+    } catch (err) {
+      fehler = err instanceof Error ? err.message : 'Das hat nicht geklappt.';
+    }
+    el.value = WOERTER.find((w) => w[0] === feld)?.[2] ?? el.value;
+  }
+
+  // Alle eigenen Farben zurück auf die Standardfarbe des jeweiligen Farbtons.
+  let frageZurueck = $state(false);
+  const eigeneAnzahl = $derived(rubriken.filter((r) => leseEigeneFarbe(r.farbe)).length);
+  async function setzeAlleZurueck() {
+    frageZurueck = false;
+    for (const r of rubriken) if (leseEigeneFarbe(r.farbe)) await onAendern(r.id, { farbe: String(farbton(r.farbe)) });
+  }
+
   async function benenne() {
     if (!rubrik || name.trim() === rubrik.name) return;
     fehler = '';
@@ -108,7 +150,7 @@
   </div>
 
   <p class="lbl">Farbe</p>
-  <Farbmischer wert={mischerWert} onAendern={(c) => (entwurf = c)} onFertig={(c) => setzeFarbe(eigeneFarbe(c))} />
+  <Farbmischer wert={mischerWert} onAendern={(c) => (entwurf = { ...c, t: mischerWert.t })} onFertig={(c) => setzeFarbe(eigeneFarbe({ ...c, t: mischerWert.t }))} />
   <div class="mknoepfe">
     <button type="button" class="btn zweit" onclick={() => setzeFarbe(String(farbton(rubrik.farbe)))}>Standard</button>
     <button type="button" class="btn zweit" onclick={merkeFarbe}>+ Farbe merken</button>
@@ -124,13 +166,38 @@
     </div>
   {/if}
 
+  <WertKnopf titel="Stufe" text="Wie kräftig die Farbe ist: von blass bis satt, gleicher Farbton." optionen={STUFE_OPTIONEN} wert={aktuelleStufe} onWahl={setzeStufe} />
+  <WertKnopf titel="Schriftfarbe" text="Automatisch wählt weiss oder dunkel nach Kontrast." optionen={SCHRIFTFARBEN} wert={mischerWert.t ?? 'auto'} onWahl={setzeSchriftfarbe} />
+
   <label class="lbl" for="kachelname">Name</label>
   <input id="kachelname" class="field" bind:value={name} maxlength="40" autocomplete="off" onchange={benenne} />
   {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
 
   <WertKnopf titel="Auf der Startseite" text="Ausgeblendet: die Kachel steht nicht mehr auf dem Startbildschirm, die Rubrik bleibt aber erhalten und über die Suche erreichbar." optionen={[{ id: 'aus', text: 'Versteckt' }, { id: 'ein', text: 'Sichtbar' }]} wert={rubrik.versteckt ? 'aus' : 'ein'} onWahl={(id) => onAendern(rubrik.id, { versteckt: id === 'aus' })} />
 
+  {#if WOERTER.length}
+    <p class="lbl">Reiternamen</p>
+    {#each WOERTER as [feld, titel, wert] (feld)}
+      <label class="lbl" for="w-{feld}">{titel}</label>
+      <input id="w-{feld}" class="field" value={wert} maxlength="20" autocomplete="off" onchange={(e) => benenneWort(feld, e)} />
+    {/each}
+  {/if}
+
   <button class="btn zweit" type="button" onclick={() => onBearbeiten(rubrik.id)}>Farbe, Reiter und Löschen …</button>
+
+  {#if eigeneAnzahl > 0}
+    {#if frageZurueck}
+      <div class="warnbox" role="alert">
+        <p>Alle {eigeneAnzahl} eigenen Farben zurücksetzen? Der Farbton bleibt, Stufe und Schriftfarbe gehen auf Standard.</p>
+        <div class="mknoepfe">
+          <button type="button" class="btn" onclick={setzeAlleZurueck}>Ja, zurücksetzen</button>
+          <button type="button" class="btn zweit" onclick={() => (frageZurueck = false)}>Nein</button>
+        </div>
+      </div>
+    {:else}
+      <button class="btn zweit" type="button" onclick={() => (frageZurueck = true)}>Alle eigenen Farben zurücksetzen …</button>
+    {/if}
+  {/if}
 {:else}
   <p class="muted">Es gibt noch keine Rubrik.</p>
 {/if}
