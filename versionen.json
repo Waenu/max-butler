@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.44.1.0",
+    "datum": "2026-12-08",
+    "titel": "Einstellungen: ein Knopf für mehrere Möglichkeiten",
+    "art": "Änderung der Bedienung",
+    "punkte": [
+      "Statt Schalter und Auswahlreihen ein Knopf, jeder Tipp schaltet weiter",
+      "Schrift: ein Knopf je Bereich, Name in der Schrift selbst",
+      "Spalten und Seiten unter Darstellung → Kacheln"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "Browsertests der Einstellungen (vier angepasst)"
+    ],
+    "nichtGeprueft": [
+      "Bedienung mit dem Finger auf dem Handy",
+      "Auswahlliste ab 7 Möglichkeiten"
+    ]
+  },
+  {
     "version": "0.44.0.0",
     "datum": "2026-12-08",
     "titel": "Startbildschirm in Seiten mit Wischen und Punkten",

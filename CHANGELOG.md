@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.44.1.0 – Einstellungen: ein Knopf für mehrere Möglichkeiten (2026-12-08)
+
+Art: Änderung der Bedienung
+
+- **Ein Knopf pro Einstellung:** Statt Schalter und Auswahlreihen steht rechts ein Knopf mit dem aktuellen Wert. Jeder Tipp schaltet zur nächsten Möglichkeit (Aus → Ein, System → Hell → Dunkel, Aus → Laufschrift → Wechselnd, Notiz Aus → Text → Symbol → Laufschrift). «Ein» ist farbig gefüllt
+- **Schrift:** ein Knopf je Bereich (Kacheln, Läden, Notiz), der Name steht in der Schrift selbst; Tippen schaltet zur nächsten. Mehr als 6 Möglichkeiten werden zu einer Auswahlliste (wird mit weiteren Schriften wichtig)
+- **Ordnung:** «Spalten der Kacheln» und «Seiten mit Wischen» stehen unter Darstellung → Kacheln, die Knopfzeile (Lage, Reihen, Rechner, Spalten-Knopf, Reihenfolge) unter Knöpfe
+- Nicht umgestellt: die Reihe der drei Schriftgrössen mit − und +, Akzent-Farbquadrate, Sortier- und Rhythmus-Reihen in anderen Fenstern
+
+Geprüft: Typprüfung, Tests der Einstellungen (Hell/Dunkel, Vorschauzeile, Notiz, Schriften, Knopfzeile, Seiten) in der Testversion und der normalen App; vier ältere Tests an die neuen Knöpfe angepasst.
+Nicht geprüft: Bedienung mit dem Finger auf dem echten Handy. Die Auswahlliste ab 7 Möglichkeiten ist noch nirgends im Einsatz.
+
 ## 0.44.0.0 – Startbildschirm in Seiten mit Wischen und Punkten (2026-12-08, Testversion)
 
 Art: Neue Funktion (zuerst nur in der Testversion sichtbar)

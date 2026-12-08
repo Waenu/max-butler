@@ -16,9 +16,12 @@
   import { abgleich } from '../lib/abgleich/status.svelte';
   import AbgleichPanel from './AbgleichPanel.svelte';
   import EinheitenPanel from './EinheitenPanel.svelte';
+  import WertKnopf from './WertKnopf.svelte';
   import ReiterLeiste from './ReiterLeiste.svelte';
   import Sheet from './Sheet.svelte';
 
+  const AUS_EIN = [{ id: 'aus', text: 'Aus' }, { id: 'ein', text: 'Ein' }];
+  const eiaus = (b: boolean) => (b ? 'ein' : 'aus');
   const GROESSEN = [
     { id: 'normal', text: 'klein', key: 'skalaNormal' },
     { id: 'gross', text: 'mittel', key: 'skalaGross' },
@@ -208,10 +211,7 @@
 
 {#snippet schalterZeilen(liste: Schalter[])}
   {#each liste as z (z.key)}
-    <div class="einrow">
-      <span class="et"><b>{z.titel}</b><span>{z.text}</span></span>
-      <button class="tog" role="switch" aria-checked={anzeige[z.key]} aria-label={z.titel} onclick={() => setzeAnzeige(db, z.key, !anzeige[z.key])}></button>
-    </div>
+    <WertKnopf titel={z.titel} text={z.text} optionen={AUS_EIN} wert={eiaus(anzeige[z.key])} onWahl={(id) => setzeAnzeige(db, z.key, id === 'ein')} />
   {/each}
 {/snippet}
 
@@ -243,12 +243,7 @@
     {#if meldung}<p class="ok">{meldung}</p>{/if}
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
   {:else if reiter === 'darstellung'}
-    <p class="lbl" style="margin-top:0">Hell oder dunkel</p>
-    <div class="seg">
-      <button aria-pressed={theme === 'system'} onclick={() => onTheme('system')}>System</button>
-      <button aria-pressed={theme === 'light'} onclick={() => onTheme('light')}>Hell</button>
-      <button aria-pressed={theme === 'dark'} onclick={() => onTheme('dark')}>Dunkel</button>
-    </div>
+    <WertKnopf titel="Hell oder dunkel" optionen={[{ id: 'system', text: 'System' }, { id: 'light', text: 'Hell' }, { id: 'dark', text: 'Dunkel' }]} wert={theme} onWahl={(id) => onTheme(id as Theme)} />
 
     <p class="lbl">Akzentfarbe</p>
     <div class="swatches">
@@ -257,11 +252,14 @@
       {/each}
     </div>
 
+    {#if TESTVERSION}
+      <p class="lbl">Kacheln</p>
+      <WertKnopf titel="Spalten der Kacheln" optionen={[{ id: '2', text: '2 Spalten' }, { id: '3', text: '3 Spalten' }]} wert={String(anzeige.spalten)} onWahl={(id) => setzeAnzeige(db, 'spalten', id === '3' ? 3 : 2)} />
+      <WertKnopf titel="Seiten mit Wischen" text="Der Startbildschirm hat Seiten mit je 3 Zeilen. Seitlich wischen oder auf die Punkte tippen. Verschieben geht innerhalb einer Seite." optionen={AUS_EIN} wert={eiaus(anzeige.seiten)} onWahl={(id) => setzeAnzeige(db, 'seiten', id === 'ein')} />
+    {/if}
+
     <p class="lbl">Anzeige</p>
-    <div class="einrow">
-      <span class="et"><b>Begrüssung mit Butler</b><span>Datum und Gruss auf dem Startbildschirm.</span></span>
-      <button class="tog" role="switch" aria-checked={begruessung} aria-label="Begrüssung" onclick={() => onBegruessung(!begruessung)}></button>
-    </div>
+    <WertKnopf titel="Begrüssung mit Butler" text="Datum und Gruss auf dem Startbildschirm." optionen={AUS_EIN} wert={eiaus(begruessung)} onWahl={(id) => onBegruessung(id === 'ein')} />
 
     <p class="lbl">Schrift</p>
     <p class="muted" style="margin-top:0">Gilt für die ganze App auf diesem Gerät. Die Namen stehen in der gewählten Schrift.</p>
@@ -295,30 +293,17 @@
 
   {:else if reiter === 'laeden'}
     <p class="muted" style="margin-top:0">Die Schalter ändern nur die Anzeige, nie deine Daten.</p>
-    <p class="lbl">Zeile unter dem Namen</p>
-    <p class="muted" style="margin-top:0">Zeigt, was in diesem Laden benötigt wird.</p>
-    <div class="seg" role="group" aria-label="Vorschauzeile">
-      {#each VORSCHAU_MODI as m (m)}
-        <button aria-pressed={anzeige.vorschau === m} onclick={() => setzeAnzeige(db, 'vorschau', m)}>{VORSCHAU_TEXT[m]}</button>
-      {/each}
-    </div>
+    <p class="muted" style="margin-top:0">Vorschauzeile: zeigt unter dem Namen, was in diesem Laden benötigt wird.</p>
+    <WertKnopf titel="Vorschauzeile" optionen={VORSCHAU_MODI.map((m) => ({ id: m, text: VORSCHAU_TEXT[m] }))} wert={anzeige.vorschau} onWahl={(id) => setzeAnzeige(db, 'vorschau', id as VorschauModus)} />
     {@render schalterZeilen(LAEDEN)}
   {:else if reiter === 'artikel'}
     <p class="muted" style="margin-top:0">Die Schalter ändern nur die Anzeige, nie deine Daten.</p>
     {@render schalterZeilen(ARTIKEL)}
-    <p class="lbl">Notiz in der Liste</p>
-    <p class="muted" style="margin-top:0">Symbol: ein kleiner Notizblock, ein Tipp darauf zeigt die Notiz. Laufschrift: der Text läuft unter dem Namen durch.</p>
-    <div class="seg" role="group" aria-label="Notiz anzeigen">
-      {#each NOTIZ_MODI as m (m)}
-        <button aria-pressed={anzeige.notiz === m} onclick={() => setzeAnzeige(db, 'notiz', m)}>{NOTIZ_TEXT[m]}</button>
-      {/each}
-    </div>
+    <p class="muted" style="margin-top:8px">Notiz in der Liste. Symbol: ein kleiner Notizblock, ein Tipp darauf zeigt die Notiz. Laufschrift: der Text läuft unter dem Namen durch.</p>
+    <WertKnopf titel="Notiz anzeigen" optionen={NOTIZ_MODI.map((m) => ({ id: m, text: NOTIZ_TEXT[m] }))} wert={anzeige.notiz} onWahl={(id) => setzeAnzeige(db, 'notiz', id as NotizModus)} />
 
     <p class="lbl">Fotos</p>
-    <div class="einrow">
-      <span class="et"><b>Fotos bei Artikeln</b><span>Ein Artikel kann ein Foto haben (aufnehmen oder aus der Galerie). Fotos werden verkleinert, liegen nur auf diesem Gerät und sind nicht in der Sicherung.</span></span>
-      <button class="tog" role="switch" aria-checked={anzeige.fotos} aria-label="Fotos bei Artikeln" onclick={() => setzeAnzeige(db, 'fotos', !anzeige.fotos)}></button>
-    </div>
+    <WertKnopf titel="Fotos bei Artikeln" text="Ein Artikel kann ein Foto haben (aufnehmen oder aus der Galerie). Fotos werden verkleinert, liegen nur auf diesem Gerät und sind nicht in der Sicherung." optionen={AUS_EIN} wert={eiaus(anzeige.fotos)} onWahl={(id) => setzeAnzeige(db, 'fotos', id === 'ein')} />
     <p class="muted">{fotoInfo.anzahl} {fotoInfo.anzahl === 1 ? 'Foto' : 'Fotos'}, zusammen {groesse(fotoInfo.bytes)}.</p>
     {#if fotoInfo.anzahl > 0}
       {#if !fotosLoeschenFrage}
@@ -340,23 +325,10 @@
     {#if TESTVERSION}
       <p class="lbl" style="margin-top:0">Knopfzeile auf dem Startbildschirm</p>
       <p class="muted" style="margin-top:0">Wo die Knöpfe stehen und wie viele. Die Einstellungen sind immer dabei.</p>
-      <div class="seg" role="group" aria-label="Lage der Knopfzeile">
-        <button aria-pressed={anzeige.knopfLage === 'oben'} onclick={() => setzeAnzeige(db, 'knopfLage', 'oben')}>Oben</button>
-        <button aria-pressed={anzeige.knopfLage === 'unten'} onclick={() => setzeAnzeige(db, 'knopfLage', 'unten')}>Unten</button>
-      </div>
-      <div class="seg" role="group" aria-label="Reihen der Knopfzeile" style="margin-top:8px">
-        <button aria-pressed={anzeige.knopfReihen === 1} onclick={() => setzeAnzeige(db, 'knopfReihen', 1)}>1 Reihe (4)</button>
-        <button aria-pressed={anzeige.knopfReihen === 2} onclick={() => setzeAnzeige(db, 'knopfReihen', 2)}>2 Reihen (8)</button>
-      </div>
-      <p class="lbl">Spalten der Kacheln</p>
-      <div class="seg" role="group" aria-label="Spalten der Kacheln">
-        <button aria-pressed={anzeige.spalten === 2} onclick={() => setzeAnzeige(db, 'spalten', 2)}>2 Spalten</button>
-        <button aria-pressed={anzeige.spalten === 3} onclick={() => setzeAnzeige(db, 'spalten', 3)}>3 Spalten</button>
-      </div>
-      <div class="einrow">
-        <span class="et"><b>Seiten mit Wischen</b><span>Der Startbildschirm hat Seiten mit je 3 Zeilen. Seitlich wischen oder auf die Punkte tippen. Verschieben geht innerhalb einer Seite.</span></span>
-        <button class="tog" role="switch" aria-checked={anzeige.seiten} aria-label="Seiten mit Wischen" onclick={() => setzeAnzeige(db, 'seiten', !anzeige.seiten)}></button>
-      </div>
+      <WertKnopf titel="Lage der Knopfzeile" optionen={[{ id: 'oben', text: 'Oben' }, { id: 'unten', text: 'Unten' }]} wert={anzeige.knopfLage} onWahl={(id) => setzeAnzeige(db, 'knopfLage', id as 'oben' | 'unten')} />
+      <WertKnopf titel="Reihen der Knopfzeile" optionen={[{ id: '1', text: '1 Reihe (4)' }, { id: '2', text: '2 Reihen (8)' }]} wert={String(anzeige.knopfReihen)} onWahl={(id) => setzeAnzeige(db, 'knopfReihen', id === '2' ? 2 : 1)} />
+      <WertKnopf titel="Preisrechner auf dem Startbildschirm" text="Knopf mit dem Rechner in der Knopfzeile." optionen={AUS_EIN} wert={eiaus(anzeige.knopfStartRechner)} onWahl={(id) => setzeAnzeige(db, 'knopfStartRechner', id === 'ein')} />
+      <WertKnopf titel="Spalten-Knopf auf dem Startbildschirm" text="Wechselt zwischen 2 und 3 Spalten. Das Symbol zeigt den nächsten Zustand." optionen={AUS_EIN} wert={eiaus(anzeige.knopfSpalten)} onWahl={(id) => setzeAnzeige(db, 'knopfSpalten', id === 'ein')} />
       <p class="lbl">Reihenfolge</p>
       <p class="muted" style="margin-top:0">Am Griff ≡ ziehen oder mit ▲ ▼ verschieben.</p>
       <div class="knopfliste">
@@ -369,14 +341,6 @@
             <button class="iconbtn" aria-label="{KNOPF_TEXT[id]} nach unten" onclick={() => verschiebe(id, 1)}>▼</button>
           </div>
         {/each}
-      </div>
-      <div class="einrow">
-        <span class="et"><b>Preisrechner auf dem Startbildschirm</b><span>Knopf mit dem Rechner in der Knopfzeile.</span></span>
-        <button class="tog" role="switch" aria-checked={anzeige.knopfStartRechner} aria-label="Preisrechner auf dem Startbildschirm" onclick={() => setzeAnzeige(db, 'knopfStartRechner', !anzeige.knopfStartRechner)}></button>
-      </div>
-      <div class="einrow">
-        <span class="et"><b>Spalten-Knopf auf dem Startbildschirm</b><span>Wechselt zwischen 2 und 3 Spalten. Das Symbol zeigt den nächsten Zustand.</span></span>
-        <button class="tog" role="switch" aria-checked={anzeige.knopfSpalten} aria-label="Spalten-Knopf auf dem Startbildschirm" onclick={() => setzeAnzeige(db, 'knopfSpalten', !anzeige.knopfSpalten)}></button>
       </div>
       <p class="lbl">Weitere Knöpfe</p>
     {/if}
