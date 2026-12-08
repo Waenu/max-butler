@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.50.0.0",
+    "datum": "2026-12-08",
+    "titel": "Papierkorb",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Einstellungen → Papierkorb: Zurückholen, endgültig löschen mit Rückfrage",
+      "Automatisch leeren nach Nie/7/30/90 Tage",
+      "Leere Marke für den Abgleich"
+    ],
+    "geprueft": [
+      "Typprüfung, 248 Tests",
+      "Neuer Browsertest in der Testversion",
+      "Alle älteren Tests"
+    ],
+    "nichtGeprueft": [
+      "Finger auf dem Handy",
+      "Automatisches Leeren nach Ablauf (nur Unit-Test)",
+      "Abgleich mit zweitem Gerät"
+    ]
+  },
+  {
     "version": "0.49.0.0",
     "datum": "2026-12-08",
     "titel": "Rückgängig als kleiner runder Knopf",

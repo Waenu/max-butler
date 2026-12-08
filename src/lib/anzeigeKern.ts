@@ -49,6 +49,8 @@ export interface Anzeige {
   seiten: boolean;
   /** Rückgängig-Knopf (rund, verschiebbar) nach dem Löschen und ähnlichen Aktionen; ausgeschaltet gibt es weder Knopf noch Hinweise. */
   rueckgaengig: boolean;
+  /** Nach wie vielen Tagen der Papierkorb sich selbst leert (0: nie). */
+  papierkorbTage: 0 | 7 | 30 | 90;
   /** Spalten der Kacheln auf dem Startbildschirm. */
   spalten: 2 | 3;
   /** Vorschauzeile unter dem Laden-Namen mit dem, was benötigt wird. */
@@ -122,6 +124,7 @@ export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   knopfSpalten: false,
   seiten: false,
   rueckgaengig: true,
+  papierkorbTage: 30,
   spalten: 2,
   vorschau: 'aus',
   zaehler: true,
@@ -164,6 +167,8 @@ export function bereinigeAnzeige(roh: unknown): Anzeige {
       if (wert === 'oben' || wert === 'unten') aus.knopfLage = wert;
     } else if (key === 'knopfReihen') {
       if (wert === 1 || wert === 2) aus.knopfReihen = wert;
+    } else if (key === 'papierkorbTage') {
+      if (wert === 0 || wert === 7 || wert === 30 || wert === 90) aus.papierkorbTage = wert;
     } else if (key === 'spalten') {
       if (wert === 2 || wert === 3) aus.spalten = wert;
     } else if (key === 'knopfOrdnung') {

@@ -18,6 +18,7 @@
   import EinheitenPanel from './EinheitenPanel.svelte';
   import Farbmischer from './Farbmischer.svelte';
   import { eigeneFarbe, hslAlsHsv, leseEigeneFarbe } from '../lib/farben';
+  import PapierkorbPanel from './PapierkorbPanel.svelte';
   import KachelEinstellungen from './KachelEinstellungen.svelte';
   import type { Rubrik } from '../lib/types';
   import WertKnopf from './WertKnopf.svelte';
@@ -49,6 +50,7 @@
     zahlen,
     onRubrikAendern,
     onRubrikBearbeiten,
+    onPapierkorbGeaendert,
     onSchliessen,
   }: {
     name: string;
@@ -67,6 +69,7 @@
     zahlen: Record<string, number>;
     onRubrikAendern: (id: string, aenderung: { name?: string; versteckt?: boolean; farbe?: string }) => Promise<void>;
     onRubrikBearbeiten: (id: string) => void;
+    onPapierkorbGeaendert: () => void;
     onSchliessen: () => void;
   } = $props();
 
@@ -85,7 +88,7 @@
         return m ? hslAlsHsv(Number(m[1]), Number(m[2]), Number(m[3])) : { h: 40, s: 70, v: 60 };
       })(),
   );
-  type Reiter = 'allgemein' | 'darstellung' | 'laeden' | 'artikel' | 'einheiten' | 'knoepfe' | 'kacheln' | 'abgleich';
+  type Reiter = 'allgemein' | 'darstellung' | 'laeden' | 'artikel' | 'einheiten' | 'knoepfe' | 'kacheln' | 'papierkorb' | 'abgleich';
   let reiter = $state<Reiter>(untrack(() => abgleich.zeigeReiter) ? 'abgleich' : 'allgemein');
   abgleich.zeigeReiter = false;
   const REITER: [Reiter, string][] = [
@@ -95,9 +98,10 @@
     ['artikel', 'Artikel'],
     ['einheiten', 'Einheiten'],
     ['kacheln', 'Kacheln'],
+    ['papierkorb', 'Papierkorb'],
     ['knoepfe', 'Knöpfe'],
     ['abgleich', 'Abgleich'],
-  ].filter(([id]) => (!TESTVERSION || id !== 'abgleich') && (TESTVERSION || id !== 'kacheln')) as [Reiter, string][];
+  ].filter(([id]) => (!TESTVERSION || id !== 'abgleich') && (TESTVERSION || (id !== 'kacheln' && id !== 'papierkorb'))) as [Reiter, string][];
   type Schalter = { key: { [K in keyof Anzeige]: Anzeige[K] extends boolean ? K : never }[keyof Anzeige]; titel: string; text: string };
   const LAEDEN: Schalter[] = [
     { key: 'zaehler', titel: 'Zähler', text: 'Die Zahl der Artikel steht hinter jedem Laden.' },
@@ -347,6 +351,8 @@
     {#if meldung}<p class="ok">{meldung}</p>{/if}
   {:else if reiter === 'kacheln'}
     <KachelEinstellungen {rubriken} {zahlen} onAendern={onRubrikAendern} onBearbeiten={onRubrikBearbeiten} />
+  {:else if reiter === 'papierkorb'}
+    <PapierkorbPanel onGeaendert={onPapierkorbGeaendert} />
   {:else if reiter === 'einheiten'}
     <EinheitenPanel />
   {:else if reiter === 'abgleich'}
@@ -378,7 +384,7 @@
     {@render schalterZeilen(KNOEPFE)}
   {/if}
 
-  {#if reiter !== 'allgemein' && reiter !== 'abgleich' && reiter !== 'einheiten' && reiter !== 'kacheln'}
+  {#if reiter !== 'allgemein' && reiter !== 'abgleich' && reiter !== 'einheiten' && reiter !== 'kacheln' && reiter !== 'papierkorb'}
     <button class="btn zweit" type="button" onclick={() => setzeAnzeigeZurueck(db)}>Alles auf Standard zurücksetzen</button>
   {/if}
   <p class="foot">Max Butler {APP_VERSION}{TESTVERSION ? ' (Testversion)' : ''}</p>

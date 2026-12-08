@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
+  import { leereAlteEintraege } from './lib/papierkorb';
   import { wendeEigenenAkzentAn } from './lib/farben';
   import { aktiviereZurueck } from './lib/zurueck';
   import { zaehleBenoetigtProRubrik } from './lib/artikel';
@@ -88,6 +89,7 @@
       schrift = (await holeMeta<Schrift>(db, META.schrift)) ?? 'normal';
       darstellungAnwenden();
       await ladeAnzeige(db);
+      if (TESTVERSION) await leereAlteEintraege(db, anzeige.papierkorbTage);
       // Begrüssung: bei jedem Start ein anderer Spruch als beim letzten Mal (nur auf diesem Gerät gemerkt).
       spruch = waehleSpruch((await holeMeta<string>(db, 'begruessung-letzter')) ?? null);
       await setzeMeta(db, 'begruessung-letzter', spruch);
@@ -342,6 +344,11 @@
         rubriken = await ladeRubriken(db);
       }}
       onRubrikBearbeiten={rubrikBearbeiten}
+      onPapierkorbGeaendert={async () => {
+        rubriken = await ladeRubriken(db);
+        await ladeZahlen();
+        neuLadung++;
+      }}
       onSchliessen={() => (sheet = null)}
     />
   {/if}

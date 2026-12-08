@@ -12,6 +12,8 @@ export interface Basis {
   geaendertAm: string;
   /** Papierkorb statt endgültigem Löschen. */
   geloeschtAm: string | null;
+  /** Aus dem Papierkorb endgültig gelöscht: der Inhalt ist geleert, die Zeile bleibt als Marke, damit andere Geräte sie nicht wieder beleben. */
+  endgueltig?: boolean;
 }
 
 export interface Benutzer extends Basis {

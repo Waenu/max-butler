@@ -2,6 +2,19 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.50.0.0 – Papierkorb (2026-12-08, Testversion)
+
+Art: Neue Funktion (zuerst nur in der Testversion sichtbar)
+
+- **Einstellungen → Papierkorb:** alles, was du löschst (Artikel, Läden, Rubriken, Abos, Bestellungen), landet dort und lässt sich **zurückholen**
+- **Löschen … fragt immer nach** («Endgültig? Ja / Nein»); **«Papierkorb leeren …»** fragt ebenfalls
+- **Automatisch leeren nach:** Nie / 7 / 30 / 90 Tage (Standard 30), ein Knopf schaltet weiter
+- Endgültig gelöscht: Inhalt (Name, Notiz, Fotos …) wird entfernt, eine leere Marke bleibt, damit der Abgleich andere Geräte nicht wieder auffüllt
+- Gelöschte Läden holen ihre Listeneinträge mit zurück
+
+Geprüft: Typprüfung, 248 Tests (6 neu für den Papierkorb), neuer Browsertest in der Testversion (zwei Rubriken löschen, Liste, Zurückholen, «Nein» bei endgültig, Leeren mit Rückfrage, leere Marke in der Datenbank), alle älteren Tests.
+Nicht geprüft: Finger auf dem Handy, automatisches Leeren nach Ablauf der Tage (nur im Unit-Test), Abgleich mit einem zweiten echten Gerät.
+
 ## 0.49.0.0 – Rückgängig als kleiner runder Knopf (2026-12-08, Testversion)
 
 Art: Neue Funktion (zuerst nur in der Testversion sichtbar)

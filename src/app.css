@@ -344,3 +344,9 @@ html[data-knopflage='unten'] .summenbar, html[data-knopflage='unten'] .kassenbar
 .toast.fehler { background: var(--err); color: #fff; }
 .toast.kurz { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
 html[data-knopflage='unten'] .toast.kurz { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+
+.pkrow { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.pkrow .pkt { flex: 1 1 140px; min-width: 0; display: flex; flex-direction: column; }
+.pkrow .pkt span { color: var(--muted); font-size: 0.8rem; }
+.pkrow .btn { margin: 0; padding: 8px 12px; font-size: 0.85rem; width: auto; }
+.pkfrage { display: flex; align-items: center; gap: 6px; font-weight: 600; }
