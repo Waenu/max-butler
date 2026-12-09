@@ -6,7 +6,7 @@
   import { onMount, untrack } from 'svelte';
   import { erstelleSicherung, pruefeSicherung, sicherungsDateiname, spieleSicherungEin, type Sicherung } from '../lib/backup';
   import { anzeige, setzeAnzeige, setzeAnzeigeZurueck } from '../lib/anzeige.svelte';
-  import { rundeSkala, SKALA_SCHRITT, STANDARD_ANZEIGE } from '../lib/anzeigeKern';
+  import { rundeSkala, SKALA_MIN_NOTIZ, SKALA_SCHRITT, skalaKey, STANDARD_ANZEIGE, type SkalaWort, type Stufe } from '../lib/anzeigeKern';
   import SchriftWahl from './SchriftWahl.svelte';
   import { bereinigeKnopfOrdnung, KNOPF_IDS, NOTIZ_MODI, type KnopfId, VORSCHAU_MODI, type Anzeige, type NotizModus, type VorschauModus } from '../lib/anzeigeKern';
   import { fotoStatistik, loescheAlleFotos } from '../lib/fotos';
@@ -27,6 +27,23 @@
 
   const AUS_EIN = [{ id: 'aus', text: 'Aus' }, { id: 'ein', text: 'Ein' }];
   const eiaus = (b: boolean) => (b ? 'ein' : 'aus');
+  // Testversion: In jeder Stufe sind Kachelname, Laden und Notiz einzeln einstellbar. Das umrandete Wort zeigt, was − und + gerade ändern.
+  let aktivWort = $state<SkalaWort>('kachel');
+  const WOERTER_GR: { id: SkalaWort; text: string; basis: number; klasse: string }[] = [
+    { id: 'kachel', text: 'Shoppen', basis: 1.45, klasse: 'probe-k' },
+    { id: 'laeden', text: 'Migros', basis: 1, klasse: 'probe-l' },
+    { id: 'notiz', text: 'Notiz', basis: 0.85, klasse: 'notiztext' },
+  ];
+  const stufeVonId = (id: 'normal' | 'gross' | 'sehrgross'): Stufe => (id === 'normal' ? 'Normal' : id === 'gross' ? 'Gross' : 'Sehrgross');
+  const wert = (w: SkalaWort, id: 'normal' | 'gross' | 'sehrgross') => anzeige[skalaKey(w, stufeVonId(id))] as number;
+  function stelleGroesse(id: 'normal' | 'gross' | 'sehrgross', richtung: -1 | 1) {
+    onStufe(id);
+    const neu = rundeSkala(wert(aktivWort, id) + richtung * SKALA_SCHRITT, aktivWort === 'notiz' ? SKALA_MIN_NOTIZ : undefined);
+    void setzeAnzeige(db, skalaKey(aktivWort, stufeVonId(id)), neu as never);
+  }
+  const alleGroessenZurueck = () => {
+    for (const st of ['Normal', 'Gross', 'Sehrgross'] as Stufe[]) for (const w of ['kachel', 'laeden', 'notiz'] as SkalaWort[]) void setzeAnzeige(db, skalaKey(w, st), STANDARD_ANZEIGE[skalaKey(w, st)] as never);
+  };
   const GROESSEN = [
     { id: 'normal', text: 'klein', key: 'skalaNormal' },
     { id: 'gross', text: 'mittel', key: 'skalaGross' },
@@ -301,7 +318,29 @@
     <SchriftWahl titel="Notiz" wert={anzeige.schriftNotiz} onWahl={(id) => setzeAnzeige(db, 'schriftNotiz', id)} />
 
     <p class="lbl">Schriftgrösse: klein, mittel, gross</p>
-    <p class="muted" style="margin-top:0">Die drei Stufen des AAA-Knopfs oben: klein, mittel und gross. Tippe eine Stufe an, um sie anzusehen, dann stellst du sie mit − und + ein.</p>
+    <p class="muted" style="margin-top:0">Die drei Stufen des AAA-Knopfs oben: klein, mittel und gross. Tippe eine Stufe an, um sie anzusehen, dann stellst du sie mit − und + ein.{#if TESTVERSION}&nbsp;Tippe ein Wort an (Shoppen, Migros, Notiz): Das umrandete Wort ändern − und + in dieser Stufe.{/if}</p>
+    {#if TESTVERSION}
+      <div class="groesse">
+        {#each GROESSEN as g (g.id)}
+          <div class="zeile">
+            <div class="wahl" class:an={schriftStufe === g.id} role="group" aria-label="Stufe {g.text}">
+              <button type="button" class="stufe stufenknopf" aria-pressed={schriftStufe === g.id} onclick={() => onStufe(g.id)}>{g.text}</button>
+              <span class="probe">
+                {#each WOERTER_GR as w (w.id)}
+                  <button type="button" class="pw {w.klasse}" class:aktiv={schriftStufe === g.id && aktivWort === w.id} aria-pressed={schriftStufe === g.id && aktivWort === w.id} aria-label="{w.text} in Stufe {g.text}" style="font-size:{w.basis * wert(w.id, g.id)}rem" onclick={() => { onStufe(g.id); aktivWort = w.id; }}>{w.text}</button>
+                {/each}
+              </span>
+            </div>
+            <div class="stepper">
+              <button type="button" aria-label="Stufe {g.text} verkleinern" onclick={() => stelleGroesse(g.id, -1)}>−</button>
+              <output aria-label="Stufe {g.text} in Prozent">{Math.round(wert(aktivWort, g.id) * 100)} %</output>
+              <button type="button" aria-label="Stufe {g.text} vergrössern" onclick={() => stelleGroesse(g.id, 1)}>+</button>
+            </div>
+          </div>
+        {/each}
+      </div>
+      <button class="btn zweit" type="button" onclick={alleGroessenZurueck}>Grössen zurücksetzen</button>
+    {:else}
     <div class="groesse">
       {#each GROESSEN as g (g.id)}
         <div class="zeile">
@@ -323,6 +362,7 @@
       {/each}
     </div>
     <button class="btn zweit" type="button" onclick={() => { void setzeAnzeige(db, 'skalaNormal', STANDARD_ANZEIGE.skalaNormal); void setzeAnzeige(db, 'skalaGross', STANDARD_ANZEIGE.skalaGross); void setzeAnzeige(db, 'skalaSehrgross', STANDARD_ANZEIGE.skalaSehrgross); }}>Grössen zurücksetzen</button>
+    {/if}
 
   {:else if reiter === 'laeden'}
     <p class="muted" style="margin-top:0">Die Schalter ändern nur die Anzeige, nie deine Daten.</p>

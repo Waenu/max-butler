@@ -70,11 +70,11 @@
 .filterzeile { padding: 0 16px 8px; }
 
 /* Schriftstufe (Variable --skala) nur für Läden und Artikellisten */
-.lname { font-size: calc(1rem * var(--skala)); }
-.lprev { font-size: calc(0.85rem * var(--skala)); }
-.rname { font-size: calc(1rem * var(--skala)); }
-.rsub { font-size: calc(0.85rem * var(--skala)); }
-.chead .ctog { font-size: calc(1rem * var(--skala)); }
+.lname { font-size: calc(1rem * var(--skala-l, var(--skala))); }
+.lprev { font-size: calc(0.85rem * var(--skala-n, var(--skala))); }
+.rname { font-size: calc(1rem * var(--skala-l, var(--skala))); }
+.rsub { font-size: calc(0.85rem * var(--skala-n, var(--skala))); }
+.chead .ctog { font-size: calc(1rem * var(--skala-l, var(--skala))); }
 
 /* Läden-Liste: Halten und Ziehen, Anheften, Sortier-Knopf */
 .lliste { display: flex; flex-direction: column; }

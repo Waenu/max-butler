@@ -241,6 +241,11 @@
     for (const [k, v] of Object.entries(schriftVariablen(anzeige.schriftKachel, anzeige.schriftLaeden, anzeige.schriftNotiz))) r.style.setProperty(k, v);
     const faktor = schrift === 'normal' ? anzeige.skalaNormal : schrift === 'gross' ? anzeige.skalaGross : anzeige.skalaSehrgross;
     r.style.setProperty('--skala', String(faktor));
+    if (TESTVERSION) {
+      const st = schrift === 'normal' ? 'Normal' : schrift === 'gross' ? 'Gross' : 'Sehrgross';
+      r.style.setProperty('--skala-l', String(anzeige[`skalaLaeden${st}`]));
+      r.style.setProperty('--skala-n', String(anzeige[`skalaNotiz${st}`]));
+    }
   });
   async function schriftSetzen(id: Schrift) {
     schrift = id;

@@ -68,3 +68,20 @@ describe('Knopfzeile', () => {
     expect(bereinigeAnzeige({ knopfLage: 'x', knopfReihen: 5, spalten: 4 })).toMatchObject({ knopfLage: 'oben', knopfReihen: 1, spalten: 2 });
   });
 });
+
+describe('Grössen je Wort (Kachel, Laden, Notiz)', () => {
+  it('fehlende neue Werte übernehmen die bisherige Grösse der Stufe', () => {
+    const a = bereinigeAnzeige({ skalaNormal: 0.8, skalaGross: 1.2 });
+    expect(a.skalaLaedenNormal).toBe(0.8);
+    expect(a.skalaLaedenGross).toBe(1.2);
+    expect(a.skalaNotizNormal).toBe(0.85); // Notiz nie unter 85 %
+    expect(a.skalaNotizGross).toBe(1.2);
+    expect(a.skalaLaedenSehrgross).toBe(1.1);
+  });
+  it('eigene Werte haben Vorrang und die Notiz bleibt über 85 %', () => {
+    const a = bereinigeAnzeige({ skalaNormal: 0.8, skalaNotizNormal: 0.5, skalaLaedenNormal: 0.75 });
+    expect(a.skalaNotizNormal).toBe(0.85);
+    expect(a.skalaLaedenNormal).toBe(0.75);
+    expect(a.skalaNormal).toBe(0.8);
+  });
+});

@@ -104,6 +104,14 @@ export interface Anzeige {
   skalaNormal: number;
   skalaGross: number;
   skalaSehrgross: number;
+  /** Testversion: Grösse der Ladennamen und Artikel je Stufe (klein, mittel, gross). */
+  skalaLaedenNormal: number;
+  skalaLaedenGross: number;
+  skalaLaedenSehrgross: number;
+  /** Testversion: Grösse der Notizen und Zusatzzeilen je Stufe. */
+  skalaNotizNormal: number;
+  skalaNotizGross: number;
+  skalaNotizSehrgross: number;
 }
 
 /** Grenzen und Schrittweite der Faktoren. */
@@ -111,11 +119,17 @@ export const SKALA_MIN = 0.7;
 export const SKALA_MAX = 1.6;
 export const SKALA_SCHRITT = 0.05;
 export const SKALEN = ['skalaNormal', 'skalaGross', 'skalaSehrgross'] as const;
+/** Die Notiz bleibt lesbar: nie unter 85 %. */
+export const SKALA_MIN_NOTIZ = 0.85;
+export type Stufe = 'Normal' | 'Gross' | 'Sehrgross';
+export type SkalaWort = 'kachel' | 'laeden' | 'notiz';
+/** Name des Anzeige-Felds für Stufe und Wort (Kachelname, Laden, Notiz). */
+export const skalaKey = (wort: SkalaWort, stufe: Stufe): keyof Anzeige => (wort === 'kachel' ? `skala${stufe}` : wort === 'laeden' ? `skalaLaeden${stufe}` : `skalaNotiz${stufe}`) as keyof Anzeige;
 
 /** Hält einen Faktor in den Grenzen und auf 5-%-Schritten. */
-export function rundeSkala(x: number): number {
+export function rundeSkala(x: number, min = SKALA_MIN): number {
   const gerundet = Math.round(x / SKALA_SCHRITT) * SKALA_SCHRITT;
-  return Math.round(Math.min(SKALA_MAX, Math.max(SKALA_MIN, gerundet)) * 100) / 100;
+  return Math.round(Math.min(SKALA_MAX, Math.max(min, gerundet)) * 100) / 100;
 }
 
 export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
@@ -157,6 +171,12 @@ export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   skalaNormal: 0.9,
   skalaGross: 1,
   skalaSehrgross: 1.1,
+  skalaLaedenNormal: 0.9,
+  skalaLaedenGross: 1,
+  skalaLaedenSehrgross: 1.1,
+  skalaNotizNormal: 0.9,
+  skalaNotizGross: 1,
+  skalaNotizSehrgross: 1.1,
 };
 
 /** Übernimmt gespeicherte Werte, ignoriert Unbekanntes und Ungültiges und füllt Fehlendes mit den Vorgaben. */
@@ -185,8 +205,12 @@ export function bereinigeAnzeige(roh: unknown): Anzeige {
       else if (wert === false) aus.notiz = 'aus';
     } else if (key === 'schriftKachel' || key === 'schriftLaeden' || key === 'schriftNotiz') {
       if (istSchrift(wert)) aus[key] = wert;
-    } else if (key === 'skalaNormal' || key === 'skalaGross' || key === 'skalaSehrgross') {
-      if (typeof wert === 'number' && Number.isFinite(wert)) aus[key] = rundeSkala(wert);
+    } else if (key.startsWith('skala')) {
+      // Neue Werte (Läden, Notiz) fehlen in älteren Einstellungen: dort gilt die bisherige Grösse der Stufe.
+      const stufe = key.replace(/^skala(Laeden|Notiz)?/, '') as Stufe;
+      const alt = quelle[`skala${stufe}`];
+      const w = typeof wert === 'number' ? wert : typeof alt === 'number' ? alt : undefined;
+      if (typeof w === 'number' && Number.isFinite(w)) (aus as unknown as Record<string, number>)[key] = rundeSkala(w, key.startsWith('skalaNotiz') ? SKALA_MIN_NOTIZ : SKALA_MIN);
     } else if (typeof wert === 'boolean') {
       (aus as unknown as Record<string, boolean>)[key] = wert;
     }

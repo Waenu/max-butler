@@ -2,6 +2,20 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.54.0.0 – Schriftgrössen je Wort einstellbar (2026-12-08, Testversion)
+
+Art: Neue Funktion
+
+- **Einstellungen → Darstellung → Schriftgrösse:** in jeder der drei Stufen (klein, mittel, gross) sind **Kachelname («Shoppen»), Laden («Migros») und Notiz einzeln** einstellbar
+- **Bedienung:** Die gewählte Stufe ist umrandet, darin das gewählte Wort. Tipp auf ein Wort umrandet es, − und + ändern dann nur dieses Wort in dieser Stufe
+- **Notiz nie unter 85 %**, damit sie lesbar bleibt (Kachel und Laden weiter ab 70 %)
+- **Bisherige Einstellungen bleiben:** Wer eine Stufe schon verstellt hatte, behält diese Grösse für alle drei Wörter, nur die Notiz hat 85 % als Untergrenze
+- **Läden-Grösse** gilt für Laden- und Artikelnamen, **Notiz-Grösse** für die Zeile darunter (Menge, Sterne, Notiz, Laufschrift). Die Zeile «3 Artikel» in der Kachel folgt dem Kachelnamen
+- «Grössen zurücksetzen» stellt alle neun Werte auf Standard. In der normalen Version bleibt der eine Wert pro Stufe
+
+Geprüft: Typprüfung; 253 Unit-Tests (2 neu: Übernahme der alten Werte, Untergrenze Notiz); neuer Browsertest (ein Wort umrandet, Notiz 85 % mit Untergrenze, Kachel und Laden unverändert, Migros einzeln, Stufe gross einzeln, Zurücksetzen; Screenshot angesehen); alle Browsertests der Testversion.
+Nicht geprüft: Echtes Handy mit dem Finger; Aussehen der Zeilen in Läden und Listen bei sehr unterschiedlichen Werten (nur die CSS-Variablen geprüft, nicht jede Zeile angesehen); Dunkelmodus der Umrandung
+
 ## 0.53.2.0 – Farbfeld, Zurück-Beschriftung, Rahmen um graue Knöpfe (2026-12-08, Testversion)
 
 Art: Korrektur

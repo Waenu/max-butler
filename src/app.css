@@ -204,7 +204,7 @@ mark { background: #ffe94d; color: #1a2130; border-radius: 3px; padding: 0 1px; 
 .link { margin-left: 8px; color: var(--accent); font-weight: 700; text-decoration: underline; }
 .summenbar { position: sticky; bottom: 0; z-index: 4; margin: 12px -16px 0; padding: 12px 88px 12px 16px; background: var(--surface); border-top: 1px solid var(--line); font-weight: 700; font-variant-numeric: tabular-nums; }
 .summenbar span { color: var(--muted); font-weight: 600; }
-.lsum { color: var(--muted); font-size: calc(0.85rem * var(--skala)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lsum { color: var(--muted); font-size: calc(0.85rem * var(--skala-l, var(--skala))); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rnotiz { display: inline-flex; vertical-align: -3px; color: var(--accent); cursor: pointer; padding: 2px 4px; margin: -2px 0; border-radius: 6px; }
 .rnotiz:hover { background: var(--surface2); }
 .rlauf { color: var(--muted); font-size: 0.85rem; overflow: hidden; }
@@ -350,3 +350,9 @@ html[data-knopflage='unten'] .toast.kurz { bottom: calc(70px + env(safe-area-ins
 .pkrow .pkt span { color: var(--muted); font-size: 0.8rem; }
 .pkrow .btn { margin: 0; padding: 8px 12px; font-size: 0.85rem; width: auto; }
 .pkfrage { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+
+/* Schriftgrössen: Stufe und Wort einzeln wählbar (Testversion) */
+.groesse .wahl.an { border-color: var(--accent); }
+.groesse .stufenknopf { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; font: inherit; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.groesse .pw { background: none; color: var(--fg); border: 2px solid transparent; border-radius: 8px; padding: 0 5px; margin: 0 -5px; line-height: 1.15; cursor: pointer; text-align: left; }
+.groesse .pw.aktiv { border-color: var(--accent); }
