@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.54.4.0 – Rahmen der gewählten Stufe und Schrift wieder da (2026-12-08, Testversion)
+
+Art: Fehlerbehebung
+
+- **Behoben:** In 0.54.1.0 gingen bei sechs Regeln versehentlich die Rahmen verloren: die gewählte Schriftgrössen-Stufe, das gewählte Wort, die gewählte Schrift, der Rahmen beim Ziehen eines Knopfes und der Rahmen beim Antippen eines Ladens. Das war auch in der normalen Version so
+- Neuer Test, der leere Regeln in den Stylesheets meldet
+
+Geprüft: Typprüfung; 257 Unit-Tests (6 neu: keine leeren Regeln, Rahmen der Stufe und des Wortes); Browsertest Schriftgrössen; Screenshot der Schriftgrössen vorher angesehen.
+Nicht geprüft: Echtes Handy; alle Browsertests nicht erneut komplett (nur die zu Schriftgrössen, Farbmischer, Papierkorb)
+
 ## 0.54.3.0 – Messing-Rahmen um Knöpfe ohne Farbe (2026-12-08, Testversion)
 
 Art: Korrektur
