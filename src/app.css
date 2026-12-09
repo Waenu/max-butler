@@ -256,7 +256,7 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 
 /* Auswahl-Knöpfe im Artikelblatt: nur der Titel, die Auswahl öffnet sich erst beim Tippen */
 .wahlknopf { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 10px; padding: 14px 16px; border-radius: 12px; background: var(--surface2); border: 1.5px solid var(--line); text-align: left; font-weight: 700; }
-.wahlknopf:hover { border-color: var(--accent); }
+.wahlknopf:hover { }
 .wahlknopf .wk-titel { flex: 1; min-width: 0; }
 .wahlknopf small { font-weight: 500; color: var(--muted); }
 .wahlknopf .wk-wert { color: var(--muted); font-weight: 600; font-size: 0.9rem; white-space: nowrap; }
@@ -284,7 +284,7 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 .reiterfelder { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
 .schriften { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .schrift { padding: 9px 14px; border-radius: 12px; background: var(--surface2); border: 2px solid transparent; font-size: 1.05rem; color: var(--fg); }
-.schrift[aria-checked='true'] { border-color: var(--accent); }
+.schrift[aria-checked='true'] { }
 .t1.kachelname { font-family: var(--f-kachel); font-weight: var(--w-kachel); }
 .t1.ladenname, .lname.ladenname { font-family: var(--f-laeden); font-weight: var(--w-laeden); }
 .notiztext { font-family: var(--f-notiz); font-weight: var(--w-notiz); }
@@ -295,7 +295,7 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 .groesse .probe { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; line-height: 1.15; color: var(--fg); }
 .probe-k { font-family: var(--f-kachel); font-weight: var(--w-kachel); }
 .probe-l { font-family: var(--f-laeden); font-weight: var(--w-laeden); }
-.groesse .wahl[aria-pressed='true'] { border-color: var(--accent); }
+.groesse .wahl[aria-pressed='true'] { }
 .groesse .stepper { display: flex; align-items: center; gap: 6px; }
 .groesse .stepper button { width: 40px; height: 40px; border-radius: 12px; background: var(--surface2); border: 2px solid color-mix(in srgb, var(--fg) 35%, transparent); font-size: 1.2rem; font-weight: 700; }
 .groesse .stepper output { min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; }
@@ -305,7 +305,7 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 
 .knopfliste { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
 .krow { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px 8px; }
-.krow.zieht { border-color: var(--accent); }
+.krow.zieht { }
 .krow .griff { width: 36px; height: 44px; display: grid; place-items: center; font-size: 1.4rem; color: var(--muted); touch-action: none; cursor: grab; }
 .krow .kicon { width: 36px; text-align: center; font-weight: 700; color: var(--muted); }
 .krow .ktext { flex: 1; min-width: 0; }
@@ -318,7 +318,7 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 .punkt::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
 .punkt.an::after { background: var(--accent); width: 10px; height: 10px; }
 .wertknopf, .wertwahl { min-width: 96px; max-width: 46%; height: 44px; padding: 0 14px; border-radius: 16px; background: var(--surface2); color: var(--fg); font-weight: 600; font-size: 0.92rem; flex: none; white-space: nowrap; border: 2px solid color-mix(in srgb, var(--fg) 35%, transparent); overflow: hidden; text-overflow: ellipsis; }
-.wertknopf.ein { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.wertknopf.ein { background: var(--accent); color: var(--on-accent); }
 .wertknopf:active { filter: brightness(0.92); }
 .kachelwahl { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: none; }
 .kachelwahl .mini { flex: none; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--kachel-bg, hsl(var(--th) var(--kachel-s) var(--kachel-l))); color: var(--kt-ic, hsl(var(--th) 60% var(--kachel-ic))); }
@@ -352,7 +352,7 @@ html[data-knopflage='unten'] .toast.kurz { bottom: calc(70px + env(safe-area-ins
 .pkfrage { display: flex; align-items: center; gap: 6px; font-weight: 600; }
 
 /* Schriftgrössen: Stufe und Wort einzeln wählbar (Testversion) */
-.groesse .wahl.an { border-color: var(--accent); }
+.groesse .wahl.an { }
 .groesse .stufenknopf { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; font: inherit; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
 .groesse .pw { background: none; color: var(--fg); border: 2px solid transparent; border-radius: 8px; padding: 0 5px; margin: 0 -5px; line-height: 1.15; cursor: pointer; text-align: left; }
-.groesse .pw.aktiv { border-color: var(--accent); }
+.groesse .pw.aktiv { }

@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.54.1.0",
+    "datum": "2026-12-08",
+    "titel": "Rahmen auch um eingeschaltete Knöpfe",
+    "art": "Korrektur",
+    "punkte": [
+      "Auch die farbigen «Ein»-Knöpfe haben jetzt den gleichen 2-Pixel-Rahmen wie die grauen Knöpfe. Vorher hatten sie einen Rahmen in der Farbe des Knopfes, der nicht zu sehen war",
+      "Gilt auch in der normalen Version"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "Screenshot im Dunkelmodus und im hellen Modus angesehen",
+      "Browsertests Farbmischer und Schriftgrössen."
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy"
+    ]
+  },
+  {
     "version": "0.54.0.0",
     "datum": "2026-12-08",
     "titel": "Schriftgrössen je Wort einstellbar",

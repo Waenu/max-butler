@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.54.1.0 – Rahmen auch um eingeschaltete Knöpfe (2026-12-08, Testversion)
+
+Art: Korrektur
+
+- **Auch die farbigen «Ein»-Knöpfe haben jetzt den gleichen 2-Pixel-Rahmen** wie die grauen Knöpfe. Vorher hatten sie einen Rahmen in der Farbe des Knopfes, der nicht zu sehen war
+- Gilt auch in der normalen Version
+
+Geprüft: Typprüfung; Screenshot im Dunkelmodus und im hellen Modus angesehen; Browsertests Farbmischer und Schriftgrössen.
+Nicht geprüft: Echtes Handy
+
 ## 0.54.0.0 – Schriftgrössen je Wort einstellbar (2026-12-08, Testversion)
 
 Art: Neue Funktion
