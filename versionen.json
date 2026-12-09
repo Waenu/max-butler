@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.54.3.0",
+    "datum": "2026-12-08",
+    "titel": "Messing-Rahmen um Knöpfe ohne Farbe",
+    "art": "Korrektur",
+    "punkte": [
+      "Der Rahmen um graue Knöpfe ist jetzt in der Akzentfarbe (Messing) statt grau: Wertknöpfe, graue Knöpfe wie «Zurückholen», «Löschen …», «Standard», und die Knöpfe – und +. Wechselt der Akzent, wechselt der Rahmen mit",
+      "Eingeschaltete «Ein»-Knöpfe haben einen etwas dunkleren Rand, damit er neben der Füllung sichtbar bleibt",
+      "Gilt auch in der normalen Version"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "Screenshot im Dunkelmodus angesehen (Ein und Aus)",
+      "Browsertests Farbmischer, Schriftgrössen, Reiterleiste."
+    ],
+    "nichtGeprueft": [
+      "Helles Design (nur dunkel angesehen)",
+      "Akzent «Blau», «Grün», «Bordeaux» (nur per Variable)",
+      "echtes Handy"
+    ]
+  },
+  {
     "version": "0.54.2.0",
     "datum": "2026-12-08",
     "titel": "Reiterleiste der Einstellungen bleibt oben",

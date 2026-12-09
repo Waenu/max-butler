@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.54.3.0 – Messing-Rahmen um Knöpfe ohne Farbe (2026-12-08, Testversion)
+
+Art: Korrektur
+
+- **Der Rahmen um graue Knöpfe ist jetzt in der Akzentfarbe (Messing)** statt grau: Wertknöpfe, graue Knöpfe wie «Zurückholen», «Löschen …», «Standard», und die Knöpfe – und +. Wechselt der Akzent, wechselt der Rahmen mit
+- Eingeschaltete «Ein»-Knöpfe haben einen etwas dunkleren Rand, damit er neben der Füllung sichtbar bleibt
+- Gilt auch in der normalen Version
+
+Geprüft: Typprüfung; Screenshot im Dunkelmodus angesehen (Ein und Aus); Browsertests Farbmischer, Schriftgrössen, Reiterleiste.
+Nicht geprüft: Helles Design (nur dunkel angesehen); Akzent «Blau», «Grün», «Bordeaux» (nur per Variable); echtes Handy
+
 ## 0.54.2.0 – Reiterleiste der Einstellungen bleibt oben (2026-12-08, Testversion)
 
 Art: Neue Funktion
