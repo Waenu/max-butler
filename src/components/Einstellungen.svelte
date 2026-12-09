@@ -11,7 +11,7 @@
   import { bereinigeKnopfOrdnung, KNOPF_IDS, NOTIZ_MODI, type KnopfId, VORSCHAU_MODI, type Anzeige, type NotizModus, type VorschauModus } from '../lib/anzeigeKern';
   import { fotoStatistik, loescheAlleFotos } from '../lib/fotos';
   import { db } from '../lib/instanz';
-  import { TESTVERSION } from '../lib/variante';
+  import { FUNKTIONEN_SICHTBAR, TESTVERSION } from '../lib/variante';
   import { APP_VERSION } from '../lib/version';
   import { abgleich } from '../lib/abgleich/status.svelte';
   import AbgleichPanel from './AbgleichPanel.svelte';
@@ -118,7 +118,7 @@
     ['papierkorb', 'Papierkorb'],
     ['knoepfe', 'Knöpfe'],
     ['abgleich', 'Abgleich'],
-  ].filter(([id]) => (!TESTVERSION || id !== 'abgleich') && (TESTVERSION || (id !== 'kacheln' && id !== 'papierkorb'))) as [Reiter, string][];
+  ].filter(([id]) => (!TESTVERSION || id !== 'abgleich') && (FUNKTIONEN_SICHTBAR || (id !== 'kacheln' && id !== 'papierkorb'))) as [Reiter, string][];
   type Schalter = { key: { [K in keyof Anzeige]: Anzeige[K] extends boolean ? K : never }[keyof Anzeige]; titel: string; text: string };
   const LAEDEN: Schalter[] = [
     { key: 'zaehler', titel: 'Zähler', text: 'Die Zahl der Artikel steht hinter jedem Laden.' },
@@ -295,12 +295,12 @@
         <button class="sw" style="background:{farbe}" aria-pressed={akzent === id} aria-label={label} onclick={() => onAkzent(id)}></button>
       {/each}
     </div>
-    {#if TESTVERSION}
+    {#if FUNKTIONEN_SICHTBAR}
       <Farbmischer eigen={!!leseEigeneFarbe(akzent)} wert={akzentWert} onAendern={(c) => onAkzentVorschau(eigeneFarbe(c))} onFertig={(c) => onAkzent(eigeneFarbe(c))} />
       <button class="btn zweit" type="button" onclick={() => onAkzent('messing')}>Standard</button>
     {/if}
 
-    {#if TESTVERSION}
+    {#if FUNKTIONEN_SICHTBAR}
       <WertKnopf titel="Zurück-Knopf von Android" text="Bleibt in der App: Zurück schliesst Fenster und geht eine Ebene hoch, erst zweimal Zurück auf dem Startbildschirm beendet die App. Beendet die App: Zurück verlässt die App sofort." optionen={[{ id: 'ein', text: 'Bleibt in der App' }, { id: 'aus', text: 'Beendet die App' }]} wert={anzeige.zurueckInApp ? 'ein' : 'aus'} onWahl={(id) => setzeAnzeige(db, 'zurueckInApp', id === 'ein')} />
       <WertKnopf titel="Rückgängig-Knopf" text="Nach dem Löschen und Abhaken erscheint ein kleiner runder Knopf (6 Sekunden), den du verschieben kannst. Aus: keine Hinweise und kein Rückgängig, nur Fehler bleiben sichtbar." optionen={AUS_EIN} wert={eiaus(anzeige.rueckgaengig)} onWahl={(id) => setzeAnzeige(db, 'rueckgaengig', id === 'ein')} />
       <p class="lbl">Kacheln</p>
@@ -318,8 +318,8 @@
     <SchriftWahl titel="Notiz" wert={anzeige.schriftNotiz} onWahl={(id) => setzeAnzeige(db, 'schriftNotiz', id)} />
 
     <p class="lbl">Schriftgrösse: klein, mittel, gross</p>
-    <p class="muted" style="margin-top:0">Die drei Stufen des AAA-Knopfs oben: klein, mittel und gross. Tippe eine Stufe an, um sie anzusehen, dann stellst du sie mit − und + ein.{#if TESTVERSION}&nbsp;Tippe ein Wort an (Shoppen, Migros, Notiz): Das umrandete Wort ändern − und + in dieser Stufe.{/if}</p>
-    {#if TESTVERSION}
+    <p class="muted" style="margin-top:0">Die drei Stufen des AAA-Knopfs oben: klein, mittel und gross. Tippe eine Stufe an, um sie anzusehen, dann stellst du sie mit − und + ein.{#if FUNKTIONEN_SICHTBAR}&nbsp;Tippe ein Wort an (Shoppen, Migros, Notiz): Das umrandete Wort ändern − und + in dieser Stufe.{/if}</p>
+    {#if FUNKTIONEN_SICHTBAR}
       <div class="groesse">
         {#each GROESSEN as g (g.id)}
           <div class="zeile">
@@ -399,7 +399,7 @@
   {:else if reiter === 'abgleich'}
     <AbgleichPanel />
   {:else}
-    {#if TESTVERSION}
+    {#if FUNKTIONEN_SICHTBAR}
       <p class="lbl" style="margin-top:0">Knopfzeile auf dem Startbildschirm</p>
       <p class="muted" style="margin-top:0">Wo die Knöpfe stehen und wie viele. Die Einstellungen sind immer dabei.</p>
       <WertKnopf titel="Lage der Knopfzeile" optionen={[{ id: 'oben', text: 'Oben' }, { id: 'unten', text: 'Unten' }]} wert={anzeige.knopfLage} onWahl={(id) => setzeAnzeige(db, 'knopfLage', id as 'oben' | 'unten')} />

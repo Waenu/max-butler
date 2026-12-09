@@ -15,3 +15,10 @@ export const SCANNER_SICHTBAR: boolean = true;
 
 /** 15 Farben und drei kräftige statt 9 für Rubriken, Läden und Kategorien, und jede Farbe nur einmal pro Rubrik: seit 0.37.0.0 für alle freigeschaltet. Für die nächste neue Funktion steht hier wieder `TESTVERSION`. */
 export const FARBEN_SICHTBAR: boolean = true;
+
+/**
+ * Funktionen der Versionen 0.43.0.0 bis 0.54.x (Knopfzeile, Seiten, Kacheln-Einstellungen, Farbmischer, Rückgängig-Knopf, Papierkorb,
+ * Zurück-Knopf, Schriftgrössen je Wort ...): seit 0.55.0.0 für alle freigeschaltet. Für die nächste neue Funktion steht hier wieder `TESTVERSION`.
+ * Eigene Datenbank, rotes Band und fehlender Abgleich bleiben der Testversion vorbehalten.
+ */
+export const FUNKTIONEN_SICHTBAR: boolean = true;

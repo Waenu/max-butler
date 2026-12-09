@@ -7,7 +7,7 @@
   import { mitName } from '../lib/begruessung';
   import Butler from './Butler.svelte';
   import Icon from './Icon.svelte';
-  import { TESTVERSION } from '../lib/variante';
+  import { FUNKTIONEN_SICHTBAR } from '../lib/variante';
   import { startKnoepfe, type KnopfId } from '../lib/anzeigeKern';
 
   let {
@@ -152,7 +152,7 @@
     aufraeumen();
     if (!id || !neu) return;
     if (neu.join() !== alt.join()) onReihenfolge(neu);
-    else if (!bewegt && !TESTVERSION) onBearbeiten(id);
+    else if (!bewegt && !FUNKTIONEN_SICHTBAR) onBearbeiten(id);
     // Der Klick nach dem Loslassen kommt sofort; danach darf wieder normal getippt werden.
     setTimeout(() => (schluckeKlick = false), 50);
   }
@@ -252,7 +252,7 @@
         if (!gehobenId) clearTimeout(druckTimer);
       }}
       oncontextmenu={(e) => e.preventDefault()}
-      aria-label="{r.name}, {kachelText}. {TESTVERSION ? '1 Sekunde halten zum Verschieben' : '1 Sekunde halten zum Bearbeiten oder Verschieben'}"
+      aria-label="{r.name}, {kachelText}. {FUNKTIONEN_SICHTBAR ? '1 Sekunde halten zum Verschieben' : '1 Sekunde halten zum Bearbeiten oder Verschieben'}"
     >
       <Icon name={r.symbol === 'bag' ? 'cart' : r.symbol} size={anzeige.spalten === 3 ? 36 : 52} />
       <span class="tb"><span class="tn">{r.name}</span><span class="tc">{kachelText}</span></span>
@@ -303,4 +303,4 @@
   <div class="knopfplatz" aria-hidden="true"></div>
   <nav class="knopfzeile unten" aria-label="Knöpfe">{#each knoepfe as id (id)}{@render knopf(id)}{/each}</nav>
 {/if}
-<p class="hinweis">{TESTVERSION ? 'Kachel 1 Sekunde halten: verschieben. Name, Farbe und Löschen: Einstellungen → Kacheln' : 'Kachel 1 Sekunde halten: bearbeiten oder verschieben'}</p>
+<p class="hinweis">{FUNKTIONEN_SICHTBAR ? 'Kachel 1 Sekunde halten: verschieben. Name, Farbe und Löschen: Einstellungen → Kacheln' : 'Kachel 1 Sekunde halten: bearbeiten oder verschieben'}</p>

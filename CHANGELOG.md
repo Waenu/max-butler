@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.55.0.0 – Normale Version und Testversion gleich (2026-12-08, Testversion)
+
+Art: Freigabe
+
+- **Alle Funktionen aus 0.43.0.0 bis 0.54.4.0 sind jetzt auch in der normalen Version.** Knopfzeile (oben/unten, Reihen, Reihenfolge), 2 oder 3 Spalten, Seiten mit Wischen, Einstellungen → Kacheln (Name, Farbe, Stufe, Schriftfarbe, Reiternamen, Sichtbarkeit), Farbmischer für Kacheln und Akzent, runder Rückgängig-Knopf, Papierkorb, Zurück-Knopf von Android, Schriftgrössen je Wort
+- **Bleibt nur in der Testversion:** eigene Datenbank, rotes Band, kein Abgleich
+- **Papierkorb:** leert in der normalen Version nach 30 Tagen von selbst (einstellbar: Nie, 7, 30, 90 Tage). Alles, was vor über 30 Tagen gelöscht wurde, wird beim ersten Start endgültig entfernt
+- Die Versionsnummer ist in beiden Versionen gleich. Für die nächste neue Funktion steht in `variante.ts` wieder `TESTVERSION`
+
+Geprüft: Typprüfung; 257 Unit-Tests; alle Browsertests der Testversion; die Browsertests der normalen Version, die die alte Oberfläche erwarteten (7, 11, 12, 15, 17, 30, 34, 35, 38, 39, 43, 44), an die neue angepasst und bestanden. Ausnahme: smoke21 (datumsabhängig) und sechs alte Fehlläufer (6, 9, 14, 16, 23, 24).
+Nicht geprüft: Echtes Handy; die normale Version mit echten Daten (nur leere Testdaten); automatisches Leeren des Papierkorbs bei alten Einträgen (nur Unit-Test)
+
 ## 0.54.4.0 – Rahmen der gewählten Stufe und Schrift wieder da (2026-12-08, Testversion)
 
 Art: Fehlerbehebung

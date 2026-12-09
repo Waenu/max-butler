@@ -1,12 +1,12 @@
 <script lang="ts">
   import { anzeige } from '../lib/anzeige.svelte';
   import { RUECKGAENGIG_MS, schliesseToast, toast } from '../lib/toast.svelte';
-  import { TESTVERSION } from '../lib/variante';
+  import { FUNKTIONEN_SICHTBAR } from '../lib/variante';
   import Icon from './Icon.svelte';
 
   // Alt (normale App): Meldung unten mit «Rückgängig». Neu (Testversion): ist «Rückgängig» ein, steht ein kleiner runder Knopf,
   // den man verschieben kann (die Stelle merkt sich das Gerät). Aus: keine Hinweise und kein Rückgängig, nur Fehler bleiben sichtbar.
-  const neu = TESTVERSION;
+  const neu = FUNKTIONEN_SICHTBAR;
   const POS = 'mb-rueckgaengig-pos';
   let pos = $state<{ x: number; y: number } | null>(null);
   try {

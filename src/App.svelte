@@ -13,7 +13,7 @@
   import { waehleSpruch } from './lib/begruessung';
   import { migriereEinheiten } from './lib/einheitenVerwaltung';
   import { db } from './lib/instanz';
-  import { FARBEN_SICHTBAR, TESTVERSION } from './lib/variante';
+  import { FARBEN_SICHTBAR, FUNKTIONEN_SICHTBAR, TESTVERSION } from './lib/variante';
   import { aendereRubrik, belegteFarben, ladeRubriken, legeRubrikAn, loescheRubrik, setzeReihenfolge, stelleRubrikWiederHer, zaehleRubrikInhalt, type VorlagenId } from './lib/rubriken';
   import { ersterStart, META } from './lib/seed';
   import { zeigeFehlerToast, zeigeToast } from './lib/toast.svelte';
@@ -89,7 +89,7 @@
       schrift = (await holeMeta<Schrift>(db, META.schrift)) ?? 'normal';
       darstellungAnwenden();
       await ladeAnzeige(db);
-      if (TESTVERSION) await leereAlteEintraege(db, anzeige.papierkorbTage);
+      if (FUNKTIONEN_SICHTBAR) await leereAlteEintraege(db, anzeige.papierkorbTage);
       // Begrüssung: bei jedem Start ein anderer Spruch als beim letzten Mal (nur auf diesem Gerät gemerkt).
       spruch = waehleSpruch((await holeMeta<string>(db, 'begruessung-letzter')) ?? null);
       await setzeMeta(db, 'begruessung-letzter', spruch);
@@ -116,7 +116,7 @@
 
   // Lage der Knopfzeile gilt überall: am Wurzelelement vermerkt, damit auch die Knöpfe in Rubrik, Laden und Abos unten stehen können.
   $effect(() => {
-    if (TESTVERSION && anzeige.knopfLage === 'unten') document.documentElement.setAttribute('data-knopflage', 'unten');
+    if (FUNKTIONEN_SICHTBAR && anzeige.knopfLage === 'unten') document.documentElement.setAttribute('data-knopflage', 'unten');
     else document.documentElement.removeAttribute('data-knopflage');
   });
 
@@ -136,7 +136,7 @@
     }
     return false;
   }
-  $effect(() => (TESTVERSION && anzeige.zurueckInApp ? aktiviereZurueck(zurueckSchritt, () => zeigeToast('Nochmals zurück zum Beenden')) : undefined));
+  $effect(() => (FUNKTIONEN_SICHTBAR && anzeige.zurueckInApp ? aktiviereZurueck(zurueckSchritt, () => zeigeToast('Nochmals zurück zum Beenden')) : undefined));
 
   // Abgleich mit GitHub (nur wenn eingerichtet). Holt er etwas, werden Rubriken und Zahlen neu gelesen, ohne die Ansicht zu wechseln.
   $effect(() => {
@@ -241,7 +241,7 @@
     for (const [k, v] of Object.entries(schriftVariablen(anzeige.schriftKachel, anzeige.schriftLaeden, anzeige.schriftNotiz))) r.style.setProperty(k, v);
     const faktor = schrift === 'normal' ? anzeige.skalaNormal : schrift === 'gross' ? anzeige.skalaGross : anzeige.skalaSehrgross;
     r.style.setProperty('--skala', String(faktor));
-    if (TESTVERSION) {
+    if (FUNKTIONEN_SICHTBAR) {
       const st = schrift === 'normal' ? 'Normal' : schrift === 'gross' ? 'Gross' : 'Sehrgross';
       r.style.setProperty('--skala-l', String(anzeige[`skalaLaeden${st}`]));
       r.style.setProperty('--skala-n', String(anzeige[`skalaNotiz${st}`]));
