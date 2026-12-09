@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.54.2.0",
+    "datum": "2026-12-08",
+    "titel": "Reiterleiste der Einstellungen bleibt oben",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Die Reiterleiste in den Einstellungen bleibt beim Scrollen oben stehen. Du wechselst den Bereich, ohne zuerst nach oben zu scrollen",
+      "Gilt für alle Fenster mit Reiterleiste, auch in der normalen Version"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "neuer Browsertest (Fenster scrollt, Leiste bleibt am oberen Fensterrand, Reiterwechsel aus der gescrollten Stelle",
+      "Screenshot angesehen)",
+      "alle Browsertests."
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy mit dem Finger",
+      "andere Fenster mit Reiterleiste ausser den Einstellungen"
+    ]
+  },
+  {
     "version": "0.54.1.0",
     "datum": "2026-12-08",
     "titel": "Rahmen auch um eingeschaltete Knöpfe",

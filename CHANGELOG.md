@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.54.2.0 – Reiterleiste der Einstellungen bleibt oben (2026-12-08, Testversion)
+
+Art: Neue Funktion
+
+- **Die Reiterleiste in den Einstellungen bleibt beim Scrollen oben stehen.** Du wechselst den Bereich, ohne zuerst nach oben zu scrollen
+- Gilt für alle Fenster mit Reiterleiste, auch in der normalen Version
+
+Geprüft: Typprüfung; neuer Browsertest (Fenster scrollt, Leiste bleibt am oberen Fensterrand, Reiterwechsel aus der gescrollten Stelle; Screenshot angesehen); alle Browsertests.
+Nicht geprüft: Echtes Handy mit dem Finger; andere Fenster mit Reiterleiste ausser den Einstellungen
+
 ## 0.54.1.0 – Rahmen auch um eingeschaltete Knöpfe (2026-12-08, Testversion)
 
 Art: Korrektur

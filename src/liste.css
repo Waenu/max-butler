@@ -228,3 +228,6 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .t1.ladenname .aboicon { margin-right: 10px; vertical-align: -6px; display: inline-grid; }
 .vladen .aboicon { display: inline-grid; vertical-align: -4px; margin-right: 5px; }
 .chkzeile .aboicon { align-self: center; }
+
+/* Reiterleiste in Fenstern (Einstellungen) bleibt beim Scrollen oben stehen */
+.sheet .tabwrap { position: sticky; top: -16px; z-index: 5; background: var(--surface); margin: 0 -4px 8px; padding: 6px 4px 4px; }
