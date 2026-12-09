@@ -1,5 +1,28 @@
 [
   {
+    "version": "0.53.2.0",
+    "datum": "2026-12-08",
+    "titel": "Farbfeld, Zurück-Beschriftung, Rahmen um graue Knöpfe",
+    "art": "Korrektur",
+    "punkte": [
+      "Farbfeld (Kacheln und Akzent): Wischen nach oben oder unten scrollt nur noch die Seite und ändert die Farbe nicht mehr. Die Farbe ändert sich nur durch einen Tipp oder durch waagrechtes Ziehen. Mit der Maus wie bisher sofort",
+      "Kein Kreis vorgewählt: Solange die Farbe keine eigene Mischung ist, steht im Farbfeld kein Kreis. Er erscheint erst, wenn du bewusst eine Stelle wählst",
+      "Zurück-Knopf von Android: die Werte heissen jetzt «Bleibt in der App» und «Beendet die App» statt «In der App» und «Wie bisher»",
+      "Die Sättigung lässt sich mit dem Finger nur per Tipp einstellen (senkrechtes Ziehen scrollt), die Helligkeit per Regler darunter",
+      "Knöpfe ohne Farbe haben einen Rahmen (auch normale Version)"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "Unit-Tests",
+      "neuer Browsertest mit Touch-Ereignissen (senkrechtes Wischen ändert nichts und setzt keinen Kreis, Tipp wählt, Kreis erscheint, Farbe ändert sich)",
+      "Browsertests Farbmischer, Akzent, Zurück-Schalter wiederholt."
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy mit dem Finger (nur simulierte Touch-Ereignisse)",
+      "Gefühl beim waagrechten Ziehen"
+    ]
+  },
+  {
     "version": "0.53.1.0",
     "datum": "2026-12-08",
     "titel": "Einstellungen wieder mit Reiterleiste",

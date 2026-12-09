@@ -150,7 +150,7 @@
   </div>
 
   <p class="lbl">Farbe</p>
-  <Farbmischer wert={mischerWert} onAendern={(c) => (entwurf = { ...c, t: mischerWert.t })} onFertig={(c) => setzeFarbe(eigeneFarbe({ ...c, t: mischerWert.t }))} />
+  <Farbmischer eigen={!!leseEigeneFarbe(rubrik.farbe)} wert={mischerWert} onAendern={(c) => (entwurf = { ...c, t: mischerWert.t })} onFertig={(c) => setzeFarbe(eigeneFarbe({ ...c, t: mischerWert.t }))} />
   <div class="mknoepfe">
     <button type="button" class="btn zweit" onclick={() => setzeFarbe(String(farbton(rubrik.farbe)))}>Standard</button>
     <button type="button" class="btn zweit" onclick={merkeFarbe}>+ Farbe merken</button>

@@ -2,6 +2,19 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.53.2.0 – Farbfeld, Zurück-Beschriftung, Rahmen um graue Knöpfe (2026-12-08, Testversion)
+
+Art: Korrektur
+
+- **Farbfeld (Kacheln und Akzent):** Wischen nach oben oder unten scrollt nur noch die Seite und ändert die Farbe nicht mehr. Die Farbe ändert sich nur durch einen **Tipp** oder durch **waagrechtes Ziehen**. Mit der Maus wie bisher sofort
+- **Kein Kreis vorgewählt:** Solange die Farbe keine eigene Mischung ist, steht im Farbfeld kein Kreis. Er erscheint erst, wenn du bewusst eine Stelle wählst
+- **Zurück-Knopf von Android:** die Werte heissen jetzt «Bleibt in der App» und «Beendet die App» statt «In der App» und «Wie bisher»
+- **Knöpfe ohne Farbe haben einen Rahmen:** die Wertknöpfe (z. B. «2 Spalten», «Dunkel») und die grauen Knöpfe («Standard», «+ Farbe merken» …) sind jetzt umrandet (2 Pixel, so dick wie der Rahmen der gewählten Schriftgrösse), auch die Knöpfe – und +. Das gilt auch in der normalen Version
+- Die Sättigung lässt sich mit dem Finger nur per Tipp einstellen (senkrechtes Ziehen scrollt), die Helligkeit per Regler darunter
+
+Geprüft: Typprüfung; Unit-Tests; neuer Browsertest mit Touch-Ereignissen (senkrechtes Wischen ändert nichts und setzt keinen Kreis, Tipp wählt, Kreis erscheint, Farbe ändert sich); Browsertests Farbmischer, Akzent, Zurück-Schalter wiederholt.
+Nicht geprüft: Echtes Handy mit dem Finger (nur simulierte Touch-Ereignisse); Gefühl beim waagrechten Ziehen
+
 ## 0.53.1.0 – Einstellungen wieder mit Reiterleiste (2026-12-08, Testversion)
 
 Art: Korrektur
