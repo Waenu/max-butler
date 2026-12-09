@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.53.1.0 – Einstellungen wieder mit Reiterleiste (2026-12-08, Testversion)
+
+Art: Korrektur
+
+- **Die Übersicht aus grossen Knöpfen (0.53.0.0) ist zurückgenommen.** Die Einstellungen öffnen wieder direkt mit der Reiterleiste, wie vor 0.53.0.0. Grund: Die Übersicht brauchte einen Klick mehr, das war nicht gewollt
+- Alles andere aus 0.51.0.0 bis 0.52.0.0 bleibt
+
+Geprüft: Typprüfung; Unit-Tests; Browsertests der Testversion (Kacheln, Papierkorb, Schrift, Zurück-Schalter, Knopfzeile).
+Nicht geprüft: Finger auf dem Handy
+
 ## 0.53.0.0 – Einstellungen als Übersicht (2026-12-08, Testversion)
 
 Art: Neue Funktion

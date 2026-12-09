@@ -350,12 +350,3 @@ html[data-knopflage='unten'] .toast.kurz { bottom: calc(70px + env(safe-area-ins
 .pkrow .pkt span { color: var(--muted); font-size: 0.8rem; }
 .pkrow .btn { margin: 0; padding: 8px 12px; font-size: 0.85rem; width: auto; }
 .pkfrage { display: flex; align-items: center; gap: 6px; font-weight: 600; }
-
-/* Einstellungen: Übersicht aus grossen Knöpfen (Testversion) */
-.uebersicht { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 8px; }
-.ukachel { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 84px; padding: 12px; border-radius: 16px; border: 1px solid var(--line, rgba(0,0,0,.1)); background: var(--accent-soft); color: var(--text); text-align: left; cursor: pointer; font: inherit; }
-.ukachel b { font-size: 1.05rem; }
-.ukachel span { font-size: .8rem; opacity: .75; }
-.ukachel:active { background: var(--accent); color: var(--on-accent); }
-.uzurueck { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 700; padding: 6px 0; cursor: pointer; }
-.ubereich { margin: 0 0 8px; }
