@@ -397,6 +397,8 @@
         <span class="wk-wert wk-kurz">{anbieterName ?? 'Wählen'}</span>
         <span class="pfeil"><Icon name="back" size={18} /></span>
       </button>
+      <label class="lbl2" for="bestellnummer">Bestellnummer</label>
+      <input id="bestellnummer" class="field" bind:value={bestellnummer} autocomplete="off" autocapitalize="off" spellcheck="false" />
       <label class="lbl2" for="arturl">Adresse (URL) des Artikels</label>
       <input id="arturl" class="field" inputmode="url" placeholder="https://…" bind:value={url} autocomplete="off" autocapitalize="off" spellcheck="false" />
       <label class="lbl2" for="packungtext">Packung</label>
@@ -419,8 +421,6 @@
       {/if}
       <label class="lbl2" for="bestelldatum">Bestellt am</label>
       <input id="bestelldatum" class="field" type="date" bind:value={bestelldatum} />
-      <label class="lbl2" for="bestellnummer">Bestellnummer</label>
-      <input id="bestellnummer" class="field" bind:value={bestellnummer} autocomplete="off" autocapitalize="off" spellcheck="false" />
       <button type="button" class="wahlknopf" id="zahlungbutton" onclick={() => (wahl = 'zahlung')}>
         <span class="wk-titel">Bezahlt mit</span>
         <span class="wk-wert wk-kurz">{zahlungName ?? 'Keine Angabe'}</span>

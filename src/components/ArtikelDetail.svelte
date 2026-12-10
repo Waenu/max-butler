@@ -1,6 +1,9 @@
 <script lang="ts">
   import EinheitWahl from './EinheitWahl.svelte';
   import { onMount, untrack } from 'svelte';
+  import { ladeBestellungZuArtikel } from '../lib/bestellungen';
+  import { normalisiereWebsite } from '../lib/abosIcon';
+  import AboIcon from './AboIcon.svelte';
   import { ladeVorkommen, setzePreis, speichereArtikel, type ArtikelAenderung } from '../lib/artikel';
   import { ladeEinheitenSortiert } from '../lib/einheitenVerwaltung';
   import { db } from '../lib/instanz';
@@ -91,6 +94,17 @@
     kategorien = (await ladeKategorien(db)).kategorien;
   }
 
+  let bestellInfo = $state.raw<Awaited<ReturnType<typeof ladeBestellungZuArtikel>>>(null);
+  const siteVon = (u: string | null | undefined): string | null => {
+    try {
+      return normalisiereWebsite(u);
+    } catch {
+      return null;
+    }
+  };
+  onMount(async () => {
+    bestellInfo = await ladeBestellungZuArtikel(db, artikel.id);
+  });
   onMount(async () => {
     await ladeKat();
     const alle = await ladeRubriken(db);
@@ -222,6 +236,19 @@
       <span class="wk-wert">{preisAnzeige === null ? 'Kein Preis' : `${preisAnzeige.toFixed(2)} CHF`}</span>
       <span class="pfeil"><Icon name="back" size={18} /></span>
     </button>
+
+    {#if bestellInfo}
+      {@const bb = bestellInfo.bestellung}
+      <div class="bestellinfo">
+        <AboIcon name={bestellInfo.anbieterName ?? 'Bestellung'} website={siteVon(bestellInfo.position.url)} groesse={32} />
+        <div class="bi-text">
+          <b>Bestellt bei {bestellInfo.anbieterName ?? 'unbekannt'}</b>
+          <small>{bb.bestelldatum.slice(8, 10)}.{bb.bestelldatum.slice(5, 7)}.{bb.bestelldatum.slice(2, 4)} · {bb.status === 'erhalten' ? 'geliefert' : 'noch nicht geliefert'}{bb.bezahlt ? ' · bezahlt' : ' · nicht bezahlt'}</small>
+          {#if bb.bestellnummer}<small>Bestellnummer {bb.bestellnummer}</small>{/if}
+          {#if bestellInfo.position.url}<a href={bestellInfo.position.url} target="_blank" rel="noopener noreferrer">{bestellInfo.position.url.replace(/^https?:\/\/(www\.)?/, '')} ↗</a>{/if}
+        </div>
+      </div>
+    {/if}
 
     <label class="lbl2" for="detnotiz">Notiz</label>
     <textarea id="detnotiz" class="field notiztext" rows="3" bind:value={notiz} placeholder="z.B. Marke, Grösse, Hinweis"></textarea>

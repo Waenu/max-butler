@@ -207,6 +207,9 @@
     <label class="lbl2" for="bestelldatum">Bestellt am</label>
     <input id="bestelldatum" class="field" type="date" bind:value={datum} />
 
+    <label class="lbl2" for="bestellnummer">Bestellnummer</label>
+    <input id="bestellnummer" class="field" bind:value={nummer} autocomplete="off" autocapitalize="off" spellcheck="false" />
+
     <p class="lbl2">Was bestellt wurde</p>
     {#each positionen as p, i (i)}
       <div class="position">
@@ -256,9 +259,6 @@
     {#if totalManuell && autoTotal !== null}
       <button type="button" class="btn zweit" onclick={() => { totalManuell = false; betrag = autoTotal.toFixed(2); }}>Neu rechnen: CHF {autoTotal.toFixed(2)}</button>
     {/if}
-
-    <label class="lbl2" for="bestellnummer">Bestellnummer</label>
-    <input id="bestellnummer" class="field" bind:value={nummer} autocomplete="off" autocapitalize="off" spellcheck="false" />
 
     <button type="button" class="wahlknopf" id="zahlungbutton" onclick={() => (wahl = 'zahlung')}>
       <span class="wk-titel">Bezahlt mit</span>

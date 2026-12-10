@@ -249,3 +249,16 @@ export async function zaehleNichtErhalten(db: ButlerDB): Promise<Record<string, 
   for (const b of await db.bestellungen.toArray()) if (b.geloeschtAm === null && b.status !== 'erhalten') aus[b.listeId] = (aus[b.listeId] ?? 0) + 1;
   return aus;
 }
+
+/** Die letzte Bestellung, in der dieser Artikel vorkommt (für die Anzeige im Artikel), samt Anbietername. */
+export async function ladeBestellungZuArtikel(db: ButlerDB, artikelId: string) {
+  const pos = (await db.bestellPositionen.toArray()).filter((p) => p.artikelId === artikelId && p.geloeschtAm === null);
+  let best: { bestellung: Bestellung; position: BestellPosition; anbieterName: string | null } | null = null;
+  for (const p of pos) {
+    const b = await db.bestellungen.get(p.bestellungId);
+    if (!b || b.geloeschtAm !== null) continue;
+    if (best && best.bestellung.bestelldatum + best.bestellung.erstelltAm >= b.bestelldatum + b.erstelltAm) continue;
+    best = { bestellung: b, position: p, anbieterName: b.anbieterId ? ((await db.anbieter.get(b.anbieterId))?.name ?? null) : null };
+  }
+  return best;
+}

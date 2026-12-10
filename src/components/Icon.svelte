@@ -28,6 +28,7 @@
     scan: '<path d="M4 8V5.5A1.5 1.5 0 015.5 4H8M16 4h2.5A1.5 1.5 0 0120 5.5V8M20 16v2.5a1.5 1.5 0 01-1.5 1.5H16M8 20H5.5A1.5 1.5 0 014 18.5V16"/><path d="M8 9v6M11 9v6M13.5 9v6M16 9v6"/>',
     spalten2: '<rect x="4" y="5" width="6.5" height="14" rx="1.5"/><rect x="13.5" y="5" width="6.5" height="14" rx="1.5"/>',
     spalten3: '<rect x="3" y="5" width="4.6" height="14" rx="1.3"/><rect x="9.7" y="5" width="4.6" height="14" rx="1.3"/><rect x="16.4" y="5" width="4.6" height="14" rx="1.3"/>',
+    trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/>',
     undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/>',
     bow: '<path d="M2 7l8 5-8 5z"/><path d="M22 7l-8 5 8 5z"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/>',
   };

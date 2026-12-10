@@ -2,6 +2,7 @@
   import { ladenWebsite } from '../lib/abosIcon';
   import AboIcon from './AboIcon.svelte';
   import { onMount, tick, untrack } from 'svelte';
+  import { einheitMitZahl } from '../lib/mehrzahl';
   import { aendereArtikelFeld, ladeListenInhalt, loescheArtikel, setzePreis, setzeStatus, setzeStatusMehrere, stelleArtikelWiederHer, type ArtikelAenderung, type ListenEintrag } from '../lib/artikel';
   import { anzeige } from '../lib/anzeige.svelte';
   import { db } from '../lib/instanz';
@@ -197,7 +198,7 @@
   const anzahlV = $derived(imFilter.filter((e) => reiterVon(e) === 'v').length);
   const anzahlAlle = $derived(imFilter.length);
   /** Wie viele Reiter die Leiste zeigt: Einkauf und Auswahl immer, dazu Warenkorb, Alle und die Bestellungen der Online-Läden. */
-  const anzahlReiter = $derived(2 + (anzeige.warenkorb ? 1 : 0) + (anzeige.reiterAlle ? 1 : 0) + (istOnline ? 1 : 0));
+  const anzahlReiter = $derived(2 + (anzeige.warenkorb ? 1 : 0) + (anzeige.reiterAlle ? 1 : 0));
   const anderswo = $derived(
     [
       { k: 'b', n: anzahlB, t: rubrik.bezeichnungBenoetigt },
@@ -271,7 +272,7 @@
   const menge = (e: ListenEintrag) => {
     const einheit = e.zeile.einheitId ? einheiten.get(e.zeile.einheitId) : '';
     // Ohne gesetzte Einheit steht eine leere Klammer als Hinweis, dass dort eine hingehört.
-    return `${e.zeile.anzahl} ${einheit || '( )'}`;
+    return `${e.zeile.anzahl} ${einheit ? einheitMitZahl(einheit, e.zeile.anzahl) : '( )'}`;
   };
 
   function menueOeffnen(ev: MouseEvent, e: ListenEintrag) {
@@ -413,7 +414,7 @@
 {/if}
 
 <!-- Die kleinere Schrift braucht nur die Leiste mit vier oder mehr Reitern. Bei drei Reitern im Online-Laden gilt dieselbe Schrift wie in jedem anderen Laden. -->
-<ReiterLeiste klasse="{anzahlReiter >= 4 ? 'vier' : ''} {istOnline && anzahlReiter === 3 ? 'drei' : ''}">
+<ReiterLeiste klasse={anzahlReiter >= 4 ? 'vier' : ''}>
   <button role="tab" aria-selected={tab === 'b'} onclick={(e) => { tab = 'b'; zeigeReiter(e); }}>{rubrik.bezeichnungBenoetigt} <span class="n">{anzahlB}</span></button>
   {#if anzeige.warenkorb}
     <button role="tab" aria-selected={tab === 'w'} onclick={(e) => { tab = 'w'; zeigeReiter(e); }}>{wkName} <span class="n">{anzahlW}</span></button>
@@ -422,10 +423,14 @@
   {#if anzeige.reiterAlle}
     <button role="tab" id="tab-alle" aria-selected={tab === 'a'} onclick={(e) => { tab = 'a'; zeigeReiter(e); }}>Alle <span class="n">{anzahlAlle}</span></button>
   {/if}
-  {#if istOnline}
-    <button role="tab" id="tab-bestellungen" class:rotertab={nichtErhalten > 0} aria-selected={tab === 'o'} onclick={(e) => { tab = 'o'; zeigeReiter(e); }}>{bestellungenName(rubrik)} <span class="n">{nichtErhalten}</span></button>
-  {/if}
+
 </ReiterLeiste>
+{#if istOnline}
+  <button type="button" id="tab-bestellungen" class="bestellband" class:rot={nichtErhalten > 0} aria-pressed={tab === 'o'} onclick={() => (tab = 'o')}>
+    <span>{bestellungenName(rubrik)}</span>
+    <span class="n">{nichtErhalten > 0 ? `${nichtErhalten} offen` : 'alles erhalten'}</span>
+  </button>
+{/if}
 </div>
 
 {#snippet neuZeile()}

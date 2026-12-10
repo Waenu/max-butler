@@ -7,6 +7,7 @@
   import { ladeAnbieter, ladeZahlungsarten, legeAnbieterAn, legeZahlungsartAn, stelleStandardSicher } from '../lib/zahlung';
   import { normalisiereWebsite, schlageLadenWebsiteVor } from '../lib/abosIcon';
   import AboIcon from './AboIcon.svelte';
+  import Icon from './Icon.svelte';
   import BestellVerlauf from './BestellVerlauf.svelte';
   import BestellungBlatt from './BestellungBlatt.svelte';
   import MonatsUebersicht from './MonatsUebersicht.svelte';
@@ -18,6 +19,7 @@
   let anbieter = $state.raw<Anbieter[]>([]);
   let zahlungsarten = $state.raw<Zahlungsart[]>([]);
   let geladen = $state(false);
+  let frageId = $state<string | null>(null);
   let sheet = $state<null | { typ: 'blatt'; eintrag: BestellungMitPositionen | null } | { typ: 'uebersicht' }>(null);
 
   async function laden() {
@@ -87,6 +89,16 @@
   const logoSite = (e: BestellungMitPositionen) => e.positionen.map((p) => siteVon(p.url)).find((w) => w) ?? schlageLadenWebsiteVor(aName(e.bestellung.anbieterId));
   const posZeile = (p: BestellungMitPositionen['positionen'][number]) =>
     [p.packung, `${p.anzahl} ×${p.einzelpreis != null ? ` CHF ${p.einzelpreis.toFixed(2)}` : ''}`].filter(Boolean).join(' · ');
+  async function loescheKarte(e: BestellungMitPositionen) {
+    const id = e.bestellung.id;
+    frageId = null;
+    await loescheBestellung(db, id);
+    await laden();
+    zeigeToast('Bestellung gelöscht', async () => {
+      await stelleBestellungWiederHer(db, id);
+      await laden();
+    });
+  }
   async function erhalten(e: BestellungMitPositionen) {
     await markiereBestellungErhalten(db, e.bestellung.id);
     await laden();
@@ -118,6 +130,7 @@
   {#each g.zeilen as e (e.bestellung.id)}
     {@const rot = e.bestellung.status !== 'erhalten'}
     <div class="bzeile" class:rot data-bestellung={e.bestellung.id}>
+      <div class="bkopfzeile">
       <button type="button" class="bmain" onclick={() => (sheet = { typ: 'blatt', eintrag: e })} aria-label="Bestellung bei {aName(e.bestellung.anbieterId)} bearbeiten">
         <AboIcon name={aName(e.bestellung.anbieterId)} website={logoSite(e)} groesse={36} />
         <span class="btext">
@@ -125,12 +138,23 @@
           <span class="bsub">{datumKurz(e.bestellung.bestelldatum)}{#if e.bestellung.betrag !== null}{' · '}CHF {e.bestellung.betrag.toFixed(2)}{/if}{#if zName(e.bestellung.zahlungsartId)}{' · '}{zName(e.bestellung.zahlungsartId)}{/if}</span>
         </span>
       </button>
+      <button type="button" class="iconbtn bpapier" aria-label="Bestellung bei {aName(e.bestellung.anbieterId)} löschen" onclick={() => (frageId = e.bestellung.id)}><Icon name="trash" size={22} /></button>
+      </div>
+      {#if frageId === e.bestellung.id}
+        <div class="warnbox bfrage" role="alert">
+          <p>Bestellung bei {aName(e.bestellung.anbieterId)} vom {datumKurz(e.bestellung.bestelldatum)} wirklich löschen?</p>
+          <div class="mknoepfe">
+            <button type="button" class="btn danger" onclick={() => loescheKarte(e)}>Ja, löschen</button>
+            <button type="button" class="btn zweit" onclick={() => (frageId = null)}>Nein</button>
+          </div>
+        </div>
+      {/if}
       <div class="bartikel">
         {#each e.positionen as p (p.id)}
           <div class="bart"><b>{p.text || p.url?.replace(/^https?:\/\/(www\.)?/, '') || 'Artikel'}</b>{#if posZeile(p)}<small>{posZeile(p)}</small>{/if}</div>
         {/each}
         {#if e.bestellung.gratisVersand}<small class="muted">Kostenloser Versand</small>{:else if e.bestellung.versand != null}<small class="muted">Versand CHF {e.bestellung.versand.toFixed(2)}</small>{/if}
-        {#if e.bestellung.bestellnummer}<small class="muted">Nr. {e.bestellung.bestellnummer}</small>{/if}
+        {#if e.bestellung.bestellnummer}<small class="bnummer">Bestellnummer {e.bestellung.bestellnummer}</small>{/if}
       </div>
       <div class="bverlauf"><BestellVerlauf bestelldatum={e.bestellung.bestelldatum} bezahlt={e.bestellung.bezahlt} bezahltAm={e.bestellung.bezahltAm} erhalten={!rot} erhaltenAm={e.bestellung.erhaltenAm} /></div>
       {#if rot || !e.bestellung.bezahlt}

@@ -2,6 +2,19 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.56.2.0 – Bestellband, Papierkorb auf der Karte, Mehrzahl (2026-12-08, Testversion)
+
+Art: Funktion
+
+- **Bestellungen** sind kein Reiter mehr, sondern ein breites, auffälliges Band unter den Reitern (rot mit «N offen», solange etwas nicht geliefert ist)
+- **Papierkorb-Symbol** auf jeder Bestellkarte, mit Rückfrage («Bestellung bei … vom … wirklich löschen?»), danach Rückgängig
+- **Bestellnummer:** steht auf der Karte deutlich («Bestellnummer …») und im Formular weiter oben, gleich nach Anbieter bzw. vor der Adresse
+- **Artikel öffnen:** Im Artikel steht jetzt, bei wem und wann er bestellt wurde (Logo aus der Adresse, Datum, geliefert/bezahlt, Bestellnummer, Adresse als Link). Vorher fehlte die Adresse beim erneuten Öffnen
+- **Mehrzahl bei Einheiten:** «1 Packung», aber «3 Packungen», «2 Rollen», «5 Dosen», «2 Tuben». Masseinheiten (kg, g, l, m, Stk) bleiben. Eigene Hauptwörter bekommen die übliche Endung (Lieferung → Lieferungen)
+
+Geprüft: Typprüfung; 266 Unit-Tests (neu: Mehrzahl); Browsertests 73, 74 (Papierkorb mit Rückfrage, Nein, Artikel-Detail mit Bestellung), 27, 44, 46, 51 (an das Band angepasst)
+Nicht geprüft: Echtes Handy; das Logo von shavejack.ch (der Symboldienst ist in der Cloud gesperrt, die App zeigt, was der Dienst liefert); Mehrzahl in der Liste nur per Unit-Test; Testversion-Läufe 26 und 28 nach dieser Änderung
+
 ## 0.56.1.0 – Neuer Artikel: Online-Angaben und Auswahl im Knopf (2026-12-08, Testversion)
 
 Art: Korrektur

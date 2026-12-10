@@ -239,3 +239,20 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 
 /* Reiterleiste in Fenstern (Einstellungen) bleibt beim Scrollen oben stehen */
 .sheet .tabwrap { position: sticky; top: -16px; z-index: 5; background: var(--surface); margin: 0 -4px 8px; padding: 6px 4px 4px; }
+
+/* Bestellungen im Online-Laden: eigene, breite Schaltfläche unter den Reitern */
+.bestellband { display: flex; justify-content: space-between; align-items: center; width: 100%; margin: 6px 0 8px; padding: 14px 16px; border-radius: 12px; border: 2px solid var(--accent); background: var(--surface); color: var(--fg); font-weight: 700; font-size: 1.05rem; }
+.bestellband .n { font-weight: 600; font-size: 0.9rem; color: var(--muted); }
+.bestellband.rot { border-color: var(--err); }
+.bestellband.rot .n { color: var(--err); }
+.bestellband[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
+.bestellband[aria-pressed='true'] .n { color: inherit; }
+.bkopfzeile { grid-column: 1 / -1; display: flex; align-items: center; gap: 4px; }
+.bkopfzeile .bmain { flex: 1; }
+.bfrage { grid-column: 1 / -1; margin-top: 0; }
+.bnummer { font-weight: 700; font-variant-numeric: tabular-nums; }
+.bpapier { color: var(--err); }
+.bestellinfo { display: flex; gap: 12px; align-items: flex-start; margin-top: 10px; padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface2); }
+.bestellinfo .bi-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bestellinfo small { color: var(--muted); }
+.bestellinfo a { color: var(--accent); font-weight: 600; overflow-wrap: anywhere; }
