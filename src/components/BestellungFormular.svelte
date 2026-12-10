@@ -5,6 +5,10 @@
   import { setzeAnbieterWebsite } from '../lib/zahlung';
   import { rechneTotal, type BestellungEingabe, type BestellungMitPositionen } from '../lib/bestellungen';
   import { db } from '../lib/instanz';
+  import { fuegeZuRubrikHinzu, ladeRubrikZeilen, ordneListeZu } from '../lib/artikel';
+  import { normalisiereName } from '../lib/normalisieren';
+  import GlobalSuche from './GlobalSuche.svelte';
+  import NeuerArtikel from './NeuerArtikel.svelte';
   import { suchSchluessel } from '../lib/normalisieren';
   import { sucheArtikel } from '../lib/suche';
   import { parseZahl } from '../lib/zahlen';
@@ -27,6 +31,7 @@
     onNeueZahlungsart,
     onSchliessen,
     eingebettet = false,
+    ziel = null,
   }: {
     eintrag?: BestellungMitPositionen | null;
     anbieter: Anbieter[];
@@ -38,6 +43,8 @@
     onSchliessen: () => void;
     /** Eingebettet (im Artikel): kein eigenes Fenster, Speichern schliesst nichts. */
     eingebettet?: boolean;
+    /** Online-Laden der Bestellung (bei neuen Bestellungen; bestehende kennen ihn selbst). */
+    ziel?: { rubrikId: string; listeId: string } | null;
   } = $props();
 
   type Pos = { text: string; url: string; artikelId: string | null; anzahl: string; preis: string; packung: string };
@@ -65,6 +72,35 @@
     ),
   );
   let wahl = $state<null | 'anbieter' | 'zahlung'>(null);
+  const zielLaden = $derived(eintrag ? { rubrikId: eintrag.bestellung.rubrikId, listeId: eintrag.bestellung.listeId } : ziel);
+  let weiterSuche = $state(false);
+  let weiterNeu = $state<string | null>(null);
+  const leerePos = (): Pos => ({ text: '', url: '', artikelId: null, anzahl: '1', preis: '', packung: '' });
+  /** Neue Position anhängen; eine noch leere letzte Zeile wird dabei ersetzt. */
+  function fuegePositionAn(p: Pos) {
+    const l = positionen[positionen.length - 1];
+    if (l && !l.text.trim() && !l.artikelId && !l.preis.trim() && !l.url.trim()) positionen[positionen.length - 1] = p;
+    else positionen.push(p);
+  }
+  /** Gewählter Artikel steht danach auch im Sortiment des Online-Ladens. */
+  async function waehleWeiteren(artikelId: string, name: string) {
+    weiterSuche = false;
+    const z = zielLaden;
+    if (z) {
+      try {
+        const zeilen = await ladeRubrikZeilen(db, z.rubrikId);
+        if (!zeilen.get(artikelId)) await fuegeZuRubrikHinzu(db, artikelId, z.rubrikId, [z.listeId]);
+        else {
+          const drin = (await db.artikelListen.where('listeId').equals(z.listeId).toArray()).some((v) => v.geloeschtAm === null && v.artikelId === artikelId);
+          if (!drin) await ordneListeZu(db, artikelId, z.rubrikId, z.listeId);
+        }
+      } catch (e) {
+        fehler = e instanceof Error ? e.message : 'Der Artikel konnte dem Laden nicht zugeordnet werden.';
+      }
+    }
+    const f = fruehere.find((x) => suchSchluessel(x.text) === suchSchluessel(name));
+    fuegePositionAn({ ...leerePos(), text: name, artikelId, packung: f?.packung ?? '', url: f?.url ?? '' });
+  }
   let fehler = $state('');
   let laeuft = $state(false);
   let artikel = $state.raw<Artikel[]>([]);
@@ -255,7 +291,7 @@
         </div>
       </div>
     {/each}
-    <button type="button" class="btn zweit" onclick={() => positionen.push({ text: '', url: '', artikelId: null, anzahl: '1', preis: '', packung: '' })}>Weiterer Artikel</button>
+    <button type="button" class="btn zweit" onclick={() => (weiterSuche = true)}>Weiterer Artikel</button>
     <datalist id="packungen">{#each [...new Set(fruehere.map((f) => f.packung).filter(Boolean))] as t (t)}<option value={t}></option>{/each}</datalist>
     <datalist id="adressen">{#each [...new Set(fruehere.map((f) => f.url).filter(Boolean))] as t (t)}<option value={t}></option>{/each}</datalist>
 
@@ -318,6 +354,19 @@
       {/if}
     {/if}
   </form>
+
+    {#if weiterSuche}
+      <GlobalSuche onSchliessen={() => (weiterSuche = false)} onOeffne={() => {}} waehlen={waehleWeiteren} onNeu={(n) => { weiterSuche = false; weiterNeu = n; }} />
+    {/if}
+    {#if weiterNeu !== null && zielLaden}
+      <NeuerArtikel
+        vorgabe={{ rubrikId: zielLaden.rubrikId, listeId: zielLaden.listeId }}
+        name={weiterNeu}
+        onSchliessen={() => (weiterNeu = null)}
+        onFertig={async () => { weiterNeu = null; }}
+        fuerBestellung={(a) => fuegePositionAn({ text: a.text, url: a.url, artikelId: a.artikelId, anzahl: String(a.anzahl), preis: a.einzelpreis, packung: a.packung })}
+      />
+    {/if}
 
 {#if wahl === 'anbieter'}
   <WahlListe

@@ -15,7 +15,7 @@
   /** Tipp neben den Laden-Namen: der günstigste Laden, sonst der erste. */
   const bester = (v: { listen: Liste[] }, guenstig: Set<string>): Liste | null => v.listen.find((l) => guenstig.has(l.id)) ?? v.listen[0] ?? null;
 
-  let { onSchliessen, onOeffne, onNeu }: { onSchliessen: () => void; onOeffne: (rubrikId: string, liste: Liste | null, artikelId: string) => void; onNeu: (name: string) => void } = $props();
+  let { onSchliessen, onOeffne, onNeu, waehlen = undefined }: { onSchliessen: () => void; onOeffne: (rubrikId: string, liste: Liste | null, artikelId: string) => void; onNeu: (name: string) => void; /** Wählmodus (Bestellung): Tipp auf «Zur Bestellung» liefert den Artikel. */ waehlen?: (artikelId: string, name: string) => void } = $props();
 
   let alle = $state.raw<SuchEintrag[]>([]);
   let vorkommen = $state.raw<Map<string, Vorkommen[]>>(new Map());
@@ -64,7 +64,7 @@
   });
 </script>
 
-<Sheet titel="Suche überall" {onSchliessen}>
+<Sheet titel={waehlen ? 'Weiterer Artikel' : 'Suche überall'} {onSchliessen}>
   <input bind:this={feld} class="field" type="search" placeholder="Artikel in allen Rubriken suchen" autocomplete="off" aria-label="Suche überall" bind:value={eingabe} />
 
   {#if !eingabe.trim()}
@@ -81,6 +81,7 @@
       <div class="res gsres">
         <div class="rmain">
           <div class="rname"><Markiert text={t.artikel.name} suche={eingabe} /></div>
+          {#if waehlen}<button type="button" class="btn zweit wahlbtn" onclick={() => waehlen(t.artikel.id, t.artikel.name)}>Zur Bestellung hinzufügen</button>{/if}
           {#each alle as v (v.rubrik.id)}
             <div class="vk" role="button" tabindex="0" onclick={() => onOeffne(v.rubrik.id, bester(v, guenstig), t.artikel.id)} onkeydown={(ev) => { if (ev.key === 'Enter') onOeffne(v.rubrik.id, bester(v, guenstig), t.artikel.id); }}>
               <b>{v.rubrik.name}</b> · {v.zeile.status === 'benoetigt' ? v.rubrik.bezeichnungBenoetigt : v.zeile.status === 'imWarenkorb' ? warenkorbName(v.rubrik) : v.rubrik.bezeichnungVorhanden}{#if v.listen.length}{' · '}{#each v.listen as l, i (l.id)}{#if i > 0}{', '}{/if}<span class="vladen" role="button" tabindex="0" class:guenstig={guenstig.has(l.id)} title={guenstig.has(l.id) ? 'günstigster Preis' : '' + l.name + ' öffnen'} onclick={(ev) => { ev.stopPropagation(); onOeffne(v.rubrik.id, l, t.artikel.id); }} onkeydown={(ev) => { if (ev.key === 'Enter') { ev.stopPropagation(); onOeffne(v.rubrik.id, l, t.artikel.id); } }}><AboIcon name={l.name} website={ladenWebsite(l)} farbton={l.farbe ?? null} groesse={18} />{l.name}{#if v.preise[l.id] != null}{' '}{v.preise[l.id]!.toFixed(2)}{#if vgl.grundpreise.get(l.id)}<small class="gp">{' · '}{vgl.grundpreise.get(l.id)!.wert.toFixed(2)} {vgl.grundpreise.get(l.id)!.basis}</small>{/if}{/if}</span>{/each}{/if}

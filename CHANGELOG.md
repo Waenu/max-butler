@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.57.0.0 – Weiterer Artikel in der Bestellung über die Suche (2026-12-08, Testversion)
+
+Art: Neu
+
+- **«Weiterer Artikel»** (nur Online-Bestellungen) öffnet die Suche. Vorhandenen Artikel wählen («Zur Bestellung hinzufügen»): er kommt als neue Zeile und steht danach auch im Sortiment des Online-Ladens
+- **Nicht gefunden:** «… hinzufügen» öffnet «Neuer Artikel» mit Name, Kategorie (immer gefragt), Läden (Online-Laden vorgewählt), Menge, Packung, Einzelpreis, URL. Der Artikel entsteht im Sortiment, die Bestellung bekommt die Zeile; keine zweite Bestellung
+- Keine leere Zeile mehr beim Antippen; eine noch leere letzte Zeile wird ersetzt
+
+Geprüft: Typprüfung; 266 Unit-Tests; Browsertest 77 (vorhanden wählen, neu anlegen mit Kategorie-Rückfrage, Total 44.20, Sortiment mit Preis 2.50), 73, 74, 18
+Nicht geprüft: Echtes Handy; Darstellung der Zeilen (Wänu fand sie unübersichtlich: Überschrift «dieser Artikel» nicht umgesetzt); Weiterer Artikel in der Maske unter dem Artikel (ArtikelDetail) nicht eigens getestet
+
 ## 0.56.9.0 – Lupe schlägt früher Bestelltes vor, Ende im gewählten Laden (2026-12-08, Testversion)
 
 Art: Neu

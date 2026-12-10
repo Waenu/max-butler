@@ -177,7 +177,7 @@
 {/each}
 
 {#if sheet?.typ === 'blatt'}
-  <BestellungBlatt eintrag={sheet.eintrag} {anbieter} {zahlungsarten} onSpeichern={speichern} onLoeschen={sheet.eintrag ? loeschen : undefined} onNeuerAnbieter={neuerAnbieter} onNeueZahlungsart={neueZahlungsart} onSchliessen={() => (sheet = null)} />
+  <BestellungBlatt ziel={{ rubrikId: rubrik.id, listeId: liste.id }} eintrag={sheet.eintrag} {anbieter} {zahlungsarten} onSpeichern={speichern} onLoeschen={sheet.eintrag ? loeschen : undefined} onNeuerAnbieter={neuerAnbieter} onNeueZahlungsart={neueZahlungsart} onSchliessen={() => (sheet = null)} />
 {:else if sheet?.typ === 'uebersicht'}
   <MonatsUebersicht onSchliessen={() => (sheet = null)} />
 {/if}

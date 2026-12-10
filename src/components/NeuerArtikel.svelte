@@ -37,6 +37,7 @@
     onFertig,
     onZeige,
     scanCode = null,
+    fuerBestellung = undefined,
   }: {
     vorgabe: { rubrikId: string; listeId?: string };
     name: string;
@@ -46,6 +47,8 @@
     onZeige?: (artikelId: string) => void;
     /** Strichcode-Nummer, die gescannt wurde: Name und Bild kommen aus einem Katalog, sonst vom Benutzer. Die Nummer wird beim Speichern dem Artikel zugeordnet. */
     scanCode?: string | null;
+    /** Aus einer Bestellung gestartet: der Artikel wird nur angelegt und als Position zurückgegeben, keine eigene Bestellung. */
+    fuerBestellung?: (a: { artikelId: string; text: string; anzahl: number; packung: string; einzelpreis: string; url: string }) => void;
   } = $props();
 
   // Startwert bewusst nur einmal übernommen, danach gehört das Feld dem Benutzer.
@@ -244,7 +247,7 @@
   const onlineListe = $derived(NEU_SICHTBAR ? (alleListen.find((l) => gewaehlt.includes(l.id) && istOnlineListe(l)) ?? null) : null);
   const anbieterName = $derived(anbieter.find((a) => a.id === anbieterId)?.name ?? null);
   const zahlungName = $derived(zahlungsarten.find((z) => z.id === zahlungsartId)?.name ?? null);
-  const bestellungAngegeben = $derived(!!onlineListe && (!!anbieterId || !!url.trim() || !!anbieterUrl.trim() || !!betrag.trim() || !!zahlungsartId || !!einzelpreis.trim()));
+  const bestellungAngegeben = $derived(!fuerBestellung && !!onlineListe && (!!anbieterId || !!url.trim() || !!anbieterUrl.trim() || !!betrag.trim() || !!zahlungsartId || !!einzelpreis.trim()));
   $effect(() => {
     if (onlineListe && anbieter.length === 0) {
       void (async () => {
@@ -333,6 +336,7 @@
           positionen: [{ text: normalisiereName(name), url: adresse, artikelId: artikel.id, anzahl: Number(anzahl), einzelpreis: preisWert, packung: packung || null }],
         });
       }
+      if (fuerBestellung) fuerBestellung({ artikelId: artikel.id, text: normalisiereName(name), anzahl: Number(anzahl), packung, einzelpreis, url });
       zeigeToast(`${normalisiereName(name)} hinzugefügt${bestellungAngegeben ? ' und bestellt' : ''}`);
       const zielBlock = bloecke.find((b) => b.listen.some((l) => gewaehlt.includes(l.id)));
       const zielListe = zielBlock?.listen.find((l) => gewaehlt.includes(l.id));
@@ -445,7 +449,8 @@
     </button>
 
     {#if onlineListe}
-      <p class="lbl2">Bestellung bei {onlineListe.name}</p>
+      <p class="lbl2">{fuerBestellung ? 'Für die Bestellung' : `Bestellung bei ${onlineListe.name}`}</p>
+      {#if !fuerBestellung}
       <button type="button" class="wahlknopf" id="anbieterbutton" onclick={() => (wahl = 'anbieter')}>
         <span class="wk-titel">Anbieter</span>
         <span class="wk-wert wk-kurz">{anbieterName ?? 'Wählen'}</span>
@@ -455,12 +460,14 @@
       <input id="anbieterurl" class="field" inputmode="url" placeholder="z. B. shavejack.ch" bind:value={anbieterUrl} autocomplete="off" autocapitalize="off" spellcheck="false" />
       <label class="lbl2" for="bestellnummer">Bestellnummer</label>
       <input id="bestellnummer" class="field" bind:value={bestellnummer} autocomplete="off" autocapitalize="off" spellcheck="false" />
+      {/if}
       <label class="lbl2" for="arturl">Adresse (URL) des Produkts</label>
       <input id="arturl" class="field" inputmode="url" placeholder="https://…" bind:value={url} autocomplete="off" autocapitalize="off" spellcheck="false" />
       <label class="lbl2" for="packungtext">Packung</label>
       <input id="packungtext" class="field" placeholder="z. B. Packung à 4 Stk." bind:value={packung} autocomplete="off" />
       <label class="lbl2" for="einzelpreis">Einzelpreis (CHF)</label>
       <input id="einzelpreis" class="field" inputmode="decimal" placeholder="z.B. 13.90" bind:value={einzelpreis} autocomplete="off" />
+      {#if !fuerBestellung}
       <p class="lbl2">Versand</p>
       <label class="grosshaken">
         <input id="gratisversand" type="checkbox" bind:checked={gratis} />
@@ -500,6 +507,7 @@
       {/if}
       <label class="lbl2" for="bestellnotiz">Notiz zur Bestellung</label>
       <textarea id="bestellnotiz" class="field" rows="4" bind:value={bestellnotiz} placeholder="z.B. Gutscheincode, Lieferfrist"></textarea>
+      {/if}
     {/if}
 
     {#if fehler}<p class="fehler" role="alert">{fehler.startsWith('Zum Speichern fehlt') ? fehlt || 'Jetzt ist alles da: nochmals schliessen speichert.' : fehler}</p>{/if}
