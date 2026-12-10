@@ -444,7 +444,7 @@
   <div class="row" data-artikel={e.artikel.id}>
     {#if reiterVon(e) === 'b'}
       {#if anzeige.warenkorb}
-        <button class="chk benoetigt" aria-label="{e.artikel.name} → {wkName}" onclick={() => umschalten(e)}><Icon name="cartin" size={24} /></button>
+        <button class="chk benoetigt" aria-label="{e.artikel.name} → {wkName}" onclick={() => umschalten(e)}><Icon name="cart" size={24} /></button>
       {:else}
         <button class="chk" aria-label="{e.artikel.name} abhaken" onclick={() => umschalten(e)}><Icon name="check" /></button>
       {/if}
