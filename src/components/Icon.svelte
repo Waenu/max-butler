@@ -14,6 +14,7 @@
     todo: '<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
     box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
     list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
+    kasse: '<path d="M8.5 3h7l1 5h-9z"/><path d="M4 8h16v5H4z"/><path d="M3 13h18v7H3z"/><path d="M7.5 10.5h.01M10.5 10.5h.01M13.5 10.5h.01M16.5 10.5h.01"/><path d="M9 16.5h6"/>',
     cartin: '<g transform="translate(2.5 5) scale(0.82)"><path d="M2.5 4h3l2.2 11h10.6l2-8H6.3"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></g><path d="M12.5 1.5v7.5M9.3 6l3.2 3.2L15.7 6"/>',
     cartfull: '<path d="M2.5 4h3l2.2 11h10.6l2-8H6.3"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/><path d="M9.6 10.2l2.2 2.2 4.2-4.4"/>',
     cart: '<path d="M2.5 4h3l2.2 11h10.6l2-8H6.3"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/>',

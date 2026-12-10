@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.57.8.0 – Kassen-Symbol beim Knopf «Zur Kasse» (2026-12-08, Testversion)
+
+Art: Änderung
+
+- **Warenkorb:** Der Knopf «Zur Kasse: alle … abhaken» trägt eine kleine Registrierkasse als Symbol (nur bei Rubriken mit Wagen oder Tasche)
+
+Geprüft: Typprüfung; 266 Unit-Tests; Browsertests 44, 51, 72, 83; Bild des Knopfes angesehen
+Nicht geprüft: Echtes Handy; Symbol ist klein (24 px), Aussehen im hellen Modus; Symbole der Zeilen im Warenkorb (voller Wagen) unverändert
+
 ## 0.57.7.0 – Scanner: Zoom-Regler und Kamera-Info (2026-12-08, Testversion)
 
 Art: Änderung

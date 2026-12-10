@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.57.8.0",
+    "datum": "2026-12-08",
+    "titel": "Kassen-Symbol beim Knopf «Zur Kasse»",
+    "art": "Änderung",
+    "punkte": [
+      "Warenkorb: Der Knopf «Zur Kasse: alle … abhaken» trägt eine kleine Registrierkasse als Symbol (nur bei Rubriken mit Wagen oder Tasche)"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "266 Unit-Tests",
+      "Browsertests 44, 51, 72, 83",
+      "Bild des Knopfes angesehen"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Symbol ist klein (24 px), Aussehen im hellen Modus",
+      "Symbole der Zeilen im Warenkorb (voller Wagen) unverändert"
+    ]
+  },
+  {
     "version": "0.57.7.0",
     "datum": "2026-12-08",
     "titel": "Scanner: Zoom-Regler und Kamera-Info",
