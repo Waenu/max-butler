@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.56.1.0 – Neuer Artikel: Online-Angaben und Auswahl im Knopf (2026-12-08, Testversion)
+
+Art: Korrektur
+
+- **Neuer Artikel in einem Online-Laden** hat jetzt dieselben Angaben wie die Bestellung: Packung, Einzelpreis, Versandkosten oder «Kostenloser Versand», Total (wird gerechnet, überschreibbar), Bestellnummer, Bezahlt mit Datum, Geliefert mit Datum, Notiz. Vorher stand dort nur «Betrag»
+- **Kategorie und Läden:** Die Auswahl steht jetzt im Knopf selbst, in derselben Schrift wie der Anbieter (vorher fehlte der Text)
+
+Geprüft: Typprüfung; 261 Unit-Tests; Browsertest 74 (Neuer Artikel mit Preis, Versand, Nummer, Bezahlt, Karte in Bestellungen); Tests 18, 28 (Testversion), 51, 72, 73
+Nicht geprüft: Echtes Handy; Aussehen bei langen Läden-Namen (der Text wird gekürzt)
+
 ## 0.56.0.0 – Online-Bestellung: Preise, Versand, Ablauf (2026-12-08, Testversion)
 
 Art: Funktion

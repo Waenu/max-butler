@@ -16,7 +16,7 @@
   import { ladeBild, sucheProduktDetail, type KatalogAntwort } from '../lib/katalog';
   import { speichereFoto, verkleinereBild } from '../lib/fotos';
   import { letzteKategorie, ordneCodeZu } from '../lib/strichcode';
-  import { legeBestellungAn, normalisiereUrl } from '../lib/bestellungen';
+  import { legeBestellungAn, normalisiereUrl, rechneTotal } from '../lib/bestellungen';
   import { NEU_SICHTBAR } from '../lib/variante';
   import { parseZahl } from '../lib/zahlen';
   import type { Anbieter, Zahlungsart } from '../lib/types';
@@ -65,6 +65,22 @@
   let betrag = $state('');
   let bestelldatum = $state(heute());
   let bestellStatus = $state<'bestellt' | 'erhalten'>('bestellt');
+  let einzelpreis = $state('');
+  let packung = $state('');
+  let versand = $state('');
+  let gratis = $state(false);
+  let totalManuell = $state(false);
+  let bestellnummer = $state('');
+  let bezahlt = $state(false);
+  let bezahltAm = $state(heute());
+  let erhaltenAm = $state(heute());
+  let bestellnotiz = $state('');
+  const zahlOpt = (t: string): number | null => (t.trim() === '' ? null : parseZahl(t));
+  const autoTotal = $derived(rechneTotal([{ anzahl: anzahl ?? NaN, einzelpreis: zahlOpt(einzelpreis) }], zahlOpt(versand), gratis));
+  $effect(() => {
+    const a = autoTotal;
+    if (!totalManuell && a !== null) betrag = a.toFixed(2);
+  });
   let verwerfenAngeboten = $state(false);
   // Scan: Suche im Katalog, Bild (aus dem Katalog oder selbst aufgenommen)
   let katalogDetail = $state<KatalogAntwort[]>([]);
@@ -187,7 +203,7 @@
   const onlineListe = $derived(NEU_SICHTBAR ? (alleListen.find((l) => gewaehlt.includes(l.id) && istOnlineListe(l)) ?? null) : null);
   const anbieterName = $derived(anbieter.find((a) => a.id === anbieterId)?.name ?? null);
   const zahlungName = $derived(zahlungsarten.find((z) => z.id === zahlungsartId)?.name ?? null);
-  const bestellungAngegeben = $derived(!!onlineListe && (!!anbieterId || !!url.trim() || !!betrag.trim() || !!zahlungsartId));
+  const bestellungAngegeben = $derived(!!onlineListe && (!!anbieterId || !!url.trim() || !!betrag.trim() || !!zahlungsartId || !!einzelpreis.trim()));
   $effect(() => {
     if (onlineListe && anbieter.length === 0) {
       void (async () => {
@@ -230,6 +246,13 @@
         return false;
       }
     }
+    const preisWert = zahlOpt(einzelpreis);
+    const versandWert = zahlOpt(versand);
+    if (bestellungAngegeben && ((einzelpreis.trim() && (preisWert === null || preisWert < 0)) || (!gratis && versand.trim() && (versandWert === null || versandWert < 0)))) {
+      fehler = 'Preis oder Versandkosten sind ungültig.';
+      verwerfenAngeboten = true;
+      return false;
+    }
     laeuft = true;
     try {
       // Adresse vorab prüfen, damit nicht der Artikel entsteht und die Bestellung dann scheitert.
@@ -258,8 +281,14 @@
           bestelldatum,
           betrag: bestellwert,
           status: bestellStatus,
-          notiz: null,
-          positionen: [{ text: normalisiereName(name), url: adresse, artikelId: artikel.id, anzahl: Number(anzahl) }],
+          notiz: bestellnotiz || null,
+          bestellnummer: bestellnummer || null,
+          versand: gratis ? null : versandWert,
+          gratisVersand: gratis,
+          bezahlt,
+          bezahltAm: bezahlt ? bezahltAm || null : null,
+          erhaltenAm: bestellStatus === 'erhalten' ? erhaltenAm || null : null,
+          positionen: [{ text: normalisiereName(name), url: adresse, artikelId: artikel.id, anzahl: Number(anzahl), einzelpreis: preisWert, packung: packung || null }],
         });
       }
       zeigeToast(`${normalisiereName(name)} hinzugefügt${bestellungAngegeben ? ' und bestellt' : ''}`);
@@ -351,13 +380,13 @@
 
     <button type="button" class="wahlknopf" id="katbutton" data-wert={kategorie?.name ?? ''} onclick={() => (wahl = 'kategorie')}>
       <span class="wk-titel">Kategorie <small>(Pflicht)</small></span>
-      {#if kategorie}<span class="wk-ok" aria-label="gewählt"><Icon name="check" size={18} /></span>{/if}
+      {#if kategorie}<span class="wk-wert wk-kurz">{kategorie.name}</span><span class="wk-ok" aria-label="gewählt"><Icon name="check" size={18} /></span>{/if}
       <span class="pfeil"><Icon name="back" size={18} /></span>
     </button>
 
     <button type="button" class="wahlknopf" id="laedenbutton" data-wert={laedenText} onclick={() => (wahl = 'laeden')}>
       <span class="wk-titel">Läden <small>(Pflicht, mindestens einer)</small></span>
-      {#if gewaehlt.length}<span class="wk-anzahl">{gewaehlt.length}</span>{/if}
+      {#if gewaehlt.length}<span class="wk-wert wk-kurz">{laedenText}</span><span class="wk-anzahl">{gewaehlt.length}</span>{/if}
       <span class="pfeil"><Icon name="back" size={18} /></span>
     </button>
 
@@ -370,26 +399,51 @@
       </button>
       <label class="lbl2" for="arturl">Adresse (URL) des Artikels</label>
       <input id="arturl" class="field" inputmode="url" placeholder="https://…" bind:value={url} autocomplete="off" autocapitalize="off" spellcheck="false" />
-      <div class="zweispalt">
-        <div>
-          <label class="lbl2" for="bestelldatum">Bestelldatum</label>
-          <input id="bestelldatum" class="field" type="date" bind:value={bestelldatum} />
-        </div>
-        <div>
-          <label class="lbl2" for="bestellbetrag">Betrag (CHF)</label>
-          <input id="bestellbetrag" class="field" inputmode="decimal" placeholder="z.B. 23.45" bind:value={betrag} autocomplete="off" />
-        </div>
-      </div>
+      <label class="lbl2" for="packungtext">Packung</label>
+      <input id="packungtext" class="field" placeholder="z. B. Packung à 4 Stk." bind:value={packung} autocomplete="off" />
+      <label class="lbl2" for="einzelpreis">Einzelpreis (CHF)</label>
+      <input id="einzelpreis" class="field" inputmode="decimal" placeholder="z.B. 13.90" bind:value={einzelpreis} autocomplete="off" />
+      <p class="lbl2">Versand</p>
+      <label class="grosshaken">
+        <input id="gratisversand" type="checkbox" bind:checked={gratis} />
+        <span><b>Kostenloser Versand</b></span>
+      </label>
+      {#if !gratis}
+        <label class="lbl2" for="versandkosten">Versandkosten (CHF)</label>
+        <input id="versandkosten" class="field" inputmode="decimal" placeholder="z.B. 6.90" bind:value={versand} autocomplete="off" />
+      {/if}
+      <label class="lbl2" for="bestellbetrag">Total (CHF){#if !totalManuell && autoTotal !== null} · wird gerechnet{/if}</label>
+      <input id="bestellbetrag" class="field" inputmode="decimal" placeholder="z.B. 23.45" bind:value={betrag} oninput={() => (totalManuell = true)} autocomplete="off" />
+      {#if totalManuell && autoTotal !== null}
+        <button type="button" class="btn zweit" onclick={() => { totalManuell = false; betrag = autoTotal.toFixed(2); }}>Neu rechnen: CHF {autoTotal.toFixed(2)}</button>
+      {/if}
+      <label class="lbl2" for="bestelldatum">Bestellt am</label>
+      <input id="bestelldatum" class="field" type="date" bind:value={bestelldatum} />
+      <label class="lbl2" for="bestellnummer">Bestellnummer</label>
+      <input id="bestellnummer" class="field" bind:value={bestellnummer} autocomplete="off" autocapitalize="off" spellcheck="false" />
       <button type="button" class="wahlknopf" id="zahlungbutton" onclick={() => (wahl = 'zahlung')}>
         <span class="wk-titel">Bezahlt mit</span>
         <span class="wk-wert wk-kurz">{zahlungName ?? 'Keine Angabe'}</span>
         <span class="pfeil"><Icon name="back" size={18} /></span>
       </button>
-      <p class="lbl2">Status</p>
-      <div class="seg" role="group" aria-label="Status">
-        <button type="button" aria-pressed={bestellStatus === 'bestellt'} onclick={() => (bestellStatus = 'bestellt')}>Bestellt</button>
-        <button type="button" aria-pressed={bestellStatus === 'erhalten'} onclick={() => (bestellStatus = 'erhalten')}>Erhalten</button>
-      </div>
+      <label class="grosshaken">
+        <input id="bezahltbox" type="checkbox" bind:checked={bezahlt} />
+        <span><b>Bezahlt</b></span>
+      </label>
+      {#if bezahlt}
+        <label class="lbl2" for="bezahltam">Bezahlt am</label>
+        <input id="bezahltam" class="field" type="date" bind:value={bezahltAm} />
+      {/if}
+      <label class="grosshaken">
+        <input id="erhaltenbox" type="checkbox" checked={bestellStatus === 'erhalten'} onchange={(e) => (bestellStatus = e.currentTarget.checked ? 'erhalten' : 'bestellt')} />
+        <span><b>Geliefert</b></span>
+      </label>
+      {#if bestellStatus === 'erhalten'}
+        <label class="lbl2" for="erhaltenam">Geliefert am</label>
+        <input id="erhaltenam" class="field" type="date" bind:value={erhaltenAm} />
+      {/if}
+      <label class="lbl2" for="bestellnotiz">Notiz zur Bestellung</label>
+      <textarea id="bestellnotiz" class="field" rows="4" bind:value={bestellnotiz} placeholder="z.B. Gutscheincode, Lieferfrist"></textarea>
     {/if}
 
     {#if fehler}<p class="fehler" role="alert">{fehler.startsWith('Zum Speichern fehlt') ? fehlt || 'Jetzt ist alles da: nochmals schliessen speichert.' : fehler}</p>{/if}
