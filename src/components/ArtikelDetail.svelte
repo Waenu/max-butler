@@ -223,7 +223,7 @@
       </div>
       <div>
         <label class="lbl2" for="deteinheit">Einheit</label>
-        <EinheitWahl id="deteinheit" bind:wert={einheitId} bind:einheiten />
+        <EinheitWahl id="deteinheit" bind:wert={einheitId} bind:einheiten {anzahl} />
       </div>
     </div>
 

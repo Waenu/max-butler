@@ -1,6 +1,7 @@
 <script lang="ts">
   import { db } from '../lib/instanz';
   import { legeEinheitAn } from '../lib/einheitenVerwaltung';
+  import { einheitMitZahl } from '../lib/mehrzahl';
   import type { EinheitRecord } from '../lib/types';
 
   // Auswahl der Einheit mit «+ Neue Einheit …» am Ende: Die Einheit wird an Ort und Stelle angelegt und gleich gewählt.
@@ -8,7 +9,9 @@
     id,
     wert = $bindable(),
     einheiten = $bindable(),
-  }: { id: string; wert: string; einheiten: EinheitRecord[] } = $props();
+    anzahl = null,
+  }: { id: string; wert: string; einheiten: EinheitRecord[]; /** Mit der Anzahl steht die Einheit in der passenden Zahl (3 Packungen). */ anzahl?: number | string | null } = $props();
+  const zahlWert = $derived(anzahl === null || anzahl === '' || !Number.isFinite(Number(anzahl)) ? 1 : Number(anzahl));
 
   const NEU = '__neu__';
   let neu = $state(false);
@@ -54,7 +57,7 @@
 
 <select {id} class="field" bind:value={wahl} onchange={gewaehlt}>
   <option value="">keine</option>
-  {#each einheiten as e (e.id)}<option value={e.id}>{e.name}</option>{/each}
+  {#each einheiten as e (e.id)}<option value={e.id}>{einheitMitZahl(e.name, zahlWert)}</option>{/each}
   <option value={NEU}>+ Neue Einheit …</option>
 </select>
 

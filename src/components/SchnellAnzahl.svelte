@@ -77,7 +77,7 @@
       <button type="button" class="iconbtn" aria-label="Eins mehr" onclick={() => schritt(1)}>+</button>
     </div>
     <label class="lbl" for="schnelleinheit">Einheit</label>
-    <EinheitWahl id="schnelleinheit" bind:wert={einheitId} bind:einheiten />
+    <EinheitWahl id="schnelleinheit" bind:wert={einheitId} bind:einheiten {anzahl} />
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
     {#if verwerfenAngeboten}<button class="btn zweit" type="button" onclick={onSchliessen}>Ohne Speichern schliessen</button>{/if}
   </form>

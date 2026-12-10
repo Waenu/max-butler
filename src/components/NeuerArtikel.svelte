@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { suchSchluessel } from '../lib/normalisieren';
   import EinheitWahl from './EinheitWahl.svelte';
   import { onMount, untrack } from 'svelte';
   import { fuegeZuRubrikHinzu, ladeRubrikZeilen, ladeSuchArtikel, legeArtikelUeberallAn, ordneListeZu, setzeStatus, type SuchEintrag } from '../lib/artikel';
@@ -200,6 +201,45 @@
     gewaehlt = vorgabe.listeId ? [vorgabe.listeId] : [];
   });
 
+  // Früher bestellte Artikel (Text, Packung, Preis, Adresse, Anbieter): Vorschläge beim Tippen in einem Online-Laden.
+  type Frueher = { text: string; packung: string; preis: number | null; url: string; anbieterId: string | null };
+  let frueher = $state.raw<Frueher[]>([]);
+  let fruehGeladen = false;
+  $effect(() => {
+    if (!onlineListe || fruehGeladen) return;
+    fruehGeladen = true;
+    void (async () => {
+      const pos = (await db.bestellPositionen.toArray()).filter((p) => p.geloeschtAm === null && p.text);
+      const best = new Map((await db.bestellungen.toArray()).filter((b) => b.geloeschtAm === null).map((b) => [b.id, b]));
+      pos.sort((a, b) => (best.get(b.bestellungId)?.bestelldatum ?? '').localeCompare(best.get(a.bestellungId)?.bestelldatum ?? ''));
+      const gesehen = new Set<string>();
+      const aus: Frueher[] = [];
+      for (const p of pos) {
+        const k = suchSchluessel(p.text ?? '');
+        if (!k || gesehen.has(k)) continue;
+        gesehen.add(k);
+        aus.push({ text: p.text ?? '', packung: p.packung ?? '', preis: p.einzelpreis ?? null, url: p.url ?? '', anbieterId: best.get(p.bestellungId)?.anbieterId ?? null });
+      }
+      frueher = aus;
+    })();
+  });
+  const frueheTreffer = $derived.by(() => {
+    const k = suchSchluessel(name);
+    if (!onlineListe || k.length < 2) return [];
+    const bekannt = new Set(treffer.map((t) => suchSchluessel(t.artikel.name)));
+    return frueher.filter((f) => suchSchluessel(f.text).includes(k) && !bekannt.has(suchSchluessel(f.text))).slice(0, 3);
+  });
+  function uebernimmFrueher(f: Frueher) {
+    name = f.text;
+    if (f.packung) packung = f.packung;
+    if (f.preis !== null) einzelpreis = f.preis.toFixed(2);
+    if (f.url) url = f.url;
+    if (f.anbieterId) {
+      anbieterId = f.anbieterId;
+      anbieterUrl = anbieter.find((a) => a.id === f.anbieterId)?.website ?? '';
+    }
+  }
+
   const istOnlineListe = (l: Liste) => l.onlineHaendler || /^online/i.test(l.name);
   const onlineListe = $derived(NEU_SICHTBAR ? (alleListen.find((l) => gewaehlt.includes(l.id) && istOnlineListe(l)) ?? null) : null);
   const anbieterName = $derived(anbieter.find((a) => a.id === anbieterId)?.name ?? null);
@@ -350,6 +390,16 @@
         </label>
       </div>
     {/if}
+    {#if frueheTreffer.length}
+      <div class="vorschlaege" aria-label="Früher bestellt">
+        {#each frueheTreffer as f (f.text)}
+          <button type="button" class="vorschlag klick" onclick={() => uebernimmFrueher(f)} aria-label="{f.text} übernehmen">
+            <span class="vtext"><b><Markiert text={f.text} suche={name} /></b><span>früher bestellt{f.packung ? ` · ${f.packung}` : ''}{f.preis !== null ? ` · CHF ${f.preis.toFixed(2)}` : ''}</span></span>
+            <span class="vgo" aria-hidden="true"><Icon name="back" size={16} /></span>
+          </button>
+        {/each}
+      </div>
+    {/if}
     {#if treffer.length}
       <div class="vorschlaege" aria-label="Diesen Artikel gibt es schon">
         {#each treffer as t (t.artikel.id)}
@@ -376,7 +426,7 @@
       </div>
       <div>
         <label class="lbl2" for="arteinheit">Einheit</label>
-        <EinheitWahl id="arteinheit" bind:wert={einheitId} bind:einheiten />
+        <EinheitWahl id="arteinheit" bind:wert={einheitId} bind:einheiten {anzahl} />
       </div>
     </div>
 

@@ -67,7 +67,7 @@
       </div>
       <div>
         <label class="lbl2" for="scaneinheit">Einheit</label>
-        <EinheitWahl id="scaneinheit" bind:wert={einheitId} bind:einheiten />
+        <EinheitWahl id="scaneinheit" bind:wert={einheitId} bind:einheiten {anzahl} />
       </div>
     </div>
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}

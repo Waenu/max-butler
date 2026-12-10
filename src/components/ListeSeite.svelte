@@ -96,6 +96,7 @@
     const gespeichert = await holeMeta<string>(db, `artikel-sortierung:${listeId}`);
     artikelSort = ARTIKEL_SORT.find((x) => x === gespeichert) ?? 'kategorie';
     einheiten = new Map((await db.einheiten.toArray()).map((e) => [e.id, e.name]));
+    await zaehleBestellungen();
     geladen = true;
   }
   onMount(async () => {

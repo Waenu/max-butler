@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.56.8.0",
+    "datum": "2026-12-08",
+    "titel": "Vorschläge früherer Bestellungen, Mehrzahl, Bestellband aktuell",
+    "art": "Korrektur",
+    "punkte": [
+      "Neuer Artikel (Online-Liste): Beim Tippen (ab 2 Buchstaben) erscheint «Früher bestellt» mit Texten früherer Bestellungen; Tipp übernimmt Name, Packung, Einzelpreis, URL und Anbieter",
+      "Einheit im Formular folgt der Anzahl: bei 3 steht «Packungen» statt «Packung» (Auswahlliste, kein Neuladen nötig)",
+      "Bestellband zählt nach dem Speichern sofort neu (vorher «alles erhalten», bis man tippte)"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "266 Unit-Tests",
+      "Browsertests 18, 27, 44, 72, 73, 74"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy (Tastatur-Vorschläge, App-Update braucht Schliessen und 2 Neustarts)"
+    ]
+  },
+  {
     "version": "0.56.7.0",
     "datum": "2026-12-08",
     "titel": "Einzelpreis wird zum Preis im Laden",

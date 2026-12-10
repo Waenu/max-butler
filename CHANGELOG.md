@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.56.8.0 – Vorschläge früherer Bestellungen, Mehrzahl, Bestellband aktuell (2026-12-08, Testversion)
+
+Art: Korrektur
+
+- **Neuer Artikel (Online-Liste):** Beim Tippen (ab 2 Buchstaben) erscheint «Früher bestellt» mit Texten früherer Bestellungen; Tipp übernimmt Name, Packung, Einzelpreis, URL und Anbieter
+- **Einheit im Formular** folgt der Anzahl: bei 3 steht «Packungen» statt «Packung» (Auswahlliste, kein Neuladen nötig)
+- **Bestellband** zählt nach dem Speichern sofort neu (vorher «alles erhalten», bis man tippte)
+
+Geprüft: Typprüfung; 266 Unit-Tests; Browsertests 18, 27, 44, 72, 73, 74
+Nicht geprüft: Echtes Handy (Tastatur-Vorschläge, App-Update braucht Schliessen und 2 Neustarts)
+
 ## 0.56.7.0 – Einzelpreis wird zum Preis im Laden (2026-12-08, Testversion)
 
 Art: Korrektur
