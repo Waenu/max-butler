@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.57.7.0",
+    "datum": "2026-12-08",
+    "titel": "Scanner: Zoom-Regler und Kamera-Info",
+    "art": "Änderung",
+    "punkte": [
+      "Zoom-Regler im Scanfenster (wenn die Kamera Zoom kann); Startwert wieder 1 statt 1.6",
+      "Info-Zeile unter dem Bild: Kamera, Auflösung, Fokus-Modi, Zoom-Bereich. Dient der Diagnose, wenn der Fokus Mühe macht"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "266 Unit-Tests",
+      "Browsertest 82 (Lesen weiterhin ok)"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy: Zoom-Regler, Info-Zeile und Wirkung auf den Fokus nicht geprüft"
+    ]
+  },
+  {
     "version": "0.57.6.0",
     "datum": "2026-12-08",
     "titel": "Scanner: ZXing zusätzlich, besserer Fokus",

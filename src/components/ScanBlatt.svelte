@@ -79,6 +79,7 @@
         audio: false,
       });
       await feinstellen();
+      infoLesen();
     } catch (e) {
       status = (e as DOMException)?.name === 'NotAllowedError' ? 'verweigert' : 'keineKamera';
       return;
@@ -120,6 +121,25 @@
     }, 200);
   });
 
+  let zoomBereich = $state<{ min: number; max: number } | null>(null);
+  let zoomWert = $state(0);
+  let kameraInfo = $state('');
+  async function zoomSetzen(w: number) {
+    zoomWert = w;
+    try {
+      await spur()?.applyConstraints({ advanced: [{ zoom: w }] } as unknown as MediaTrackConstraints);
+    } catch {
+      /* Gerät kann es nicht */
+    }
+  }
+  function infoLesen() {
+    const s = spur();
+    if (!s) return;
+    const f = (s.getCapabilities?.() ?? {}) as Faehigkeiten & { torch?: boolean };
+    const e = s.getSettings?.() ?? {};
+    zoomBereich = f.zoom && f.zoom.max > f.zoom.min ? f.zoom : null;
+    kameraInfo = `${s.label || 'Kamera'} · ${e.width ?? '?'}×${e.height ?? '?'} · Fokus: ${f.focusMode?.join('/') ?? 'nicht steuerbar'} · Zoom: ${f.zoom ? f.zoom.min + '–' + f.zoom.max : 'nein'}`;
+  }
   type Faehigkeiten = { focusMode?: string[]; zoom?: { min: number; max: number } };
   const spur = () => strom?.getVideoTracks()[0] ?? null;
   /** Dauerhafter Autofokus und etwas Zoom (Abstand zum Code wird grösser, der Fokus kommt besser nach). Nicht jedes Gerät kann das. */
@@ -130,7 +150,7 @@
       const f = (s.getCapabilities?.() ?? {}) as Faehigkeiten;
       const adv: Record<string, unknown> = {};
       if (f.focusMode?.includes('continuous')) adv.focusMode = 'continuous';
-      if (f.zoom) adv.zoom = Math.min(f.zoom.max, Math.max(f.zoom.min, 1.6));
+      if (f.zoom) adv.zoom = zoomWert = Math.max(f.zoom.min, zoomWert || f.zoom.min);
       if (Object.keys(adv).length) await s.applyConstraints({ advanced: [adv] } as unknown as MediaTrackConstraints);
     } catch {
       /* Gerät kann es nicht: Standard bleibt */
@@ -187,6 +207,11 @@
     {:else if status === 'keineKamera'}Keine Kamera gefunden. Tippe die Nummer unten ein.
     {:else}Dieser Browser kann Strichcodes nicht lesen. Tippe die Nummer unten ein.{/if}
   </p>
+  {#if zoomBereich && status === 'laeuft'}
+    <label class="lbl2" for="scanzoom">Zoom</label>
+    <input id="scanzoom" type="range" min={zoomBereich.min} max={zoomBereich.max} step="0.1" value={zoomWert || zoomBereich.min} oninput={(e) => zoomSetzen(Number(e.currentTarget.value))} />
+  {/if}
+  {#if kameraInfo}<p class="muted" id="kamerainfo"><small>{kameraInfo}</small></p>{/if}
   {#if gelesen}<p class="muted" id="gelesen" role="status">Gelesen: <b>{gelesen}</b></p>{/if}
   <form class="form" onsubmit={tippen}>
     <label class="lbl2" for="codefeld">Oder Nummer eintippen</label>

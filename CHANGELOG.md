@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.57.7.0 – Scanner: Zoom-Regler und Kamera-Info (2026-12-08, Testversion)
+
+Art: Änderung
+
+- **Zoom-Regler** im Scanfenster (wenn die Kamera Zoom kann); Startwert wieder 1 statt 1.6
+- **Info-Zeile** unter dem Bild: Kamera, Auflösung, Fokus-Modi, Zoom-Bereich. Dient der Diagnose, wenn der Fokus Mühe macht
+
+Geprüft: Typprüfung; 266 Unit-Tests; Browsertest 82 (Lesen weiterhin ok)
+Nicht geprüft: Echtes Handy: Zoom-Regler, Info-Zeile und Wirkung auf den Fokus nicht geprüft
+
 ## 0.57.6.0 – Scanner: ZXing zusätzlich, besserer Fokus (2026-12-08, Testversion)
 
 Art: Verbesserung
