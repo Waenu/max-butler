@@ -243,7 +243,7 @@
     {#if bestellInfo}
       {@const bb = bestellInfo.bestellung}
       <button type="button" class="bestellinfo" id="bestellinfo" onclick={() => (bestellOffen = true)}>
-        <AboIcon name={bestellInfo.anbieterName ?? 'Bestellung'} website={siteVon(bestellInfo.position.url)} groesse={32} />
+        <AboIcon name={bestellInfo.anbieterName ?? 'Bestellung'} website={siteVon(bestellInfo.anbieterWebsite) ?? siteVon(bestellInfo.position.url)} groesse={32} />
         <div class="bi-text">
           <b>Bestellt bei {bestellInfo.anbieterName ?? 'unbekannt'}</b>
           <small>{bb.bestelldatum.slice(8, 10)}.{bb.bestelldatum.slice(5, 7)}.{bb.bestelldatum.slice(2, 4)} · {bb.status === 'erhalten' ? 'geliefert' : 'noch nicht geliefert'}{bb.bezahlt ? ' · bezahlt' : ' · nicht bezahlt'}</small>

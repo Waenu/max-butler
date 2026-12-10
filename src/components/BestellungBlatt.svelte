@@ -2,6 +2,7 @@
   import { onMount, untrack } from 'svelte';
   import { heute } from '../lib/abos';
   import { schlageLadenWebsiteVor, normalisiereWebsite } from '../lib/abosIcon';
+  import { setzeAnbieterWebsite } from '../lib/zahlung';
   import { rechneTotal, type BestellungEingabe, type BestellungMitPositionen } from '../lib/bestellungen';
   import { db } from '../lib/instanz';
   import { suchSchluessel } from '../lib/normalisieren';
@@ -41,6 +42,7 @@
   const b = untrack(() => eintrag?.bestellung ?? null);
   let anbieterId = $state<string | null>(b?.anbieterId ?? null);
   let zahlungsartId = $state<string | null>(b?.zahlungsartId ?? null);
+  let anbieterUrl = $state(untrack(() => anbieter.find((a) => a.id === b?.anbieterId)?.website ?? ''));
   let datum = $state(b?.bestelldatum ?? heute());
   let betrag = $state(zahlText(b?.betrag));
   let totalManuell = $state(false);
@@ -84,7 +86,7 @@
     }
   };
   /** Logo des Anbieters: aus der ersten Adresse, sonst aus dem Namen eines bekannten Anbieters. */
-  const anbieterSite = $derived(positionen.map((p) => siteVon(p.url)).find((w) => w) ?? (anbieterName ? schlageLadenWebsiteVor(anbieterName) : null));
+  const anbieterSite = $derived(siteVon(anbieterUrl) ?? positionen.map((p) => siteVon(p.url)).find((w) => w) ?? (anbieterName ? schlageLadenWebsiteVor(anbieterName) : null));
 
   // Vorschläge ab dem 2. Buchstaben: eigene Artikel und früher bestellte Texte.
   function vorschlaege(p: Pos): { text: string; packung: string; artikelId: string | null; info: string }[] {
@@ -131,7 +133,7 @@
     if (b && a !== null && w !== null && Math.abs(a - w) > 0.004) totalManuell = true;
   });
 
-  const zustand = () => JSON.stringify([anbieterId, zahlungsartId, datum, betrag, versand, gratis, nummer, bezahlt, bezahltAm, status, erhaltenAm, notiz, positionen.map((p) => [p.text, p.url, p.artikelId, p.anzahl, p.preis, p.packung])]);
+  const zustand = () => JSON.stringify([anbieterId, anbieterUrl, zahlungsartId, datum, betrag, versand, gratis, nummer, bezahlt, bezahltAm, status, erhaltenAm, notiz, positionen.map((p) => [p.text, p.url, p.artikelId, p.anzahl, p.preis, p.packung])]);
   const anfang = untrack(() => zustand());
   const leer = () => !anbieterId && !betrag.trim() && !notiz.trim() && !nummer.trim() && positionen.every((p) => !p.text.trim() && !p.url.trim() && !p.preis.trim());
   let verwerfenAngeboten = $state(false);
@@ -153,6 +155,7 @@
     }
     laeuft = true;
     try {
+      if (anbieterId) await setzeAnbieterWebsite(db, anbieterId, anbieterUrl);
       await onSpeichern({
         anbieterId: anbieterId ?? '',
         zahlungsartId,
@@ -204,6 +207,9 @@
       <span class="pfeil"><Icon name="back" size={18} /></span>
     </button>
 
+    <label class="lbl2" for="anbieterurl">Adresse des Anbieters (Shop)</label>
+    <input id="anbieterurl" class="field" inputmode="url" placeholder="z. B. shavejack.ch" bind:value={anbieterUrl} autocomplete="off" autocapitalize="off" spellcheck="false" />
+
     <label class="lbl2" for="bestelldatum">Bestellt am</label>
     <input id="bestelldatum" class="field" type="date" bind:value={datum} />
 
@@ -236,7 +242,7 @@
         </div>
         <div class="purlzeile">
           {#if siteVon(p.url)}<AboIcon name={p.text || 'Seite'} website={siteVon(p.url)} groesse={28} />{/if}
-          <input class="field purl" inputmode="url" placeholder="Adresse (URL) der Seite" aria-label="Adresse {i + 1}" list="adressen" bind:value={p.url} autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <input class="field purl" inputmode="url" placeholder="Adresse (URL) des Produkts" aria-label="Adresse {i + 1}" list="adressen" bind:value={p.url} autocomplete="off" autocapitalize="off" spellcheck="false" />
         </div>
       </div>
     {/each}
@@ -311,7 +317,7 @@
     eintraege={anbieter}
     gewaehlt={anbieterId}
     neuText="Neuer Anbieter, z. B. Aliexpress"
-    onWaehle={(id) => { anbieterId = id; wahl = null; }}
+    onWaehle={(id) => { anbieterId = id; anbieterUrl = anbieter.find((a) => a.id === id)?.website ?? ''; wahl = null; }}
     onNeu={onNeuerAnbieter}
     onSchliessen={() => (wahl = null)}
   />

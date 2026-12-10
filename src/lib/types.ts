@@ -209,6 +209,8 @@ export interface BestellPosition extends Basis {
 /** Online-Anbieter in der Auswahlliste der Bestellungen. */
 export interface Anbieter extends Basis {
   name: string;
+  /** Adresse des Shops, zum Beispiel «shavejack.ch». Daraus kommt das Logo. */
+  website?: string | null;
   position: number;
 }
 

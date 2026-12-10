@@ -20,7 +20,7 @@
   import { NEU_SICHTBAR } from '../lib/variante';
   import { parseZahl } from '../lib/zahlen';
   import type { Anbieter, Zahlungsart } from '../lib/types';
-  import { ladeAnbieter, ladeZahlungsarten, legeAnbieterAn, legeZahlungsartAn, stelleStandardSicher } from '../lib/zahlung';
+  import { ladeAnbieter, ladeZahlungsarten, legeAnbieterAn, legeZahlungsartAn, setzeAnbieterWebsite, stelleStandardSicher } from '../lib/zahlung';
   import WahlListe from './WahlListe.svelte';
   import Icon from './Icon.svelte';
   import KategorieWahl from './KategorieWahl.svelte';
@@ -61,6 +61,7 @@
   let zahlungsarten = $state.raw<Zahlungsart[]>([]);
   let anbieterId = $state<string | null>(null);
   let zahlungsartId = $state<string | null>(null);
+  let anbieterUrl = $state('');
   let url = $state('');
   let betrag = $state('');
   let bestelldatum = $state(heute());
@@ -203,7 +204,7 @@
   const onlineListe = $derived(NEU_SICHTBAR ? (alleListen.find((l) => gewaehlt.includes(l.id) && istOnlineListe(l)) ?? null) : null);
   const anbieterName = $derived(anbieter.find((a) => a.id === anbieterId)?.name ?? null);
   const zahlungName = $derived(zahlungsarten.find((z) => z.id === zahlungsartId)?.name ?? null);
-  const bestellungAngegeben = $derived(!!onlineListe && (!!anbieterId || !!url.trim() || !!betrag.trim() || !!zahlungsartId || !!einzelpreis.trim()));
+  const bestellungAngegeben = $derived(!!onlineListe && (!!anbieterId || !!url.trim() || !!anbieterUrl.trim() || !!betrag.trim() || !!zahlungsartId || !!einzelpreis.trim()));
   $effect(() => {
     if (onlineListe && anbieter.length === 0) {
       void (async () => {
@@ -275,6 +276,7 @@
         }
       }
       if (bestellungAngegeben && onlineListe && anbieterId) {
+        await setzeAnbieterWebsite(db, anbieterId, anbieterUrl);
         await legeBestellungAn(db, onlineListe.rubrikId, onlineListe.id, {
           anbieterId,
           zahlungsartId,
@@ -397,9 +399,11 @@
         <span class="wk-wert wk-kurz">{anbieterName ?? 'Wählen'}</span>
         <span class="pfeil"><Icon name="back" size={18} /></span>
       </button>
+      <label class="lbl2" for="anbieterurl">Adresse des Anbieters (Shop)</label>
+      <input id="anbieterurl" class="field" inputmode="url" placeholder="z. B. shavejack.ch" bind:value={anbieterUrl} autocomplete="off" autocapitalize="off" spellcheck="false" />
       <label class="lbl2" for="bestellnummer">Bestellnummer</label>
       <input id="bestellnummer" class="field" bind:value={bestellnummer} autocomplete="off" autocapitalize="off" spellcheck="false" />
-      <label class="lbl2" for="arturl">Adresse (URL) des Artikels</label>
+      <label class="lbl2" for="arturl">Adresse (URL) des Produkts</label>
       <input id="arturl" class="field" inputmode="url" placeholder="https://…" bind:value={url} autocomplete="off" autocapitalize="off" spellcheck="false" />
       <label class="lbl2" for="packungtext">Packung</label>
       <input id="packungtext" class="field" placeholder="z. B. Packung à 4 Stk." bind:value={packung} autocomplete="off" />
@@ -471,7 +475,7 @@
     eintraege={anbieter}
     gewaehlt={anbieterId}
     neuText="Neuer Anbieter, z. B. Aliexpress"
-    onWaehle={(id) => { anbieterId = id; wahl = null; }}
+    onWaehle={(id) => { anbieterId = id; anbieterUrl = anbieter.find((a) => a.id === id)?.website ?? ''; wahl = null; }}
     onNeu={async (n) => { const a = await legeAnbieterAn(db, n); anbieter = await ladeAnbieter(db); return a.id; }}
     onSchliessen={() => (wahl = null)}
   />

@@ -1,3 +1,4 @@
+import { normalisiereWebsite } from './abosIcon';
 import type { ButlerDB } from './db';
 import { normalisiereName, suchSchluessel } from './normalisieren';
 import type { Anbieter, Zahlungsart } from './types';
@@ -54,3 +55,12 @@ async function legeAn(db: ButlerDB, art: Art, name: string): Promise<Eintrag> {
 /** Legt einen Anbieter an. Gibt es ihn schon (auch anders geschrieben), wird der vorhandene geliefert. */
 export const legeAnbieterAn = (db: ButlerDB, name: string) => legeAn(db, 'anbieter', name) as Promise<Anbieter>;
 export const legeZahlungsartAn = (db: ButlerDB, name: string) => legeAn(db, 'zahlungsarten', name) as Promise<Zahlungsart>;
+
+/** Speichert die Adresse des Shops beim Anbieter (leer löscht sie). Unbrauchbares wirft einen Fehler. Gibt die bereinigte Adresse zurück. */
+export async function setzeAnbieterWebsite(db: ButlerDB, id: string, eingabe: string | null | undefined): Promise<string | null> {
+  const w = normalisiereWebsite(eingabe);
+  const alt = await db.anbieter.get(id);
+  if (!alt) throw new Error('Den Anbieter gibt es nicht.');
+  if ((alt.website ?? null) !== w) await db.anbieter.update(id, { website: w, geaendertAm: new Date().toISOString() });
+  return w;
+}

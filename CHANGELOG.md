@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.56.4.0 – Adresse des Anbieters und des Produkts (2026-12-08, Testversion)
+
+Art: Funktion
+
+- **Zwei Adressen:** «Adresse des Anbieters (Shop)» gehört zum Anbieter und gilt für alle seine Bestellungen; «Adresse (URL) des Produkts» gehört zum Artikel in der Bestellung
+- **Anbieter-Adresse** steht im Bestellfenster und in «Neuer Artikel» direkt unter dem Anbieter. Wählst du einen Anbieter, dessen Adresse schon bekannt ist, wird sie automatisch eingetragen
+- **Logo:** kommt zuerst aus der Anbieter-Adresse, sonst aus der Produkt-Adresse, sonst aus dem Namen
+- **Karte:** zeigt den Link zum Anbieter («Shavejack. ch: shavejack.ch ↗») und die Links zu den Produkten; im Artikel erscheint das Anbieter-Logo
+
+Geprüft: Typprüfung; 266 Unit-Tests; Browsertest 74 (Anbieter-Adresse eintragen, Link auf der Karte, bei neuer Bestellung mit demselben Anbieter schon eingetragen); Tests 27, 72, 73
+Nicht geprüft: Echtes Handy; Logo-Abruf (Symboldienst in der Cloud gesperrt)
+
 ## 0.56.3.0 – Bestellung aus dem Artikel bearbeiten (2026-12-08, Testversion)
 
 Art: Korrektur

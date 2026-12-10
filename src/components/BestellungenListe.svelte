@@ -86,7 +86,8 @@
     }
   };
   /** Logo des Anbieters: aus der ersten Adresse der Bestellung, sonst aus dem Namen. */
-  const logoSite = (e: BestellungMitPositionen) => e.positionen.map((p) => siteVon(p.url)).find((w) => w) ?? schlageLadenWebsiteVor(aName(e.bestellung.anbieterId));
+  const anbieterSeite = (id: string | null | undefined) => siteVon(anbieter.find((a) => a.id === id)?.website);
+  const logoSite = (e: BestellungMitPositionen) => anbieterSeite(e.bestellung.anbieterId) ?? e.positionen.map((p) => siteVon(p.url)).find((w) => w) ?? schlageLadenWebsiteVor(aName(e.bestellung.anbieterId));
   const posZeile = (p: BestellungMitPositionen['positionen'][number]) =>
     [p.packung, `${p.anzahl} ×${p.einzelpreis != null ? ` CHF ${p.einzelpreis.toFixed(2)}` : ''}`].filter(Boolean).join(' · ');
   async function loescheKarte(e: BestellungMitPositionen) {
@@ -163,8 +164,9 @@
           {#if rot}<button type="button" class="btn bklein" onclick={() => erhalten(e)}>Erhalten</button>{/if}
         </div>
       {/if}
-      {#if e.positionen.some((p) => p.url)}
+      {#if e.positionen.some((p) => p.url) || anbieterSeite(e.bestellung.anbieterId)}
         <div class="blinks">
+          {#if anbieterSeite(e.bestellung.anbieterId)}<a href={'https://' + anbieterSeite(e.bestellung.anbieterId)} target="_blank" rel="noopener noreferrer">{aName(e.bestellung.anbieterId)}: {anbieterSeite(e.bestellung.anbieterId)} ↗</a>{/if}
           {#each e.positionen.filter((p) => p.url) as p (p.id)}
             <a href={p.url} target="_blank" rel="noopener noreferrer">{p.text || p.url?.replace(/^https?:\/\/(www\.)?/, '')} ↗</a>
           {/each}
