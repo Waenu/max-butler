@@ -1,12 +1,12 @@
 <script lang="ts">
   import EinheitWahl from './EinheitWahl.svelte';
   import { onMount, untrack } from 'svelte';
-  import { ladeBestellungZuArtikel } from '../lib/bestellungen';
+  import { ladeBestellungZuArtikel, legeBestellungAn } from '../lib/bestellungen';
   import { normalisiereWebsite } from '../lib/abosIcon';
   import AboIcon from './AboIcon.svelte';
   import BestellungFormular from './BestellungFormular.svelte';
   import { aendereBestellung, ladeBestellungMitPositionen, loescheBestellung, stelleBestellungWiederHer, type BestellungMitPositionen } from '../lib/bestellungen';
-  import { ladeAnbieter, ladeZahlungsarten, legeAnbieterAn, legeZahlungsartAn } from '../lib/zahlung';
+  import { ladeAnbieter, ladeZahlungsarten, legeAnbieterAn, legeZahlungsartAn, stelleStandardSicher } from '../lib/zahlung';
   import { zeigeToast } from '../lib/toast.svelte';
   import type { Anbieter, Zahlungsart } from '../lib/types';
   import { ladeVorkommen, setzePreis, speichereArtikel, type ArtikelAenderung } from '../lib/artikel';
@@ -111,12 +111,20 @@
   let anbieterListe = $state.raw<Anbieter[]>([]);
   let zahlarten = $state.raw<Zahlungsart[]>([]);
   let bf = $state<{ geaendert: () => boolean; sichere: () => Promise<boolean> } | null>(null);
+  let bestellGeladen = $state(false);
   const ladeBestellInfo = async () => {
     bestellInfo = await ladeBestellungZuArtikel(db, artikel.id);
     if (bestellInfo) {
       [bestellung, anbieterListe, zahlarten] = await Promise.all([ladeBestellungMitPositionen(db, bestellInfo.bestellung.id), ladeAnbieter(db), ladeZahlungsarten(db)]);
-    } else bestellung = null;
+    } else {
+      bestellung = null;
+      if (istOnline) await stelleStandardSicher(db);
+      if (istOnline) [anbieterListe, zahlarten] = await Promise.all([ladeAnbieter(db), ladeZahlungsarten(db)]);
+    }
+    bestellGeladen = true;
   };
+  /** Online-Laden: Die Bestellfelder sind immer da, auch wenn es noch keine (oder keine offene) Bestellung gibt. */
+  const istOnline = untrack(() => liste.onlineHaendler || /^online/i.test(liste.name));
   async function bestellungLoeschen() {
     const id = bestellung?.bestellung.id;
     if (!id) return;
@@ -270,7 +278,22 @@
     {/if}
   </form>
 
-  {#if bestellung}
+  {#if !bestellung && istOnline && bestellGeladen}
+    <h3 class="bestellkopf">Bestellung erfassen</h3>
+    <BestellungFormular
+      bind:this={bf}
+      eingebettet
+      eintrag={null}
+      ziel={{ rubrikId, listeId }}
+      startPosition={{ text: artikel.name, artikelId, anzahl: zeile.anzahl ?? 1, preis: preis != null ? preis.toFixed(2) : '' }}
+      anbieter={anbieterListe}
+      zahlungsarten={zahlarten}
+      onSpeichern={async (e) => { await legeBestellungAn(db, rubrikId, listeId, e); await ladeBestellInfo(); }}
+      onNeuerAnbieter={async (n) => { const a = await legeAnbieterAn(db, n); anbieterListe = await ladeAnbieter(db); return a.id; }}
+      onNeueZahlungsart={async (n) => { const z = await legeZahlungsartAn(db, n); zahlarten = await ladeZahlungsarten(db); return z.id; }}
+      onSchliessen={() => {}}
+    />
+  {:else if bestellung}
     <h3 class="bestellkopf">Bestellung bei {bestellInfo?.anbieterName ?? 'Anbieter'}</h3>
     {#key bestellung.bestellung.id}
       <BestellungFormular

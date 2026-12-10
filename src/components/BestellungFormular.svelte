@@ -32,6 +32,7 @@
     onSchliessen,
     eingebettet = false,
     ziel = null,
+    startPosition = null,
   }: {
     eintrag?: BestellungMitPositionen | null;
     anbieter: Anbieter[];
@@ -45,6 +46,8 @@
     eingebettet?: boolean;
     /** Online-Laden der Bestellung (bei neuen Bestellungen; bestehende kennen ihn selbst). */
     ziel?: { rubrikId: string; listeId: string } | null;
+    /** Neue Bestellung unter einem Artikel: erste Zeile ist schon dieser Artikel. */
+    startPosition?: { text: string; artikelId: string; anzahl: number; preis: string } | null;
   } = $props();
 
   type Pos = { text: string; url: string; artikelId: string | null; anzahl: string; preis: string; packung: string };
@@ -68,7 +71,9 @@
     untrack(() =>
       eintrag?.positionen.length
         ? eintrag.positionen.map((p) => ({ text: p.text ?? '', url: p.url ?? '', artikelId: p.artikelId, anzahl: String(p.anzahl), preis: zahlText(p.einzelpreis), packung: p.packung ?? '' }))
-        : [{ text: '', url: '', artikelId: null, anzahl: '1', preis: '', packung: '' }],
+        : startPosition
+          ? [{ text: startPosition.text, url: '', artikelId: startPosition.artikelId, anzahl: String(startPosition.anzahl), preis: startPosition.preis, packung: '' }]
+          : [{ text: '', url: '', artikelId: null, anzahl: '1', preis: '', packung: '' }],
     ),
   );
   let wahl = $state<null | 'anbieter' | 'zahlung'>(null);

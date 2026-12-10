@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.57.2.0",
+    "datum": "2026-12-08",
+    "titel": "Bestellfelder immer im Artikel eines Online-Ladens",
+    "art": "Korrektur",
+    "punkte": [
+      "Artikel in einem Online-Laden: Die Bestellfelder (Anbieter, Adresse, Datum, Packung, Anzahl, Einzelpreis, Versand, Total, Zahlungsart, Bezahlt, Geliefert, Notiz) sind immer da, auch wenn es keine Bestellung gibt (zum Beispiel gelöscht). Erste Zeile ist der Artikel, Preis aus dem Laden vorbelegt. Schliessen legt die Bestellung an, sobald etwas ausgefüllt ist (Anbieter ist Pflicht). Keine Bestellnummer bei neuer Bestellung"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "266 Unit-Tests",
+      "Browsertest 80 (Felder ohne Bestellung, Bestellung anlegen, Karte, Wiederöffnen), 73, 74, 77, 18, 72"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "gelöschte Bestellung unter dem Artikel zeigt die Felder leer (nicht getestet nach «Löschen»)"
+    ]
+  },
+  {
     "version": "0.57.1.0",
     "datum": "2026-12-08",
     "titel": "Bestellnummer erst bei der offenen Bestellung, Preis aus dem Laden",

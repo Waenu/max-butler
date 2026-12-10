@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.57.2.0 – Bestellfelder immer im Artikel eines Online-Ladens (2026-12-08, Testversion)
+
+Art: Korrektur
+
+- **Artikel in einem Online-Laden:** Die Bestellfelder (Anbieter, Adresse, Datum, Packung, Anzahl, Einzelpreis, Versand, Total, Zahlungsart, Bezahlt, Geliefert, Notiz) sind immer da, auch wenn es keine Bestellung gibt (zum Beispiel gelöscht). Erste Zeile ist der Artikel, Preis aus dem Laden vorbelegt. Schliessen legt die Bestellung an, sobald etwas ausgefüllt ist (Anbieter ist Pflicht). Keine Bestellnummer bei neuer Bestellung
+
+Geprüft: Typprüfung; 266 Unit-Tests; Browsertest 80 (Felder ohne Bestellung, Bestellung anlegen, Karte, Wiederöffnen), 73, 74, 77, 18, 72
+Nicht geprüft: Echtes Handy; gelöschte Bestellung unter dem Artikel zeigt die Felder leer (nicht getestet nach «Löschen»)
+
 ## 0.57.1.0 – Bestellnummer erst bei der offenen Bestellung, Preis aus dem Laden (2026-12-08, Testversion)
 
 Art: Änderung
