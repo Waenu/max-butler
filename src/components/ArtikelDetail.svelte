@@ -285,6 +285,7 @@
       eingebettet
       eintrag={null}
       ziel={{ rubrikId, listeId }}
+      artikelAnzahl={{ artikelId, wert: anzahl }}
       startPosition={{ text: artikel.name, artikelId, anzahl: zeile.anzahl ?? 1, preis: preis != null ? preis.toFixed(2) : '' }}
       anbieter={anbieterListe}
       zahlungsarten={zahlarten}
@@ -300,6 +301,7 @@
         bind:this={bf}
         eingebettet
         eintrag={bestellung}
+        artikelAnzahl={{ artikelId, wert: anzahl }}
         anbieter={anbieterListe}
         zahlungsarten={zahlarten}
         onSpeichern={async (e) => { await aendereBestellung(db, bestellung!.bestellung.id, e); await ladeBestellInfo(); }}

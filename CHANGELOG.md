@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.57.3.0 – Anzahl nur einmal im Artikel (2026-12-08, Testversion)
+
+Art: Korrektur
+
+- **Bestellung unter dem Artikel:** Die Zeile dieses Artikels hat kein zweites Anzahl-Feld mehr. Die Anzahl oben im Artikel gilt auch für die Bestellung (wird sie geändert, übernimmt die Zeile den neuen Wert). Weitere Artikel in der Bestellung behalten ihr Anzahl-Feld
+- Eine gespeicherte Bestellmenge bleibt unangetastet, solange die Anzahl oben nicht geändert wird
+
+Geprüft: Typprüfung; 266 Unit-Tests; Browsertest 80 (kein #anz0, Anzahl 4 oben gibt Bestellung 4 × 9.90 = 39.60), 73, 74, 77
+Nicht geprüft: Echtes Handy; Artikel mit zwei Zeilen gleichen Artikels in einer Bestellung
+
 ## 0.57.2.0 – Bestellfelder immer im Artikel eines Online-Ladens (2026-12-08, Testversion)
 
 Art: Korrektur

@@ -33,6 +33,7 @@
     eingebettet = false,
     ziel = null,
     startPosition = null,
+    artikelAnzahl = null,
   }: {
     eintrag?: BestellungMitPositionen | null;
     anbieter: Anbieter[];
@@ -47,6 +48,8 @@
     /** Online-Laden der Bestellung (bei neuen Bestellungen; bestehende kennen ihn selbst). */
     ziel?: { rubrikId: string; listeId: string } | null;
     /** Neue Bestellung unter einem Artikel: erste Zeile ist schon dieser Artikel. */
+    /** Unter einem Artikel: Seine Anzahl steht oben im Artikel und gilt auch für seine Zeile hier (kein zweites Feld). */
+    artikelAnzahl?: { artikelId: string; wert: number | null } | null;
     startPosition?: { text: string; artikelId: string; anzahl: number; preis: string } | null;
   } = $props();
 
@@ -77,6 +80,13 @@
     ),
   );
   let wahl = $state<null | 'anbieter' | 'zahlung'>(null);
+  const anzahlStart = untrack(() => artikelAnzahl?.wert ?? null);
+  $effect(() => {
+    const a = artikelAnzahl;
+    // Nur wenn die Anzahl oben geändert wird; eine gespeicherte Bestellmenge bleibt sonst unangetastet.
+    if (!a || a.wert == null || !(a.wert > 0) || a.wert === anzahlStart) return;
+    for (const q of positionen) if (q.artikelId === a.artikelId) q.anzahl = String(a.wert);
+  });
   const zielLaden = $derived(eintrag ? { rubrikId: eintrag.bestellung.rubrikId, listeId: eintrag.bestellung.listeId } : ziel);
   let weiterSuche = $state(false);
   let weiterNeu = $state<string | null>(null);
@@ -294,11 +304,13 @@
           <button type="button" class="artvorschlag" onclick={() => waehleVorschlag(i, v)}>{v.text} <small>{v.info}</small></button>
         {/each}
         <input class="field" placeholder="Packung (z. B. Packung à 4 Stk.)" aria-label="Packung {i + 1}" list="packungen" bind:value={p.packung} autocomplete="off" />
-        <div class="zweispalt">
+        <div class={p.artikelId && artikelAnzahl?.artikelId === p.artikelId ? '' : 'zweispalt'}>
+          {#if !(p.artikelId && artikelAnzahl?.artikelId === p.artikelId)}
           <div>
             <label class="lbl2" for="anz{i}">Anzahl</label>
             <input id="anz{i}" class="field" inputmode="decimal" bind:value={p.anzahl} autocomplete="off" />
           </div>
+          {/if}
           <div>
             <label class="lbl2" for="preis{i}">Einzelpreis (CHF)</label>
             <input id="preis{i}" class="field" inputmode="decimal" placeholder="z.B. 13.90" bind:value={p.preis} autocomplete="off" />
