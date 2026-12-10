@@ -392,7 +392,7 @@
       </div>
     {/if}
 
-    {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
+    {#if fehler}<p class="fehler" role="alert">{fehler.startsWith('Zum Speichern fehlt') ? fehlt || 'Jetzt ist alles da: nochmals schliessen speichert.' : fehler}</p>{/if}
     {#if verwerfenAngeboten}<button class="btn zweit" type="button" onclick={onSchliessen}>Ohne Speichern schliessen</button>{/if}
   </form>
 </Sheet>

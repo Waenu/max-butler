@@ -204,6 +204,7 @@
 
     <button type="button" class="wahlknopf" id="laedenbutton" data-wert={laedenText} onclick={() => (wahl = 'laeden')}>
       <span class="wk-titel">Läden</span>
+      {#if gewaehlt.length}<span class="wk-wert wk-kurz">{laedenText}</span>{/if}
       <span class="pfeil"><Icon name="back" size={18} /></span>
     </button>
     {#if entfernt.length}<p class="muted">Ohne Auswahl in «{rubrik.name}» verschwindet der Artikel dort.</p>{/if}

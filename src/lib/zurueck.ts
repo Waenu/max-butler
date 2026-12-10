@@ -5,9 +5,23 @@
  */
 export function aktiviereZurueck(schritt: () => boolean, hinweis: () => void, fensterMs = 2000): () => void {
   history.replaceState({ mb: 'basis' }, '');
-  history.pushState({ mb: 'app' }, '');
+  // Chrome überspringt Verlaufseinträge, die ohne Bedienung der Seite entstanden (auch der Zurück-Knopf). Darum wird der Puffer erst bei der ersten Berührung angelegt.
+  let bereit = false;
+  const lege = () => {
+    if (bereit) return;
+    bereit = true;
+    history.pushState({ mb: 'app' }, '');
+  };
+  const ereignisse = ['pointerup', 'keydown', 'touchend', 'click'] as const;
+  const einmal = () => {
+    lege();
+    for (const e of ereignisse) window.removeEventListener(e, einmal, true);
+  };
+  if (navigator.userActivation?.hasBeenActive) lege();
+  else for (const e of ereignisse) window.addEventListener(e, einmal, true);
   let letzter = 0;
   const bei = () => {
+    if (!bereit) return;
     if (schritt()) {
       history.pushState({ mb: 'app' }, '');
       return;
@@ -23,7 +37,8 @@ export function aktiviereZurueck(schritt: () => boolean, hinweis: () => void, fe
   window.addEventListener('popstate', bei);
   return () => {
     window.removeEventListener('popstate', bei);
+    for (const e of ereignisse) window.removeEventListener(e, einmal, true);
     // Puffer wieder abbauen, damit «Zurück» danach wie bisher die App verlässt (kein zusätzlicher Tipp nötig).
-    if (history.state?.mb === 'app') history.back();
+    if (bereit && history.state?.mb === 'app') history.back();
   };
 }

@@ -2,6 +2,19 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.55.1.0 – Neuer Artikel, Suche und Zurück-Knopf (2026-12-08, Testversion)
+
+Art: Korrektur
+
+- **Neuer Artikel:** Die Meldung «Zum Speichern fehlt noch: Kategorie» blieb stehen, auch nachdem die Kategorie gewählt war. Sie zeigt jetzt den aktuellen Stand; ist alles da, steht dort «nochmals schliessen speichert»
+- **Artikel-Fenster:** Der Läden-Knopf zeigt jetzt den gewählten Laden als Text (war leer)
+- **Suche in der Liste:** zeigt die Treffer aus allen Reitern (Einkauf, Warenkorb, Auswahl), nicht nur aus dem offenen
+- **Reiterleiste:** haftet genau unter der Kopfzeile, auch bei grosser Schrift (Höhe wird gemessen, vorher fest 104 px); der Fund wird nicht mehr überdeckt
+- **Zurück-Knopf:** Chrome überspringt Verlaufseinträge, die ohne Berührung angelegt wurden. Der Puffer wird deshalb erst bei der ersten Berührung angelegt. Zurück schliesst auch die Suchzeile
+
+Geprüft: Typprüfung; Unit-Tests; Browsertest 72 (Kategorie-Meldung, Speichern, Läden-Wert, Suche ab 2 Buchstaben, Reiterleiste, Zurück schliesst Fenster); Tests 18, 27
+Nicht geprüft: Echtes Android-Handy (Zurück-Knopf und Verlaufs-Verhalten von Chrome nur im Desktop-Browser geprüft); Online-Bestellung mit Anbieter-Feldern
+
 ## 0.55.0.0 – Normale Version und Testversion gleich (2026-12-08, Testversion)
 
 Art: Freigabe

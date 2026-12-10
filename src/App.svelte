@@ -126,6 +126,11 @@
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       return true;
     }
+    const lupe = document.querySelector<HTMLButtonElement>('.filterzeile') && document.querySelector<HTMLButtonElement>('button[aria-label="In dieser Liste suchen"]');
+    if (lupe) {
+      lupe.click();
+      return true;
+    }
     if (ansicht.typ === 'liste' && aktuelleRubrik) {
       zurRubrik(aktuelleRubrik.id);
       return true;

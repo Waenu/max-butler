@@ -70,6 +70,14 @@
   let ausnahmen = $state.raw<Set<string>>(new Set());
   let einheiten = $state.raw<Map<string, string>>(new Map());
   let geladen = $state(false);
+  /** Höhe der Kopfzeile als --barh am Wurzelelement, damit Suchfeld und Reiter genau darunter haften (Titelgrösse und Knopflage ändern sie). */
+  function messeKopf(el: HTMLElement) {
+    const setze = () => document.documentElement.style.setProperty('--barh', `${el.offsetHeight}px`);
+    setze();
+    const ro = new ResizeObserver(setze);
+    ro.observe(el);
+    return { destroy: () => { ro.disconnect(); document.documentElement.style.removeProperty('--barh'); } };
+  }
   let filterOffen = $state(false);
   let filter = $state('');
   let filterFeld: HTMLInputElement | undefined = $state();
@@ -182,7 +190,8 @@
   const neuName = $derived(schluessel && !eintraege.some((e) => e.artikel.nameNorm === schluessel) ? normalisiereName(filter) : '');
   // Die Lupe in der Liste sucht nur in dieser Liste (beide Reiter bleiben gezählt).
   const imFilter = $derived(schluessel ? eintraege.filter((e) => e.artikel.nameNorm.includes(schluessel)) : eintraege);
-  const sichtbar = $derived(tab === 'a' ? imFilter : imFilter.filter((e) => reiterVon(e) === tab));
+  // Beim Suchen zeigt die Liste Treffer aus allen Reitern (ausser den Bestellungen), damit kein Fund fehlt.
+  const sichtbar = $derived(tab === 'a' || (schluessel && tab !== 'o') ? imFilter : imFilter.filter((e) => reiterVon(e) === tab));
   const anzahlB = $derived(imFilter.filter((e) => reiterVon(e) === 'b').length);
   const anzahlW = $derived(imFilter.filter((e) => reiterVon(e) === 'w').length);
   const anzahlV = $derived(imFilter.filter((e) => reiterVon(e) === 'v').length);
@@ -364,7 +373,7 @@
   };
 </script>
 
-<header class="bar bar2">
+<header class="bar bar2" use:messeKopf>
   <div class="bz1">
     <div class="ttl">
       <div class="t1 ladenname"><AboIcon name={liste.name} website={ladenWebsite(liste)} farbton={liste.farbe ?? null} groesse={26} />{liste.name}</div>
