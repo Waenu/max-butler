@@ -158,7 +158,7 @@ mark { background: #ffe94d; color: #1a2130; border-radius: 3px; padding: 0 1px; 
 /* Kategorie-Auswahl und Läden-Auswahl */
 .kgrid { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 12px; }
 .kgkopf { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 12px 4px; border-bottom: 1px solid var(--line); min-height: 48px; }
-.kgkopf .kgname { flex: 1; min-width: 0; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.kgkopf .kgname { flex: 1; min-width: 0; font-size: 0.95rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
 .kgkopf .chev { display: inline-flex; color: var(--muted); transition: transform 0.15s; }
 .kgkopf .chev.zu { transform: rotate(-90deg); }
 .kk { position: relative; min-width: 0; width: 100%; min-height: 54px; border-radius: 14px; background: var(--surface2); border: 3px solid transparent; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 7px 44px 7px 12px; text-align: left; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }

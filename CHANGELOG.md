@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.56.5.0 – Grössere Schrift bei Kategorie-Überschriften (2026-12-08, Testversion)
+
+Art: Korrektur
+
+- **Überschriften der Oberkategorien** (LEBENSMITTEL, HAUSHALT & PFLEGE …) sind grösser: im Fenster «Kategorie wählen», in den Listen und in den Kategorie-Einstellungen (0.72/0.68 rem auf 0.95 rem); die Kategorie-Beschriftung beim Ordnen auf 0.85 rem
+- **Mehrzahl:** «3 Packungen» in der Liste ist seit 0.56.2.0 drin und jetzt mit einem Browsertest abgesichert (Einheit Packung, Anzahl 3)
+
+Geprüft: Typprüfung; 266 Unit-Tests; Browsertest 74 (Liste zeigt «3 Packungen»); Tests 18, 72
+Nicht geprüft: Echtes Handy; Aussehen der grösseren Überschriften bei grosser Systemschrift
+
 ## 0.56.4.0 – Adresse des Anbieters und des Produkts (2026-12-08, Testversion)
 
 Art: Funktion

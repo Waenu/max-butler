@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.56.5.0",
+    "datum": "2026-12-08",
+    "titel": "Grössere Schrift bei Kategorie-Überschriften",
+    "art": "Korrektur",
+    "punkte": [
+      "Überschriften der Oberkategorien (LEBENSMITTEL, HAUSHALT & PFLEGE …) sind grösser: im Fenster «Kategorie wählen», in den Listen und in den Kategorie-Einstellungen (0.72/0.68 rem auf 0.95 rem); die Kategorie-Beschriftung beim Ordnen auf 0.85 rem",
+      "Mehrzahl: «3 Packungen» in der Liste ist seit 0.56.2.0 drin und jetzt mit einem Browsertest abgesichert (Einheit Packung, Anzahl 3)"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "266 Unit-Tests",
+      "Browsertest 74 (Liste zeigt «3 Packungen»)",
+      "Tests 18, 72"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Aussehen der grösseren Überschriften bei grosser Systemschrift"
+    ]
+  },
+  {
     "version": "0.56.4.0",
     "datum": "2026-12-08",
     "titel": "Adresse des Anbieters und des Produkts",
