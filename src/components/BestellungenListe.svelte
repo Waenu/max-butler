@@ -1,10 +1,13 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { aendereBestellung, ladeBestellungen, legeBestellungAn, loescheBestellung, markiereBestellungErhalten, stelleBestellungWiederHer, type BestellungEingabe, type BestellungMitPositionen } from '../lib/bestellungen';
+  import { aendereBestellung, ladeBestellungen, legeBestellungAn, loescheBestellung, markiereBestellungBezahlt, markiereBestellungErhalten, stelleBestellungWiederHer, type BestellungEingabe, type BestellungMitPositionen } from '../lib/bestellungen';
   import { db } from '../lib/instanz';
   import { zeigeToast } from '../lib/toast.svelte';
   import type { Anbieter, Liste, Rubrik, Zahlungsart } from '../lib/types';
   import { ladeAnbieter, ladeZahlungsarten, legeAnbieterAn, legeZahlungsartAn, stelleStandardSicher } from '../lib/zahlung';
+  import { normalisiereWebsite, schlageLadenWebsiteVor } from '../lib/abosIcon';
+  import AboIcon from './AboIcon.svelte';
+  import BestellVerlauf from './BestellVerlauf.svelte';
   import BestellungBlatt from './BestellungBlatt.svelte';
   import MonatsUebersicht from './MonatsUebersicht.svelte';
 
@@ -68,6 +71,22 @@
       await laden();
     });
   }
+  async function bezahltAbhaken(e: BestellungMitPositionen) {
+    await markiereBestellungBezahlt(db, e.bestellung.id);
+    await laden();
+    zeigeToast('Als bezahlt abgehakt');
+  }
+  const siteVon = (url: string | null | undefined): string | null => {
+    try {
+      return normalisiereWebsite(url);
+    } catch {
+      return null;
+    }
+  };
+  /** Logo des Anbieters: aus der ersten Adresse der Bestellung, sonst aus dem Namen. */
+  const logoSite = (e: BestellungMitPositionen) => e.positionen.map((p) => siteVon(p.url)).find((w) => w) ?? schlageLadenWebsiteVor(aName(e.bestellung.anbieterId));
+  const posZeile = (p: BestellungMitPositionen['positionen'][number]) =>
+    [p.packung, `${p.anzahl} ×${p.einzelpreis != null ? ` CHF ${p.einzelpreis.toFixed(2)}` : ''}`].filter(Boolean).join(' · ');
   async function erhalten(e: BestellungMitPositionen) {
     await markiereBestellungErhalten(db, e.bestellung.id);
     await laden();
@@ -100,18 +119,26 @@
     {@const rot = e.bestellung.status !== 'erhalten'}
     <div class="bzeile" class:rot data-bestellung={e.bestellung.id}>
       <button type="button" class="bmain" onclick={() => (sheet = { typ: 'blatt', eintrag: e })} aria-label="Bestellung bei {aName(e.bestellung.anbieterId)} bearbeiten">
-        <span class="bname">{aName(e.bestellung.anbieterId)}</span>
-        <span class="bsub">{datumKurz(e.bestellung.bestelldatum)}{#if e.bestellung.betrag !== null}{' · '}CHF {e.bestellung.betrag.toFixed(2)}{/if}{#if zName(e.bestellung.zahlungsartId)}{' · '}{zName(e.bestellung.zahlungsartId)}{/if}</span>
-        {#if e.positionen.length}<span class="bpos">{titelDerPositionen(e)}</span>{/if}
+        <AboIcon name={aName(e.bestellung.anbieterId)} website={logoSite(e)} groesse={36} />
+        <span class="btext">
+          <span class="bname">{aName(e.bestellung.anbieterId)}</span>
+          <span class="bsub">{datumKurz(e.bestellung.bestelldatum)}{#if e.bestellung.betrag !== null}{' · '}CHF {e.bestellung.betrag.toFixed(2)}{/if}{#if zName(e.bestellung.zahlungsartId)}{' · '}{zName(e.bestellung.zahlungsartId)}{/if}</span>
+        </span>
       </button>
-      <div class="baktion">
-        {#if rot}
-          <span class="bchip">nicht erhalten</span>
-          <button type="button" class="btn bklein" onclick={() => erhalten(e)}>Erhalten</button>
-        {:else}
-          <span class="bchip gut">erhalten</span>
-        {/if}
+      <div class="bartikel">
+        {#each e.positionen as p (p.id)}
+          <div class="bart"><b>{p.text || p.url?.replace(/^https?:\/\/(www\.)?/, '') || 'Artikel'}</b>{#if posZeile(p)}<small>{posZeile(p)}</small>{/if}</div>
+        {/each}
+        {#if e.bestellung.gratisVersand}<small class="muted">Kostenloser Versand</small>{:else if e.bestellung.versand != null}<small class="muted">Versand CHF {e.bestellung.versand.toFixed(2)}</small>{/if}
+        {#if e.bestellung.bestellnummer}<small class="muted">Nr. {e.bestellung.bestellnummer}</small>{/if}
       </div>
+      <div class="bverlauf"><BestellVerlauf bestelldatum={e.bestellung.bestelldatum} bezahlt={e.bestellung.bezahlt} bezahltAm={e.bestellung.bezahltAm} erhalten={!rot} erhaltenAm={e.bestellung.erhaltenAm} /></div>
+      {#if rot || !e.bestellung.bezahlt}
+        <div class="baktionen">
+          {#if !e.bestellung.bezahlt}<button type="button" class="btn zweit bklein" onclick={() => bezahltAbhaken(e)}>Bezahlt</button>{/if}
+          {#if rot}<button type="button" class="btn bklein" onclick={() => erhalten(e)}>Erhalten</button>{/if}
+        </div>
+      {/if}
       {#if e.positionen.some((p) => p.url)}
         <div class="blinks">
           {#each e.positionen.filter((p) => p.url) as p (p.id)}

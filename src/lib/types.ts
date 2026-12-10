@@ -175,6 +175,14 @@ export interface Bestellung extends Basis {
   bestellnummer: string | null;
   status: BestellStatus;
   bezahlt: boolean;
+  /** Datum der Zahlung (JJJJ-MM-TT). Fehlt bei älteren Daten, die nur «bezahlt» kennen. */
+  bezahltAm?: string | null;
+  /** Datum, an dem die Ware ankam (JJJJ-MM-TT). */
+  erhaltenAm?: string | null;
+  /** Versandkosten in CHF. */
+  versand?: number | null;
+  gratisVersand?: boolean;
+  /** Gesamtbetrag. Die App rechnet ihn aus Preisen und Versand, er lässt sich überschreiben. */
   betrag: number | null;
   notiz: string | null;
   sichtbarkeit: Sichtbarkeit;
@@ -190,6 +198,10 @@ export interface BestellPosition extends Basis {
   /** Adresse der Seite, auf der bestellt wurde. */
   url?: string | null;
   anzahl: number;
+  /** Preis für ein Stück in CHF. */
+  einzelpreis?: number | null;
+  /** Freier Text zur Packung, z. B. «Packung à 4 Stk.». */
+  packung?: string | null;
   /** Reihenfolge innerhalb der Bestellung. */
   position?: number;
 }

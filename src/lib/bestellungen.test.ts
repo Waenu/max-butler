@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { istOffen, sichtbarFuer, zaehleOffene } from './bestellungen';
+import { istOffen, rechneTotal, sichtbarFuer, zaehleOffene } from './bestellungen';
 import type { Bestellung } from './types';
 
 type B = Pick<Bestellung, 'status' | 'bezahlt' | 'sichtbarkeit' | 'besitzerId' | 'geloeschtAm'>;
@@ -37,5 +37,20 @@ describe('Zähler offene Bestellungen', () => {
 
   it('Benutzer B sieht die eigene private Bestellung mit', () => {
     expect(zaehleOffene(liste, 'benutzerB')).toEqual({ offen: 4, nichtErhalten: 3, nichtBezahlt: 3 });
+  });
+});
+
+describe('Total einer Bestellung', () => {
+  it('rechnet Anzahl mal Einzelpreis plus Versand', () => {
+    expect(rechneTotal([{ anzahl: 3, einzelpreis: 13.9 }, { anzahl: 1, einzelpreis: 0.1 }], 6.9, false)).toBe(48.7);
+  });
+  it('kostenloser Versand zählt nicht', () => {
+    expect(rechneTotal([{ anzahl: 2, einzelpreis: 5 }], 6.9, true)).toBe(10);
+  });
+  it('ohne jeden Preis gibt es keinen Total', () => {
+    expect(rechneTotal([{ anzahl: 2 }], null, false)).toBeNull();
+  });
+  it('rundet auf Rappen ohne Gleitkomma-Fehler', () => {
+    expect(rechneTotal([{ anzahl: 3, einzelpreis: 0.1 }], null, false)).toBe(0.3);
   });
 });

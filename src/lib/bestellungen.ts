@@ -46,6 +46,24 @@ export interface PositionEingabe {
   url: string | null;
   artikelId: string | null;
   anzahl: number;
+  einzelpreis?: number | null;
+  packung?: string | null;
+}
+
+/** Summe der Zeilen (Anzahl mal Einzelpreis) plus Versand, auf Rappen gerundet. Null, wenn nirgends ein Preis steht. */
+export function rechneTotal(positionen: readonly { anzahl: number; einzelpreis?: number | null }[], versand: number | null, gratis: boolean): number | null {
+  let rappen = 0;
+  let hatPreis = false;
+  for (const p of positionen) {
+    if (p.einzelpreis == null || !Number.isFinite(p.einzelpreis) || !Number.isFinite(p.anzahl)) continue;
+    hatPreis = true;
+    rappen += Math.round(p.einzelpreis * p.anzahl * 100);
+  }
+  if (!gratis && versand != null && Number.isFinite(versand)) {
+    hatPreis = true;
+    rappen += Math.round(versand * 100);
+  }
+  return hatPreis ? rappen / 100 : null;
 }
 
 export interface BestellungEingabe {
@@ -56,6 +74,14 @@ export interface BestellungEingabe {
   betrag: number | null;
   status: BestellStatus;
   notiz: string | null;
+  bestellnummer?: string | null;
+  versand?: number | null;
+  gratisVersand?: boolean;
+  bezahlt?: boolean;
+  /** Datum der Zahlung, nur wenn bezahlt. */
+  bezahltAm?: string | null;
+  /** Datum des Erhalts, nur wenn erhalten. */
+  erhaltenAm?: string | null;
   positionen: PositionEingabe[];
 }
 
@@ -91,9 +117,29 @@ function pruefeBestellung(e: BestellungEingabe): BestellungEingabe & { positione
     const url = normalisiereUrl(p.url);
     if (!text && !url && !p.artikelId) continue;
     if (!Number.isFinite(p.anzahl) || p.anzahl <= 0) throw new Error('Die Anzahl ist ungültig.');
-    positionen.push({ text, url, artikelId: p.artikelId, anzahl: p.anzahl });
+    if (p.einzelpreis != null && (!Number.isFinite(p.einzelpreis) || p.einzelpreis < 0)) throw new Error('Der Preis ist ungültig.');
+    positionen.push({ text, url, artikelId: p.artikelId, anzahl: p.anzahl, einzelpreis: p.einzelpreis ?? null, packung: p.packung?.trim() || null });
   }
-  return { ...e, betrag: e.betrag === null ? null : Math.round(e.betrag * 100) / 100, notiz: e.notiz?.trim() || null, positionen };
+  if (e.versand != null && (!Number.isFinite(e.versand) || e.versand < 0)) throw new Error('Die Versandkosten sind ungültig.');
+  const tag = (d: string | null | undefined, was: string) => {
+    if (!d) return null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(new Date(d + 'T12:00:00').getTime())) throw new Error(`Das Datum «${was}» ist ungültig.`);
+    return d;
+  };
+  const bezahlt = e.bezahlt ?? true;
+  const gratis = e.gratisVersand ?? false;
+  return {
+    ...e,
+    betrag: e.betrag === null ? null : Math.round(e.betrag * 100) / 100,
+    notiz: e.notiz?.trim() || null,
+    bestellnummer: e.bestellnummer?.trim() || null,
+    versand: gratis ? null : e.versand ?? null,
+    gratisVersand: gratis,
+    bezahlt,
+    bezahltAm: bezahlt ? tag(e.bezahltAm, 'Bezahlt') : null,
+    erhaltenAm: e.status === 'erhalten' ? tag(e.erhaltenAm, 'Erhalten') : null,
+    positionen,
+  };
 }
 
 async function schreibePositionen(db: ButlerDB, bestellungId: string, positionen: PositionEingabe[], t: string) {
@@ -101,7 +147,7 @@ async function schreibePositionen(db: ButlerDB, bestellungId: string, positionen
     if (alt.geloeschtAm === null) await db.bestellPositionen.update(alt.id, { geloeschtAm: t, geaendertAm: t });
   }
   for (const [position, p] of positionen.entries()) {
-    await db.bestellPositionen.add({ id: crypto.randomUUID(), erstelltAm: t, geaendertAm: t, geloeschtAm: null, bestellungId, artikelId: p.artikelId, text: p.text, url: p.url, anzahl: p.anzahl, position });
+    await db.bestellPositionen.add({ id: crypto.randomUUID(), erstelltAm: t, geaendertAm: t, geloeschtAm: null, bestellungId, artikelId: p.artikelId, text: p.text, url: p.url, anzahl: p.anzahl, einzelpreis: p.einzelpreis ?? null, packung: p.packung ?? null, position });
   }
 }
 
@@ -119,9 +165,13 @@ export async function legeBestellungAn(db: ButlerDB, rubrikId: string, listeId: 
     anbieterId: e.anbieterId,
     zahlungsartId: e.zahlungsartId,
     bestelldatum: e.bestelldatum,
-    bestellnummer: null,
+    bestellnummer: e.bestellnummer ?? null,
     status: e.status,
-    bezahlt: true,
+    bezahlt: e.bezahlt ?? true,
+    bezahltAm: e.bezahltAm ?? null,
+    erhaltenAm: e.erhaltenAm ?? null,
+    versand: e.versand ?? null,
+    gratisVersand: e.gratisVersand ?? false,
     betrag: e.betrag,
     notiz: e.notiz,
     sichtbarkeit: 'gemeinsam',
@@ -142,7 +192,7 @@ export async function aendereBestellung(db: ButlerDB, id: string, eingabe: Beste
   if (!(await db.anbieter.get(e.anbieterId))) throw new Error('Den Anbieter gibt es nicht.');
   const t = jetzt();
   await db.transaction('rw', [db.bestellungen, db.bestellPositionen], async () => {
-    await db.bestellungen.update(id, { anbieterId: e.anbieterId, zahlungsartId: e.zahlungsartId, bestelldatum: e.bestelldatum, betrag: e.betrag, status: e.status, notiz: e.notiz, geaendertAm: t });
+    await db.bestellungen.update(id, { anbieterId: e.anbieterId, zahlungsartId: e.zahlungsartId, bestelldatum: e.bestelldatum, betrag: e.betrag, status: e.status, notiz: e.notiz, bestellnummer: e.bestellnummer ?? null, bezahlt: e.bezahlt ?? alt.bezahlt, bezahltAm: e.bezahltAm ?? null, erhaltenAm: e.erhaltenAm ?? null, versand: e.versand ?? null, gratisVersand: e.gratisVersand ?? false, geaendertAm: t });
     await schreibePositionen(db, id, e.positionen, t);
   });
   if (e.status === 'erhalten' && alt.status !== 'erhalten') await artikelErhalten(db, alt.rubrikId, e.positionen);
@@ -165,9 +215,16 @@ export async function markiereBestellungErhalten(db: ButlerDB, id: string): Prom
   const b = await db.bestellungen.get(id);
   if (!b || b.geloeschtAm !== null) throw new Error('Die Bestellung gibt es nicht.');
   if (b.status === 'erhalten') return;
-  await db.bestellungen.update(id, { status: 'erhalten', geaendertAm: jetzt() });
+  await db.bestellungen.update(id, { status: 'erhalten', erhaltenAm: new Date().toLocaleDateString('sv-SE'), geaendertAm: jetzt() });
   const pos = (await db.bestellPositionen.where('bestellungId').equals(id).toArray()).filter((p) => p.geloeschtAm === null);
   await artikelErhalten(db, b.rubrikId, pos);
+}
+
+/** Hakt eine Bestellung als bezahlt ab (mit Datum, heute wenn keines genannt wird). */
+export async function markiereBestellungBezahlt(db: ButlerDB, id: string, datum?: string): Promise<void> {
+  const b = await db.bestellungen.get(id);
+  if (!b || b.geloeschtAm !== null) throw new Error('Die Bestellung gibt es nicht.');
+  await db.bestellungen.update(id, { bezahlt: true, bezahltAm: datum ?? new Date().toLocaleDateString('sv-SE'), geaendertAm: jetzt() });
 }
 
 export async function loescheBestellung(db: ButlerDB, id: string): Promise<void> {

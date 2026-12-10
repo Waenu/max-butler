@@ -2,6 +2,24 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.56.0.0 – Online-Bestellung: Preise, Versand, Ablauf (2026-12-08, Testversion)
+
+Art: Funktion
+
+- **Artikelzeilen:** Name, Packung (freier Text, z. B. «Packung à 4 Stk.»), Anzahl, Einzelpreis und Adresse je Artikel; mehrere Artikel pro Bestellung
+- **Versand:** Versandkosten oder Schalter «Kostenloser Versand»; das **Total** rechnet die App (Anzahl × Preis + Versand) und lässt sich überschreiben («Neu rechnen»)
+- **Bestellnummer** als eigenes, sichtbares Feld; **Notiz** gross (5 Zeilen)
+- **Bezahlt** als Ankreuzfeld, beim Ankreuzen erscheint das Datum (heute vorgeschlagen); ebenso **Geliefert** mit Datum
+- **Ablauf** (Bestellt, Bezahlt, Geliefert mit Daten) im Bestellfenster und auf jeder Karte; auf der Karte Knöpfe «Bezahlt» und «Erhalten»
+- **Karte** neu: Logo und Anbieter oben, Artikel gross in eigenen Zeilen (voller Name lesbar), dazu Packung, Preis, Versand, Nummer
+- **Logo:** erscheint automatisch, sobald eine Adresse (URL) eingetragen ist (Anbieter und Adressfeld); sonst bekannter Anbietername, sonst Buchstabe
+- **Löschen** mit Rückfrage («Bestellung bei … vom … wirklich löschen?»), danach Rückgängig
+- **Vorschläge** ab dem 2. Buchstaben für den Artikelnamen (früher bestellt und eigene Artikelliste, Packung wird übernommen); Packung und Adresse als Auswahl früherer Eingaben
+- Das alte Feld «Betrag» heisst jetzt «Total». Alte Bestellungen bleiben gültig
+
+Geprüft: Typprüfung; 261 Unit-Tests (neu: Total-Rechnung); Browsertest 73 (Artikel, Packung, Preis, Versand gratis/mit, Total, Bestellnummer, Bezahlt-Datum, Karte, Vorschläge, Löschen mit Rückfrage); Tests 27, 44, 46, 51
+Nicht geprüft: Echtes Handy; Logo-Abruf (Google-Symboldienst ist in der Cloud gesperrt, nur der Ersatzbuchstabe geprüft); Vorschläge für Laden- und Artikelnamen ausserhalb der Bestellung (Neuer Artikel hat sie schon)
+
 ## 0.55.1.0 – Neuer Artikel, Suche und Zurück-Knopf (2026-12-08, Testversion)
 
 Art: Korrektur

@@ -151,7 +151,7 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .bstatus.rot { color: var(--err); }
 .bklein { width: auto; margin: 0; min-height: 40px; padding: 0 14px; font-size: 0.9rem; }
 .bmonat { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 16px 2px 6px; }
-.bzeile { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; background: var(--surface); }
+.bzeile { display: grid; grid-template-columns: 1fr; gap: 4px 10px; align-items: center; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; background: var(--surface); }
 .bzeile.rot { border-color: var(--err); background: color-mix(in srgb, var(--err) 10%, var(--surface)); }
 .bmain { display: flex; align-items: center; text-align: left; min-width: 0; gap: 12px; }
 .bmain .btext { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
@@ -161,6 +161,14 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .baktion { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .bchip { font-size: 0.78rem; font-weight: 700; color: var(--err); }
 .bchip.gut { color: var(--ok); }
+.bartikel { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px; }
+.bart { display: flex; flex-direction: column; }
+.bart b { font-size: 1.05rem; overflow-wrap: anywhere; }
+.bart small { color: var(--muted); }
+.bverlauf { grid-column: 1 / -1; }
+.baktionen { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; }
+.purlzeile { display: flex; align-items: center; gap: 8px; }
+.purlzeile .purl { flex: 1; min-width: 0; }
 .blinks { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .blinks a { color: var(--accent); font-size: 0.88rem; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 6px 0; }
 
