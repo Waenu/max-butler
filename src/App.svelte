@@ -372,10 +372,11 @@
       vorgabe={{ rubrikId: aktuelleRubrik?.id ?? '' }}
       name={neuerName}
       onSchliessen={() => (neuerName = null)}
-      onFertig={async () => {
+      onFertig={async (ziel) => {
         neuerName = null;
         await ladeZahlen();
         neuLadung++;
+        if (ziel) ansicht = { typ: 'liste', rubrikId: ziel.rubrikId, liste: ziel.liste };
       }}
     />
   {/if}

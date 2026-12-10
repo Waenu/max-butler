@@ -41,7 +41,7 @@
     vorgabe: { rubrikId: string; listeId?: string };
     name: string;
     onSchliessen: () => void;
-    onFertig: () => Promise<void>;
+    onFertig: (ziel?: { rubrikId: string; liste: Liste }) => Promise<void>;
     /** Tipp auf einen Vorschlag, der schon auf der Liste steht: zeigt diesen Artikel in der Liste. */
     onZeige?: (artikelId: string) => void;
     /** Strichcode-Nummer, die gescannt wurde: Name und Bild kommen aus einem Katalog, sonst vom Benutzer. Die Nummer wird beim Speichern dem Artikel zugeordnet. */
@@ -334,7 +334,9 @@
         });
       }
       zeigeToast(`${normalisiereName(name)} hinzugefügt${bestellungAngegeben ? ' und bestellt' : ''}`);
-      await onFertig();
+      const zielBlock = bloecke.find((b) => b.listen.some((l) => gewaehlt.includes(l.id)));
+      const zielListe = zielBlock?.listen.find((l) => gewaehlt.includes(l.id));
+      await onFertig(zielBlock && zielListe ? { rubrikId: zielBlock.rubrik.id, liste: zielListe } : undefined);
       return true;
     } catch (err) {
       fehler = err instanceof Error ? err.message : 'Das hat nicht geklappt.';

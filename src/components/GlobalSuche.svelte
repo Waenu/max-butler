@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { ladeSuchArtikel, ladeVorkommen, vergleichePreise, type SuchEintrag, type Vorkommen } from '../lib/artikel';
   import { db } from '../lib/instanz';
-  import { normalisiereName } from '../lib/normalisieren';
+  import { normalisiereName, suchSchluessel } from '../lib/normalisieren';
   import { warenkorbName } from '../lib/rubriken';
   import { kannNeuAnlegen, sucheArtikel } from '../lib/suche';
   import Icon from './Icon.svelte';
@@ -26,12 +26,28 @@
   onMount(async () => {
     alle = await ladeSuchArtikel(db);
     einheiten = new Map((await db.einheiten.toArray()).filter((e) => e.geloeschtAm === null).map((e) => [e.id, { name: e.name, art: e.art, faktor: e.faktor }]));
+    const pos = (await db.bestellPositionen.toArray()).filter((p) => p.geloeschtAm === null && p.text);
+    const gesehen = new Set<string>();
+    frueher = pos.map((p) => (p.text ?? '').trim()).filter((x) => {
+      const k = suchSchluessel(x);
+      if (!k || gesehen.has(k)) return false;
+      gesehen.add(k);
+      return true;
+    });
     feld?.focus();
   });
+  let frueher = $state.raw<string[]>([]);
 
   const treffer = $derived(sucheArtikel(alle, eingabe, 15));
   const neuMoeglich = $derived(kannNeuAnlegen(alle, eingabe));
   const sauber = $derived(normalisiereName(eingabe));
+  /** Früher bestellte Texte (ohne Artikel), die zur Eingabe passen. */
+  const frueheTreffer = $derived.by(() => {
+    const k = suchSchluessel(eingabe);
+    if (k.length < 2) return [];
+    const bekannt = new Set(alle.map((a) => suchSchluessel(a.name)));
+    return frueher.filter((x) => suchSchluessel(x).includes(k) && !bekannt.has(suchSchluessel(x))).slice(0, 5);
+  });
 
   // Für die sichtbaren Treffer nachladen, wo der Artikel überall steht.
   $effect(() => {
@@ -55,6 +71,7 @@
     <p class="muted">Tippe los. Du siehst sofort, in welcher Rubrik und in welchem Laden der Artikel steht.</p>
   {:else if treffer.length === 0}
     <p class="muted">Keine Treffer.</p>
+    {#if frueheTreffer.length}<div class="vorschlaege" aria-label="Früher bestellt">{#each frueheTreffer as f (f)}<button class="addrow" onclick={() => onNeu(normalisiereName(f))}><Icon name="plus" />{f} <small class="muted">früher bestellt</small></button>{/each}</div>{/if}
     {#if neuMoeglich}<button class="addrow" onclick={() => onNeu(sauber)}><Icon name="plus" />«{sauber}» hinzufügen</button>{/if}
   {:else}
     {#each treffer as t (t.artikel.id)}
@@ -72,6 +89,7 @@
         </div>
       </div>
     {/each}
+    {#if frueheTreffer.length}<div class="vorschlaege" aria-label="Früher bestellt">{#each frueheTreffer as f (f)}<button class="addrow" onclick={() => onNeu(normalisiereName(f))}><Icon name="plus" />{f} <small class="muted">früher bestellt</small></button>{/each}</div>{/if}
     {#if neuMoeglich}<button class="addrow" onclick={() => onNeu(sauber)}><Icon name="plus" />«{sauber}» hinzufügen</button>{/if}
   {/if}
 </Sheet>

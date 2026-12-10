@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.56.9.0 – Lupe schlägt früher Bestelltes vor, Ende im gewählten Laden (2026-12-08, Testversion)
+
+Art: Neu
+
+- **Suche überall (Lupe):** Bei «Rasier» erscheinen zusätzlich früher bestellte Texte ohne Artikel («früher bestellt»). Ein Tipp öffnet «Neuer Artikel» mit dem Namen
+- **Artikel über die Lupe anlegen:** Nach dem Schliessen landet man im gewählten Laden statt auf dem Home-Screen
+
+Geprüft: Typprüfung; 266 Unit-Tests; Browsertests 73 (Lupe-Vorschlag), 76 (landet in Ikea), 72, 74, 44
+Nicht geprüft: Echtes Handy; Packung/Preis werden aus der Lupe nicht übernommen, nur der Name
+
 ## 0.56.8.0 – Vorschläge früherer Bestellungen, Mehrzahl, Bestellband aktuell (2026-12-08, Testversion)
 
 Art: Korrektur
