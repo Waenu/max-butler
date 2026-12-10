@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { aendereBestellung, ladeBestellungen, legeBestellungAn, loescheBestellung, markiereBestellungBezahlt, markiereBestellungErhalten, stelleBestellungWiederHer, type BestellungEingabe, type BestellungMitPositionen } from '../lib/bestellungen';
+  import { aendereBestellung, ladeBestellungen, legeBestellungAn, loescheBestellung, markiereBestellungBezahlt, markiereBestellungErhalten, setzeBestellnummer, stelleBestellungWiederHer, type BestellungEingabe, type BestellungMitPositionen } from '../lib/bestellungen';
   import { db } from '../lib/instanz';
   import { zeigeToast } from '../lib/toast.svelte';
   import type { Anbieter, Liste, Rubrik, Zahlungsart } from '../lib/types';
@@ -72,6 +72,15 @@
       await stelleBestellungWiederHer(db, id);
       await laden();
     });
+  }
+  let nummerEingabe = $state<Record<string, string>>({});
+  async function speichereNummer(e: BestellungMitPositionen) {
+    const n = (nummerEingabe[e.bestellung.id] ?? '').trim();
+    if (!n) return;
+    await setzeBestellnummer(db, e.bestellung.id, n);
+    nummerEingabe[e.bestellung.id] = '';
+    await laden();
+    zeigeToast('Bestellnummer gespeichert');
   }
   async function bezahltAbhaken(e: BestellungMitPositionen) {
     await markiereBestellungBezahlt(db, e.bestellung.id);
@@ -158,6 +167,12 @@
         {#if e.bestellung.bestellnummer}<small class="bnummer">Bestellnummer {e.bestellung.bestellnummer}</small>{/if}
       </div>
       <div class="bverlauf"><BestellVerlauf bestelldatum={e.bestellung.bestelldatum} bezahlt={e.bestellung.bezahlt} bezahltAm={e.bestellung.bezahltAm} erhalten={!rot} erhaltenAm={e.bestellung.erhaltenAm} /></div>
+      {#if rot && !e.bestellung.bestellnummer}
+        <div class="bnrzeile">
+          <input class="field" placeholder="Bestellnummer eintragen" aria-label="Bestellnummer eintragen" autocomplete="off" autocapitalize="off" spellcheck="false" bind:value={nummerEingabe[e.bestellung.id]} onkeydown={(ev) => { if (ev.key === 'Enter') void speichereNummer(e); }} />
+          <button type="button" class="btn zweit bklein" onclick={() => speichereNummer(e)}>Speichern</button>
+        </div>
+      {/if}
       {#if rot || !e.bestellung.bezahlt}
         <div class="baktionen">
           {#if !e.bestellung.bezahlt}<button type="button" class="btn zweit bklein" onclick={() => bezahltAbhaken(e)}>Bezahlt</button>{/if}

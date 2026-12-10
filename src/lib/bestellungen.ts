@@ -239,6 +239,12 @@ export async function markiereBestellungBezahlt(db: ButlerDB, id: string, datum?
   await db.bestellungen.update(id, { bezahlt: true, bezahltAm: datum ?? new Date().toLocaleDateString('sv-SE'), geaendertAm: jetzt() });
 }
 
+export async function setzeBestellnummer(db: ButlerDB, id: string, nummer: string): Promise<void> {
+  const b = await db.bestellungen.get(id);
+  if (!b || b.geloeschtAm !== null) throw new Error('Die Bestellung gibt es nicht.');
+  await db.bestellungen.update(id, { bestellnummer: nummer.trim() || null, geaendertAm: jetzt() });
+}
+
 export async function loescheBestellung(db: ButlerDB, id: string): Promise<void> {
   const t = jetzt();
   await db.bestellungen.update(id, { geloeschtAm: t, geaendertAm: t });

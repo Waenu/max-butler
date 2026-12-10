@@ -75,7 +75,6 @@
   let versand = $state('');
   let gratis = $state(false);
   let totalManuell = $state(false);
-  let bestellnummer = $state('');
   let bezahlt = $state(false);
   let bezahltAm = $state(heute());
   let erhaltenAm = $state(heute());
@@ -327,7 +326,7 @@
           betrag: bestellwert,
           status: bestellStatus,
           notiz: bestellnotiz || null,
-          bestellnummer: bestellnummer || null,
+          bestellnummer: null,
           versand: gratis ? null : versandWert,
           gratisVersand: gratis,
           bezahlt,
@@ -458,8 +457,6 @@
       </button>
       <label class="lbl2" for="anbieterurl">Adresse des Anbieters (Shop)</label>
       <input id="anbieterurl" class="field" inputmode="url" placeholder="z. B. shavejack.ch" bind:value={anbieterUrl} autocomplete="off" autocapitalize="off" spellcheck="false" />
-      <label class="lbl2" for="bestellnummer">Bestellnummer</label>
-      <input id="bestellnummer" class="field" bind:value={bestellnummer} autocomplete="off" autocapitalize="off" spellcheck="false" />
       {/if}
       <label class="lbl2" for="arturl">Adresse (URL) des Produkts</label>
       <input id="arturl" class="field" inputmode="url" placeholder="https://…" bind:value={url} autocomplete="off" autocapitalize="off" spellcheck="false" />

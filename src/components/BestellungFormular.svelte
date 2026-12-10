@@ -99,7 +99,19 @@
       }
     }
     const f = fruehere.find((x) => suchSchluessel(x.text) === suchSchluessel(name));
-    fuegePositionAn({ ...leerePos(), text: name, artikelId, packung: f?.packung ?? '', url: f?.url ?? '' });
+    // Preis und Packung dieses Artikels im Online-Laden, falls schon erfasst.
+    const schon = positionen.find((q) => q.artikelId === artikelId && q.preis.trim());
+    let preis = schon?.preis ?? '';
+    let packung = schon?.packung || (f?.packung ?? '');
+    if (z) {
+      const al = (await db.artikelListen.where('listeId').equals(z.listeId).toArray()).find((v) => v.geloeschtAm === null && v.artikelId === artikelId);
+      if (!preis && al?.preis != null) preis = zahlText(al.preis);
+      if (!packung && al?.packMenge && al.packEinheitId) {
+        const e = await db.einheiten.get(al.packEinheitId);
+        if (e) packung = `Packung à ${al.packMenge} ${e.name}`;
+      }
+    }
+    fuegePositionAn({ ...leerePos(), text: name, artikelId, packung, preis, url: f?.url ?? '' });
   }
   let fehler = $state('');
   let laeuft = $state(false);
@@ -258,8 +270,10 @@
     <label class="lbl2" for="bestelldatum">Bestellt am</label>
     <input id="bestelldatum" class="field" type="date" bind:value={datum} />
 
-    <label class="lbl2" for="bestellnummer">Bestellnummer</label>
-    <input id="bestellnummer" class="field" bind:value={nummer} autocomplete="off" autocapitalize="off" spellcheck="false" />
+    {#if eintrag}
+      <label class="lbl2" for="bestellnummer">Bestellnummer</label>
+      <input id="bestellnummer" class="field" bind:value={nummer} autocomplete="off" autocapitalize="off" spellcheck="false" />
+    {/if}
 
     <p class="lbl2">Was bestellt wurde</p>
     {#each positionen as p, i (i)}

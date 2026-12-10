@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.57.1.0 – Bestellnummer erst bei der offenen Bestellung, Preis aus dem Laden (2026-12-08, Testversion)
+
+Art: Änderung
+
+- **Bestellnummer** steht nicht mehr in «Neuer Artikel» und nicht in der neuen Bestellung. Auf der Karte einer offenen Bestellung gibt es ein Feld «Bestellnummer eintragen» mit «Speichern»; danach erscheint sie auf der Karte und im Bearbeiten-Formular
+- **Weiterer Artikel, vorhandener Artikel:** Preis dieses Ladens (und die Packung, wenn erfasst) werden in die Zeile übernommen; Anzahl, Packung und Preis bleiben änderbar. Steht der Artikel schon in einer Zeile der Bestellung mit Preis, wird dieser übernommen
+
+Geprüft: Typprüfung; 266 Unit-Tests; Browsertests 73, 74, 77 (Preisübernahme 2.50, Nummernfeld auf der Karte)
+Nicht geprüft: Echtes Handy; Packungs-Übernahme aus dem Laden (Packung mit Einheit) nicht eigens getestet; Bestellung unter dem Artikel (ArtikelDetail) zeigt die Nummer nur im Formular
+
 ## 0.57.0.0 – Weiterer Artikel in der Bestellung über die Suche (2026-12-08, Testversion)
 
 Art: Neu
