@@ -89,9 +89,9 @@
   const WOERTER = $derived(
     rubrik && rubrik.typ !== 'abos'
       ? ([
-          ['bezeichnungBenoetigt', 'Reiter «benötigt»', rubrik.bezeichnungBenoetigt],
-          ['bezeichnungWarenkorb', 'Reiter «Warenkorb»', warenkorbName(rubrik)],
-          ['bezeichnungVorhanden', 'Reiter «vorhanden»', rubrik.bezeichnungVorhanden],
+          ['bezeichnungBenoetigt', 'Reiter links', rubrik.bezeichnungBenoetigt],
+          ['bezeichnungWarenkorb', 'Reiter mitte', warenkorbName(rubrik)],
+          ['bezeichnungVorhanden', 'Reiter rechts', rubrik.bezeichnungVorhanden],
           ['bezeichnungBestellungen', 'Reiter «Online-Läden»', bestellungenName(rubrik)],
         ] as const)
       : [],

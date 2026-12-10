@@ -2,6 +2,19 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.57.9.0 – Reiter links/mitte/rechts, Standardnamen, Regal-Symbol (2026-12-08, Testversion)
+
+Art: Änderung
+
+- **Einstellungen, Rubrik:** Die Felder heissen «Reiter links», «Reiter mitte», «Reiter rechts» (Online-Läden unverändert), damit sie nicht wie feste Namen wirken
+- **Standardnamen für Shoppen (neu angelegt):** Einkaufsliste / Kasse / Sortiment. Bestehende Rubriken behalten ihre Namen; Wänu stellt sie selbst ein
+- **Sortiment-Symbol:** Regal mit zwei Brettern und Packungen statt blauem Plus (Tipp setzt weiterhin auf die Liste)
+- **Text im Menü:** bei Reiter «Kasse» heisst es «Zur Kasse legen»
+- Enthält das Kassen-Symbol beim Knopf «Zur Kasse» (0.57.8.0)
+
+Geprüft: Typprüfung; 266 Unit-Tests (Standardnamen angepasst); Browsertests 18, 44, 51, 72, 73, 74, 75, 83; Bild der beiden Symbole gesendet
+Nicht geprüft: Echtes Handy; Regal-Symbol in der Zeilengrösse (24 px) nur im Bild geprüft; bestehende Rubrik Shoppen von Wänu noch nicht umbenannt
+
 ## 0.57.8.0 – Kassen-Symbol beim Knopf «Zur Kasse» (2026-12-08, Testversion)
 
 Art: Änderung

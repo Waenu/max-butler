@@ -25,7 +25,7 @@ export interface Vorlage {
 
 /** Bezeichnungen laut Konzept; jede Rubrik darf sie später umbenennen. */
 export const VORLAGEN: readonly Vorlage[] = [
-  { id: 'shoppen', name: 'Shoppen', text: 'Einkauf und Auswahl, die Listen heissen Läden', bezeichnungBenoetigt: 'Einkauf', bezeichnungVorhanden: 'Auswahl', bezeichnungWarenkorb: 'Im Warenkorb', bezeichnungListe: 'Läden', symbol: 'cart', farbe: '25' },
+  { id: 'shoppen', name: 'Shoppen', text: 'Einkaufsliste, Kasse und Sortiment, die Listen heissen Läden', bezeichnungBenoetigt: 'Einkaufsliste', bezeichnungVorhanden: 'Sortiment', bezeichnungWarenkorb: 'Kasse', bezeichnungListe: 'Läden', symbol: 'cart', farbe: '25' },
   { id: 'reisen', name: 'Reisen', text: 'Packen und Auswahl', bezeichnungBenoetigt: 'Packen', bezeichnungVorhanden: 'Auswahl', bezeichnungWarenkorb: 'Eingepackt', bezeichnungListe: 'Listen', symbol: 'case', farbe: '205' },
   { id: 'todo', name: 'ToDo', text: 'Offen und Erledigt', bezeichnungBenoetigt: 'Offen', bezeichnungVorhanden: 'Erledigt', bezeichnungWarenkorb: 'In Arbeit', bezeichnungListe: 'Listen', symbol: 'todo', farbe: '150' },
   { id: 'lager', name: 'Lager', text: 'Nachkaufen und Bestand, die Listen heissen Lager', bezeichnungBenoetigt: 'Nachkaufen', bezeichnungVorhanden: 'Bestand', bezeichnungWarenkorb: 'Unterwegs', bezeichnungListe: 'Lager', symbol: 'box', farbe: '280' },

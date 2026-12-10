@@ -365,7 +365,7 @@
 
   const ersterText = (e: ListenEintrag) => {
     const t = reiterVon(e);
-    return t === 'b' ? (anzeige.warenkorb ? `In den ${wkName === 'Im Warenkorb' ? 'Warenkorb' : wkName} legen` : 'Abhaken') : t === 'w' ? 'Abhaken' : 'Auf die Liste setzen';
+    return t === 'b' ? (anzeige.warenkorb ? (wkName === 'Kasse' ? 'Zur Kasse legen' : `In den ${wkName === 'Im Warenkorb' ? 'Warenkorb' : wkName} legen`) : 'Abhaken') : t === 'w' ? 'Abhaken' : 'Auf die Liste setzen';
   };
   const zusatzEintraege = (e: ListenEintrag): { id: MenueAktion; text: string }[] => {
     const t = reiterVon(e);
@@ -451,7 +451,7 @@
     {:else if reiterVon(e) === 'w'}
       <button class="chk imwagen" aria-label="{e.artikel.name} abhaken" onclick={() => umschalten(e)}><Icon name="cartfull" size={24} /></button>
     {:else}
-      <button class="chk plus" aria-label="{e.artikel.name} auf die Liste setzen" onclick={() => umschalten(e)}><Icon name="plus" /></button>
+      <button class="chk plus" aria-label="{e.artikel.name} auf die Liste setzen" onclick={() => umschalten(e)}><Icon name="regal" size={24} /></button>
     {/if}
     {#if anzeige.fotos && e.artikel.fotoRef}
       <button class="rfoto" aria-label="Foto von {e.artikel.name}" onclick={() => (sheet = { typ: 'foto', eintrag: e })}><FotoBild ref={e.artikel.fotoRef} groesse={44} alt="" /></button>
