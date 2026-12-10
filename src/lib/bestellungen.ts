@@ -1,3 +1,4 @@
+import { suchSchluessel } from './normalisieren';
 import type { BestellStatus, Bestellung } from './types';
 
 type BestellungKern = Pick<Bestellung, 'status' | 'bezahlt' | 'sichtbarkeit' | 'besitzerId' | 'geloeschtAm'>;
@@ -252,7 +253,11 @@ export async function zaehleNichtErhalten(db: ButlerDB): Promise<Record<string, 
 
 /** Die letzte Bestellung, in der dieser Artikel vorkommt (für die Anzeige im Artikel), samt Anbietername. */
 export async function ladeBestellungZuArtikel(db: ButlerDB, artikelId: string) {
-  const pos = (await db.bestellPositionen.toArray()).filter((p) => p.artikelId === artikelId && p.geloeschtAm === null);
+  // Verknüpft über die Artikel-Nummer, sonst über den gleichen Namen (Bestellungen, die mit freiem Text erfasst wurden).
+  const artikel = await db.artikel.get(artikelId);
+  const pos = (await db.bestellPositionen.toArray()).filter(
+    (p) => p.geloeschtAm === null && (p.artikelId === artikelId || (!p.artikelId && !!artikel && !!p.text && suchSchluessel(p.text) === artikel.nameNorm)),
+  );
   let best: { bestellung: Bestellung; position: BestellPosition; anbieterName: string | null; anbieterWebsite: string | null } | null = null;
   for (const p of pos) {
     const b = await db.bestellungen.get(p.bestellungId);

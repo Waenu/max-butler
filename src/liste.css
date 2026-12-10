@@ -260,3 +260,4 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .bestellinfo .pfeil { margin-left: auto; color: var(--muted); flex: none; align-self: center; }
 .bestellinfo .pfeil svg { transform: rotate(180deg); }
 .bestellinfo .bi-url { color: var(--accent); font-weight: 600; overflow-wrap: anywhere; }
+.bestellkopf { font-size: 1.25rem; margin: 22px 0 4px; padding-top: 14px; border-top: 2px solid var(--accent); }

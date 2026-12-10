@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.56.6.0 – Bestellung steht direkt im Artikel (2026-12-08, Testversion)
+
+Art: Korrektur
+
+- **Artikel öffnen:** Hat der Artikel eine Bestellung, steht die ganze Bestellmaske direkt unter den Artikelfeldern (Überschrift «Bestellung bei …»): Anbieter mit Shop-Adresse, Bestellnummer, Produkt-Adresse, Packung, Anzahl, Einzelpreis, Versand, Total, Zahlungsart, Bezahlt und Geliefert mit Datum, Notiz, Ablauf. Alles ist dort änderbar; das Häkchen oben speichert Artikel und Bestellung zusammen. Vorher musste man den Block erst antippen
+- **Zuordnung:** Eine Bestellung gehört auch dann zum Artikel, wenn sie nur mit Text erfasst wurde (zum Beispiel über «Neue Bestellung» im Reiter Bestellungen) und der Name gleich lautet. Vorher fand die App nur Bestellungen, die beim Anlegen des Artikels entstanden waren
+- Intern: Das Bestellformular ist ein eigener Baustein, der im Bestellfenster und im Artikel gleich aussieht
+
+Geprüft: Typprüfung; 266 Unit-Tests; Browsertests 73 (Zuordnung über den Namen) und 74 (Maske im Artikel, Änderung speichern, Karte aktualisiert); Tests 18, 27, 44, 72
+Nicht geprüft: Echtes Handy; Artikel mit mehreren Bestellungen (es erscheint nur die neueste)
+
 ## 0.56.5.0 – Grössere Schrift bei Kategorie-Überschriften (2026-12-08, Testversion)
 
 Art: Korrektur

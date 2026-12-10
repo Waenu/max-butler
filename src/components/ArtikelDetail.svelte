@@ -4,7 +4,11 @@
   import { ladeBestellungZuArtikel } from '../lib/bestellungen';
   import { normalisiereWebsite } from '../lib/abosIcon';
   import AboIcon from './AboIcon.svelte';
-  import BestellungBearbeiten from './BestellungBearbeiten.svelte';
+  import BestellungFormular from './BestellungFormular.svelte';
+  import { aendereBestellung, ladeBestellungMitPositionen, loescheBestellung, stelleBestellungWiederHer, type BestellungMitPositionen } from '../lib/bestellungen';
+  import { ladeAnbieter, ladeZahlungsarten, legeAnbieterAn, legeZahlungsartAn } from '../lib/zahlung';
+  import { zeigeToast } from '../lib/toast.svelte';
+  import type { Anbieter, Zahlungsart } from '../lib/types';
   import { ladeVorkommen, setzePreis, speichereArtikel, type ArtikelAenderung } from '../lib/artikel';
   import { ladeEinheitenSortiert } from '../lib/einheitenVerwaltung';
   import { db } from '../lib/instanz';
@@ -95,7 +99,6 @@
     kategorien = (await ladeKategorien(db)).kategorien;
   }
 
-  let bestellOffen = $state(false);
   let bestellInfo = $state.raw<Awaited<ReturnType<typeof ladeBestellungZuArtikel>>>(null);
   const siteVon = (u: string | null | undefined): string | null => {
     try {
@@ -104,9 +107,26 @@
       return null;
     }
   };
+  let bestellung = $state.raw<BestellungMitPositionen | null>(null);
+  let anbieterListe = $state.raw<Anbieter[]>([]);
+  let zahlarten = $state.raw<Zahlungsart[]>([]);
+  let bf = $state<{ geaendert: () => boolean; sichere: () => Promise<boolean> } | null>(null);
   const ladeBestellInfo = async () => {
     bestellInfo = await ladeBestellungZuArtikel(db, artikel.id);
+    if (bestellInfo) {
+      [bestellung, anbieterListe, zahlarten] = await Promise.all([ladeBestellungMitPositionen(db, bestellInfo.bestellung.id), ladeAnbieter(db), ladeZahlungsarten(db)]);
+    } else bestellung = null;
   };
+  async function bestellungLoeschen() {
+    const id = bestellung?.bestellung.id;
+    if (!id) return;
+    await loescheBestellung(db, id);
+    await ladeBestellInfo();
+    zeigeToast('Bestellung gelöscht', async () => {
+      await stelleBestellungWiederHer(db, id);
+      await ladeBestellInfo();
+    });
+  }
   onMount(ladeBestellInfo);
   onMount(async () => {
     await ladeKat();
@@ -146,6 +166,7 @@
   /** Speichert und schliesst. Bei einem Fehler bleibt das Blatt offen und zeigt ihn. */
   async function schliessen() {
     if (wahl) return;
+    if (bf?.geaendert() && !(await bf.sichere())) return;
     if (!geladen || !anfang) {
       onSchliessen();
       return;
@@ -240,20 +261,6 @@
       <span class="pfeil"><Icon name="back" size={18} /></span>
     </button>
 
-    {#if bestellInfo}
-      {@const bb = bestellInfo.bestellung}
-      <button type="button" class="bestellinfo" id="bestellinfo" onclick={() => (bestellOffen = true)}>
-        <AboIcon name={bestellInfo.anbieterName ?? 'Bestellung'} website={siteVon(bestellInfo.anbieterWebsite) ?? siteVon(bestellInfo.position.url)} groesse={32} />
-        <div class="bi-text">
-          <b>Bestellt bei {bestellInfo.anbieterName ?? 'unbekannt'}</b>
-          <small>{bb.bestelldatum.slice(8, 10)}.{bb.bestelldatum.slice(5, 7)}.{bb.bestelldatum.slice(2, 4)} · {bb.status === 'erhalten' ? 'geliefert' : 'noch nicht geliefert'}{bb.bezahlt ? ' · bezahlt' : ' · nicht bezahlt'}</small>
-          {#if bb.bestellnummer}<small>Bestellnummer {bb.bestellnummer}</small>{/if}
-          {#if bestellInfo.position.url}<span class="bi-url">{bestellInfo.position.url.replace(/^https?:\/\/(www\.)?/, '')}</span>{/if}<small>Tippen, um die ganze Bestellung zu öffnen</small>
-        </div>
-        <span class="pfeil"><Icon name="back" size={18} /></span>
-      </button>
-    {/if}
-
     <label class="lbl2" for="detnotiz">Notiz</label>
     <textarea id="detnotiz" class="field notiztext" rows="3" bind:value={notiz} placeholder="z.B. Marke, Grösse, Hinweis"></textarea>
 
@@ -262,6 +269,24 @@
       <button class="btn zweit" type="button" onclick={onSchliessen}>Änderungen verwerfen</button>
     {/if}
   </form>
+
+  {#if bestellung}
+    <h3 class="bestellkopf">Bestellung bei {bestellInfo?.anbieterName ?? 'Anbieter'}</h3>
+    {#key bestellung.bestellung.id}
+      <BestellungFormular
+        bind:this={bf}
+        eingebettet
+        eintrag={bestellung}
+        anbieter={anbieterListe}
+        zahlungsarten={zahlarten}
+        onSpeichern={async (e) => { await aendereBestellung(db, bestellung!.bestellung.id, e); await ladeBestellInfo(); }}
+        onLoeschen={bestellungLoeschen}
+        onNeuerAnbieter={async (n) => { const a = await legeAnbieterAn(db, n); anbieterListe = await ladeAnbieter(db); return a.id; }}
+        onNeueZahlungsart={async (n) => { const z = await legeZahlungsartAn(db, n); zahlarten = await ladeZahlungsarten(db); return z.id; }}
+        onSchliessen={() => {}}
+      />
+    {/key}
+  {/if}
 
   <div class="gefahr">
     {#if !frage}
@@ -275,10 +300,6 @@
     {/if}
   </div>
 </Sheet>
-
-{#if bestellOffen && bestellInfo}
-  <BestellungBearbeiten bestellungId={bestellInfo.bestellung.id} onFertig={ladeBestellInfo} onSchliessen={() => (bestellOffen = false)} />
-{/if}
 
 {#if wahl === 'kategorie'}
   <KategorieWahl
