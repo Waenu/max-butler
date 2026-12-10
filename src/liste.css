@@ -166,7 +166,8 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .bart b { font-size: 1.05rem; overflow-wrap: anywhere; }
 .bart small { color: var(--muted); }
 .bverlauf { grid-column: 1 / -1; }
-.baktionen { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; }
+.baktionen { grid-column: 1 / -1; display: flex; gap: 8px; }
+.baktionen .btn { flex: 1; min-height: 48px; margin: 0; border: 2px solid var(--accent); box-sizing: border-box; display: grid; place-items: center; }
 .purlzeile { display: flex; align-items: center; gap: 8px; }
 .purlzeile .purl { flex: 1; min-width: 0; }
 .blinks { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 12px; }
@@ -252,7 +253,10 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .bfrage { grid-column: 1 / -1; margin-top: 0; }
 .bnummer { font-weight: 700; font-variant-numeric: tabular-nums; }
 .bpapier { color: var(--err); }
-.bestellinfo { display: flex; gap: 12px; align-items: flex-start; margin-top: 10px; padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface2); }
+.bestellinfo { text-align: left; width: 100%; color: var(--fg); display: flex; gap: 12px; align-items: flex-start; margin-top: 10px; padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface2); }
 .bestellinfo .bi-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .bestellinfo small { color: var(--muted); }
 .bestellinfo a { color: var(--accent); font-weight: 600; overflow-wrap: anywhere; }
+.bestellinfo .pfeil { margin-left: auto; color: var(--muted); flex: none; align-self: center; }
+.bestellinfo .pfeil svg { transform: rotate(180deg); }
+.bestellinfo .bi-url { color: var(--accent); font-weight: 600; overflow-wrap: anywhere; }

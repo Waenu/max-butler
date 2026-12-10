@@ -262,3 +262,11 @@ export async function ladeBestellungZuArtikel(db: ButlerDB, artikelId: string) {
   }
   return best;
 }
+
+/** Eine Bestellung mit ihren Positionen, oder null, wenn es sie nicht (mehr) gibt. */
+export async function ladeBestellungMitPositionen(db: ButlerDB, id: string): Promise<BestellungMitPositionen | null> {
+  const bestellung = await db.bestellungen.get(id);
+  if (!bestellung || bestellung.geloeschtAm !== null) return null;
+  const positionen = (await db.bestellPositionen.where('bestellungId').equals(id).toArray()).filter((p) => p.geloeschtAm === null).sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+  return { bestellung, positionen };
+}

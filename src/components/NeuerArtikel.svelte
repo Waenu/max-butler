@@ -379,14 +379,14 @@
     </div>
 
     <button type="button" class="wahlknopf" id="katbutton" data-wert={kategorie?.name ?? ''} onclick={() => (wahl = 'kategorie')}>
-      <span class="wk-titel">Kategorie <small>(Pflicht)</small></span>
-      {#if kategorie}<span class="wk-wert wk-kurz">{kategorie.name}</span><span class="wk-ok" aria-label="gewählt"><Icon name="check" size={18} /></span>{/if}
+      <span class="wk-titel">Kategorie <small>(Pflicht)</small>{#if kategorie}<span class="wk-unter">{kategorie.name}</span>{/if}</span>
+      {#if kategorie}<span class="wk-ok" aria-label="gewählt"><Icon name="check" size={18} /></span>{/if}
       <span class="pfeil"><Icon name="back" size={18} /></span>
     </button>
 
     <button type="button" class="wahlknopf" id="laedenbutton" data-wert={laedenText} onclick={() => (wahl = 'laeden')}>
-      <span class="wk-titel">Läden <small>(Pflicht, mindestens einer)</small></span>
-      {#if gewaehlt.length}<span class="wk-wert wk-kurz">{laedenText}</span><span class="wk-anzahl">{gewaehlt.length}</span>{/if}
+      <span class="wk-titel">Läden <small>(Pflicht, mindestens einer)</small>{#if gewaehlt.length}<span class="wk-unter">{laedenText}</span>{/if}</span>
+      {#if gewaehlt.length}<span class="wk-anzahl">{gewaehlt.length}</span>{/if}
       <span class="pfeil"><Icon name="back" size={18} /></span>
     </button>
 

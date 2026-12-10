@@ -261,6 +261,7 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 .wahlknopf small { font-weight: 500; color: var(--muted); }
 .wahlknopf .wk-wert { color: var(--muted); font-weight: 600; font-size: 0.9rem; white-space: nowrap; }
 .wahlknopf .wk-kurz { flex: 0 1 auto; max-width: 58%; overflow: hidden; text-overflow: ellipsis; }
+.wahlknopf .wk-unter { display: block; margin-top: 4px; color: var(--muted); font-weight: 600; font-size: 0.9rem; overflow-wrap: anywhere; }
 .wahlknopf .wk-ok { color: var(--ok); display: inline-flex; }
 .wahlknopf .wk-anzahl { background: var(--accent); color: var(--on-accent); border-radius: 12px; min-width: 24px; height: 24px; display: grid; place-items: center; font-size: 0.85rem; padding: 0 7px; }
 .wahlknopf .pfeil { color: var(--muted); flex: none; }

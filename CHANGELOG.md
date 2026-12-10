@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.56.3.0 – Bestellung aus dem Artikel bearbeiten (2026-12-08, Testversion)
+
+Art: Korrektur
+
+- **Artikel öffnen:** Der Block «Bestellt bei …» ist jetzt antippbar und öffnet die ganze Bestellung mit allen Feldern (Bestellnummer, Adresse, Packung, Preis, Versand, Total, Bezahlt, Geliefert, Notiz). Änderungen erscheinen sofort im Artikel; auch Löschen mit Rückfrage ist dort möglich
+- **Neuer Artikel:** Die Auswahl bei Kategorie und Läden steht unter dem Titel im Knopf, nichts überlappt mehr
+- **Bestellkarte:** «Bezahlt» und «Erhalten» sind gleich gross
+
+Geprüft: Typprüfung; Browsertest 74 (Bestellung aus dem Artikel geöffnet: alle Felder wieder da, Änderung sichtbar); Tests 18, 72, 73
+Nicht geprüft: Echtes Handy; Darstellung der Knöpfe bei sehr langen Laden-Namen
+
 ## 0.56.2.0 – Bestellband, Papierkorb auf der Karte, Mehrzahl (2026-12-08, Testversion)
 
 Art: Funktion

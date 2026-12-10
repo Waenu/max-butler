@@ -4,6 +4,7 @@
   import { ladeBestellungZuArtikel } from '../lib/bestellungen';
   import { normalisiereWebsite } from '../lib/abosIcon';
   import AboIcon from './AboIcon.svelte';
+  import BestellungBearbeiten from './BestellungBearbeiten.svelte';
   import { ladeVorkommen, setzePreis, speichereArtikel, type ArtikelAenderung } from '../lib/artikel';
   import { ladeEinheitenSortiert } from '../lib/einheitenVerwaltung';
   import { db } from '../lib/instanz';
@@ -94,6 +95,7 @@
     kategorien = (await ladeKategorien(db)).kategorien;
   }
 
+  let bestellOffen = $state(false);
   let bestellInfo = $state.raw<Awaited<ReturnType<typeof ladeBestellungZuArtikel>>>(null);
   const siteVon = (u: string | null | undefined): string | null => {
     try {
@@ -102,9 +104,10 @@
       return null;
     }
   };
-  onMount(async () => {
+  const ladeBestellInfo = async () => {
     bestellInfo = await ladeBestellungZuArtikel(db, artikel.id);
-  });
+  };
+  onMount(ladeBestellInfo);
   onMount(async () => {
     await ladeKat();
     const alle = await ladeRubriken(db);
@@ -239,15 +242,16 @@
 
     {#if bestellInfo}
       {@const bb = bestellInfo.bestellung}
-      <div class="bestellinfo">
+      <button type="button" class="bestellinfo" id="bestellinfo" onclick={() => (bestellOffen = true)}>
         <AboIcon name={bestellInfo.anbieterName ?? 'Bestellung'} website={siteVon(bestellInfo.position.url)} groesse={32} />
         <div class="bi-text">
           <b>Bestellt bei {bestellInfo.anbieterName ?? 'unbekannt'}</b>
           <small>{bb.bestelldatum.slice(8, 10)}.{bb.bestelldatum.slice(5, 7)}.{bb.bestelldatum.slice(2, 4)} · {bb.status === 'erhalten' ? 'geliefert' : 'noch nicht geliefert'}{bb.bezahlt ? ' · bezahlt' : ' · nicht bezahlt'}</small>
           {#if bb.bestellnummer}<small>Bestellnummer {bb.bestellnummer}</small>{/if}
-          {#if bestellInfo.position.url}<a href={bestellInfo.position.url} target="_blank" rel="noopener noreferrer">{bestellInfo.position.url.replace(/^https?:\/\/(www\.)?/, '')} ↗</a>{/if}
+          {#if bestellInfo.position.url}<span class="bi-url">{bestellInfo.position.url.replace(/^https?:\/\/(www\.)?/, '')}</span>{/if}<small>Tippen, um die ganze Bestellung zu öffnen</small>
         </div>
-      </div>
+        <span class="pfeil"><Icon name="back" size={18} /></span>
+      </button>
     {/if}
 
     <label class="lbl2" for="detnotiz">Notiz</label>
@@ -271,6 +275,10 @@
     {/if}
   </div>
 </Sheet>
+
+{#if bestellOffen && bestellInfo}
+  <BestellungBearbeiten bestellungId={bestellInfo.bestellung.id} onFertig={ladeBestellInfo} onSchliessen={() => (bestellOffen = false)} />
+{/if}
 
 {#if wahl === 'kategorie'}
   <KategorieWahl
