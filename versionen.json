@@ -1,5 +1,42 @@
 [
   {
+    "version": "0.57.12.0",
+    "datum": "2026-12-08",
+    "titel": "Symbole pro Reiter wählbar",
+    "art": "Neu",
+    "punkte": [
+      "Einstellungen → Kacheln: rechts neben «Reiter links/mitte/rechts» ein schmaler Knopf mit dem aktuellen Symbol; er öffnet ein Raster mit 32 Symbolen, «Standard» setzt zurück",
+      "Vorgaben je Rubrik: Shoppen Wagen/Münzen/Katalog, Reisen offener Koffer/Koffer auf Rollen/Katalog, ToDo Liste/Zahnrad/Haken, Lager Wagen/LKW/Kisten, Rüstliste Werkzeug/Kiste/Haken, Leer Liste/Uhr/Haken",
+      "Zeilenknöpfe in den drei Reitern und der Knopf «Zur Kasse» nutzen diese Symbole (Münzen jetzt auch bei den Zeilen im mittleren Reiter)",
+      "Neue Zeichnungen: Koffer offen, Koffer auf Rollen, T-Shirt, Zahnrad, Sanduhr, LKW, Kisten, Werkzeug, Kalender, Karte und weitere (erste Entwürfe, Koffer werden noch überarbeitet)"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "267 Unit-Tests (neu: Vorgaben, Wahl, Zurücksetzen, ungültiges Symbol)",
+      "Browsertest 84 (Raster öffnen, Symbol wählen, Raster schliesst) mit Bildkontrolle"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Anzeige in den Zeilen der drei Reiter nicht im Browser geprüft",
+      "Android-Zurück-Fix nicht enthalten"
+    ]
+  },
+  {
+    "version": "0.57.11.0",
+    "datum": "2026-12-08",
+    "titel": "Reiter links: einfacher Wagen ohne Pfeil",
+    "art": "Änderung",
+    "punkte": [
+      "Zeilenknopf links: einfacher orangefarbener Wagen statt Wagen mit Pfeil"
+    ],
+    "geprueft": [
+      "Typprüfung"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy"
+    ]
+  },
+  {
     "version": "0.57.10.0",
     "datum": "2026-12-08",
     "titel": "Symbole: Münzstapel für die Kasse, Katalog fürs Sortiment",

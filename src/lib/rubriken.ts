@@ -1,4 +1,5 @@
 import type { ButlerDB } from './db';
+import { REITER_ICONS, RUEST_SYMBOLE } from './reiterIcons';
 import { normalisiereName, suchSchluessel } from './normalisieren';
 import type { Rubrik } from './types';
 import { FARBEN_SICHTBAR } from './variante';
@@ -18,6 +19,7 @@ export interface Vorlage {
   bezeichnungWarenkorb: string;
   bezeichnungListe: string;
   symbol: Rubrik['symbol'];
+  reiterSymbole?: string[];
   farbe: string;
   /** «abos»: wiederkehrende Zahlungen statt Artikellisten. */
   typ?: 'artikel' | 'abos';
@@ -79,6 +81,7 @@ export async function legeRubrikAn(
     bezeichnungListe: vorlage.bezeichnungListe,
     farbe,
     symbol: vorlage.symbol,
+    ...(vorlage.id === 'ruest' ? { reiterSymbole: [...RUEST_SYMBOLE] } : {}),
     ...(vorlage.typ ? { typ: vorlage.typ } : {}),
     position,
     besitzerId,
@@ -150,7 +153,7 @@ async function holeRubrik(db: ButlerDB, id: string): Promise<Rubrik> {
 export async function aendereRubrik(
   db: ButlerDB,
   id: string,
-  aenderung: { name?: string; versteckt?: boolean; farbe?: string; bezeichnungBenoetigt?: string; bezeichnungWarenkorb?: string; bezeichnungVorhanden?: string; bezeichnungBestellungen?: string },
+  aenderung: { name?: string; versteckt?: boolean; farbe?: string; bezeichnungBenoetigt?: string; bezeichnungWarenkorb?: string; bezeichnungVorhanden?: string; bezeichnungBestellungen?: string; reiterSymbol?: { pos: 0 | 1 | 2; name: string | null } },
   optionen: { sperre?: boolean } = {},
 ): Promise<void> {
   const r = await holeRubrik(db, id);
@@ -170,6 +173,13 @@ export async function aendereRubrik(
       if (von) throw new Error(`Diese Farbe hat schon «${von}».`);
     }
     neu.farbe = aenderung.farbe;
+  }
+  if (aenderung.reiterSymbol) {
+    const { pos, name } = aenderung.reiterSymbol;
+    if (name !== null && !REITER_ICONS.includes(name)) throw new Error('Unbekanntes Symbol.');
+    const liste = [...(r.reiterSymbole ?? [null, null, null])];
+    liste[pos] = name;
+    neu.reiterSymbole = liste.every((x) => !x) ? undefined : liste;
   }
   const woerter = [
     ['bezeichnungBenoetigt', aenderung.bezeichnungBenoetigt],

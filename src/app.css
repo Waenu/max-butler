@@ -358,3 +358,12 @@ html[data-knopflage='unten'] .toast.kurz { bottom: calc(70px + env(safe-area-ins
 .groesse .stufenknopf { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; font: inherit; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
 .groesse .pw { background: none; color: var(--fg); border: 2px solid transparent; border-radius: 8px; padding: 0 5px; margin: 0 -5px; line-height: 1.15; cursor: pointer; text-align: left; }
 .groesse .pw.aktiv { border-color: var(--accent); }
+
+/* Symbolwahl pro Reiter (Einstellungen → Kacheln) */
+.wzeile { display: flex; gap: 8px; align-items: stretch; }
+.wzeile .field { flex: 1; min-width: 0; }
+.iconknopf { flex: 0 0 48px; width: 48px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line, #666); background: transparent; color: inherit; cursor: pointer; }
+.icongitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; margin: 6px 0 10px; }
+.iconwahl { height: 48px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line, #666); background: transparent; color: inherit; cursor: pointer; }
+.iconwahl.aktiv { outline: 2px solid var(--accent, #f08a2c); }
+.iconstd { grid-column: 1 / -1; }

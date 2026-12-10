@@ -36,6 +36,7 @@
   import { zaehleNichtErhalten } from '../lib/bestellungen';
   import BestellungenListe from './BestellungenListe.svelte';
   import Vorschau from './Vorschau.svelte';
+  import { reiterIcon } from '../lib/reiterIcons';
   import SchnellPrio from './SchnellPrio.svelte';
 
   let {
@@ -444,14 +445,14 @@
   <div class="row" data-artikel={e.artikel.id}>
     {#if reiterVon(e) === 'b'}
       {#if anzeige.warenkorb}
-        <button class="chk benoetigt" aria-label="{e.artikel.name} → {wkName}" onclick={() => umschalten(e)}><Icon name="cart" size={24} /></button>
+        <button class="chk benoetigt" aria-label="{e.artikel.name} → {wkName}" onclick={() => umschalten(e)}><Icon name={reiterIcon(rubrik, 0)} size={24} /></button>
       {:else}
         <button class="chk" aria-label="{e.artikel.name} abhaken" onclick={() => umschalten(e)}><Icon name="check" /></button>
       {/if}
     {:else if reiterVon(e) === 'w'}
-      <button class="chk imwagen" aria-label="{e.artikel.name} abhaken" onclick={() => umschalten(e)}><Icon name="cartfull" size={24} /></button>
+      <button class="chk imwagen" aria-label="{e.artikel.name} abhaken" onclick={() => umschalten(e)}><Icon name={reiterIcon(rubrik, 1)} size={24} /></button>
     {:else}
-      <button class="chk plus" aria-label="{e.artikel.name} auf die Liste setzen" onclick={() => umschalten(e)}><Icon name="regal" size={24} /></button>
+      <button class="chk plus" aria-label="{e.artikel.name} auf die Liste setzen" onclick={() => umschalten(e)}><Icon name={reiterIcon(rubrik, 2)} size={24} /></button>
     {/if}
     {#if anzeige.fotos && e.artikel.fotoRef}
       <button class="rfoto" aria-label="Foto von {e.artikel.name}" onclick={() => (sheet = { typ: 'foto', eintrag: e })}><FotoBild ref={e.artikel.fotoRef} groesse={44} alt="" /></button>
@@ -530,7 +531,7 @@
 {/if}
 
 {#if tab === 'w' && anzahlW > 0}
-  <div class="kassenbar"><button class="btn kassenknopf" type="button" onclick={kasse}>{#if rubrik.symbol === 'cart' || rubrik.symbol === 'bag'}<Icon name="kasse" size={24} />{/if}{rubrik.symbol === 'cart' || rubrik.symbol === 'bag' ? 'Zur Kasse: alle' : 'Alle'} {anzahlW} abhaken{hatPreise ? ` · CHF ${summe.summe.toFixed(2)}` : ''}</button></div>
+  <div class="kassenbar"><button class="btn kassenknopf" type="button" onclick={kasse}>{#if rubrik.symbol === 'cart' || rubrik.symbol === 'bag'}<Icon name={reiterIcon(rubrik, 1)} size={24} />{/if}{rubrik.symbol === 'cart' || rubrik.symbol === 'bag' ? 'Zur Kasse: alle' : 'Alle'} {anzahlW} abhaken{hatPreise ? ` · CHF ${summe.summe.toFixed(2)}` : ''}</button></div>
 {:else if anzeige.summenzeile && tab !== 'v' && tab !== 'a' && tab !== 'o' && hatPreise}
   <div class="summenbar">{tab === 'w' ? wkName : 'Summe'}: CHF {summe.summe.toFixed(2)}{#if summe.ohnePreis > 0}{' '}<span>· {summe.ohnePreis} ohne Preis</span>{/if}</div>
 {/if}

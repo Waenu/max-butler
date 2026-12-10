@@ -2,6 +2,27 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.57.12.0 – Symbole pro Reiter wählbar (2026-12-08, Testversion)
+
+Art: Neu
+
+- **Einstellungen → Kacheln:** rechts neben «Reiter links/mitte/rechts» ein schmaler Knopf mit dem aktuellen Symbol; er öffnet ein Raster mit 32 Symbolen, «Standard» setzt zurück
+- **Vorgaben je Rubrik:** Shoppen Wagen/Münzen/Katalog, Reisen offener Koffer/Koffer auf Rollen/Katalog, ToDo Liste/Zahnrad/Haken, Lager Wagen/LKW/Kisten, Rüstliste Werkzeug/Kiste/Haken, Leer Liste/Uhr/Haken
+- **Zeilenknöpfe** in den drei Reitern und der Knopf «Zur Kasse» nutzen diese Symbole (Münzen jetzt auch bei den Zeilen im mittleren Reiter)
+- **Neue Zeichnungen:** Koffer offen, Koffer auf Rollen, T-Shirt, Zahnrad, Sanduhr, LKW, Kisten, Werkzeug, Kalender, Karte und weitere (erste Entwürfe, Koffer werden noch überarbeitet)
+
+Geprüft: Typprüfung; 267 Unit-Tests (neu: Vorgaben, Wahl, Zurücksetzen, ungültiges Symbol); Browsertest 84 (Raster öffnen, Symbol wählen, Raster schliesst) mit Bildkontrolle
+Nicht geprüft: Echtes Handy; Anzeige in den Zeilen der drei Reiter nicht im Browser geprüft; Android-Zurück-Fix nicht enthalten
+
+## 0.57.11.0 – Reiter links: einfacher Wagen ohne Pfeil (2026-12-08, Testversion)
+
+Art: Änderung
+
+- **Zeilenknopf links:** einfacher orangefarbener Wagen statt Wagen mit Pfeil
+
+Geprüft: Typprüfung
+Nicht geprüft: Echtes Handy
+
 ## 0.57.10.0 – Symbole: Münzstapel für die Kasse, Katalog fürs Sortiment (2026-12-08, Testversion)
 
 Art: Änderung

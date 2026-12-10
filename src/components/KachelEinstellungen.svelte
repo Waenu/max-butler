@@ -5,6 +5,7 @@
   import Farbmischer from './Farbmischer.svelte';
   import type { Rubrik } from '../lib/types';
   import { bestellungenName, warenkorbName } from '../lib/rubriken';
+  import { REITER_ICONS, reiterIcon } from '../lib/reiterIcons';
   import Icon from './Icon.svelte';
   import WertKnopf from './WertKnopf.svelte';
 
@@ -17,7 +18,7 @@
   }: {
     rubriken: Rubrik[];
     zahlen: Record<string, number>;
-    onAendern: (id: string, aenderung: { name?: string; versteckt?: boolean; farbe?: string; bezeichnungBenoetigt?: string; bezeichnungWarenkorb?: string; bezeichnungVorhanden?: string; bezeichnungBestellungen?: string }) => Promise<void>;
+    onAendern: (id: string, aenderung: { name?: string; versteckt?: boolean; farbe?: string; bezeichnungBenoetigt?: string; bezeichnungWarenkorb?: string; bezeichnungVorhanden?: string; bezeichnungBestellungen?: string; reiterSymbol?: { pos: 0 | 1 | 2; name: string | null } }) => Promise<void>;
     onBearbeiten: (id: string) => void;
   } = $props();
 
@@ -96,6 +97,17 @@
         ] as const)
       : [],
   );
+  let iconOffen = $state<0 | 1 | 2 | null>(null);
+  async function waehleIcon(pos: 0 | 1 | 2, name: string | null) {
+    if (!rubrik) return;
+    fehler = '';
+    try {
+      await onAendern(rubrik.id, { reiterSymbol: { pos, name } });
+      iconOffen = null;
+    } catch (err) {
+      fehler = err instanceof Error ? err.message : 'Das hat nicht geklappt.';
+    }
+  }
   async function benenneWort(feld: 'bezeichnungBenoetigt' | 'bezeichnungWarenkorb' | 'bezeichnungVorhanden' | 'bezeichnungBestellungen', e: Event) {
     if (!rubrik) return;
     const el = e.currentTarget as HTMLInputElement;
@@ -177,9 +189,22 @@
 
   {#if WOERTER.length}
     <p class="lbl">Reiternamen</p>
-    {#each WOERTER as [feld, titel, wert] (feld)}
+    {#each WOERTER as [feld, titel, wert], i (feld)}
       <label class="lbl" for="w-{feld}">{titel}</label>
-      <input id="w-{feld}" class="field" value={wert} maxlength="20" autocomplete="off" onchange={(e) => benenneWort(feld, e)} />
+      <div class="wzeile">
+        <input id="w-{feld}" class="field" value={wert} maxlength="20" autocomplete="off" onchange={(e) => benenneWort(feld, e)} />
+        {#if i < 3}
+          <button type="button" class="iconknopf" aria-label="Symbol für {titel} wählen" aria-expanded={iconOffen === i} onclick={() => (iconOffen = iconOffen === i ? null : (i as 0 | 1 | 2))}><Icon name={reiterIcon(rubrik, i as 0 | 1 | 2)} size={24} /></button>
+        {/if}
+      </div>
+      {#if i < 3 && iconOffen === i}
+        <div class="icongitter" role="group" aria-label="Symbole">
+          {#each REITER_ICONS as n (n)}
+            <button type="button" class="iconwahl" class:aktiv={reiterIcon(rubrik, i as 0 | 1 | 2) === n} aria-label={n.replace('_', ' ')} onclick={() => waehleIcon(i as 0 | 1 | 2, n)}><Icon name={n} size={26} /></button>
+          {/each}
+          <button type="button" class="btn zweit iconstd" onclick={() => waehleIcon(i as 0 | 1 | 2, null)}>Standard</button>
+        </div>
+      {/if}
     {/each}
   {/if}
 

@@ -37,6 +37,8 @@ export interface Rubrik extends Basis {
   /** Auf dem Startbildschirm ausgeblendet (die Rubrik gibt es weiter, in der Suche und in den Einstellungen). */
   versteckt?: boolean;
   /** Symbol der Kachel. */
+  /** Eigene Symbole der drei Reiter (links, mitte, rechts); fehlt oder leer: Vorgabe der Rubrik. */
+  reiterSymbole?: (string | null)[];
   symbol: 'bag' | 'cart' | 'case' | 'todo' | 'box' | 'list' | 'repeat';
   /** «abos»: wiederkehrende Zahlungen statt Artikellisten. Fehlt bei den normalen Rubriken. */
   typ?: 'artikel' | 'abos';
