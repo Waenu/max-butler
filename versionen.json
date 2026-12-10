@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.57.10.0",
+    "datum": "2026-12-08",
+    "titel": "Symbole: Münzstapel für die Kasse, Katalog fürs Sortiment",
+    "art": "Änderung",
+    "punkte": [
+      "Kasse: Münzstapel (K1) statt Registrierkasse, beim Knopf «Zur Kasse»",
+      "Sortiment: aufgeschlagener Katalog mit vier Kästchen (S1) statt Regal, anstelle des blauen Plus"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "266 Unit-Tests",
+      "Browsertests 44, 72, 83",
+      "Bild der Symbole von Wänu ausgewählt"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Katalog in 24 px auf dem Gerät nicht gesehen"
+    ]
+  },
+  {
     "version": "0.57.9.0",
     "datum": "2026-12-08",
     "titel": "Reiter links/mitte/rechts, Standardnamen, Regal-Symbol",

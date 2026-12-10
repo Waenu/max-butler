@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.57.10.0 – Symbole: Münzstapel für die Kasse, Katalog fürs Sortiment (2026-12-08, Testversion)
+
+Art: Änderung
+
+- **Kasse:** Münzstapel (K1) statt Registrierkasse, beim Knopf «Zur Kasse»
+- **Sortiment:** aufgeschlagener Katalog mit vier Kästchen (S1) statt Regal, anstelle des blauen Plus
+
+Geprüft: Typprüfung; 266 Unit-Tests; Browsertests 44, 72, 83; Bild der Symbole von Wänu ausgewählt
+Nicht geprüft: Echtes Handy; Katalog in 24 px auf dem Gerät nicht gesehen
+
 ## 0.57.9.0 – Reiter links/mitte/rechts, Standardnamen, Regal-Symbol (2026-12-08, Testversion)
 
 Art: Änderung
