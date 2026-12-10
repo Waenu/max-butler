@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.57.5.0",
+    "datum": "2026-12-08",
+    "titel": "Neue Symbole: Wagen mit Pfeil und voller Wagen",
+    "art": "Änderung",
+    "punkte": [
+      "Benötigt: orange Einkaufswagen mit Pfeil, der hineinzeigt (Tipp legt in den Warenkorb)",
+      "Warenkorb: voller Wagen mit Haken (Tipp hakt ab). Sortiment behält das blaue Plus. Ohne Warenkorb-Funktion bleibt der Haken",
+      "Zurück nach dem Anlegen eines Artikels: unverändert (Liste bleibt, Zurück geht eine Stufe hoch), von Wänu so bestätigt"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "266 Unit-Tests",
+      "Browsertests 18, 44, 51, 72, 75",
+      "Bild des orangen Wagens mit Pfeil angesehen"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Warenkorb-Symbol (voller Wagen mit Haken) nur im Code, nicht als Bild geprüft",
+      "Farbe in hellem Modus"
+    ]
+  },
+  {
     "version": "0.57.4.0",
     "datum": "2026-12-08",
     "titel": "Weiterer Artikel: vorhandener Artikel mit voller Maske",

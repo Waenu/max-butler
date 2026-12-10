@@ -36,6 +36,8 @@
 .chk .ic { opacity: 0.8; }
 .chk:hover .ic, .chk:active .ic { opacity: 1; }
 .chk.plus { border-style: dashed; color: var(--info); }
+.chk.benoetigt { color: #f08a2c; }
+.chk.benoetigt .ic, .chk.imwagen .ic { opacity: 1; }
 .rmain { flex: 1; min-width: 0; padding-top: 3px; }
 .rname { font-weight: 600; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .rsub { color: var(--muted); font-size: 0.85rem; }

@@ -444,12 +444,12 @@
   <div class="row" data-artikel={e.artikel.id}>
     {#if reiterVon(e) === 'b'}
       {#if anzeige.warenkorb}
-        <button class="chk" aria-label="{e.artikel.name} → {wkName}" onclick={() => umschalten(e)}><Icon name="cart" size={20} /></button>
+        <button class="chk benoetigt" aria-label="{e.artikel.name} → {wkName}" onclick={() => umschalten(e)}><Icon name="cartin" size={24} /></button>
       {:else}
         <button class="chk" aria-label="{e.artikel.name} abhaken" onclick={() => umschalten(e)}><Icon name="check" /></button>
       {/if}
     {:else if reiterVon(e) === 'w'}
-      <button class="chk" aria-label="{e.artikel.name} abhaken" onclick={() => umschalten(e)}><Icon name="check" /></button>
+      <button class="chk imwagen" aria-label="{e.artikel.name} abhaken" onclick={() => umschalten(e)}><Icon name="cartfull" size={24} /></button>
     {:else}
       <button class="chk plus" aria-label="{e.artikel.name} auf die Liste setzen" onclick={() => umschalten(e)}><Icon name="plus" /></button>
     {/if}
