@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.57.6.0 – Scanner: ZXing zusätzlich, besserer Fokus (2026-12-08, Testversion)
+
+Art: Verbesserung
+
+- **Zweite Erkennung mit ZXing** (dieselbe Bibliothek wie im Privacy-Friendly-QR-Scanner): liest zusätzlich zum Browser-Detektor und auch dort, wo der Browser keinen hat. Formate EAN-13, EAN-8, UPC-A, Code 128, Code 39, QR. Wird erst beim Scannen nachgeladen
+- **Kamera:** höhere Auflösung (bis 1920×1080), Dauer-Autofokus und Zoom 1.6 (wenn das Gerät es kann). Tipp aufs Kamerabild stösst den Fokus neu an. Lesetakt 200 ms, ein Bild nach dem anderen
+- Bibliothek @zxing/library 0.23.0 (Apache-2.0)
+
+Geprüft: Typprüfung; 266 Unit-Tests; Browsertest 82 (EAN-13 aus einem erzeugten Kamerabild ohne Browser-Detektor gelesen), 18, 72
+Nicht geprüft: Echtes Handy: Fokus, Zoom 1.6 und Lesequote mit echten Packungen nicht geprüft; Fokus-Tipp nur wenn das Gerät single-shot kann; Akku und CPU-Last nicht gemessen
+
 ## 0.57.5.0 – Neue Symbole: Wagen mit Pfeil und voller Wagen (2026-12-08, Testversion)
 
 Art: Änderung
