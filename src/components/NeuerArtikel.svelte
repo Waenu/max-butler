@@ -2,7 +2,7 @@
   import { suchSchluessel } from '../lib/normalisieren';
   import EinheitWahl from './EinheitWahl.svelte';
   import { onMount, untrack } from 'svelte';
-  import { fuegeZuRubrikHinzu, ladeRubrikZeilen, ladeSuchArtikel, legeArtikelUeberallAn, ordneListeZu, setzeStatus, type SuchEintrag } from '../lib/artikel';
+  import { fuegeZuRubrikHinzu, ladeRubrikZeilen, ladeSuchArtikel, ladeVorkommen, legeArtikelUeberallAn, ordneListeZu, setzeStatus, speichereArtikel, type SuchEintrag } from '../lib/artikel';
   import { ladeEinheitenSortiert } from '../lib/einheitenVerwaltung';
   import { db } from '../lib/instanz';
   import { ladeKategorien } from '../lib/kategorien';
@@ -38,6 +38,8 @@
     onZeige,
     scanCode = null,
     fuerBestellung = undefined,
+    vorhandenId = undefined,
+    vorbelegt = undefined,
   }: {
     vorgabe: { rubrikId: string; listeId?: string };
     name: string;
@@ -48,6 +50,10 @@
     /** Strichcode-Nummer, die gescannt wurde: Name und Bild kommen aus einem Katalog, sonst vom Benutzer. Die Nummer wird beim Speichern dem Artikel zugeordnet. */
     scanCode?: string | null;
     /** Aus einer Bestellung gestartet: der Artikel wird nur angelegt und als Position zurückgegeben, keine eigene Bestellung. */
+    /** Aus einer Bestellung mit einem schon vorhandenen Artikel: gleiche Maske, vorbelegt; Speichern ändert diesen Artikel. */
+    vorhandenId?: string;
+    /** Preis und Packung aus einer Zeile derselben (noch ungespeicherten) Bestellung. */
+    vorbelegt?: { preis: string; packung: string };
     fuerBestellung?: (a: { artikelId: string; text: string; anzahl: number; packung: string; einzelpreis: string; url: string }) => void;
   } = $props();
 
@@ -201,7 +207,31 @@
     bloecke = geladen.filter((b) => b.listen.length > 0).sort((a, b) => Number(b.rubrik.id === vorgabe.rubrikId) - Number(a.rubrik.id === vorgabe.rubrikId));
     einheiten = (await ladeEinheitenSortiert(db));
     gewaehlt = vorgabe.listeId ? [vorgabe.listeId] : [];
+    if (vorhandenId) {
+      const a = await db.artikel.get(vorhandenId);
+      if (a) {
+        name = a.name;
+        kategorieId = a.kategorieId;
+        einheitId = a.standardEinheitId ?? '';
+        const z = (await ladeRubrikZeilen(db, vorgabe.rubrikId)).get(vorhandenId);
+        if (z) anzahl = z.anzahl;
+        const vk = await ladeVorkommen(db, vorhandenId);
+        gewaehlt = [...new Set([...(vorgabe.listeId ? [vorgabe.listeId] : []), ...vk.flatMap((v) => v.listen.map((l) => l.id))])];
+        if (vorgabe.listeId) {
+          const al = (await db.artikelListen.where('listeId').equals(vorgabe.listeId).toArray()).find((v) => v.geloeschtAm === null && v.artikelId === vorhandenId);
+          if (al?.preis != null) einzelpreis = al.preis.toFixed(2);
+          if (al?.packMenge && al.packEinheitId) {
+            const e = einheiten.find((x) => x.id === al.packEinheitId);
+            if (e) packung = `Packung à ${al.packMenge} ${e.name}`;
+          }
+        }
+        if (!einzelpreis && vorbelegt?.preis) einzelpreis = vorbelegt.preis;
+        if (!packung && vorbelegt?.packung) packung = vorbelegt.packung;
+        vorhandenArtikel = a;
+      }
+    }
   });
+  let vorhandenArtikel = $state.raw<import('../lib/types').Artikel | null>(null);
 
   // Früher bestellte Artikel (Text, Packung, Preis, Adresse, Anbieter): Vorschläge beim Tippen in einem Online-Laden.
   type Frueher = { text: string; packung: string; preis: number | null; url: string; anbieterId: string | null };
@@ -300,13 +330,20 @@
     try {
       // Adresse vorab prüfen, damit nicht der Artikel entsteht und die Bestellung dann scheitert.
       const adresse = bestellungAngegeben ? normalisiereUrl(url) : null;
-      const artikel = await legeArtikelUeberallAn(db, {
-        name,
-        anzahl: Number(anzahl),
-        einheitId: einheitId || null,
-        kategorieId,
-        ziele: bloecke.map((b) => ({ rubrikId: b.rubrik.id, listenIds: b.listen.filter((l) => gewaehlt.includes(l.id)).map((l) => l.id) })),
-      });
+      const zieleListe = bloecke.map((b) => ({ rubrikId: b.rubrik.id, listenIds: b.listen.filter((l) => gewaehlt.includes(l.id)).map((l) => l.id) }));
+      let artikel: { id: string };
+      if (vorhandenArtikel) {
+        await speichereArtikel(db, vorhandenArtikel.id, vorgabe.rubrikId, { name, kategorieId, prioritaet: vorhandenArtikel.prioritaet, notiz: vorhandenArtikel.notiz ?? '', anzahl: Number(anzahl), einheitId: einheitId || null, ziele: zieleListe });
+        artikel = vorhandenArtikel;
+      } else {
+        artikel = await legeArtikelUeberallAn(db, {
+          name,
+          anzahl: Number(anzahl),
+          einheitId: einheitId || null,
+          kategorieId,
+          ziele: zieleListe,
+        });
+      }
       if (scanCode) {
         await ordneCodeZu(db, artikel.id, scanCode);
         if (bildBlob) {

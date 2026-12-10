@@ -90,6 +90,7 @@
   const zielLaden = $derived(eintrag ? { rubrikId: eintrag.bestellung.rubrikId, listeId: eintrag.bestellung.listeId } : ziel);
   let weiterSuche = $state(false);
   let weiterNeu = $state<string | null>(null);
+  let weiterVorhanden = $state<string | undefined>(undefined);
   const leerePos = (): Pos => ({ text: '', url: '', artikelId: null, anzahl: '1', preis: '', packung: '' });
   /** Neue Position anhängen; eine noch leere letzte Zeile wird dabei ersetzt. */
   function fuegePositionAn(p: Pos) {
@@ -97,36 +98,11 @@
     if (l && !l.text.trim() && !l.artikelId && !l.preis.trim() && !l.url.trim()) positionen[positionen.length - 1] = p;
     else positionen.push(p);
   }
-  /** Gewählter Artikel steht danach auch im Sortiment des Online-Ladens. */
-  async function waehleWeiteren(artikelId: string, name: string) {
+  /** Vorhandener Artikel: gleiche Maske wie «Neuer Artikel», vorbelegt. */
+  function waehleWeiteren(artikelId: string, name: string) {
     weiterSuche = false;
-    const z = zielLaden;
-    if (z) {
-      try {
-        const zeilen = await ladeRubrikZeilen(db, z.rubrikId);
-        if (!zeilen.get(artikelId)) await fuegeZuRubrikHinzu(db, artikelId, z.rubrikId, [z.listeId]);
-        else {
-          const drin = (await db.artikelListen.where('listeId').equals(z.listeId).toArray()).some((v) => v.geloeschtAm === null && v.artikelId === artikelId);
-          if (!drin) await ordneListeZu(db, artikelId, z.rubrikId, z.listeId);
-        }
-      } catch (e) {
-        fehler = e instanceof Error ? e.message : 'Der Artikel konnte dem Laden nicht zugeordnet werden.';
-      }
-    }
-    const f = fruehere.find((x) => suchSchluessel(x.text) === suchSchluessel(name));
-    // Preis und Packung dieses Artikels im Online-Laden, falls schon erfasst.
-    const schon = positionen.find((q) => q.artikelId === artikelId && q.preis.trim());
-    let preis = schon?.preis ?? '';
-    let packung = schon?.packung || (f?.packung ?? '');
-    if (z) {
-      const al = (await db.artikelListen.where('listeId').equals(z.listeId).toArray()).find((v) => v.geloeschtAm === null && v.artikelId === artikelId);
-      if (!preis && al?.preis != null) preis = zahlText(al.preis);
-      if (!packung && al?.packMenge && al.packEinheitId) {
-        const e = await db.einheiten.get(al.packEinheitId);
-        if (e) packung = `Packung à ${al.packMenge} ${e.name}`;
-      }
-    }
-    fuegePositionAn({ ...leerePos(), text: name, artikelId, packung, preis, url: f?.url ?? '' });
+    weiterVorhanden = artikelId;
+    weiterNeu = name;
   }
   let fehler = $state('');
   let laeuft = $state(false);
@@ -387,12 +363,14 @@
   </form>
 
     {#if weiterSuche}
-      <GlobalSuche onSchliessen={() => (weiterSuche = false)} onOeffne={() => {}} waehlen={waehleWeiteren} onNeu={(n) => { weiterSuche = false; weiterNeu = n; }} />
+      <GlobalSuche onSchliessen={() => (weiterSuche = false)} onOeffne={() => {}} waehlen={waehleWeiteren} onNeu={(n) => { weiterSuche = false; weiterVorhanden = undefined; weiterNeu = n; }} />
     {/if}
     {#if weiterNeu !== null && zielLaden}
       <NeuerArtikel
         vorgabe={{ rubrikId: zielLaden.rubrikId, listeId: zielLaden.listeId }}
         name={weiterNeu}
+        vorhandenId={weiterVorhanden}
+        vorbelegt={weiterVorhanden ? (() => { const q = positionen.find((x) => x.artikelId === weiterVorhanden && x.preis.trim()); return q ? { preis: q.preis, packung: q.packung } : undefined; })() : undefined}
         onSchliessen={() => (weiterNeu = null)}
         onFertig={async () => { weiterNeu = null; }}
         fuerBestellung={(a) => fuegePositionAn({ text: a.text, url: a.url, artikelId: a.artikelId, anzahl: String(a.anzahl), preis: a.einzelpreis, packung: a.packung })}

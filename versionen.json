@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.57.4.0",
+    "datum": "2026-12-08",
+    "titel": "Weiterer Artikel: vorhandener Artikel mit voller Maske",
+    "art": "Korrektur",
+    "punkte": [
+      "Weiterer Artikel, vorhandener Artikel: öffnet jetzt dieselbe Maske wie ein neuer Artikel, vorbelegt (Name, Anzahl, Einheit, Kategorie, Läden, Preis und Packung dieses Ladens). Speichern ändert den Artikel und fügt die Zeile zur Bestellung hinzu",
+      "Preis und Packung kommen auch aus einer Zeile derselben, noch ungespeicherten Bestellung"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "266 Unit-Tests",
+      "Browsertest 77 (Kategorie vorbelegt, Zeile 2, Preis 2.50), 73, 74, 72, 80"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Umbenennen oder Läden ändern des vorhandenen Artikels in dieser Maske",
+      "zusammen mit 0.57.3.0 (Anzahl nur einmal) am Handy nicht gesehen"
+    ]
+  },
+  {
     "version": "0.57.3.0",
     "datum": "2026-12-08",
     "titel": "Anzahl nur einmal im Artikel",
