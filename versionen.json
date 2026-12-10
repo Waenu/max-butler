@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.56.7.0",
+    "datum": "2026-12-08",
+    "titel": "Einzelpreis wird zum Preis im Laden",
+    "art": "Korrektur",
+    "punkte": [
+      "Einzelpreis der Bestellung = Preis des Artikels in diesem Laden: Wer in der Bestellung einen Einzelpreis einträgt (neuer Artikel, Bestellfenster oder Bestellung im Artikel), sieht ihn danach auch im Artikel unter «Preis in …». Vorher blieb dort «Kein Preis», weil das zwei getrennte Felder waren",
+      "Eine eingetragene Packungsgrösse beim Preis bleibt unverändert"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "266 Unit-Tests",
+      "Browsertest 74 (Preis im Artikel = 13.90 CHF nach Bestellung)",
+      "Tests 72, 73"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "ältere Bestellungen: ihr Einzelpreis wird erst übernommen, wenn die Bestellung einmal gespeichert wird"
+    ]
+  },
+  {
     "version": "0.56.6.0",
     "datum": "2026-12-08",
     "titel": "Bestellung steht direkt im Artikel",

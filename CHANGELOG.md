@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.56.7.0 – Einzelpreis wird zum Preis im Laden (2026-12-08, Testversion)
+
+Art: Korrektur
+
+- **Einzelpreis der Bestellung = Preis des Artikels** in diesem Laden: Wer in der Bestellung einen Einzelpreis einträgt (neuer Artikel, Bestellfenster oder Bestellung im Artikel), sieht ihn danach auch im Artikel unter «Preis in …». Vorher blieb dort «Kein Preis», weil das zwei getrennte Felder waren
+- Eine eingetragene Packungsgrösse beim Preis bleibt unverändert
+
+Geprüft: Typprüfung; 266 Unit-Tests; Browsertest 74 (Preis im Artikel = 13.90 CHF nach Bestellung); Tests 72, 73
+Nicht geprüft: Echtes Handy; ältere Bestellungen: ihr Einzelpreis wird erst übernommen, wenn die Bestellung einmal gespeichert wird
+
 ## 0.56.6.0 – Bestellung steht direkt im Artikel (2026-12-08, Testversion)
 
 Art: Korrektur

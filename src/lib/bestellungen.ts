@@ -182,6 +182,7 @@ export async function legeBestellungAn(db: ButlerDB, rubrikId: string, listeId: 
     await db.bestellungen.add(b);
     await schreibePositionen(db, b.id, e.positionen, t);
   });
+  await uebernehmePreise(db, listeId, e.positionen);
   if (e.status === 'erhalten') await artikelErhalten(db, rubrikId, e.positionen);
   return b;
 }
@@ -196,7 +197,17 @@ export async function aendereBestellung(db: ButlerDB, id: string, eingabe: Beste
     await db.bestellungen.update(id, { anbieterId: e.anbieterId, zahlungsartId: e.zahlungsartId, bestelldatum: e.bestelldatum, betrag: e.betrag, status: e.status, notiz: e.notiz, bestellnummer: e.bestellnummer ?? null, bezahlt: e.bezahlt ?? alt.bezahlt, bezahltAm: e.bezahltAm ?? null, erhaltenAm: e.erhaltenAm ?? null, versand: e.versand ?? null, gratisVersand: e.gratisVersand ?? false, geaendertAm: t });
     await schreibePositionen(db, id, e.positionen, t);
   });
+  await uebernehmePreise(db, alt.listeId, e.positionen);
   if (e.status === 'erhalten' && alt.status !== 'erhalten') await artikelErhalten(db, alt.rubrikId, e.positionen);
+}
+
+/** Der Einzelpreis einer Bestellung wird zum Preis des Artikels in diesem Laden (Packungsangabe bleibt, wie sie ist). */
+async function uebernehmePreise(db: ButlerDB, listeId: string, positionen: readonly PositionEingabe[]) {
+  for (const p of positionen) {
+    if (!p.artikelId || p.einzelpreis == null) continue;
+    const v = await db.artikelListen.where('[artikelId+listeId]').equals([p.artikelId, listeId]).first();
+    if (v && v.geloeschtAm === null) await db.artikelListen.update(v.id, { preis: Math.round(p.einzelpreis * 100) / 100, geaendertAm: jetzt() });
+  }
 }
 
 /** Erhaltene Ware gilt als vorhanden. Artikel, die nicht (mehr) in der Rubrik stehen, werden übersprungen. */
