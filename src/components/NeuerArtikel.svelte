@@ -14,6 +14,7 @@
   import { zeigeToast } from '../lib/toast.svelte';
   import type { ArtikelRubrik, EinheitRecord, Kategorie, Liste, Rubrik } from '../lib/types';
   import { heute } from '../lib/abos';
+  import { zaehleKatalogErgebnis } from '../lib/katalogStatistik';
   import { ladeBild, sucheProduktDetail, type KatalogAntwort } from '../lib/katalog';
   import { speichereFoto, verkleinereBild } from '../lib/fotos';
   import { letzteKategorie, ordneCodeZu } from '../lib/strichcode';
@@ -131,9 +132,12 @@
     if (k && !kategorieId) kategorieId = k;
     const ergebnis = await sucheProduktDetail(scanCode);
     katalogDetail = ergebnis.antworten;
+    void zaehleKatalogErgebnis(db, ergebnis).catch(() => {});
     const p = ergebnis.produkt;
     if (!p) {
       katalogStatus = ergebnis.unerreichbar ? 'unerreichbar' : 'keiner';
+      // Kein Treffer: der Cursor geht ins Namensfeld, damit man gleich tippen kann.
+      if (!name.trim()) setTimeout(() => document.getElementById('artname')?.focus(), 50);
       return;
     }
     katalogStatus = 'gefunden';
@@ -416,7 +420,7 @@
             {#if katalogStatus === 'sucht'}Suche im Katalog …
             {:else if katalogStatus === 'gefunden'}Im Katalog gefunden. Prüfe den Namen.
             {:else if katalogStatus === 'unerreichbar'}Katalog nicht erreichbar (kein Netz oder gesperrt). Tippe den Namen ein und nimm ein Foto auf, die App merkt sich den Code.
-            {:else}Nicht im Katalog. Tippe den Namen ein und nimm ein Foto auf, die App merkt sich den Code.{/if}
+            {:else}Code gelesen, aber kein Katalog kennt ihn. Tippe den Namen ein (und nimm ein Foto auf), die App merkt sich den Code für das nächste Mal.{/if}
           </div>
           <small>Code {scanCode}</small>
           {#if katalogDetail.length > 0 && katalogStatus !== 'gefunden'}

@@ -4,6 +4,7 @@
 
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
+  import { ladeKatalogStatistik, LEERE_STATISTIK } from '../lib/katalogStatistik';
   import { erstelleSicherung, pruefeSicherung, sicherungsDateiname, spieleSicherungEin, type Sicherung } from '../lib/backup';
   import { anzeige, setzeAnzeige, setzeAnzeigeZurueck } from '../lib/anzeige.svelte';
   import { rundeSkala, SKALA_MIN_NOTIZ, SKALA_SCHRITT, skalaKey, STANDARD_ANZEIGE, type SkalaWort, type Stufe } from '../lib/anzeigeKern';
@@ -11,6 +12,8 @@
   import { bereinigeKnopfOrdnung, KNOPF_IDS, NOTIZ_MODI, type KnopfId, VORSCHAU_MODI, type Anzeige, type NotizModus, type VorschauModus } from '../lib/anzeigeKern';
   import { fotoStatistik, loescheAlleFotos } from '../lib/fotos';
   import { db } from '../lib/instanz';
+  let katStat = $state({ ...LEERE_STATISTIK });
+  onMount(() => { void ladeKatalogStatistik(db).then((s) => (katStat = s)).catch(() => {}); });
   import { FUNKTIONEN_SICHTBAR, TESTVERSION } from '../lib/variante';
   import { APP_VERSION } from '../lib/version';
   import { abgleich } from '../lib/abgleich/status.svelte';
@@ -427,6 +430,9 @@
 
   {#if reiter !== 'allgemein' && reiter !== 'abgleich' && reiter !== 'einheiten' && reiter !== 'kacheln' && reiter !== 'papierkorb'}
     <button class="btn zweit" type="button" onclick={() => setzeAnzeigeZurueck(db)}>Alles auf Standard zurücksetzen</button>
+  {/if}
+  {#if reiter === 'allgemein'}
+    <p class="foot" id="katalogzahl">Strichcodes unbekannter Artikel: {katStat.gefunden} im Katalog gefunden, {katStat.nichtGefunden} nicht gefunden{katStat.nichtErreichbar ? `, ${katStat.nichtErreichbar} Katalog nicht erreichbar` : ''}.</p>
   {/if}
   <p class="foot">Max Butler {APP_VERSION}{TESTVERSION ? ' (Testversion)' : ''}</p>
 </Sheet>

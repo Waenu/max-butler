@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.57.13.0 – Scanner: klarer Hinweis ohne Katalogtreffer und Trefferzähler (2026-12-08, Testversion)
+
+Art: Änderung
+
+- **Kein Katalogtreffer:** Text «Code gelesen, aber kein Katalog kennt ihn. Tippe den Namen ein …», der Cursor springt ins Namensfeld
+- **Zähler** in Einstellungen → Allgemein: wie oft ein Katalog einen unbekannten Strichcode kannte, nicht kannte oder nicht erreichbar war. Nur Zahlen, keine Codes, bleibt auf dem Gerät (kein Abgleich)
+
+Geprüft: Typprüfung; 268 Unit-Tests (neu: Zähler); Browsertest 85 (neuer Text, Cursor im Namensfeld)
+Nicht geprüft: Echtes Handy; Zähler im Browser nicht bis zur Anzeige geprüft (Browsertest hängt nach dem Schliessen, Unit-Test deckt die Zählung ab); Browsertest 31 hängt schon vor dieser Änderung nach der Kategorie-Prüfung; zweiter Katalog (EAN-Search.org) nicht gebaut, Bedingungen nicht verifiziert
+
 ## 0.57.12.0 – Symbole pro Reiter wählbar (2026-12-08, Testversion)
 
 Art: Neu

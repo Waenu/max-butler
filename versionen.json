@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.57.13.0",
+    "datum": "2026-12-08",
+    "titel": "Scanner: klarer Hinweis ohne Katalogtreffer und Trefferzähler",
+    "art": "Änderung",
+    "punkte": [
+      "Kein Katalogtreffer: Text «Code gelesen, aber kein Katalog kennt ihn. Tippe den Namen ein …», der Cursor springt ins Namensfeld",
+      "Zähler in Einstellungen → Allgemein: wie oft ein Katalog einen unbekannten Strichcode kannte, nicht kannte oder nicht erreichbar war. Nur Zahlen, keine Codes, bleibt auf dem Gerät (kein Abgleich)"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "268 Unit-Tests (neu: Zähler)",
+      "Browsertest 85 (neuer Text, Cursor im Namensfeld)"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Zähler im Browser nicht bis zur Anzeige geprüft (Browsertest hängt nach dem Schliessen, Unit-Test deckt die Zählung ab)",
+      "Browsertest 31 hängt schon vor dieser Änderung nach der Kategorie-Prüfung",
+      "zweiter Katalog (EAN-Search.org) nicht gebaut, Bedingungen nicht verifiziert"
+    ]
+  },
+  {
     "version": "0.57.12.0",
     "datum": "2026-12-08",
     "titel": "Symbole pro Reiter wählbar",
