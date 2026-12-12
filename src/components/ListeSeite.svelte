@@ -455,7 +455,7 @@
       <button class="chk plus" aria-label="{e.artikel.name} auf die Liste setzen" onclick={() => umschalten(e)}><Icon name={reiterIcon(rubrik, 2)} size={24} /></button>
     {/if}
     {#if anzeige.fotos && e.artikel.fotoRef}
-      <button class="rfoto" aria-label="Foto von {e.artikel.name}" onclick={() => (sheet = { typ: 'foto', eintrag: e })}><FotoBild ref={e.artikel.fotoRef} groesse={44} alt="" /></button>
+      <button class="rfoto" aria-label="Foto von {e.artikel.name}" onclick={() => (sheet = { typ: 'foto', eintrag: e })}><FotoBild ref={e.artikel.fotoRef} groesse={44} alt="" />{#if (e.artikel.weitereFotos?.length ?? 0) > 0}<span class="fotoplus" aria-label="{(e.artikel.weitereFotos?.length ?? 0) + 1} Fotos">+</span>{/if}</button>
     {/if}
     <button class="rmain rbtn" onclick={() => (sheet = { typ: 'detail', eintrag: e })} aria-label="{e.artikel.name} bearbeiten">
       <div class="rname">{#if fokusId === e.artikel.id}<span><mark>{e.artikel.name}</mark></span>{:else}<Markiert text={e.artikel.name} suche={filterOffen ? filter : ''} />{/if}</div>

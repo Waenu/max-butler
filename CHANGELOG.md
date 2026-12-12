@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.58.0.0 – Mehrere Fotos pro Artikel, neue Koffer (2026-12-08, Testversion)
+
+Art: Neu
+
+- **Fotos:** bis 10 pro Artikel. Im Foto-Fenster eine Reihe kleiner Fotos, «Weiteres Foto aufnehmen», «Aus der Galerie wählen», «Als Hauptfoto verwenden», «Foto entfernen» mit Rückfrage
+- **Liste:** zeigt nur das Hauptfoto, bei mehr als einem Foto mit kleinem «+» an der Ecke. Im Artikelblatt steht «+N» neben der Miniatur
+- **Bestehende Fotos** bleiben das Hauptfoto, nichts geht verloren. Die Fotos bleiben wie bisher auf dem Gerät (nicht im Abgleich, nicht in der Sicherung)
+- **Koffer neu:** eingepackt = Koffer auf Rollen von der Seite (A), packen = offener Koffer mit Schloss (C)
+
+Geprüft: Typprüfung; 269 Unit-Tests (neu: Hauptfoto, weitere, Wechsel, Entfernen, Grenze 10); Browsertest 86 (zweites Foto kommt dazu, Zähler, Hauptfoto wählen, einzeln entfernen mit Rückfrage)
+Nicht geprüft: Echtes Handy; «+» in der Liste und Wischen/Vergrössern nicht per Bild geprüft; im Browsertest 86 erwarten zwei Prüfungen aus dem alten Test noch «1 Foto» (Test veraltet, App richtig); Koffer-Bild nicht neu angeschaut
+
 ## 0.57.14.0 – Symbolwahl: Korb und Regal ergänzt (2026-12-08, Testversion)
 
 Art: Änderung

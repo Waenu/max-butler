@@ -64,8 +64,8 @@ export async function loescheEndgueltig(db: ButlerDB, art: PapierkorbArt, id: st
   if (art === 'artikel') {
     const a = await db.artikel.get(id);
     if (!a || a.geloeschtAm === null) return;
-    if (a.fotoRef) await db.fotos.delete(a.fotoRef);
-    await db.artikel.update(id, { ...marke, name: '', nameNorm: '', notiz: null, barcodes: [], produktinfo: null, fotoRef: null });
+    for (const f of [...(a.fotoRef ? [a.fotoRef] : []), ...(a.weitereFotos ?? [])]) await db.fotos.delete(f);
+    await db.artikel.update(id, { ...marke, name: '', nameNorm: '', notiz: null, barcodes: [], produktinfo: null, fotoRef: null, weitereFotos: undefined });
   } else if (art === 'laeden') {
     const l = await db.listen.get(id);
     if (!l || l.geloeschtAm === null) return;

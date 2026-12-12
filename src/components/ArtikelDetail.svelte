@@ -72,6 +72,7 @@
   let frage = $state(false);
   let wahl = $state<null | 'kategorie' | 'laeden' | 'preis' | 'foto'>(null);
   let fotoRef = $state<string | null>(untrack(() => artikel.fotoRef));
+  let fotoAnzahl = $state(untrack(() => (artikel.fotoRef ? 1 : 0) + (artikel.weitereFotos?.length ?? 0)));
   let preisAnzeige = $state<number | null>(untrack(() => preis));
   let packAnzeige = $state<{ menge: number; einheitId: string | null } | null>(untrack(() => pack));
   let geladen = $state(false);
@@ -258,7 +259,7 @@
     {#if anzeige.fotos}
       <button type="button" class="wahlknopf" id="fotobutton" onclick={() => (wahl = 'foto')}>
         <span class="wk-titel">Foto</span>
-        {#if fotoRef}<FotoBild ref={fotoRef} groesse={32} alt="" />{:else}<span class="wk-wert">Kein Foto</span>{/if}
+        {#if fotoRef}<FotoBild ref={fotoRef} groesse={32} alt="" />{#if fotoAnzahl > 1}<span class="wk-wert"> +{fotoAnzahl - 1}</span>{/if}{:else}<span class="wk-wert">Kein Foto</span>{/if}
         <span class="pfeil"><Icon name="back" size={18} /></span>
       </button>
     {/if}
@@ -348,6 +349,8 @@
     onSchliessen={() => (wahl = null)}
     onGeaendert={async (r) => {
       fotoRef = r;
+      const a = await db.artikel.get(artikelId);
+      fotoAnzahl = (a?.fotoRef ? 1 : 0) + (a?.weitereFotos?.length ?? 0);
       stillGespeichert = true;
     }}
   />

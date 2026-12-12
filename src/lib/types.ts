@@ -103,6 +103,8 @@ export interface Artikel extends Basis {
   barcodes: string[];
   produktinfo: Record<string, unknown> | null;
   fotoRef: string | null;
+  /** Weitere Fotos (Ids in der Tabelle fotos). `fotoRef` ist das Hauptfoto, das in der Liste erscheint. */
+  weitereFotos?: string[];
   sichtbarkeit: Sichtbarkeit;
   besitzerId: string;
 }
