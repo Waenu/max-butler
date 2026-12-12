@@ -2,7 +2,7 @@ import type { Rubrik } from './types';
 
 /** Alle Symbole, die für die drei Reiter (links, mitte, rechts) wählbar sind. */
 export const REITER_ICONS: readonly string[] = [
-  'cart', 'cartfull', 'kasse', 'regal', 'bag', 'tasche', 'koffer_offen', 'koffer_rollen', 'tshirt', 'liste', 'zahnrad', 'sanduhr', 'check', 'lkw', 'kisten', 'kiste_bereit', 'werkzeug',
+  'cart', 'cartfull', 'kasse', 'regal', 'regal_gestell', 'korb', 'bag', 'tasche', 'koffer_offen', 'koffer_rollen', 'tshirt', 'liste', 'zahnrad', 'sanduhr', 'check', 'lkw', 'kisten', 'kiste_bereit', 'werkzeug',
   'kalender', 'karte', 'uhr', 'stern', 'herz', 'haus', 'auto', 'flugzeug', 'buch', 'glocke', 'schloss', 'geschenk', 'pille', 'tag', 'plus',
 ];
 

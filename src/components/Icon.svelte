@@ -60,6 +60,8 @@
     tasche: '<path d="M4 8h16v12H4z"/><path d="M9 8V5.500h6V8M4 13h16"/>',
     pille: '<rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9.500 9.700l4.800 4.600" transform="rotate(0)"/>',
     tag: '<path d="M3.5 12.500V4.500h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.200"/>',
+    korb: '<path d="M3 10h18l-2 10H5z"/><path d="M7.5 10l4.5-6.5L16.500 10"/><path d="M8.500 13.500v3.500M12 13.500v3.500M15.500 13.500v3.500"/>',
+    regal_gestell: '<path d="M4 3.500v17M20 3.500v17"/><path d="M4 8.500h16M4 14.500h16M4 20.500h16"/><path d="M7 8.500V5.500h4v3M13.500 14.500v-3.500h4v3.500M7.500 20.500v-3.500h3.500v3.500"/>',
   };
 </script>
 

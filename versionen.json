@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.57.14.0",
+    "datum": "2026-12-08",
+    "titel": "Symbolwahl: Korb und Regal ergänzt",
+    "art": "Änderung",
+    "punkte": [
+      "Neu in der Auswahl: Korb und Regal (Gestell mit drei Fächern, Name «regal_gestell»); der Katalog heisst weiter «regal»",
+      "Auto war schon in der Auswahl (Seitenansicht), keine zweite Zeichnung"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "268 Unit-Tests",
+      "Bild der neuen Symbole angeschaut"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Raster im Browser nicht neu geöffnet"
+    ]
+  },
+  {
     "version": "0.57.13.0",
     "datum": "2026-12-08",
     "titel": "Scanner: klarer Hinweis ohne Katalogtreffer und Trefferzähler",

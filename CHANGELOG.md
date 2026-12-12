@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.57.14.0 – Symbolwahl: Korb und Regal ergänzt (2026-12-08, Testversion)
+
+Art: Änderung
+
+- **Neu in der Auswahl:** Korb und Regal (Gestell mit drei Fächern, Name «regal_gestell»); der Katalog heisst weiter «regal»
+- **Auto** war schon in der Auswahl (Seitenansicht), keine zweite Zeichnung
+
+Geprüft: Typprüfung; 268 Unit-Tests; Bild der neuen Symbole angeschaut
+Nicht geprüft: Echtes Handy; Raster im Browser nicht neu geöffnet
+
 ## 0.57.13.0 – Scanner: klarer Hinweis ohne Katalogtreffer und Trefferzähler (2026-12-08, Testversion)
 
 Art: Änderung
