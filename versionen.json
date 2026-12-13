@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.59.2.0",
+    "datum": "2026-12-08",
+    "titel": "Rollkoffer neu gezeichnet",
+    "art": "Änderung",
+    "punkte": [
+      "Koffer auf Rollen (Reisen, Mitte): schräg gestellt, schlank, eckiger, ausziehbarer Griff oben, ein Querband, Rad unten auf der Griffseite; nur Kontur"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "269 Unit-Tests",
+      "Bild des Symbols (gross, 44 und 24 px) angeschaut"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Anzeige in der Liste auf dem Gerät nicht gesehen"
+    ]
+  },
+  {
     "version": "0.59.1.0",
     "datum": "2026-12-08",
     "titel": "Mehrere Fotos auf einmal wählen, Symbol Sortiment",

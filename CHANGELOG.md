@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.59.2.0 – Rollkoffer neu gezeichnet (2026-12-08, Testversion)
+
+Art: Änderung
+
+- **Koffer auf Rollen** (Reisen, Mitte): schräg gestellt, schlank, eckiger, ausziehbarer Griff oben, ein Querband, Rad unten auf der Griffseite; nur Kontur
+
+Geprüft: Typprüfung; 269 Unit-Tests; Bild des Symbols (gross, 44 und 24 px) angeschaut
+Nicht geprüft: Echtes Handy; Anzeige in der Liste auf dem Gerät nicht gesehen
+
 ## 0.59.1.0 – Mehrere Fotos auf einmal wählen, Symbol Sortiment (2026-12-08, Testversion)
 
 Art: Änderung

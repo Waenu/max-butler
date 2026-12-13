@@ -36,7 +36,7 @@
     undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/>',
     bow: '<path d="M2 7l8 5-8 5z"/><path d="M22 7l-8 5 8 5z"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/>',
     koffer_offen: '<rect x="3.5" y="13" width="17" height="7.5" rx="1.5"/><path d="M5 13V6.5A1.5 1.5 0 016.5 5h11A1.5 1.5 0 0119 6.5V13"/><path d="M9 20.5V22M15 20.5V22"/><path d="M9.5 9h5"/><path d="M10 13v1.5h4V13"/>',
-    koffer_rollen: '<rect x="5" y="7" width="14" height="11" rx="2"/><path d="M9 7V4.5h6V7"/><path d="M8.5 10.5v4.5M12 10.5v4.5M15.5 10.5v4.5"/><circle cx="8" cy="20.5" r="1.3"/><circle cx="16" cy="20.5" r="1.3"/>',
+    koffer_rollen: '<g transform="translate(0.6 -0.4) rotate(20 12 12)"><rect x="8.4" y="6.5" width="7.2" height="13" rx="1.2"/><path d="M8.4 13h7.2"/><path d="M14.000000000000002 6.5V2.5M12.500000000000002 2.5h3"/><circle cx="14.000000000000002" cy="20.8" r="0.95"/></g>',
     tshirt: '<path d="M8.5 4L3 7l2 4 2.5-1V20h9V10l2.5 1 2-4-5.5-3c-.5 1.5-1.8 2.3-3.5 2.3S9 5.5 8.5 4z"/>',
     liste: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="2.6"/>',
     zahnrad: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="6.5"/>',
