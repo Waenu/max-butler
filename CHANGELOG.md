@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.59.0.0 – Neuer Artikel: Priorität, Fotos, Preis und Notiz wie im Artikelblatt (2026-12-08, Testversion)
+
+Art: Neu
+
+- **Neuer Artikel** hat jetzt dieselben Zeilen wie das Artikelblatt: Priorität (Sterne), Foto, Preis in dem gewählten Laden und Notiz
+- **Fotos beim Anlegen:** bis 10, aufnehmen oder aus der Galerie, Hauptfoto bestimmen, entfernen mit Rückfrage. Gespeichert wird mit dem Artikel; das Foto aus dem Strichcode-Scan ist das erste
+- **Preis:** mit dem bekannten Preisblatt (inkl. Packung), gilt für den ersten gewählten Laden
+- Nicht in dieser Maske: die Bestell-Variante («Weiterer Artikel» in einer Bestellung) und das Öffnen eines vorhandenen Artikels bleiben wie bisher
+
+Geprüft: Typprüfung; 269 Unit-Tests; Browsertest 87 (Zeilen da, zwei Fotos, Zähler, Hauptfoto, Preis 7.50, Priorität 3, Notiz, Artikel gespeichert mit allen Werten, keine Konsolenfehler)
+Nicht geprüft: Echtes Handy; Aussehen der neuen Zeilen nicht im Bild geprüft; Foto-Zeile erscheint nur, wenn «Fotos bei Artikeln» an ist (wie im Artikelblatt)
+
 ## 0.58.0.0 – Mehrere Fotos pro Artikel, neue Koffer (2026-12-08, Testversion)
 
 Art: Neu

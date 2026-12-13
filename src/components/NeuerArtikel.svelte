@@ -2,13 +2,12 @@
   import { suchSchluessel } from '../lib/normalisieren';
   import EinheitWahl from './EinheitWahl.svelte';
   import { onMount, untrack } from 'svelte';
-  import { fuegeZuRubrikHinzu, ladeRubrikZeilen, ladeSuchArtikel, ladeVorkommen, legeArtikelUeberallAn, ordneListeZu, setzeStatus, speichereArtikel, type SuchEintrag } from '../lib/artikel';
+  import { fuegeZuRubrikHinzu, ladeRubrikZeilen, ladeSuchArtikel, ladeVorkommen, legeArtikelUeberallAn, ordneListeZu, setzePreis, setzeStatus, speichereArtikel, type SuchEintrag } from '../lib/artikel';
   import { ladeEinheitenSortiert } from '../lib/einheitenVerwaltung';
   import { db } from '../lib/instanz';
   import { ladeKategorien } from '../lib/kategorien';
   import { ladeListen } from '../lib/listen';
   import { ersterGross, normalisiereName } from '../lib/normalisieren';
-  import { anzeige } from '../lib/anzeige.svelte';
   import { ladeRubriken, LOKALER_BENUTZER } from '../lib/rubriken';
   import { sucheArtikel } from '../lib/suche';
   import { zeigeToast } from '../lib/toast.svelte';
@@ -16,7 +15,10 @@
   import { heute } from '../lib/abos';
   import { zaehleKatalogErgebnis } from '../lib/katalogStatistik';
   import { ladeBild, sucheProduktDetail, type KatalogAntwort } from '../lib/katalog';
-  import { speichereFoto, verkleinereBild } from '../lib/fotos';
+  import { fuegeFotoHinzu, verkleinereBild } from '../lib/fotos';
+  import FotosEntwurf from './FotosEntwurf.svelte';
+  import PreisBlatt from './PreisBlatt.svelte';
+  import { anzeige } from '../lib/anzeige.svelte';
   import { letzteKategorie, ordneCodeZu } from '../lib/strichcode';
   import { legeBestellungAn, normalisiereUrl, rechneTotal } from '../lib/bestellungen';
   import { NEU_SICHTBAR } from '../lib/variante';
@@ -65,7 +67,7 @@
   let kategorieId = $state('');
   let gewaehlt = $state<string[]>([]);
   let kategorien = $state.raw<Kategorie[]>([]);
-  let wahl = $state<null | 'kategorie' | 'laeden' | 'anbieter' | 'zahlung'>(null);
+  let wahl = $state<null | 'kategorie' | 'laeden' | 'anbieter' | 'zahlung' | 'foto' | 'preis'>(null);
   // Online-Läden: zusätzlich die Angaben zur Bestellung. Sobald Anbieter, Adresse, Betrag oder Zahlungsart ausgefüllt sind,
   // entsteht mit dem Artikel auch eine Bestellung (mit dem Datum, standardmässig heute).
   let anbieter = $state.raw<Anbieter[]>([]);
@@ -96,7 +98,13 @@
   // Scan: Suche im Katalog, Bild (aus dem Katalog oder selbst aufgenommen)
   let katalogDetail = $state<KatalogAntwort[]>([]);
   let katalogStatus = $state<'aus' | 'sucht' | 'gefunden' | 'keiner' | 'unerreichbar'>(untrack(() => (scanCode ? 'sucht' : 'aus')));
-  let bildBlob = $state<Blob | null>(null);
+  // Fotos des neuen Artikels (noch nicht gespeichert); das erste ist das Hauptfoto. Das Foto aus dem Scan steht auch hier.
+  let fotoListe = $state<Blob[]>([]);
+  const bildBlob = $derived<Blob | null>(fotoListe[0] ?? null);
+  let prioritaet = $state<0 | 1 | 2 | 3 | 4 | 5>(0);
+  let notiz = $state('');
+  let preisEntwurf = $state<number | null>(null);
+  let packEntwurf = $state<{ menge: number; einheitId: string } | null>(null);
   let bildUrl = $state<string | null>(null);
   $effect(() => {
     const b = bildBlob;
@@ -123,7 +131,7 @@
 
   async function fotoGewaehlt(e: Event) {
     const f = (e.currentTarget as HTMLInputElement).files?.[0];
-    if (f) bildBlob = f;
+    if (f) fotoListe = [f, ...fotoListe.slice(1)];
   }
   async function scanVorbereiten() {
     if (!scanCode) return;
@@ -146,9 +154,9 @@
       const marke = p.marke && !p.name.toLowerCase().includes(p.marke.toLowerCase()) ? ` ${p.marke}` : '';
       name = `${p.name}${marke}${menge}`.replace(/\u00a0/g, ' ');
     }
-    if (p.bildUrl && !bildBlob) {
+    if (p.bildUrl && fotoListe.length === 0) {
       const b = await ladeBild(p.bildUrl);
-      if (b && !bildBlob) bildBlob = b;
+      if (b && fotoListe.length === 0) fotoListe = [b];
     }
   }
   // Vorschläge: Artikel, die es schon gibt. Ein Tipp ordnet sie diesem Laden zu, statt einen neuen anzulegen.
@@ -165,6 +173,8 @@
   }
   const kategorie = $derived(kategorien.find((k) => k.id === kategorieId) ?? null);
   const alleListen = $derived(bloecke.flatMap((b) => b.listen));
+  const preisListe = $derived(alleListen.find((l) => l.id === gewaehlt[0]) ?? null);
+  const neuMaske = $derived(!vorhandenId && !fuerBestellung);
   const laedenText = $derived.by(() => {
     const namen = alleListen.filter((l) => gewaehlt.includes(l.id)).map((l) => l.name);
     if (namen.length === 0) return 'Bitte wählen';
@@ -348,14 +358,22 @@
           ziele: zieleListe,
         });
       }
-      if (scanCode) {
-        await ordneCodeZu(db, artikel.id, scanCode);
-        if (bildBlob) {
+      if (scanCode) await ordneCodeZu(db, artikel.id, scanCode);
+      if (!vorhandenArtikel && !fuerBestellung) {
+        if (prioritaet > 0 || notiz.trim()) await db.artikel.update(artikel.id, { prioritaet, notiz: notiz.trim() || null, geaendertAm: new Date().toISOString() });
+        if (preisEntwurf !== null && preisListe) {
           try {
-            await speichereFoto(db, artikel.id, await verkleinereBild(bildBlob));
+            await setzePreis(db, artikel.id, preisListe.id, preisEntwurf, packEntwurf);
           } catch {
-            /* das Bild ist nur ein Zusatz: der Artikel ist trotzdem gespeichert */
+            /* der Preis ist nur ein Zusatz: der Artikel ist trotzdem gespeichert */
           }
+        }
+      }
+      for (const f of fotoListe) {
+        try {
+          await fuegeFotoHinzu(db, artikel.id, await verkleinereBild(f));
+        } catch {
+          /* ein Foto ist nur ein Zusatz: der Artikel ist trotzdem gespeichert */
         }
       }
       if (bestellungAngegeben && onlineListe && anbieterId) {
@@ -488,6 +506,31 @@
       <span class="pfeil"><Icon name="back" size={18} /></span>
     </button>
 
+    {#if neuMaske}
+      <p class="lbl2">Priorität</p>
+      <div class="sterne" role="group" aria-label="Priorität">
+        {#each [1, 2, 3, 4, 5] as const as n (n)}
+          <button type="button" class="stern" class:an={prioritaet >= n} aria-label="{n} {n === 1 ? 'Stern' : 'Sterne'}" aria-pressed={prioritaet >= n} onclick={() => (prioritaet = prioritaet === n ? 0 : n)}>★</button>
+        {/each}
+      </div>
+      {#if anzeige.fotos}
+        <button type="button" class="wahlknopf" id="fotobutton" onclick={() => (wahl = 'foto')}>
+          <span class="wk-titel">Foto</span>
+          <span class="wk-wert">{fotoListe.length === 0 ? 'Kein Foto' : fotoListe.length === 1 ? '1 Foto' : `${fotoListe.length} Fotos`}</span>
+          <span class="pfeil"><Icon name="back" size={18} /></span>
+        </button>
+      {/if}
+      {#if preisListe}
+        <button type="button" class="wahlknopf" id="preisbutton" onclick={() => (wahl = 'preis')}>
+          <span class="wk-titel">Preis in {preisListe.name}</span>
+          <span class="wk-wert">{preisEntwurf === null ? 'Kein Preis' : `${preisEntwurf.toFixed(2)} CHF`}</span>
+          <span class="pfeil"><Icon name="back" size={18} /></span>
+        </button>
+      {/if}
+      <label class="lbl2" for="neunotiz">Notiz</label>
+      <textarea id="neunotiz" class="field notiztext" rows="3" bind:value={notiz} placeholder="z.B. Marke, Grösse, Hinweis"></textarea>
+    {/if}
+
     {#if onlineListe}
       <p class="lbl2">{fuerBestellung ? 'Für die Bestellung' : `Bestellung bei ${onlineListe.name}`}</p>
       {#if !fuerBestellung}
@@ -587,6 +630,22 @@
     onWaehle={(id) => { zahlungsartId = id; wahl = null; }}
     onNeu={async (n) => { const z = await legeZahlungsartAn(db, n); zahlungsarten = await ladeZahlungsarten(db); return z.id; }}
     onSchliessen={() => (wahl = null)}
+  />
+{:else if wahl === 'foto'}
+  <FotosEntwurf bind:fotos={fotoListe} {name} onSchliessen={() => (wahl = null)} />
+{:else if wahl === 'preis' && preisListe}
+  <PreisBlatt
+    {name}
+    liste={preisListe}
+    preis={preisEntwurf}
+    pack={packEntwurf}
+    einheitId={einheitId || null}
+    onSchliessen={() => (wahl = null)}
+    onSpeichern={async (p, pk) => {
+      preisEntwurf = p;
+      packEntwurf = pk;
+      wahl = null;
+    }}
   />
 {:else if wahl === 'laeden'}
   <LaedenWahl {bloecke} {gewaehlt} onSchalten={umschalten} onSchliessen={() => (wahl = null)} />
