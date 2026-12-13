@@ -34,16 +34,24 @@
 
   async function gewaehlt(ev: Event) {
     const input = ev.currentTarget as HTMLInputElement;
-    const datei = input.files?.[0];
+    const dateien = Array.from(input.files ?? []);
     input.value = '';
-    if (!datei) return;
+    if (!dateien.length) return;
     fehler = '';
     laeuft = true;
     try {
-      const bild = await verkleinereBild(datei);
-      const neu = await fuegeFotoHinzu(db, artikelId, bild);
-      await lade(neu);
+      let neu: string | null = null;
+      let zuViele = false;
+      for (const datei of dateien) {
+        if (ids.length >= MAX_FOTOS) {
+          zuViele = true;
+          break;
+        }
+        neu = await fuegeFotoHinzu(db, artikelId, await verkleinereBild(datei));
+        await lade(neu);
+      }
       await onGeaendert(ids[0] ?? null);
+      if (zuViele) fehler = `Mehr als ${MAX_FOTOS} Fotos pro Artikel gehen nicht, der Rest wurde nicht übernommen.`;
     } catch (e) {
       fehler = e instanceof Error ? e.message : 'Das Foto konnte nicht gespeichert werden.';
     } finally {
@@ -109,7 +117,7 @@
     </label>
     <label class="btn zweit" class:aus={laeuft}>
       Aus der Galerie wählen
-      <input id="fotogalerie" type="file" accept="image/*" onchange={gewaehlt} disabled={laeuft} hidden />
+      <input id="fotogalerie" type="file" accept="image/*" multiple onchange={gewaehlt} disabled={laeuft} hidden />
     </label>
   {:else}
     <p class="muted">Höchstens {MAX_FOTOS} Fotos pro Artikel.</p>

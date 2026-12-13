@@ -17,10 +17,10 @@
 
   function gewaehlt(ev: Event) {
     const input = ev.currentTarget as HTMLInputElement;
-    const f = input.files?.[0];
+    const neu = Array.from(input.files ?? []);
     input.value = '';
-    if (!f || fotos.length >= MAX_FOTOS) return;
-    fotos = [...fotos, f];
+    if (!neu.length || fotos.length >= MAX_FOTOS) return;
+    fotos = [...fotos, ...neu].slice(0, MAX_FOTOS);
     gezeigt = fotos.length - 1;
   }
   function alsHaupt() {
@@ -57,7 +57,7 @@
     </label>
     <label class="btn zweit">
       Aus der Galerie wählen
-      <input id="entwurfgalerie" type="file" accept="image/*" onchange={gewaehlt} hidden />
+      <input id="entwurfgalerie" type="file" accept="image/*" multiple onchange={gewaehlt} hidden />
     </label>
   {:else}
     <p class="muted">Höchstens {MAX_FOTOS} Fotos pro Artikel.</p>

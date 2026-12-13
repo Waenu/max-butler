@@ -2,7 +2,7 @@ import type { Rubrik } from './types';
 
 /** Alle Symbole, die für die drei Reiter (links, mitte, rechts) wählbar sind. */
 export const REITER_ICONS: readonly string[] = [
-  'cart', 'cartfull', 'kasse', 'regal', 'regal_gestell', 'korb', 'bag', 'tasche', 'koffer_offen', 'koffer_rollen', 'tshirt', 'liste', 'zahnrad', 'sanduhr', 'check', 'lkw', 'kisten', 'kiste_bereit', 'werkzeug',
+  'cart', 'cartfull', 'kasse', 'sortiment', 'regal', 'regal_gestell', 'korb', 'bag', 'tasche', 'koffer_offen', 'koffer_rollen', 'tshirt', 'liste', 'zahnrad', 'sanduhr', 'check', 'lkw', 'kisten', 'kiste_bereit', 'werkzeug',
   'kalender', 'karte', 'uhr', 'stern', 'herz', 'haus', 'auto', 'flugzeug', 'buch', 'glocke', 'schloss', 'geschenk', 'pille', 'tag', 'plus',
 ];
 
@@ -10,8 +10,8 @@ type Dreier = readonly [string, string, string];
 
 /** Vorgaben je Kachel-Symbol der Rubrik. Eigene Wahl (reiterSymbole) hat Vorrang. */
 const VORGABEN: Record<string, Dreier> = {
-  cart: ['cart', 'kasse', 'regal'],
-  bag: ['cart', 'kasse', 'regal'],
+  cart: ['cart', 'kasse', 'sortiment'],
+  bag: ['cart', 'kasse', 'sortiment'],
   case: ['koffer_offen', 'koffer_rollen', 'regal'],
   todo: ['liste', 'zahnrad', 'check'],
   box: ['cart', 'lkw', 'kisten'],

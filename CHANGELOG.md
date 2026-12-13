@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.59.1.0 – Mehrere Fotos auf einmal wählen, Symbol Sortiment (2026-12-08, Testversion)
+
+Art: Änderung
+
+- **Galerie:** mehrere Fotos auf einmal antippen und übernehmen (im Foto-Fenster eines Artikels und beim Anlegen eines neuen Artikels); über 10 werden nicht übernommen, mit Hinweis. «Foto aufnehmen» bleibt eines nach dem anderen (Kamera)
+- **Symbol «Sortiment»:** Kerze, Glühbirne und Schraubenschlüssel auf einer Standlinie; Vorgabe für den rechten Reiter bei Shoppen (ersetzt den Katalog, der in der Auswahl bleibt)
+
+Geprüft: Typprüfung; 269 Unit-Tests; Browsertests 88 (zwei Fotos auf einmal beim Anlegen, alles gespeichert) und 89 (zwei auf einmal im Foto-Fenster, drei Fotos, Hauptfoto)
+Nicht geprüft: Echtes Handy (Samsung-Galerie: Mehrfachauswahl nicht auf dem Gerät gesehen); Symbol in der Liste nicht im Bild geprüft; im Browsertest 89 erwartet eine alte Prüfung noch «1 Foto» (Test veraltet)
+
 ## 0.59.0.0 – Neuer Artikel: Priorität, Fotos, Preis und Notiz wie im Artikelblatt (2026-12-08, Testversion)
 
 Art: Neu
