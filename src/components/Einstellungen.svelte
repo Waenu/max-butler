@@ -5,7 +5,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { ladeKatalogStatistik, LEERE_STATISTIK } from '../lib/katalogStatistik';
-  import { erstelleSicherung, pruefeSicherung, sicherungsDateiname, spieleSicherungEin, type Sicherung } from '../lib/backup';
+  import { pruefeSicherung, spieleSicherungEin, type Sicherung } from '../lib/backup';
   import { anzeige, setzeAnzeige, setzeAnzeigeZurueck } from '../lib/anzeige.svelte';
   import { rundeSkala, SKALA_MIN_NOTIZ, SKALA_SCHRITT, skalaKey, STANDARD_ANZEIGE, type SkalaWort, type Stufe } from '../lib/anzeigeKern';
   import SchriftWahl from './SchriftWahl.svelte';
@@ -16,6 +16,7 @@
   onMount(() => { void ladeKatalogStatistik(db).then((s) => (katStat = s)).catch(() => {}); });
   import { FUNKTIONEN_SICHTBAR, TESTVERSION } from '../lib/variante';
   import { APP_VERSION } from '../lib/version';
+  import { ladeSicherungHerunter } from '../lib/sicherungHinweis';
   import { abgleich } from '../lib/abgleich/status.svelte';
   import AbgleichPanel from './AbgleichPanel.svelte';
   import EinheitenPanel from './EinheitenPanel.svelte';
@@ -211,16 +212,7 @@
     fehler = '';
     meldung = '';
     try {
-      const s = await erstelleSicherung(db, APP_VERSION);
-      const blob = new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = sicherungsDateiname();
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      await ladeSicherungHerunter(db, APP_VERSION);
       meldung = 'Sicherung wurde heruntergeladen.';
     } catch (e) {
       fehler = e instanceof Error ? e.message : 'Die Sicherung ist fehlgeschlagen.';

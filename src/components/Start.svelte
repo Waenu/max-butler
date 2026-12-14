@@ -4,6 +4,7 @@
   import { farbStil } from '../lib/farben';
   import { anzeige } from '../lib/anzeige.svelte';
   import AbgleichStreifen from './AbgleichStreifen.svelte';
+  import SicherungsHinweis from './SicherungsHinweis.svelte';
   import { mitName } from '../lib/begruessung';
   import Butler from './Butler.svelte';
   import Icon from './Icon.svelte';
@@ -221,6 +222,7 @@
   <nav class="knopfzeile" aria-label="Knöpfe">{#each knoepfe as id (id)}{@render knopf(id)}{/each}</nav>
 {/if}
 <AbgleichStreifen onTippen={onEinstellungen} />
+<SicherungsHinweis {onEinstellungen} />
 
 {#if begruessung}
   <div class="hero">

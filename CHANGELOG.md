@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.60.0.0 – Schutz vor Datenverlust: Sicherungs-Hinweis, Abgleich-Warnung, dauerhafter Speicher (2026-12-08, Testversion)
+
+Art: Neu
+
+- **Hinweis auf der Startseite**, wenn die Daten nur auf diesem Gerät liegen: kein frischer Abgleich (höchstens 2 Tage) und keine Sicherung (höchstens 7 Tage). Knöpfe «Sicherung herunterladen», «Abgleich einrichten», «Später» (blendet einen Tag aus). Die Sicherung landet im Ordner «Downloads»; der Zeitpunkt wird auf dem Gerät gemerkt
+- **Abgleich-Streifen:** gelbe Warnung, wenn der letzte erfolgreiche Abgleich mehr als 2 Tage her ist («Der letzte Abgleich war vor N Tagen …»)
+- **Dauerhafter Speicher:** die App bittet Chrome beim Start, ihre Daten nicht von selbst zu löschen. Ein von Hand ausgelöstes «Websitedaten löschen» verhindert das nicht
+- Die Sicherung wird jetzt von Startseite und Einstellungen über dieselbe Funktion erstellt
+
+Geprüft: Typprüfung; 278 Unit-Tests (neu: Hinweis-Regeln, veralteter Abgleich); Browsertest 90 (Hinweis erscheint nach Import, Sicherung wird heruntergeladen, Hinweis verschwindet und bleibt nach Neuladen weg, keine Fehler) mit Bildkontrolle
+Nicht geprüft: Echtes Handy; ob Chrome den dauerhaften Speicher gewährt, ist nicht geprüft (Chrome entscheidet selbst); Verhalten des Streifens bei einem echten Abgleichfehler nicht auf dem Gerät gesehen
+
 ## 0.59.2.0 – Rollkoffer neu gezeichnet (2026-12-08, Testversion)
 
 Art: Änderung

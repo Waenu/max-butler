@@ -13,6 +13,8 @@ export interface StreifenInfo {
 }
 
 export const VORWARNTAGE = 14;
+/** Ist der letzte erfolgreiche Abgleich länger her, warnt der Streifen (die App gleicht sonst bei jedem Öffnen ab). */
+export const STALE_TAGE = 2;
 const INTERVALL_MS = 30_000;
 const WARTEZEIT_MS = 4_000;
 
@@ -44,6 +46,13 @@ export function waehleStreifen(a: {
     return { farbe: 'gelb', text: `Dein Token läuft in ${tage} ${tage === 1 ? 'Tag' : 'Tagen'} ab.`, erneuern: true };
   }
   if (!a.ablauf) return { farbe: 'gelb', text: 'Trage das Ablaufdatum des Tokens ein, damit die App dich rechtzeitig warnt.', erneuern: true };
+  if (a.letzte) {
+    const alt = ((a.jetzt ?? new Date()).getTime() - new Date(a.letzte).getTime()) / 86_400_000;
+    if (alt > STALE_TAGE) {
+      const t = Math.floor(alt);
+      return { farbe: 'gelb', text: `Der letzte Abgleich war vor ${t} Tagen. Prüfe die Verbindung und das Token, sonst gehen neue Änderungen bei einem Datenverlust verloren.`, erneuern: false };
+    }
+  }
   if (a.ausstehend) return { farbe: 'gruen', text: 'Änderungen warten auf die Übertragung.', erneuern: false };
   return { farbe: 'gruen', text: a.letzte ? `Abgeglichen: ${zeitText(a.letzte)}` : 'Eingerichtet, noch nicht abgeglichen.', erneuern: false };
 }

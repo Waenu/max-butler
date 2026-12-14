@@ -11,3 +11,6 @@ import './liste.css';
 registerSW({ immediate: true });
 
 mount(App, { target: document.getElementById('app')! });
+
+// Chrome bitten, die Daten der App nicht von selbst zu löschen (ein von Hand ausgelöstes «Websitedaten löschen» verhindert das nicht).
+void navigator.storage?.persist?.().catch(() => {});
