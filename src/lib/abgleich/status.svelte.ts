@@ -2,7 +2,7 @@ import type { ButlerDB } from '../db';
 import { gleicheAb, uebernehmeVonGegenstelle } from './engine';
 import { ladeEinstellung, LETZTE_KEY, speichereEinstellung, type AbgleichEinstellung } from './einstellung';
 import { AbgleichFehler, GitHubGegenstelle, type Gegenstelle } from './github';
-import { tageBisAblauf } from './kern';
+import { tageBisAblauf, textZuTabelle } from './kern';
 
 export type Farbe = 'gruen' | 'gelb' | 'rot';
 export interface StreifenInfo {
@@ -170,6 +170,16 @@ export async function verbindeZusammenfuehren(): Promise<void> {
   if (!e) return;
   markiereVerbunden(e);
   await gleicheJetzt();
+}
+
+/** Zahlen für die Entscheidung beim Verbinden: Artikel und Läden auf GitHub und auf diesem Gerät (ohne gelöschte). */
+export async function vergleichsZahlen(e: AbgleichEinstellung, db: ButlerDB | null = aktuelleDb): Promise<{ githubArtikel: number; githubLaeden: number; lokalArtikel: number; lokalLaeden: number }> {
+  const g = gegenstelleFabrik(e);
+  const vorhanden = await g.liste('daten');
+  const zaehle = async (name: string) =>
+    vorhanden.has(`${name}.json`) ? textZuTabelle(await g.lies(`daten/${name}.json`)).filter((z) => !(z as { geloeschtAm?: string | null }).geloeschtAm).length : 0;
+  const lokal = async (t: 'artikel' | 'listen') => (db ? (await db.table(t).toArray()).filter((z: { geloeschtAm?: string | null }) => !z.geloeschtAm).length : 0);
+  return { githubArtikel: await zaehle('artikel'), githubLaeden: await zaehle('listen'), lokalArtikel: await lokal('artikel'), lokalLaeden: await lokal('listen') };
 }
 
 /** Liegen auf GitHub schon Daten? */

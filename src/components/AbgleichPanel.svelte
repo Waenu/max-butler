@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { abgleich, gleicheJetzt, hatDatenAufGitHub, ladeZustand, pruefeZugang, uebernehmeJetzt, verbindeZusammenfuehren, zeitText } from '../lib/abgleich/status.svelte';
+  import { abgleich, gleicheJetzt, hatDatenAufGitHub, ladeZustand, pruefeZugang, uebernehmeJetzt, vergleichsZahlen, verbindeZusammenfuehren, zeitText } from '../lib/abgleich/status.svelte';
   import { loescheEinstellung, normalisiereAblauf, normalisiereRepo, speichereEinstellung } from '../lib/abgleich/einstellung';
   import { AbgleichFehler } from '../lib/abgleich/github';
 
@@ -13,6 +13,20 @@
   let neuerToken = $state(false);
 
   const eingerichtet = $derived(!!abgleich.einstellung);
+  // Beim Verbinden: wie viel liegt auf GitHub, wie viel auf diesem Gerät (zur Entscheidung «Übernehmen» oder «Zusammenführen»).
+  let zahlen = $state<{ githubArtikel: number; githubLaeden: number; lokalArtikel: number; lokalLaeden: number } | null>(null);
+  $effect(() => {
+    const e = abgleich.einstellung;
+    if (!e || e.verbunden) {
+      zahlen = null;
+      return;
+    }
+    let aktuell = true;
+    void vergleichsZahlen(e).then((z) => aktuell && (zahlen = z)).catch(() => aktuell && (zahlen = null));
+    return () => {
+      aktuell = false;
+    };
+  });
   const farbe = $derived(abgleich.streifen?.farbe ?? 'gruen');
 
   async function speichern(e: SubmitEvent) {
@@ -100,7 +114,11 @@
 
 {#if eingerichtet && !abgleich.einstellung?.verbunden}
   <div class="warnbox" role="alert">
-    <b>Dieses Gerät ist noch nicht verbunden.</b> Es gleicht erst ab, wenn du wählst:
+    <b>Dieses Gerät ist noch nicht verbunden.</b>
+    {#if zahlen}
+      <p id="abvergleich" style="margin:6px 0">Auf GitHub: {zahlen.githubArtikel} Artikel, {zahlen.githubLaeden} Läden. Auf diesem Gerät: {zahlen.lokalArtikel} Artikel, {zahlen.lokalLaeden} Läden.{#if zahlen.githubArtikel > zahlen.lokalArtikel * 2 && zahlen.githubArtikel > 5} <b>GitHub hat deutlich mehr: «Übernehmen» ist hier richtig.</b>{/if}</p>
+    {/if}
+    Es gleicht erst ab, wenn du wählst:
     <button class="btn" type="button" disabled={arbeitet} onclick={uebernehmen}>GitHub-Daten übernehmen (Normalfall für ein neues Gerät)</button>
     <button class="btn zweit" type="button" disabled={arbeitet} onclick={() => void verbindeZusammenfuehren()}>Zusammenführen (beide behalten)</button>
     <small>«Übernehmen» ersetzt die Daten auf diesem Gerät. «Zusammenführen» ist nur richtig, wenn dieses Gerät schon dieselben Daten hat. Sonst erscheinen die Startrubriken doppelt.</small>

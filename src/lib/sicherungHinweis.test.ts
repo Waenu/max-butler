@@ -9,8 +9,9 @@ const basis = { hatDaten: true, verbunden: false, letzterAbgleich: null, letzteS
 describe('Sicherungs-Hinweis', () => {
   it('keine Daten: kein Hinweis', () => expect(sicherungsHinweis({ ...basis, hatDaten: false })).toBeNull());
   it('Daten nur auf dem Gerät, nie gesichert: Hinweis', () => expect(sicherungsHinweis(basis)).toContain('noch nie'));
-  it('frischer Abgleich deckt ab', () => expect(sicherungsHinweis({ ...basis, verbunden: true, letzterAbgleich: vor(1) })).toBeNull());
-  it('alter Abgleich deckt nicht ab', () => expect(sicherungsHinweis({ ...basis, verbunden: true, letzterAbgleich: vor(5) })).not.toBeNull());
+  it('frischer Abgleich ersetzt die Sicherung nicht: wöchentlicher Hinweis bleibt', () => expect(sicherungsHinweis({ ...basis, verbunden: true, letzterAbgleich: vor(1) })).toContain('wöchentliche Sicherung'));
+  it('alter Abgleich: Hinweis auf Geräte-Daten', () => expect(sicherungsHinweis({ ...basis, verbunden: true, letzterAbgleich: vor(5) })).toContain('nur auf diesem Gerät'));
+  it('frischer Abgleich und frische Sicherung: kein Hinweis', () => expect(sicherungsHinweis({ ...basis, verbunden: true, letzterAbgleich: vor(1), letzteSicherung: vor(2) })).toBeNull());
   it('Abgleich ohne Verbindung zählt nicht', () => expect(sicherungsHinweis({ ...basis, verbunden: false, letzterAbgleich: vor(0.1) })).not.toBeNull());
   it('frische Sicherung deckt ab, alte nicht', () => {
     expect(sicherungsHinweis({ ...basis, letzteSicherung: vor(3) })).toBeNull();

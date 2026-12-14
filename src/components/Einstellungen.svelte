@@ -16,7 +16,7 @@
   onMount(() => { void ladeKatalogStatistik(db).then((s) => (katStat = s)).catch(() => {}); });
   import { FUNKTIONEN_SICHTBAR, TESTVERSION } from '../lib/variante';
   import { APP_VERSION } from '../lib/version';
-  import { ladeSicherungHerunter } from '../lib/sicherungHinweis';
+  import { ladeLetzteSicherung, ladeSicherungHerunter } from '../lib/sicherungHinweis';
   import { abgleich } from '../lib/abgleich/status.svelte';
   import AbgleichPanel from './AbgleichPanel.svelte';
   import EinheitenPanel from './EinheitenPanel.svelte';
@@ -204,6 +204,12 @@
   // Startwert bewusst nur einmal übernommen, danach gehört das Feld dem Benutzer.
   let neuerName = $state(untrack(() => name));
   let meldung = $state('');
+  let letzteSicherung = $state<string | null>(ladeLetzteSicherung());
+  const sicherungWann = $derived.by(() => {
+    if (!letzteSicherung) return 'noch nie';
+    const t = Math.floor((Date.now() - new Date(letzteSicherung).getTime()) / 86_400_000);
+    return t <= 0 ? 'heute' : t === 1 ? 'vor 1 Tag' : `vor ${t} Tagen`;
+  });
   let fehler = $state('');
   // $state.raw: kein Proxy. IndexedDB kann Proxy-Objekte nicht speichern (DataCloneError).
   let wartet = $state.raw<Sicherung | null>(null);
@@ -213,6 +219,7 @@
     meldung = '';
     try {
       await ladeSicherungHerunter(db, APP_VERSION);
+      letzteSicherung = ladeLetzteSicherung();
       meldung = 'Sicherung wurde heruntergeladen.';
     } catch (e) {
       fehler = e instanceof Error ? e.message : 'Die Sicherung ist fehlgeschlagen.';
@@ -266,10 +273,10 @@
     <input id="meinname" class="field" bind:value={neuerName} maxlength="40" onchange={() => neuerName.trim() && onName(neuerName.trim())} />
 
     <p class="lbl">Daten</p>
-    <p class="muted" style="margin-top:0">Deine Daten liegen nur auf diesem Gerät. Lade regelmässig eine Sicherung herunter.</p>
+    <p class="muted" style="margin-top:0">Deine Daten liegen nur auf diesem Gerät. Lade jede Woche eine Sicherung herunter. Die Datei liegt im Ordner «Downloads» und übersteht ein Löschen der Browserdaten. <b id="sicherungwann">Letzte Sicherung: {sicherungWann}.</b></p>
     <button class="btn zweit" onclick={herunterladen}>Sicherung herunterladen</button>
     <label class="btn zweit" style="cursor:pointer">
-      Sicherung einspielen
+      Aus Sicherung wiederherstellen
       <input type="file" accept="application/json,.json" onchange={dateiGewaehlt} style="display:none" />
     </label>
     {#if wartet}

@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.61.0.0 – Wöchentliche Sicherung, Wiederherstellen-Knopf, Zahlen beim Verbinden (2026-12-08, Testversion)
+
+Art: Neu
+
+- **Wöchentlicher Hinweis** auf der Startseite: Ohne Sicherung der letzten 7 Tage erscheint er immer, auch mit Abgleich (der Abgleich ist eine Kopie und kopiert auch Fehler und Löschungen). Text je nach Lage: «Zeit für die wöchentliche Sicherung …» oder «Deine Daten liegen nur auf diesem Gerät …». «Abgleich einrichten» nur, wenn nicht verbunden und nicht in der Testversion
+- **Einstellungen → Allgemein:** «Aus Sicherung wiederherstellen» (vorher «Sicherung einspielen», zeigt weiter Datum und Version und fragt vor dem Ersetzen) und die Zeile «Letzte Sicherung: heute / vor N Tagen / noch nie»
+- **Beim Verbinden mit GitHub** (Reiter Abgleich, Gerät noch nicht verbunden): Zeile «Auf GitHub: N Artikel, M Läden. Auf diesem Gerät: …» (ohne gelöschte) und der Hinweis «Übernehmen ist hier richtig», wenn GitHub mehr als doppelt so viele Artikel hat
+- Alles gilt für die normale App und die Testversion gleichermassen (die Schalter in variante.ts stehen auf «für alle»)
+
+Geprüft: Typprüfung; 280 Unit-Tests (neu: Hinweis-Regeln mit Abgleich, Vergleichszahlen); Browsertest 91 (Hinweis, Sicherung herunterladen, Einstellungen zeigen «heute» und den neuen Knopf, Hinweis bleibt nach Neuladen weg, keine Konsolenfehler)
+Nicht geprüft: Echtes Handy; Zeile «Auf GitHub: …» nicht gegen das echte Daten-Repo und nicht im Browser gesehen (nur mit der Nachbildung der Gegenstelle getestet); Wiederherstellen aus der Datei in diesem Durchgang nicht neu getestet (der Knopf ist nur umbenannt)
+
 ## 0.60.0.0 – Schutz vor Datenverlust: Sicherungs-Hinweis, Abgleich-Warnung, dauerhafter Speicher (2026-12-08, Testversion)
 
 Art: Neu

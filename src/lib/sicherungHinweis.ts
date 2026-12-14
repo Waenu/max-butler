@@ -32,12 +32,13 @@ export function sicherungsHinweis(e: HinweisEingabe): string | null {
   const jetzt = e.jetzt ?? new Date();
   if (!e.hatDaten) return null;
   if (e.spaeterBis && new Date(e.spaeterBis).getTime() > jetzt.getTime()) return null;
-  const abgleich = e.verbunden ? tageSeit(e.letzterAbgleich, jetzt) : null;
-  if (abgleich !== null && abgleich <= ABGLEICH_TAGE) return null;
   const sicherung = tageSeit(e.letzteSicherung, jetzt);
   if (sicherung !== null && sicherung <= SICHERUNG_TAGE) return null;
   const wann = sicherung === null ? 'noch nie' : `vor ${Math.floor(sicherung)} ${Math.floor(sicherung) === 1 ? 'Tag' : 'Tagen'}`;
-  return `Deine Daten liegen nur auf diesem Gerät. Wenn Chrome die Websitedaten löscht, sind sie weg. Letzte Sicherung: ${wann}.`;
+  const abgleich = e.verbunden ? tageSeit(e.letzterAbgleich, jetzt) : null;
+  // Mit frischem Abgleich liegt eine Kopie auf GitHub, aber der Abgleich kopiert auch Fehler und Löschungen. Die Sicherungsdatei schützt davor.
+  if (abgleich !== null && abgleich <= ABGLEICH_TAGE) return `Zeit für die wöchentliche Sicherung. Der Abgleich ist eine Kopie und schützt nicht vor Fehlern oder Löschungen. Letzte Sicherung: ${wann}.`;
+  return `Deine Daten liegen nur auf diesem Gerät. Wenn der Browser die Websitedaten löscht, sind sie weg. Letzte Sicherung: ${wann}.`;
 }
 
 export function ladeLetzteSicherung(): string | null {

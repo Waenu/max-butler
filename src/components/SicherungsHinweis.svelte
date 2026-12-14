@@ -4,6 +4,7 @@
   import { abgleich } from '../lib/abgleich/status.svelte';
   import { db } from '../lib/instanz';
   import { APP_VERSION } from '../lib/version';
+  import { TESTVERSION } from '../lib/variante';
   import { ladeLetzteSicherung, ladeSicherungHerunter, ladeSpaeter, sicherungsHinweis, vertageHinweis } from '../lib/sicherungHinweis';
 
   let { onEinstellungen }: { onEinstellungen: () => void } = $props();
@@ -48,7 +49,7 @@
     <p>{text}</p>
     <div class="sh-knoepfe">
       <button type="button" class="btn" onclick={sichern}>Sicherung herunterladen</button>
-      <button type="button" class="btn zweit" onclick={einrichten}>Abgleich einrichten</button>
+      {#if !TESTVERSION && !abgleich.einstellung?.verbunden}<button type="button" class="btn zweit" onclick={einrichten}>Abgleich einrichten</button>{/if}
       <button type="button" class="btn zweit" onclick={() => (spaeterBis = vertageHinweis())}>Später</button>
     </div>
     {#if meldung}<p class="fehler" role="alert">{meldung}</p>{/if}
