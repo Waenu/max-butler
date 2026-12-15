@@ -1,5 +1,30 @@
 [
   {
+    "version": "0.66.0.0",
+    "datum": "2026-12-08",
+    "titel": "Suche mit mehreren Wörtern und «Variante hinzufügen»",
+    "art": "Neu",
+    "punkte": [
+      "Suche mit mehreren Wörtern: Jedes Wort zählt einzeln, die Reihenfolge ist egal, alle müssen passen. «senkkopf schraube» findet «Schraube Senkkopf Torx 5×60». Gilt für die Suche in der Liste, die Suche über alles und die Vorschläge beim Anlegen. Jedes gefundene Wort wird markiert",
+      "Grössen: «5x60», «5 x 60», «5*60» und «5×60» gelten als gleich",
+      "Variante hinzufügen: im ⋮-Menü eines Artikels «Variante hinzufügen …» (öffnet «Neuer Artikel» mit Name, Kategorie, Läden und Einheit des Artikels; der Cursor steht am Ende des Namens). Beim Anlegen steht bei jedem Vorschlag der Knopf «Variante» (übernimmt dasselbe in die laufende Eingabe), in der Suche über alles «Neue Variante»",
+      "Mehr Vorschläge: beim Anlegen bis 10 (vorher 5, scrollbar), in der Suche über alles bis 30 (vorher 15)",
+      "Sortierung mit Zahlen in den Listen: «M6» vor «M10», «4×20» vor «4×40»"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "306 Unit-Tests (neu: Wörter in beliebiger Reihenfolge, Grössen-Schreibweisen, Markierung mehrerer Wörter)",
+      "Browsertests 96 (Suche mit vertauschten Wörtern, beide Wörter markiert, Variante aus dem Menü mit Name/Kategorie/Läden, neue Variante gespeichert und gefunden) und 97 (Vorschläge mit «Variante»-Knopf, Hinweis, Name und Kategorie übernommen)",
+      "Bild angeschaut"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "die «Neue Variante»-Taste in der Suche über alles (Startseite) nicht im Browser getestet",
+      "Zahlen-Sortierung nur durch den Code (`numeric`), nicht mit echten Daten geprüft",
+      "Leistung der Suche bei mehreren tausend Artikeln nicht gemessen"
+    ]
+  },
+  {
     "version": "0.65.0.0",
     "datum": "2026-12-08",
     "titel": "Artikel im Sortiment verbergen (von Hand und automatisch)",

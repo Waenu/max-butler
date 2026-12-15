@@ -57,6 +57,7 @@
   let sheet = $state<null | 'einstellungen' | 'neueRubrik' | 'suche' | 'rechner'>(null);
   let bearbeite = $state.raw<null | { rubrik: Rubrik; inhalt: { listen: number; artikel: number } }>(null);
   let neuerName = $state<string | null>(null);
+  let neuerVorlage = $state<string | null>(null);
   let neuLadung = $state(0);
 
   const aktuelleRubrik = $derived.by(() => {
@@ -349,6 +350,11 @@
         sheet = null;
         neuerName = n;
       }}
+      onVariante={(id) => {
+        sheet = null;
+        neuerVorlage = id;
+        neuerName = '';
+      }}
     />
   {:else if sheet === 'rechner'}
     <Preisrechner onSchliessen={() => (sheet = null)} />
@@ -392,9 +398,14 @@
     <NeuerArtikel
       vorgabe={{ rubrikId: aktuelleRubrik?.id ?? '' }}
       name={neuerName}
-      onSchliessen={() => (neuerName = null)}
+      vorlageId={neuerVorlage ?? undefined}
+      onSchliessen={() => {
+        neuerName = null;
+        neuerVorlage = null;
+      }}
       onFertig={async (ziel) => {
         neuerName = null;
+        neuerVorlage = null;
         await ladeZahlen();
         neuLadung++;
         if (ziel) ansicht = { typ: 'liste', rubrikId: ziel.rubrikId, liste: ziel.liste };

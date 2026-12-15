@@ -43,6 +43,7 @@
     fuerBestellung = undefined,
     vorhandenId = undefined,
     vorbelegt = undefined,
+    vorlageId = undefined,
   }: {
     vorgabe: { rubrikId: string; listeId?: string };
     name: string;
@@ -57,6 +58,8 @@
     vorhandenId?: string;
     /** Preis und Packung aus einer Zeile derselben (noch ungespeicherten) Bestellung. */
     vorbelegt?: { preis: string; packung: string };
+    /** Neue Variante eines vorhandenen Artikels: Name, Kategorie, Einheit und Läden werden von ihm übernommen. */
+    vorlageId?: string;
     fuerBestellung?: (a: { artikelId: string; text: string; anzahl: number; packung: string; einzelpreis: string; url: string }) => void;
   } = $props();
 
@@ -182,7 +185,7 @@
   });
 
   const ladenName = $derived(bloecke.flatMap((b) => b.listen).find((l) => l.id === vorgabe.listeId)?.name ?? '');
-  const treffer = $derived(vorgabe.listeId && name.trim() ? sucheArtikel(alleArtikel, name, 5) : []);
+  const treffer = $derived(vorgabe.listeId && name.trim() ? sucheArtikel(alleArtikel, name, 10) : []);
   const vorschlagText = (id: string): { text: string; knopf: string | null } => {
     const z = rubrikZeilen.get(id);
     if (z && imLaden.has(id) && z.status !== 'vorhanden') return { text: 'steht schon auf der Liste', knopf: null };
@@ -221,6 +224,7 @@
     bloecke = geladen.filter((b) => b.listen.length > 0).sort((a, b) => Number(b.rubrik.id === vorgabe.rubrikId) - Number(a.rubrik.id === vorgabe.rubrikId));
     einheiten = (await ladeEinheitenSortiert(db));
     gewaehlt = vorgabe.listeId ? [vorgabe.listeId] : [];
+    if (vorlageId) await uebernimmVorlage(vorlageId);
     if (vorhandenId) {
       const a = await db.artikel.get(vorhandenId);
       if (a) {
@@ -246,6 +250,23 @@
     }
   });
   let vorhandenArtikel = $state.raw<import('../lib/types').Artikel | null>(null);
+
+  /** Übernimmt Name, Kategorie, Einheit und Läden eines vorhandenen Artikels als Vorlage für eine neue Variante. */
+  async function uebernimmVorlage(id: string) {
+    const a = await db.artikel.get(id);
+    if (!a || a.geloeschtAm !== null) return;
+    name = `${a.name} `;
+    kategorieId = a.kategorieId;
+    einheitId = a.standardEinheitId ?? '';
+    const vk = await ladeVorkommen(db, id);
+    const laeden = [...new Set(vk.flatMap((v) => v.listen.map((l) => l.id)))];
+    if (laeden.length) gewaehlt = [...new Set([...(vorgabe.listeId ? [vorgabe.listeId] : []), ...laeden])];
+    setTimeout(() => {
+      const el = document.getElementById('artname') as HTMLInputElement | null;
+      el?.focus();
+      el?.setSelectionRange(el.value.length, el.value.length);
+    }, 50);
+  }
 
   // Früher bestellte Artikel (Text, Packung, Preis, Adresse, Anbieter): Vorschläge beim Tippen in einem Online-Laden.
   type Frueher = { text: string; packung: string; preis: number | null; url: string; anbieterId: string | null };
@@ -469,18 +490,23 @@
         {#each treffer as t (t.artikel.id)}
           {@const v = vorschlagText(t.artikel.id)}
           {#if !v.knopf && onZeige}
-            <button type="button" class="vorschlag klick" onclick={() => onZeige(t.artikel.id)} aria-label="{t.artikel.name} in der Liste zeigen">
-              <span class="vtext"><b><Markiert text={t.artikel.name} suche={name} /></b><span>{v.text}</span></span>
-              <span class="vgo" aria-hidden="true"><Icon name="back" size={16} /></span>
-            </button>
+            <div class="vz">
+              <button type="button" class="vorschlag klick" onclick={() => onZeige(t.artikel.id)} aria-label="{t.artikel.name} in der Liste zeigen">
+                <span class="vtext"><b><Markiert text={t.artikel.name} suche={name} /></b><span>{v.text}</span></span>
+                <span class="vgo" aria-hidden="true"><Icon name="back" size={16} /></span>
+              </button>
+              <button type="button" class="mini varbtn" aria-label="Neue Variante von {t.artikel.name}" onclick={() => uebernimmVorlage(t.artikel.id)}>Variante</button>
+            </div>
           {:else}
             <div class="vorschlag">
               <span class="vtext"><b><Markiert text={t.artikel.name} suche={name} /></b><span>{v.text}</span></span>
               {#if v.knopf}<button type="button" class="mini" onclick={() => zuListe(t.artikel)}>{v.knopf}</button>{/if}
+              <button type="button" class="mini varbtn" aria-label="Neue Variante von {t.artikel.name}" onclick={() => uebernimmVorlage(t.artikel.id)}>Variante</button>
             </div>
           {/if}
         {/each}
       </div>
+      <p class="muted" id="variantenhinweis" style="margin:4px 0 0">Passt keiner genau? Tippe bei einem ähnlichen auf «Variante»: Kategorie, Läden und Einheit werden übernommen, du änderst nur den Namen.</p>
     {/if}
 
     <div class="two">

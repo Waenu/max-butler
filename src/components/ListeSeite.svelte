@@ -37,6 +37,7 @@
   import BestellungenListe from './BestellungenListe.svelte';
   import Vorschau from './Vorschau.svelte';
   import { reiterIcon } from '../lib/reiterIcons';
+  import { passtZuSuche } from '../lib/suche';
   import SchnellPrio from './SchnellPrio.svelte';
 
   let {
@@ -83,7 +84,7 @@
   let filterOffen = $state(false);
   let filter = $state('');
   let filterFeld: HTMLInputElement | undefined = $state();
-  let sheet = $state<null | { typ: 'scan' } | { typ: 'scanBekannt'; artikel: Artikel; code: string; anzahl: number; einheitId: string | null; schon: boolean } | { typ: 'neu'; name: string; scanCode?: string } | { typ: 'detail' | 'anzahl' | 'preis' | 'prio' | 'notiz' | 'laeden' | 'kat' | 'foto'; eintrag: ListenEintrag }>(null);
+  let sheet = $state<null | { typ: 'scan' } | { typ: 'scanBekannt'; artikel: Artikel; code: string; anzahl: number; einheitId: string | null; schon: boolean } | { typ: 'neu'; name: string; scanCode?: string; vorlageId?: string } | { typ: 'detail' | 'anzahl' | 'preis' | 'prio' | 'notiz' | 'laeden' | 'kat' | 'foto'; eintrag: ListenEintrag }>(null);
   let menue = $state.raw<null | { eintrag: ListenEintrag; x: number; y: number }>(null);
 
   async function laden() {
@@ -195,7 +196,7 @@
   // Verborgene Artikel (Sortiment) erscheinen nur bei einer Suche.
   const verborgenAnz = $derived(eintraege.filter((e) => e.zeile.verborgen).length);
   const basis = $derived(schluessel ? eintraege : eintraege.filter((e) => !e.zeile.verborgen));
-  const imFilter = $derived(schluessel ? basis.filter((e) => e.artikel.nameNorm.includes(schluessel)) : basis);
+  const imFilter = $derived(schluessel ? basis.filter((e) => passtZuSuche(e.artikel.nameNorm, filter)) : basis);
   // Beim Suchen zeigt die Liste Treffer aus allen Reitern (ausser den Bestellungen), damit kein Fund fehlt.
   const sichtbar = $derived(tab === 'a' || (schluessel && tab !== 'o') ? imFilter : imFilter.filter((e) => reiterVon(e) === tab));
   const anzahlB = $derived(imFilter.filter((e) => reiterVon(e) === 'b').length);
@@ -272,7 +273,7 @@
     onHalten: () => {},
   });
 
-  const name = (a: string, b: string) => a.localeCompare(b, 'de-CH');
+  const name = (a: string, b: string) => a.localeCompare(b, 'de-CH', { numeric: true });
   const inKategorie = (id: string) => sichtbar.filter((e) => e.artikel.kategorieId === id).sort((a, b) => name(a.artikel.name, b.artikel.name));
   const menge = (e: ListenEintrag) => {
     const einheit = e.zeile.einheitId ? einheiten.get(e.zeile.einheitId) : '';
@@ -293,6 +294,7 @@
     else if (a === 'zurueck') void aufStatus(e, 'benoetigt');
     else if (a === 'loeschen') void artikelLoeschen(e.artikel);
     else if (a === 'verbergen' || a === 'anzeigen') void verbergen(e, a === 'verbergen');
+    else if (a === 'variante') sheet = { typ: 'neu', name: '', vorlageId: e.artikel.id };
     else sheet = { typ: a === 'prioritaet' ? 'prio' : a === 'kategorie' ? 'kat' : a, eintrag: e };
   }
 
@@ -632,6 +634,7 @@
     vorgabe={{ rubrikId: rubrik.id, listeId: liste.id }}
     name={sheet.name}
     scanCode={sheet.scanCode ?? null}
+    vorlageId={sheet.vorlageId}
     onSchliessen={() => (sheet = null)}
     onZeige={zeigeArtikel}
     onFertig={async () => {

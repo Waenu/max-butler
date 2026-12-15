@@ -1,5 +1,5 @@
 <script module lang="ts">
-  export type MenueAktion = 'abhaken' | 'vorhanden' | 'zurueck' | 'anzahl' | 'preis' | 'prioritaet' | 'kategorie' | 'laeden' | 'notiz' | 'foto' | 'verbergen' | 'anzeigen' | 'loeschen';
+  export type MenueAktion = 'abhaken' | 'vorhanden' | 'zurueck' | 'anzahl' | 'preis' | 'prioritaet' | 'kategorie' | 'laeden' | 'notiz' | 'foto' | 'verbergen' | 'anzeigen' | 'variante' | 'loeschen';
 </script>
 
 <script lang="ts">
@@ -35,6 +35,7 @@
     { id: 'prioritaet', text: 'Priorität …' },
     { id: 'kategorie', text: 'Kategorie …' },
     { id: 'laeden', text: 'Verfügbar bei …' },
+    { id: 'variante', text: 'Variante hinzufügen …' },
     { id: 'notiz', text: 'Notiz …' },
     { id: 'foto', text: 'Foto …' },
     { id: 'loeschen', text: 'Artikel löschen' },

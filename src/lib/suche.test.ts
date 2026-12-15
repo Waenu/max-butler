@@ -97,3 +97,25 @@ describe('markiere', () => {
     expect(markiere('Mehl', '  ')).toEqual([{ text: 'Mehl', treffer: false }]);
   });
 });
+
+describe('Suche mit mehreren Wörtern und Grössen', () => {
+  const a = (id: string, name: string): SuchArtikel => ({ id, name });
+  const liste = [a('1', 'Schraube Senkkopf Torx 5×60 Edelstahl'), a('2', 'Schraube Linsenkopf 4×20'), a('3', 'Unterlagscheibe M6'), a('4', 'Senkkopfbohrer')];
+
+  it('Wörter in beliebiger Reihenfolge, alle müssen passen', () => {
+    expect(sucheArtikel(liste, 'senkkopf schraube').map((t) => t.artikel.id)).toEqual(['1']);
+    expect(sucheArtikel(liste, 'torx senkkopf').map((t) => t.artikel.id)).toEqual(['1']);
+    expect(sucheArtikel(liste, 'senkkopf').map((t) => t.artikel.id).sort()).toEqual(['1', '4']);
+    expect(sucheArtikel(liste, 'schraube bohrer')).toEqual([]);
+  });
+
+  it('Grössen: 5x60, 5 x 60, 5*60 und 5×60 sind gleich', () => {
+    for (const e of ['5x60', '5 x 60', '5*60', '5×60', 'schraube 5 x 60']) expect(sucheArtikel(liste, e).map((t) => t.artikel.id)).toEqual(['1']);
+  });
+
+  it('markiert jedes Wort, auch bei vertauschter Reihenfolge', () => {
+    const t = markiere('Schraube Senkkopf Torx 5×60', 'torx schraube');
+    expect(t.filter((x) => x.treffer).map((x) => x.text)).toEqual(['Schraube', 'Torx']);
+    expect(markiere('Schraube 5×60', '5x60').filter((x) => x.treffer).map((x) => x.text)).toEqual(['5×60']);
+  });
+});

@@ -375,3 +375,9 @@ html[data-knopflage='unten'] .toast.kurz { bottom: calc(70px + env(safe-area-ins
 .fotoreihe { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 8px; }
 .fotoklein { flex: none; width: 52px; height: 52px; padding: 0; border-radius: 8px; overflow: hidden; border: 2px solid transparent; background: none; }
 .fotoklein.aktiv { border-color: var(--accent, #f08a2c); }
+
+/* Vorschläge beim Anlegen: bei vielen Treffern scrollbar, «Variante» neben dem Treffer */
+.vorschlaege { max-height: 38vh; overflow-y: auto; }
+.vz { display: flex; align-items: center; gap: 6px; }
+.vz .vorschlag { flex: 1; min-width: 0; }
+.varbtn { flex: none; }

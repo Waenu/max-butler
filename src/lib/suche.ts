@@ -16,6 +16,27 @@ export interface Treffer<T extends SuchArtikel> {
   art: Trefferart;
 }
 
+/** Grössen wie «5 x 60», «5×60» und «5*60» werden zu «5x60» (nach suchSchluessel). */
+export function normalisiereGroessen(schluessel: string): string {
+  let t = schluessel.replace(/×/g, 'x').replace(/(\d)\s*[*x]\s*(?=\d)/g, '$1x');
+  // Mehrfach: 5x6x7
+  t = t.replace(/(\d)\s*[*x]\s*(?=\d)/g, '$1x');
+  return t;
+}
+
+/** Die Wörter einer Sucheingabe (klein, ohne Umlaute, Grössen vereinheitlicht). */
+export function suchWoerter(eingabe: string): string[] {
+  return normalisiereGroessen(suchSchluessel(eingabe)).split(' ').filter(Boolean);
+}
+
+/** Passt der Name zu allen Wörtern der Eingabe? Die Reihenfolge der Wörter ist egal. `nameNorm` ist der Suchschlüssel des Namens. */
+export function passtZuSuche(nameNorm: string, eingabe: string): boolean {
+  const w = suchWoerter(eingabe);
+  if (w.length === 0) return false;
+  const n = normalisiereGroessen(nameNorm);
+  return w.every((x) => n.includes(x));
+}
+
 const RANG: Record<Trefferart, number> = { praefix: 0, wortanfang: 1, enthaelt: 2 };
 
 /**
@@ -28,16 +49,19 @@ export function sucheArtikel<T extends SuchArtikel>(
   eingabe: string,
   limit = 50,
 ): Treffer<T>[] {
-  const key = suchSchluessel(eingabe);
-  if (key === '') return [];
+  const woerter = suchWoerter(eingabe);
+  if (woerter.length === 0) return [];
+  const key = woerter.join(' ');
   const treffer: Treffer<T>[] = [];
   for (const a of artikel) {
-    const n = suchSchluessel(a.name);
-    let art: Trefferart | null = null;
-    if (n.startsWith(key)) art = 'praefix';
-    else if (n.split(/[\s\-/,.()]+/).some((w) => w.startsWith(key))) art = 'wortanfang';
-    else if (n.includes(key)) art = 'enthaelt';
-    if (art) treffer.push({ artikel: a, art });
+    const n = normalisiereGroessen(suchSchluessel(a.name));
+    if (!woerter.every((w) => n.includes(w))) continue;
+    const teile = n.split(/[\s\-/,.()]+/);
+    let art: Trefferart;
+    if (n.startsWith(key) || n.startsWith(woerter[0] as string)) art = 'praefix';
+    else if (woerter.every((w) => teile.some((t) => t.startsWith(w)))) art = 'wortanfang';
+    else art = 'enthaelt';
+    treffer.push({ artikel: a, art });
   }
   treffer.sort(
     (x, y) =>
@@ -100,14 +124,14 @@ export interface Abschnitt {
  * Gross/Klein und Umlaute zählen wie in der Suche gleich. Ein Treffer am Wortanfang gilt vor einem mitten im Wort.
  */
 export function markiere(text: string, eingabe: string): Abschnitt[] {
-  const key = suchSchluessel(eingabe);
-  if (!key) return [{ text, treffer: false }];
+  const woerter = suchWoerter(eingabe);
+  if (woerter.length === 0) return [{ text, treffer: false }];
   let norm = '';
   const ursprung: number[] = [];
   const ende: number[] = [];
   for (let i = 0; i < text.length; ) {
     const ch = String.fromCodePoint(text.codePointAt(i) as number);
-    const n = ch.normalize('NFD').replace(/\p{M}+/gu, '').toLocaleLowerCase('de-CH');
+    const n = ch.normalize('NFD').replace(/\p{M}+/gu, '').toLocaleLowerCase('de-CH').replace(/×/g, 'x');
     for (const c of n) {
       norm += c;
       ursprung.push(i);
@@ -115,20 +139,33 @@ export function markiere(text: string, eingabe: string): Abschnitt[] {
     }
     i += ch.length;
   }
-  let start = -1;
-  for (let i = norm.indexOf(key); i !== -1; i = norm.indexOf(key, i + 1)) {
-    if (start === -1) start = i;
-    if (i === 0 || /[\s\-/,.()]/.test(norm[i - 1] as string)) {
-      start = i;
-      break;
+  // Je Wort der erste Treffer, am Wortanfang bevorzugt.
+  const bereiche: [number, number][] = [];
+  for (const key of woerter) {
+    let start = -1;
+    for (let i = norm.indexOf(key); i !== -1; i = norm.indexOf(key, i + 1)) {
+      if (start === -1) start = i;
+      if (i === 0 || /[\s\-/,.()]/.test(norm[i - 1] as string)) {
+        start = i;
+        break;
+      }
     }
+    if (start !== -1) bereiche.push([ursprung[start] as number, ende[start + key.length - 1] as number]);
   }
-  if (start === -1) return [{ text, treffer: false }];
-  const von = ursprung[start] as number;
-  const bis = ende[start + key.length - 1] as number;
-  return [
-    { text: text.slice(0, von), treffer: false },
-    { text: text.slice(von, bis), treffer: true },
-    { text: text.slice(bis), treffer: false },
-  ].filter((a) => a.text !== '');
+  if (bereiche.length === 0) return [{ text, treffer: false }];
+  bereiche.sort((x, y) => x[0] - y[0]);
+  const verschmolzen: [number, number][] = [];
+  for (const [von, bis] of bereiche) {
+    const letzter = verschmolzen[verschmolzen.length - 1];
+    if (letzter && von <= letzter[1]) letzter[1] = Math.max(letzter[1], bis);
+    else verschmolzen.push([von, bis]);
+  }
+  const aus: Abschnitt[] = [];
+  let pos = 0;
+  for (const [von, bis] of verschmolzen) {
+    aus.push({ text: text.slice(pos, von), treffer: false }, { text: text.slice(von, bis), treffer: true });
+    pos = bis;
+  }
+  aus.push({ text: text.slice(pos), treffer: false });
+  return aus.filter((a) => a.text !== '');
 }
