@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.62.0.1 – Fehler: Häkchen in Fenstern verschwand beim Scrollen (2026-12-15)
+
+Art: Fehlerkorrektur
+
+- **Fehler:** In allen Fenstern mit Häkchen oder Kreuz (Neue Rubrik, Einstellungen, Artikel und weitere) scrollte der Kopf mit dem Inhalt weg. Auf dem Handy war das Häkchen dann nicht mehr zu erreichen.
+- **Behebung:** Der Kopf mit dem Titel und dem Häkchen bleibt beim Scrollen oben stehen. Sonst ändert sich nichts.
+
+Geprüft: Fehler im Browser (Handybreite, 600 Pixel Höhe) nachgestellt: Häkchen lag nach dem Scrollen 166 Pixel ausserhalb des Bildes; Nach der Korrektur im selben Test: Häkchen bleibt im Bild und lässt sich antippen; Typprüfung und alle Tests.
+Nicht geprüft: Echtes Handy (Samsung Internet) und alle Fenster einzeln: Darstellung des Kopfes bei hellem und dunklem Modus nur an «Neue Rubrik» angesehen.
+
 ## 0.62.0.0 – Backup im Drive: Max Butler sichert sich von selbst (2026-12-15, Testversion)
 
 Art: Neue Funktion (zuerst nur in der Testversion sichtbar)
