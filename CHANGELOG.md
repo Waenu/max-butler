@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.63.0.1 – Fenster: Reiterleiste verdeckt das Häkchen nicht mehr (2026-12-08, Testversion)
+
+Art: Korrektur
+
+- **Einstellungen** (und andere Fenster mit Reiterleiste): Nach dem Scrollen lag die Reiterleiste über der Kopfzeile mit dem Häkchen (Test: Reiterleiste ab 64 px, Kopfzeile bis 134 px). Jetzt klebt die Reiterleiste unter der Kopfzeile, die Kopfzeile liegt oben
+- Fensterhöhe nach der sichtbaren Bildschirmhöhe (dvh), damit die Adressleiste des Browsers nichts verdeckt
+- Baut auf 0.62.0.1 auf (Kopfzeile bleibt beim Scrollen oben), das parallel in einer anderen Sitzung entstand
+
+Geprüft: Typprüfung; 280 Unit-Tests; Browsertest 92 bei kleinem Fenster (380 × 640): vorher mit Fehler (Reiterleiste über der Kopfzeile), nachher alle Prüfungen bestanden, Häkchen schliesst das Fenster; Bild angeschaut
+Nicht geprüft: Echtes Handy im Samsung-Browser mit Adressleiste; andere Fenster mit Reiterleiste nicht einzeln geprüft
+
 ## 0.63.0.0 – Backup im Drive für alle freigeschaltet (2026-12-15)
 
 Art: Freigabe

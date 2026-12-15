@@ -244,7 +244,7 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .chkzeile .aboicon { align-self: center; }
 
 /* Reiterleiste in Fenstern (Einstellungen) bleibt beim Scrollen oben stehen */
-.sheet .tabwrap { position: sticky; top: -16px; z-index: 5; background: var(--surface); margin: 0 -4px 8px; padding: 6px 4px 4px; }
+.sheet .tabwrap { position: sticky; top: calc(var(--shh, 0px) - 16px); z-index: 5; background: var(--surface); margin: 0 -4px 8px; padding: 6px 4px 4px; }
 
 /* Bestellungen im Online-Laden: eigene, breite Schaltfläche unter den Reitern */
 .bestellband { display: flex; justify-content: space-between; align-items: center; width: 100%; margin: 6px 0 8px; padding: 14px 16px; border-radius: 12px; border: 2px solid var(--accent); background: var(--surface); color: var(--fg); font-weight: 700; font-size: 1.05rem; }
