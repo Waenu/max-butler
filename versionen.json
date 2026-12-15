@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.61.0.1",
+    "datum": "2026-12-15",
+    "titel": "Fehler: Sicherungsdatei war auf dem Handy manchmal 0 Byte gross",
+    "art": "Fehlerkorrektur",
+    "punkte": [
+      "**Fehler:** Beim Herunterladen der Sicherung gab die App die Download-Adresse schon nach 1 Sekunde wieder frei. Auf dem Handy startete der Download oft später, und es entstand eine leere Datei (0 Byte).",
+      "**Behebung:** Die Adresse bleibt jetzt 2 Minuten offen. Sonst ändert sich nichts (gleicher Dateiname, gleicher Inhalt)."
+    ],
+    "geprueft": [
+      "Neuer Test: Adresse nach 1 Sekunde und nach 1:59 noch offen, nach 2:00 freigegeben (mit dem alten Wert schlägt der Test fehl)"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy (Chrome und Samsung Internet): ob die 0-Byte-Dateien damit wirklich weg sind, ist noch zu bestätigen",
+      "Ein Teilen-Dialog (direkt ins Drive) ist nicht Teil dieser Korrektur"
+    ]
+  },
+  {
     "version": "0.61.0.0",
     "datum": "2026-12-08",
     "titel": "Wöchentliche Sicherung, Wiederherstellen-Knopf, Zahlen beim Verbinden",

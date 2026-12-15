@@ -65,6 +65,12 @@ export function vertageHinweis(tage = 1, jetzt = new Date()): string {
   return bis;
 }
 
+/**
+ * So lange bleibt die Download-Adresse der Sicherungsdatei gültig. Mit 1 Sekunde brach der Download
+ * auf dem Handy ab und es entstanden 0-Byte-Dateien (der Browser liest die Datei erst nach dem Klick).
+ */
+export const FREIGABE_MS = 120_000;
+
 /** Lädt die Sicherung als Datei herunter (im Ordner «Downloads») und merkt sich den Zeitpunkt. */
 export async function ladeSicherungHerunter(db: ButlerDB, version: string): Promise<void> {
   const s = await erstelleSicherung(db, version);
@@ -76,7 +82,7 @@ export async function ladeSicherungHerunter(db: ButlerDB, version: string): Prom
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), FREIGABE_MS);
   try {
     localStorage.setItem(KEY_SICHERUNG, new Date().toISOString());
   } catch {
