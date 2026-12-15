@@ -17,6 +17,7 @@
   import { FUNKTIONEN_SICHTBAR, HUB_SICHTBAR, TESTVERSION } from '../lib/variante';
   import { APP_VERSION } from '../lib/version';
   import { ladeLetzteSicherung, ladeSicherungHerunter } from '../lib/sicherungHinweis';
+  import { hub } from '../lib/hub/hubStatus.svelte';
   import { abgleich } from '../lib/abgleich/status.svelte';
   import AbgleichPanel from './AbgleichPanel.svelte';
   import HubPanel from './HubPanel.svelte';
@@ -111,8 +112,9 @@
       })(),
   );
   type Reiter = 'allgemein' | 'darstellung' | 'laeden' | 'artikel' | 'einheiten' | 'knoepfe' | 'kacheln' | 'papierkorb' | 'abgleich' | 'hub';
-  let reiter = $state<Reiter>(untrack(() => abgleich.zeigeReiter) ? 'abgleich' : 'allgemein');
+  let reiter = $state<Reiter>(untrack(() => (hub.zeigeReiter ? 'hub' : abgleich.zeigeReiter ? 'abgleich' : 'allgemein')));
   abgleich.zeigeReiter = false;
+  hub.zeigeReiter = false;
   const REITER: [Reiter, string][] = [
     ['allgemein', 'Allgemein'],
     ['darstellung', 'Darstellung'],

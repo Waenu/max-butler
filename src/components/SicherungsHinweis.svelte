@@ -4,7 +4,8 @@
   import { abgleich } from '../lib/abgleich/status.svelte';
   import { db } from '../lib/instanz';
   import { APP_VERSION } from '../lib/version';
-  import { TESTVERSION } from '../lib/variante';
+  import { HUB_SICHTBAR, TESTVERSION } from '../lib/variante';
+  import { hub, sichereJetzt } from '../lib/hub/hubStatus.svelte';
   import { ladeLetzteSicherung, ladeSicherungHerunter, ladeSpaeter, sicherungsHinweis, vertageHinweis } from '../lib/sicherungHinweis';
 
   let { onEinstellungen }: { onEinstellungen: () => void } = $props();
@@ -42,13 +43,33 @@
     abgleich.zeigeReiter = true;
     onEinstellungen();
   };
+  const hubEinrichten = () => {
+    hub.zeigeReiter = true;
+    onEinstellungen();
+  };
+  // Backup im Drive: Ist es eingerichtet, sendet der Knopf jetzt; sonst führt er zur Einrichtung.
+  const hubDa = $derived(HUB_SICHTBAR && !!hub.einstellung);
+  async function insDrive() {
+    meldung = '';
+    await sichereJetzt({ force: true });
+    letzteSicherung = ladeLetzteSicherung();
+    if (hub.fehlerText) meldung = hub.fehlerText;
+  }
 </script>
 
 {#if text}
   <div class="sichhinweis" role="status" id="sicherungshinweis">
     <p>{text}</p>
     <div class="sh-knoepfe">
-      <button type="button" class="btn" onclick={sichern}>Sicherung herunterladen</button>
+      {#if hubDa}
+        <button type="button" class="btn" id="insdrive" disabled={hub.laeuft} onclick={insDrive}>{hub.laeuft ? 'Sichert …' : 'Jetzt ins Drive sichern'}</button>
+        <button type="button" class="btn zweit" onclick={sichern}>Als Datei herunterladen</button>
+      {:else if HUB_SICHTBAR}
+        <button type="button" class="btn" id="drivesetup" onclick={hubEinrichten}>Backup im Drive einrichten</button>
+        <button type="button" class="btn zweit" onclick={sichern}>Als Datei herunterladen</button>
+      {:else}
+        <button type="button" class="btn" onclick={sichern}>Sicherung herunterladen</button>
+      {/if}
       {#if !TESTVERSION && !abgleich.einstellung?.verbunden}<button type="button" class="btn zweit" onclick={einrichten}>Abgleich einrichten</button>{/if}
       <button type="button" class="btn zweit" onclick={() => (spaeterBis = vertageHinweis())}>Später</button>
     </div>

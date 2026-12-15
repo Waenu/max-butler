@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.64.0.0 – Sicherungs-Hinweis bietet das Backup im Drive an (2026-12-08, Testversion)
+
+Art: Änderung
+
+- **Hinweis auf der Startseite:** Ist das Backup im Drive noch nicht eingerichtet, steht der Hauptknopf «Backup im Drive einrichten» (öffnet die Einstellungen direkt im Reiter «Drive»), daneben «Als Datei herunterladen»
+- **Ist das Backup im Drive eingerichtet:** Hauptknopf «Jetzt ins Drive sichern» (sendet sofort, übernimmt auch einen verdächtigen Stand bewusst wie «jetzt sichern» im Reiter), daneben «Als Datei herunterladen». Ein Fehler des Hubs steht unter dem Knopf
+- Der Hinweis gilt weiter als erledigt, sobald eine Sicherung gemacht wurde (Datei oder Drive, `merkeSicherungJetzt`)
+
+Geprüft: Typprüfung; 300 Unit-Tests; Browsertest 93 (ohne Einrichtung: Knopf «Backup im Drive einrichten» und «Als Datei herunterladen» da, Klick öffnet den Reiter «Drive», keine Konsolenfehler)
+Nicht geprüft: Echtes Handy und PC; Ablauf mit eingerichtetem Hub («Jetzt ins Drive sichern») nicht im Browser getestet (braucht Adresse und Schlüssel des Hubs); ob die Wahl der Absender-Einstellung `force` für den Hinweis richtig ist, ist ungeprüft
+
 ## 0.63.1.0 – Fotos bei Artikeln standardmässig an (2026-12-08, Testversion)
 
 Art: Änderung

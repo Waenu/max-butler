@@ -32,6 +32,8 @@ export const hub = $state({
   fehlerText: null as string | null,
   quarantaene: false,
   tick: 0,
+  /** Einstellungen sollen beim Öffnen den Reiter «Drive» zeigen (Knopf im Sicherungs-Hinweis). */
+  zeigeReiter: false,
 });
 
 export const hubStreifen = () =>
