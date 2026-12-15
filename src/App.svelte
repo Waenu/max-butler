@@ -3,7 +3,7 @@
   import { leereAlteEintraege } from './lib/papierkorb';
   import { wendeEigenenAkzentAn } from './lib/farben';
   import { aktiviereZurueck } from './lib/zurueck';
-  import { zaehleBenoetigtProRubrik } from './lib/artikel';
+  import { verbirgeAlteArtikel, zaehleBenoetigtProRubrik } from './lib/artikel';
   import { anzeige, ladeAnzeige, setzeAnzeige } from './lib/anzeige.svelte';
   import { thema } from './lib/thema.svelte';
   import { schriftVariablen } from './lib/schriften';
@@ -154,6 +154,20 @@
         await ladeZahlen();
       })();
     }));
+  });
+
+  // Automatisch verbergen: Artikel im Sortiment, die lange nicht benutzt wurden (Einstellung Artikel). Läuft beim Start und bei einer Änderung der Einstellung.
+  $effect(() => {
+    if (status !== 'bereit') return;
+    const monate = anzeige.autoVerbergen;
+    if (!monate) return;
+    void verbirgeAlteArtikel(db, monate).then((n) => {
+      if (n > 0) {
+        zeigeToast(`${n} ${n === 1 ? 'Artikel' : 'Artikel'} im Sortiment verborgen (seit ${monate} Monaten nicht benutzt)`);
+        neuLadung++;
+        void ladeZahlen();
+      }
+    });
   });
 
   // Backup im Drive (Hub): läuft erst, wenn Adresse und Schlüssel eingetragen sind.

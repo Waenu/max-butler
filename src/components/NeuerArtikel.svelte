@@ -186,7 +186,7 @@
   const vorschlagText = (id: string): { text: string; knopf: string | null } => {
     const z = rubrikZeilen.get(id);
     if (z && imLaden.has(id) && z.status !== 'vorhanden') return { text: 'steht schon auf der Liste', knopf: null };
-    if (z && imLaden.has(id)) return { text: 'in der Auswahl', knopf: 'Auf die Liste' };
+    if (z && imLaden.has(id)) return { text: z.verborgen ? 'verborgen in der Auswahl' : 'in der Auswahl', knopf: 'Auf die Liste' };
     return { text: z ? 'steht in einem anderen Laden' : 'gibt es schon', knopf: `Zu ${ladenName || 'diesem Laden'}` };
   };
   async function zuListe(t: SuchEintrag) {

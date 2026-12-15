@@ -1,5 +1,31 @@
 [
   {
+    "version": "0.65.0.0",
+    "datum": "2026-12-08",
+    "titel": "Artikel im Sortiment verbergen (von Hand und automatisch)",
+    "art": "Neu",
+    "punkte": [
+      "Verbergen pro Rubrik: Im Sortiment-Reiter (rechts) hat jeder Artikel im ⋮-Menü «Verbergen (nur die Suche findet ihn)». Der Artikel verschwindet aus der Liste und den Reiterzählern. Unter der Liste steht «N Artikel sind verborgen. Die Lupe oben findet sie.»",
+      "Finden: Die Suche in der Liste zeigt verborgene Artikel mit der Marke «verborgen». Die Suche über alles (Startseite) zeigt «(verborgen)» in der Rubrikzeile und oben «N Treffer, davon M verborgen». Beim Anlegen eines Artikels steht «verborgen in der Auswahl» mit dem Knopf «Auf die Liste»",
+      "Wieder sichtbar: «Auf die Liste setzen» (linker Knopf der Zeile oder Menü) macht den Artikel zu «benötigt» und zeigt ihn wieder. Im Menü gibt es auch «Wieder anzeigen» (bleibt im Sortiment). Jeder neue Status hebt «verborgen» auf. Nach dem Verbergen erscheint ein Hinweis mit «Rückgängig»",
+      "Automatisch verbergen (Einstellungen → Artikel → Sortiment): Aus (Vorgabe), 6 Monate, 12 Monate oder Andere Zeit (1 bis 120 Monate). Gilt für Artikel im Sortiment ohne Kauf und ohne Änderung seit dieser Zeit. Läuft beim Start der App und beim Ändern der Einstellung, mit Hinweis «N Artikel verborgen»",
+      "Daten: neues Feld `verborgen` an der Zuordnung Artikel-Rubrik. Es geht in Sicherung und Abgleich mit; alte Daten bleiben sichtbar. Die Einstellung «Automatisch verbergen» gilt je Gerät"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "303 Unit-Tests (neu: nur im Sortiment verbergen, Zähler, neuer Status hebt auf, wieder anzeigen, automatisch verbergen mit Grenze und Aus)",
+      "Browsertests 94 (Verbergen im Menü, Zähler 220 → 219, Hinweiszeile, Suche findet ihn mit Marke, «Auf die Liste setzen» macht ihn wieder sichtbar) und 95 (Einstellung Aus/6/12/Andere Zeit, gespeichert nach Neuladen)",
+      "Bild angeschaut"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Automatik mit echten alten Daten nicht gesehen (im Test nur per Unit-Test, die importierten Daten sind alle jung)",
+      "Abgleich zwischen zwei Geräten mit dem neuen Feld nicht getestet",
+      "Hinweiszeile und Suche über alles (Startseite) nicht im Browser angeschaut",
+      "im Reiter «Alle» und bei den Läden-Summen nicht einzeln geprüft"
+    ]
+  },
+  {
     "version": "0.64.0.0",
     "datum": "2026-12-08",
     "titel": "Sicherungs-Hinweis bietet das Backup im Drive an",

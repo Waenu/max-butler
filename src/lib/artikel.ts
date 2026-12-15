@@ -112,6 +112,8 @@ export async function setzeStatus(
     await db.artikelRubriken.update(zeile.id, {
       status,
       geaendertAm: t,
+      // Ein neuer Status macht einen verborgenen Artikel wieder sichtbar (Dexie entfernt das Feld bei undefined).
+      verborgen: undefined,
       ...(status === 'vorhanden' ? { zuletztGekauftVon: benutzerId, zuletztGekauftAm: t } : {}),
     });
     const alte = (await db.anforderungen.where('artikelId').equals(artikelId).toArray()).filter((a) => a.rubrikId === rubrikId);
@@ -155,7 +157,7 @@ export async function fuegeZuRubrikHinzu(
   if (alt && alt.geloeschtAm === null) throw new Error('Der Artikel ist in dieser Rubrik schon vorhanden.');
   const t = jetzt();
   await db.transaction('rw', [db.artikelRubriken, db.artikelListen, db.anforderungen, db.verlauf], async () => {
-    if (alt) await db.artikelRubriken.update(alt.id, { geloeschtAm: null, geaendertAm: t, status: 'benoetigt', anzahl, einheitId: artikel.standardEinheitId });
+    if (alt) await db.artikelRubriken.update(alt.id, { geloeschtAm: null, geaendertAm: t, status: 'benoetigt', verborgen: undefined, anzahl, einheitId: artikel.standardEinheitId });
     else await db.artikelRubriken.add({ ...basis(), artikelId, rubrikId, status: 'benoetigt', anzahl, einheitId: artikel.standardEinheitId, zuletztGekauftVon: null, zuletztGekauftAm: null });
     for (const listeId of listenIds) await verbindeListe(db, artikelId, listeId);
     await db.anforderungen.add({ ...basis(), artikelId, rubrikId, benutzerId, zeitpunkt: t });
@@ -341,6 +343,43 @@ export async function ladeVorkommen(db: ButlerDB, artikelId: string): Promise<Vo
     .sort((a, b) => a.rubrik.position - b.rubrik.position);
 }
 
+/** Verbirgt einen Artikel im Sortiment einer Rubrik oder zeigt ihn wieder. Nur im Sortiment (Status «vorhanden») lässt er sich verbergen. */
+export async function setzeVerborgen(db: ButlerDB, rubrikId: string, artikelId: string, verborgen: boolean): Promise<void> {
+  const zeile = await db.artikelRubriken.where('[artikelId+rubrikId]').equals([artikelId, rubrikId]).first();
+  if (!zeile || zeile.geloeschtAm !== null) throw new Error('Der Artikel gehört nicht zu dieser Rubrik.');
+  if (verborgen && zeile.status !== 'vorhanden') throw new Error('Verbergen geht nur im Sortiment.');
+  if (!!zeile.verborgen === verborgen) return;
+  await db.artikelRubriken.update(zeile.id, { verborgen: verborgen ? true : undefined, geaendertAm: jetzt() });
+}
+
+/** Anzahl verborgener Artikel je Rubrik. */
+export async function zaehleVerborgenProRubrik(db: ButlerDB): Promise<Record<string, number>> {
+  const aus: Record<string, number> = {};
+  for (const z of await db.artikelRubriken.toArray()) if (z.verborgen && z.geloeschtAm === null) aus[z.rubrikId] = (aus[z.rubrikId] ?? 0) + 1;
+  return aus;
+}
+
+/**
+ * Verbirgt alle Artikel im Sortiment, die seit `monate` Monaten nicht mehr benutzt wurden (letzter Kauf oder letzte Änderung).
+ * `monate` 0 oder weniger heisst aus. Gibt die Zahl der neu verborgenen Artikel zurück.
+ */
+export async function verbirgeAlteArtikel(db: ButlerDB, monate: number, jetztZeit: Date = new Date()): Promise<number> {
+  if (!(monate > 0)) return 0;
+  const grenze = new Date(jetztZeit);
+  grenze.setMonth(grenze.getMonth() - monate);
+  const g = grenze.toISOString();
+  let n = 0;
+  const zeilen = (await db.artikelRubriken.toArray()).filter((z) => z.geloeschtAm === null && z.status === 'vorhanden' && !z.verborgen);
+  for (const z of zeilen) {
+    const zuletzt = [z.zuletztGekauftAm, z.geaendertAm].filter((x): x is string => !!x).sort().pop() ?? '';
+    if (zuletzt && zuletzt < g) {
+      await db.artikelRubriken.update(z.id, { verborgen: true, geaendertAm: jetzt() });
+      n++;
+    }
+  }
+  return n;
+}
+
 /** Status je Artikel in einer Rubrik. */
 export async function ladeRubrikZeilen(db: ButlerDB, rubrikId: string): Promise<Map<string, ArtikelRubrik>> {
   return new Map((await db.artikelRubriken.where('rubrikId').equals(rubrikId).toArray()).filter((z) => z.geloeschtAm === null).map((z) => [z.artikelId, z]));
@@ -407,7 +446,7 @@ export async function speichereArtikel(db: ButlerDB, artikelId: string, mengeRub
         if (!zeile) {
           await db.artikelRubriken.add({ ...basis(), artikelId, rubrikId: z.rubrikId, status: 'benoetigt', anzahl: p.anzahl, einheitId: p.einheitId, zuletztGekauftVon: null, zuletztGekauftAm: null });
         } else if (!live) {
-          await db.artikelRubriken.update(zeile.id, { geloeschtAm: null, geaendertAm: t, status: 'benoetigt', anzahl: p.anzahl, einheitId: p.einheitId });
+          await db.artikelRubriken.update(zeile.id, { geloeschtAm: null, geaendertAm: t, status: 'benoetigt', verborgen: undefined, anzahl: p.anzahl, einheitId: p.einheitId });
         } else if (z.rubrikId === mengeRubrikId) {
           await db.artikelRubriken.update(zeile.id, { anzahl: p.anzahl, einheitId: p.einheitId, geaendertAm: t });
         }

@@ -3,7 +3,7 @@
   import AboIcon from './AboIcon.svelte';
   import { onMount, tick, untrack } from 'svelte';
   import { einheitMitZahl } from '../lib/mehrzahl';
-  import { aendereArtikelFeld, ladeListenInhalt, loescheArtikel, setzePreis, setzeStatus, setzeStatusMehrere, stelleArtikelWiederHer, type ArtikelAenderung, type ListenEintrag } from '../lib/artikel';
+  import { aendereArtikelFeld, ladeListenInhalt, loescheArtikel, setzePreis, setzeStatus, setzeStatusMehrere, setzeVerborgen, stelleArtikelWiederHer, type ArtikelAenderung, type ListenEintrag } from '../lib/artikel';
   import { anzeige } from '../lib/anzeige.svelte';
   import { db } from '../lib/instanz';
   import { gruppiereKategorien, ladeKategorieReihenfolge, ladeKategorien, ordneTeilmenge, setzeKategorieReihenfolge, wendeReihenfolgeAn, type KategorieGruppe } from '../lib/kategorien';
@@ -192,7 +192,10 @@
   /** Beim Suchen in der Liste: «hinzufügen» für einen Namen, den es in dieser Liste noch nicht gibt. */
   const neuName = $derived(schluessel && !eintraege.some((e) => e.artikel.nameNorm === schluessel) ? normalisiereName(filter) : '');
   // Die Lupe in der Liste sucht nur in dieser Liste (beide Reiter bleiben gezählt).
-  const imFilter = $derived(schluessel ? eintraege.filter((e) => e.artikel.nameNorm.includes(schluessel)) : eintraege);
+  // Verborgene Artikel (Sortiment) erscheinen nur bei einer Suche.
+  const verborgenAnz = $derived(eintraege.filter((e) => e.zeile.verborgen).length);
+  const basis = $derived(schluessel ? eintraege : eintraege.filter((e) => !e.zeile.verborgen));
+  const imFilter = $derived(schluessel ? basis.filter((e) => e.artikel.nameNorm.includes(schluessel)) : basis);
   // Beim Suchen zeigt die Liste Treffer aus allen Reitern (ausser den Bestellungen), damit kein Fund fehlt.
   const sichtbar = $derived(tab === 'a' || (schluessel && tab !== 'o') ? imFilter : imFilter.filter((e) => reiterVon(e) === tab));
   const anzahlB = $derived(imFilter.filter((e) => reiterVon(e) === 'b').length);
@@ -289,6 +292,7 @@
     else if (a === 'vorhanden') void aufStatus(e, 'vorhanden');
     else if (a === 'zurueck') void aufStatus(e, 'benoetigt');
     else if (a === 'loeschen') void artikelLoeschen(e.artikel);
+    else if (a === 'verbergen' || a === 'anzeigen') void verbergen(e, a === 'verbergen');
     else sheet = { typ: a === 'prioritaet' ? 'prio' : a === 'kategorie' ? 'kat' : a, eintrag: e };
   }
 
@@ -331,6 +335,14 @@
   }
 
   /** Setzt einen Artikel auf einen Status, mit Meldung und «Rückgängig». */
+  async function verbergen(e: ListenEintrag, ja: boolean) {
+    await setzeVerborgen(db, rubrik.id, e.artikel.id, ja);
+    await laden();
+    zeigeToast(ja ? 'Verborgen. Die Suche findet den Artikel weiterhin.' : 'Wieder sichtbar im Sortiment.', async () => {
+      await setzeVerborgen(db, rubrik.id, e.artikel.id, !ja);
+      await laden();
+    });
+  }
   async function aufStatus(e: ListenEintrag, neu: ArtikelStatus) {
     const vorher = e.zeile.status;
     await setzeStatus(db, rubrik.id, e.artikel.id, neu, LOKALER_BENUTZER, undefined, liste.id);
@@ -372,6 +384,7 @@
     const t = reiterVon(e);
     if (t === 'b' && anzeige.warenkorb) return [{ id: 'vorhanden', text: 'Direkt als vorhanden abhaken' }];
     if (t === 'w') return [{ id: 'zurueck', text: 'Zurück auf die Liste' }];
+    if (t === 'v') return [e.zeile.verborgen ? { id: 'anzeigen', text: 'Wieder anzeigen' } : { id: 'verbergen', text: 'Verbergen (nur die Suche findet ihn)' }];
     return [];
   };
 </script>
@@ -459,7 +472,7 @@
     {/if}
     <button class="rmain rbtn" onclick={() => (sheet = { typ: 'detail', eintrag: e })} aria-label="{e.artikel.name} bearbeiten">
       <div class="rname">{#if fokusId === e.artikel.id}<span><mark>{e.artikel.name}</mark></span>{:else}<Markiert text={e.artikel.name} suche={filterOffen ? filter : ''} />{/if}</div>
-      <div class="rsub">{menge(e)}{#if anzeige.sterne && e.artikel.prioritaet > 0}<span class="stars" aria-label="{e.artikel.prioritaet} Sterne"> · {'★'.repeat(e.artikel.prioritaet)}</span>{/if}{#if anzeige.preis && e.preis !== null}<span class="rpreis"> · CHF {e.preis.toFixed(2)}{#if e.pack}{' '}<small>({e.pack.menge} {einheiten.get(e.pack.einheitId ?? '') ?? ''})</small>{/if}</span>{/if}{#if anzeige.notiz === 'text' && e.artikel.notiz} · <span class="notiztext">{e.artikel.notiz}</span>{/if}{#if anzeige.notiz === 'icon' && e.artikel.notiz}{' '}<span class="rnotiz" role="button" tabindex="0" aria-label="Notiz zu {e.artikel.name}: {e.artikel.notiz}" title={e.artikel.notiz} onclick={(ev) => { ev.stopPropagation(); sheet = { typ: 'notiz', eintrag: e }; }} onkeydown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); sheet = { typ: 'notiz', eintrag: e }; } }}><Icon name="note" size={16} /></span>{/if}</div>
+      <div class="rsub">{#if e.zeile.verborgen}<span class="verborgen" aria-label="verborgen">verborgen · </span>{/if}{menge(e)}{#if anzeige.sterne && e.artikel.prioritaet > 0}<span class="stars" aria-label="{e.artikel.prioritaet} Sterne"> · {'★'.repeat(e.artikel.prioritaet)}</span>{/if}{#if anzeige.preis && e.preis !== null}<span class="rpreis"> · CHF {e.preis.toFixed(2)}{#if e.pack}{' '}<small>({e.pack.menge} {einheiten.get(e.pack.einheitId ?? '') ?? ''})</small>{/if}</span>{/if}{#if anzeige.notiz === 'text' && e.artikel.notiz} · <span class="notiztext">{e.artikel.notiz}</span>{/if}{#if anzeige.notiz === 'icon' && e.artikel.notiz}{' '}<span class="rnotiz" role="button" tabindex="0" aria-label="Notiz zu {e.artikel.name}: {e.artikel.notiz}" title={e.artikel.notiz} onclick={(ev) => { ev.stopPropagation(); sheet = { typ: 'notiz', eintrag: e }; }} onkeydown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); sheet = { typ: 'notiz', eintrag: e }; } }}><Icon name="note" size={16} /></span>{/if}</div>
       {#if anzeige.notiz === 'laufschrift' && e.artikel.notiz}<div class="rlauf notiztext"><Vorschau namen={[e.artikel.notiz]} modus="laufschrift" /></div>{/if}
     </button>
     {#if anzeige.menue}
@@ -528,6 +541,10 @@
 {#if sichtbar.length > 0}{@render neuZeile()}{/if}
 {/if}
 
+{/if}
+
+{#if tab === 'v' && !schluessel && verborgenAnz > 0}
+  <p class="verborgenzeile" id="verborgenzeile">{verborgenAnz} {verborgenAnz === 1 ? 'Artikel ist' : 'Artikel sind'} verborgen. Die Lupe oben findet {verborgenAnz === 1 ? 'ihn' : 'sie'}.</p>
 {/if}
 
 {#if tab === 'w' && anzahlW > 0}

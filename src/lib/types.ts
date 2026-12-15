@@ -121,6 +121,8 @@ export interface ArtikelRubrik extends Basis {
   einheitId: string | null;
   zuletztGekauftVon: string | null;
   zuletztGekauftAm: string | null;
+  /** Im Sortiment verborgen: nicht in den Listen und Zählern, nur die Suche findet den Artikel. Fehlt = sichtbar. */
+  verborgen?: boolean;
 }
 
 /** Laden-Zuordnung; Preis und Gang hängen am Laden. */

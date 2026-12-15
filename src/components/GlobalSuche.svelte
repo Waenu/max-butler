@@ -39,6 +39,7 @@
   let frueher = $state.raw<string[]>([]);
 
   const treffer = $derived(sucheArtikel(alle, eingabe, 15));
+  const verborgenTreffer = $derived(treffer.filter((t) => (vorkommen.get(t.artikel.id) ?? []).some((v) => v.zeile.verborgen)).length);
   const neuMoeglich = $derived(kannNeuAnlegen(alle, eingabe));
   const sauber = $derived(normalisiereName(eingabe));
   /** Früher bestellte Texte (ohne Artikel), die zur Eingabe passen. */
@@ -74,6 +75,7 @@
     {#if frueheTreffer.length}<div class="vorschlaege" aria-label="Früher bestellt">{#each frueheTreffer as f (f)}<button class="addrow" onclick={() => onNeu(normalisiereName(f))}><Icon name="plus" />{f} <small class="muted">früher bestellt</small></button>{/each}</div>{/if}
     {#if neuMoeglich}<button class="addrow" onclick={() => onNeu(sauber)}><Icon name="plus" />«{sauber}» hinzufügen</button>{/if}
   {:else}
+    {#if verborgenTreffer > 0}<p class="muted" id="verborgentreffer">{treffer.length} {treffer.length === 1 ? 'Treffer' : 'Treffer'}, davon {verborgenTreffer} verborgen</p>{/if}
     {#each treffer as t (t.artikel.id)}
       {@const alle = vorkommen.get(t.artikel.id) ?? []}
       {@const vgl = vergleichePreise(alle, einheiten)}
@@ -84,7 +86,7 @@
           {#if waehlen}<button type="button" class="btn zweit wahlbtn" onclick={() => waehlen(t.artikel.id, t.artikel.name)}>Zur Bestellung hinzufügen</button>{/if}
           {#each alle as v (v.rubrik.id)}
             <div class="vk" role="button" tabindex="0" onclick={() => onOeffne(v.rubrik.id, bester(v, guenstig), t.artikel.id)} onkeydown={(ev) => { if (ev.key === 'Enter') onOeffne(v.rubrik.id, bester(v, guenstig), t.artikel.id); }}>
-              <b>{v.rubrik.name}</b> · {v.zeile.status === 'benoetigt' ? v.rubrik.bezeichnungBenoetigt : v.zeile.status === 'imWarenkorb' ? warenkorbName(v.rubrik) : v.rubrik.bezeichnungVorhanden}{#if v.listen.length}{' · '}{#each v.listen as l, i (l.id)}{#if i > 0}{', '}{/if}<span class="vladen" role="button" tabindex="0" class:guenstig={guenstig.has(l.id)} title={guenstig.has(l.id) ? 'günstigster Preis' : '' + l.name + ' öffnen'} onclick={(ev) => { ev.stopPropagation(); onOeffne(v.rubrik.id, l, t.artikel.id); }} onkeydown={(ev) => { if (ev.key === 'Enter') { ev.stopPropagation(); onOeffne(v.rubrik.id, l, t.artikel.id); } }}><AboIcon name={l.name} website={ladenWebsite(l)} farbton={l.farbe ?? null} groesse={18} />{l.name}{#if v.preise[l.id] != null}{' '}{v.preise[l.id]!.toFixed(2)}{#if vgl.grundpreise.get(l.id)}<small class="gp">{' · '}{vgl.grundpreise.get(l.id)!.wert.toFixed(2)} {vgl.grundpreise.get(l.id)!.basis}</small>{/if}{/if}</span>{/each}{/if}
+              <b>{v.rubrik.name}</b> · {v.zeile.status === 'benoetigt' ? v.rubrik.bezeichnungBenoetigt : v.zeile.status === 'imWarenkorb' ? warenkorbName(v.rubrik) : v.rubrik.bezeichnungVorhanden}{#if v.zeile.verborgen}<span class="verborgen"> (verborgen)</span>{/if}{#if v.listen.length}{' · '}{#each v.listen as l, i (l.id)}{#if i > 0}{', '}{/if}<span class="vladen" role="button" tabindex="0" class:guenstig={guenstig.has(l.id)} title={guenstig.has(l.id) ? 'günstigster Preis' : '' + l.name + ' öffnen'} onclick={(ev) => { ev.stopPropagation(); onOeffne(v.rubrik.id, l, t.artikel.id); }} onkeydown={(ev) => { if (ev.key === 'Enter') { ev.stopPropagation(); onOeffne(v.rubrik.id, l, t.artikel.id); } }}><AboIcon name={l.name} website={ladenWebsite(l)} farbton={l.farbe ?? null} groesse={18} />{l.name}{#if v.preise[l.id] != null}{' '}{v.preise[l.id]!.toFixed(2)}{#if vgl.grundpreise.get(l.id)}<small class="gp">{' · '}{vgl.grundpreise.get(l.id)!.wert.toFixed(2)} {vgl.grundpreise.get(l.id)!.basis}</small>{/if}{/if}</span>{/each}{/if}
             </div>
           {/each}
         </div>

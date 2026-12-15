@@ -143,6 +143,13 @@
     { key: 'preis', titel: 'Preis anzeigen', text: 'Der Preis steht in der Liste unter dem Namen.' },
     { key: 'summenzeile', titel: 'Gesamtsumme', text: 'Unter der Einkaufsliste steht die Summe, wenn Preise erfasst sind.' },
   ];
+  // «Andere Zeit» bleibt offen, bis eine gültige Zahl gespeichert ist.
+  let andereAuto = $state(false);
+  const autoWahl = $derived(andereAuto || (anzeige.autoVerbergen !== 0 && anzeige.autoVerbergen !== 6 && anzeige.autoVerbergen !== 12) ? 'x' : String(anzeige.autoVerbergen));
+  function waehleAuto(id: string) {
+    andereAuto = id === 'x';
+    if (id !== 'x') void setzeAnzeige(db, 'autoVerbergen', Number(id) as never);
+  }
   const NOTIZ_TEXT: Record<NotizModus, string> = { aus: 'Aus', text: 'Text', icon: 'Symbol', laufschrift: 'Laufschrift' };
   const KNOEPFE: Schalter[] = [
     { key: 'knopfSortieren', titel: 'Sortieren', text: 'Knopf zum Umschalten der Reihenfolge der Läden und der Artikel in einem Laden.' },
@@ -380,6 +387,14 @@
     {@render schalterZeilen(ARTIKEL)}
     <p class="muted" style="margin-top:8px">Notiz in der Liste. Symbol: ein kleiner Notizblock, ein Tipp darauf zeigt die Notiz. Laufschrift: der Text läuft unter dem Namen durch.</p>
     <WertKnopf titel="Notiz anzeigen" optionen={NOTIZ_MODI.map((m) => ({ id: m, text: NOTIZ_TEXT[m] }))} wert={anzeige.notiz} onWahl={(id) => setzeAnzeige(db, 'notiz', id as NotizModus)} />
+
+    <p class="lbl">Sortiment</p>
+    <p class="muted" style="margin-top:0">Verborgene Artikel sind nicht in der Liste und nicht gezählt. Die Suche findet sie, und mit «Auf die Liste setzen» sind sie wieder da. «Automatisch verbergen» betrifft Artikel im Sortiment, die so lange nicht benutzt wurden.</p>
+    <WertKnopf titel="Automatisch verbergen" optionen={[{ id: '0', text: 'Aus' }, { id: '6', text: '6 Monate' }, { id: '12', text: '12 Monate' }, { id: 'x', text: 'Andere Zeit' }]} wert={autoWahl} onWahl={waehleAuto} />
+    {#if autoWahl === 'x'}
+      <label class="lbl2" for="automonate">Nach so vielen Monaten (1 bis 120)</label>
+      <input id="automonate" class="field" type="number" min="1" max="120" step="1" value={anzeige.autoVerbergen && ![6, 12].includes(anzeige.autoVerbergen) ? anzeige.autoVerbergen : ''} placeholder="z.B. 18" onchange={(e) => { const n = Math.round(Number(e.currentTarget.value)); if (n >= 1 && n <= 120) void setzeAnzeige(db, 'autoVerbergen', n as never); }} />
+    {/if}
 
     <p class="lbl">Fotos</p>
     <WertKnopf titel="Fotos bei Artikeln" text="Ein Artikel kann ein Foto haben (aufnehmen oder aus der Galerie). Fotos werden verkleinert, liegen nur auf diesem Gerät und sind nicht in der Sicherung." optionen={AUS_EIN} wert={eiaus(anzeige.fotos)} onWahl={(id) => setzeAnzeige(db, 'fotos', id === 'ein')} />

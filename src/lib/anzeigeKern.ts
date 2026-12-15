@@ -83,6 +83,8 @@ export interface Anzeige {
   reiterAlle: boolean;
   /** Artikel können ein Foto haben (benötigt Platz auf dem Gerät). */
   fotos: boolean;
+  /** Artikel im Sortiment nach so vielen Monaten ohne Benutzung automatisch verbergen. 0 = aus. */
+  autoVerbergen: number;
   knopfSortieren: boolean;
   knopfListenSuche: boolean;
   knopfSucheUeberall: boolean;
@@ -157,6 +159,7 @@ export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   reiterAlle: false,
   ersterGross: true,
   fotos: true,
+  autoVerbergen: 0,
   knopfSortieren: true,
   knopfListenSuche: true,
   knopfSucheUeberall: true,
@@ -192,6 +195,8 @@ export function bereinigeAnzeige(roh: unknown): Anzeige {
       if (wert === 1 || wert === 2) aus.knopfReihen = wert;
     } else if (key === 'papierkorbTage') {
       if (wert === 0 || wert === 7 || wert === 30 || wert === 90) aus.papierkorbTage = wert;
+    } else if (key === 'autoVerbergen') {
+      if (typeof wert === 'number' && Number.isInteger(wert) && wert >= 0 && wert <= 120) aus.autoVerbergen = wert;
     } else if (key === 'spalten') {
       if (wert === 2 || wert === 3) aus.spalten = wert;
     } else if (key === 'knopfOrdnung') {
