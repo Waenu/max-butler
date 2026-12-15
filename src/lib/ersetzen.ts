@@ -43,14 +43,16 @@ export function ersetzeWortImNamen(name: string, alt: string, neu: string): stri
   return gefunden ? teile.join('') : null;
 }
 
-/** Plant das Ersetzen für alle Artikel (id, Name). Es entstehen nie zwei gleiche Namen. */
-export function planeErsetzen(artikel: readonly { id: string; name: string }[], alt: string, neu: string): ErsetzenPlan {
+/** Plant das Ersetzen für alle Artikel (id, Name). Es entstehen nie zwei gleiche Namen. Artikel in `ausnahmen` werden nicht umbenannt. */
+export function planeErsetzen(artikel: readonly { id: string; name: string }[], alt: string, neu: string, ausnahmen: ReadonlySet<string> = new Set()): ErsetzenPlan {
   const plan: ErsetzenPlan = { aenderungen: [], uebersprungen: [] };
   const neuSauber = neu.trim().replace(/\s+/g, ' ');
   if (!wortSchluessel(alt) || !neuSauber) return plan;
   const vergeben = new Set(artikel.map((a) => suchSchluessel(a.name)));
   const reihe = [...artikel].sort((a, b) => a.name.localeCompare(b.name, 'de-CH', { numeric: true }));
   for (const a of reihe) {
+    // Ausgenommene Artikel behalten ihren Namen (der Name bleibt in `vergeben`).
+    if (ausnahmen.has(a.id)) continue;
     const ergebnis = ersetzeWortImNamen(a.name, alt, neuSauber);
     if (ergebnis === null) continue;
     const neuName = normalisiereName(ergebnis);

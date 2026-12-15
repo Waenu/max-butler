@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.69.1.0 – Wort ersetzen: einzelne Artikel mit ✕ ausnehmen (2026-12-08, Testversion)
+
+Art: Änderung
+
+- **In der Vorschau** hat jeder Artikel einen Knopf ✕: Der Artikel wird nicht umbenannt (nicht gelöscht). Die Zeile zeigt dann den alten Namen mit «bleibt», der Knopf wird zu ↺ (doch umbenennen). Überschrift «Vorschau · 16 Artikel (1 ausgenommen)», der Knopf unten zählt nur die wirklich umbenannten
+- Ein ausgenommener Artikel behält seinen Namen auch bei der Prüfung auf doppelte Namen. Ändert man «Ersetzen» oder «Durch», gelten frühere Ausnahmen nicht mehr
+
+Geprüft: Typprüfung; 317 Unit-Tests (neu: Ausnahmen behalten den Namen und blockieren ihn weiter); Browsertest 103 (✕ nimmt 17 → 16, Hinweis «1 ausgenommen», Zeile «bleibt», der ausgenommene Artikel heisst nach dem Ersetzen weiter wie vorher)
+Nicht geprüft: Echtes Handy; mehr als 40 Artikel in der Vorschau (nur die ersten 40 haben ein ✕, der Rest wird umbenannt)
+
 ## 0.69.0.0 – Wort ersetzen: Schreibweise in allen Artikelnamen vereinheitlichen (2026-12-08, Testversion)
 
 Art: Neu

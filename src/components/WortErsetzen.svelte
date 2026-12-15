@@ -16,8 +16,26 @@
   let fehler = $state('');
   // Die Varianten kommen aus den Treffern der Suche.
   const varianten = $derived<WortChip[]>(zaehleWoerter(namen, 16));
-  const plan = $derived(alt.trim() && neu.trim() ? planeErsetzen(alle, alt, neu) : { aenderungen: [], uebersprungen: [] });
-  const zeigen = $derived(plan.aenderungen.slice(0, 40));
+  // Artikel, die nicht umbenannt werden sollen (mit ✕ in der Vorschau); sie werden nicht gelöscht, nur nicht geändert.
+  let ausgenommen = $state<Set<string>>(new Set());
+  const hatEingabe = $derived(!!alt.trim() && !!neu.trim());
+  /** Alles, was ohne Ausnahmen umbenannt würde (für die Anzeige der Vorschau). */
+  const planAlle = $derived(hatEingabe ? planeErsetzen(alle, alt, neu) : { aenderungen: [], uebersprungen: [] });
+  /** Was wirklich umbenannt wird. */
+  const plan = $derived(hatEingabe ? planeErsetzen(alle, alt, neu, ausgenommen) : { aenderungen: [], uebersprungen: [] });
+  const zeigen = $derived(planAlle.aenderungen.slice(0, 40));
+  // Ändern sich die Wörter, gelten frühere Ausnahmen nicht mehr.
+  $effect(() => {
+    void alt;
+    void neu;
+    ausgenommen = new Set();
+  });
+  function umschalten(id: string) {
+    const n = new Set(ausgenommen);
+    if (n.has(id)) n.delete(id);
+    else n.add(id);
+    ausgenommen = n;
+  }
 
   onMount(async () => {
     alle = await ladeNamen(db);
@@ -69,15 +87,19 @@
   {/if}
 
   {#if alt.trim() && neu.trim()}
-    <p class="lbl" id="ersetzenvorschau">Vorschau · {plan.aenderungen.length} {plan.aenderungen.length === 1 ? 'Artikel' : 'Artikel'}</p>
-    {#if plan.aenderungen.length === 0 && plan.uebersprungen.length === 0}
+    <p class="lbl" id="ersetzenvorschau">Vorschau · {plan.aenderungen.length} {plan.aenderungen.length === 1 ? 'Artikel' : 'Artikel'}{ausgenommen.size ? ` (${ausgenommen.size} ausgenommen)` : ''}</p>
+    {#if planAlle.aenderungen.length === 0 && planAlle.uebersprungen.length === 0}
       <p class="muted">Kein Artikel enthält «{alt.trim()}» als ganzes Wort.</p>
     {/if}
     <div class="ersetzliste">
       {#each zeigen as a (a.id)}
-        <div class="ersetzzeile"><s>{a.alt}</s> → <b>{a.neu}</b></div>
+        {@const aus = ausgenommen.has(a.id)}
+        <div class="ersetzzeile" class:ausgenommen={aus}>
+          <span class="ez">{#if aus}<b class="behalten">{a.alt}</b> <small>bleibt</small>{:else}<s>{a.alt}</s> → <b>{a.neu}</b>{/if}</span>
+          <button type="button" class="ezx" aria-label={aus ? `${a.alt} doch umbenennen` : `${a.alt} nicht umbenennen`} aria-pressed={aus} onclick={() => umschalten(a.id)}>{aus ? '↺' : '✕'}</button>
+        </div>
       {/each}
-      {#if plan.aenderungen.length > zeigen.length}<div class="muted ersetzzeile">… {plan.aenderungen.length - zeigen.length} weitere</div>{/if}
+      {#if planAlle.aenderungen.length > zeigen.length}<div class="muted ersetzzeile">… {planAlle.aenderungen.length - zeigen.length} weitere (werden umbenannt)</div>{/if}
     </div>
     {#if plan.uebersprungen.length}
       <div class="warnbox" role="status" id="ersetzenskip">
@@ -97,7 +119,11 @@
 <style>
   .ersetzchips { padding: 6px 0 2px; }
   .ersetzliste { max-height: 30vh; overflow-y: auto; }
-  .ersetzzeile { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
+  .ersetzzeile { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; display: flex; align-items: center; gap: 8px; }
+  .ez { flex: 1; min-width: 0; }
+  .ezx { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--accent); color: var(--accent); background: transparent; font-size: 1rem; }
+  .ausgenommen { opacity: 0.7; }
+  .ausgenommen .behalten { color: var(--fg); }
   .ersetzzeile s { color: var(--muted); }
   .ersetzzeile b { color: var(--accent); }
 </style>

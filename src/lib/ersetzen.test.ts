@@ -54,3 +54,15 @@ describe('Umbenennen und Rückgängig', () => {
     expect((await db.artikel.get('2'))?.name).toBe('Eigener Name');
   });
 });
+
+describe('Ausnahmen beim Ersetzen', () => {
+  it('ausgenommene Artikel behalten ihren Namen und blockieren ihn weiter', () => {
+    const alle = [a('1', 'Senkschrauben M4'), a('2', 'Senkschrauben M6')];
+    const p = planeErsetzen(alle, 'Senkschrauben', 'Senkkopfschrauben', new Set(['1']));
+    expect(p.aenderungen.map((x) => x.id)).toEqual(['2']);
+    // Der ausgenommene Artikel heisst weiter so; ein anderer, der so heissen würde, wird übersprungen.
+    const q = planeErsetzen([a('1', 'Rot Schraube'), a('2', 'Rot Schrauben')], 'Schrauben', 'Schraube', new Set(['1']));
+    expect(q.aenderungen).toHaveLength(0);
+    expect(q.uebersprungen).toHaveLength(1);
+  });
+});
