@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.67.1.0 – Wort-Chips für alle freigeschaltet (2026-12-08, Testversion)
+
+Art: Freigabe
+
+- Die Wort-Chips unter der Suche (Liste und Suche über alles, seit 0.67.0.0 nur in der Testversion) gibt es jetzt auch in der normalen App (Schalter `CHIPS_SICHTBAR` in `src/lib/variante.ts` steht auf `true`)
+- Sonst unverändert
+
+Geprüft: Typprüfung; 310 Unit-Tests; normale App gebaut und Liste durchsucht: 12 Chips sichtbar
+Nicht geprüft: Echtes Handy; die Testversion hat eigene Daten und war beim Test leer, die Chips sind dort aber nicht an Daten geprüft worden
+
 ## 0.67.0.0 – Wort-Chips unter der Suche (nur Testversion) (2026-12-08, Testversion)
 
 Art: Neu

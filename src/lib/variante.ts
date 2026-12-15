@@ -29,5 +29,5 @@ export const FUNKTIONEN_SICHTBAR: boolean = true;
  */
 export const HUB_SICHTBAR: boolean = true;
 
-/** Wort-Chips unter der Suche: zuerst nur in der Testversion sichtbar. Nach der Erprobung hier auf `true` setzen. */
-export const CHIPS_SICHTBAR: boolean = TESTVERSION;
+/** Wort-Chips unter der Suche: seit 0.67.1.0 für alle freigeschaltet. Für die nächste neue Funktion steht hier wieder `TESTVERSION`. */
+export const CHIPS_SICHTBAR: boolean = true;
