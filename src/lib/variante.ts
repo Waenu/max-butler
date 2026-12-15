@@ -28,3 +28,6 @@ export const FUNKTIONEN_SICHTBAR: boolean = true;
  * bis Adresse und Schlüssel eingetragen sind. Die Testversion sendet unter dem Namen «Max Butler Test». Für die nächste neue Funktion steht hier wieder `TESTVERSION`.
  */
 export const HUB_SICHTBAR: boolean = true;
+
+/** Wort-Chips unter der Suche: zuerst nur in der Testversion sichtbar. Nach der Erprobung hier auf `true` setzen. */
+export const CHIPS_SICHTBAR: boolean = TESTVERSION;

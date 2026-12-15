@@ -169,3 +169,41 @@ export function markiere(text: string, eingabe: string): Abschnitt[] {
   aus.push({ text: text.slice(pos), treffer: false });
   return aus.filter((a) => a.text !== '');
 }
+
+
+export interface WortChip {
+  /** Das Wort so, wie es im ersten Namen steht. */
+  wort: string;
+  /** In wie vielen der gefundenen Namen es vorkommt. */
+  anzahl: number;
+}
+
+const FUELLWOERTER = new Set(['und', 'oder', 'mit', 'ohne', 'fur', 'von', 'der', 'die', 'das', 'in', 'im', 'zu', 'a', '&', '-', '+']);
+
+/**
+ * Wörter aus den gefundenen Namen, mit denen sich die Suche weiter eingrenzen lässt (die häufigsten zuerst).
+ * Nicht dabei: Wörter, die schon in der Eingabe stehen, Füllwörter und Wörter, die in allen Namen vorkommen (sie grenzen nichts ein).
+ * `namen` sind alle Treffer der aktuellen Eingabe. Bei weniger als `mindestTreffer` Namen gibt es keine Chips.
+ */
+export function waehleWortChips(namen: readonly string[], eingabe: string, max = 12, mindestTreffer = 6): WortChip[] {
+  if (namen.length < mindestTreffer) return [];
+  const imSuchtext = new Set(suchWoerter(eingabe));
+  const zaehler = new Map<string, WortChip>();
+  for (const name of namen) {
+    const gesehen = new Set<string>();
+    for (const roh of name.split(/[\s,;()/]+/)) {
+      const wort = roh.replace(/^[.:;!?]+|[.:;!?]+$/g, '');
+      if (!wort) continue;
+      const key = normalisiereGroessen(suchSchluessel(wort));
+      if (key.length < 2 || FUELLWOERTER.has(key) || imSuchtext.has(key) || gesehen.has(key)) continue;
+      gesehen.add(key);
+      const alt = zaehler.get(key);
+      if (alt) alt.anzahl++;
+      else zaehler.set(key, { wort, anzahl: 1 });
+    }
+  }
+  return [...zaehler.values()]
+    .filter((c) => c.anzahl < namen.length)
+    .sort((a, b) => b.anzahl - a.anzahl || a.wort.localeCompare(b.wort, 'de-CH', { numeric: true }))
+    .slice(0, max);
+}

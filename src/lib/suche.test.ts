@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aehnlicheNamen, existiertGenau, kannNeuAnlegen, markiere, sucheArtikel, type SuchArtikel } from './suche';
+import { aehnlicheNamen, existiertGenau, kannNeuAnlegen, markiere, sucheArtikel, waehleWortChips, type SuchArtikel } from './suche';
 
 const a = (name: string, extra: Partial<SuchArtikel> = {}): SuchArtikel => ({
   id: name,
@@ -117,5 +117,33 @@ describe('Suche mit mehreren Wörtern und Grössen', () => {
     const t = markiere('Schraube Senkkopf Torx 5×60', 'torx schraube');
     expect(t.filter((x) => x.treffer).map((x) => x.text)).toEqual(['Schraube', 'Torx']);
     expect(markiere('Schraube 5×60', '5x60').filter((x) => x.treffer).map((x) => x.text)).toEqual(['5×60']);
+  });
+});
+
+
+describe('Wort-Chips', () => {
+  const namen = [
+    'Schraube Senkkopf Torx 5×60',
+    'Schraube Senkkopf Torx 4×40',
+    'Schraube Senkkopf Kreuz 4×40',
+    'Schraube Linsenkopf Torx 5×60',
+    'Schraube Zylinderkopf Torx 6×80',
+    'Schraube Senkkopf Torx 5×50 Edelstahl',
+  ];
+  it('häufigste Wörter zuerst, ohne Wörter der Eingabe und ohne solche, die alle Namen haben', () => {
+    const c = waehleWortChips(namen, 'schraube');
+    expect(c.map((x) => x.wort)).not.toContain('Schraube');
+    expect(c[0]).toEqual({ wort: 'Torx', anzahl: 5 });
+    expect(c[1]).toEqual({ wort: 'Senkkopf', anzahl: 4 });
+  });
+  it('Grössen zählen als ein Wort, auch in anderer Schreibweise', () => {
+    const c = waehleWortChips(['A 5×60', 'B 5x60', 'C 5 x 60', 'D 4×40', 'E 4×40', 'F 3×10'], 'z');
+    expect(c.find((x) => x.wort.includes('60'))?.anzahl).toBe(2);
+  });
+  it('bei wenigen Treffern keine Chips', () => expect(waehleWortChips(namen.slice(0, 3), 'schraube')).toEqual([]));
+  it('Eingabe mit mehreren Wörtern: beide fehlen in den Chips', () => {
+    const c = waehleWortChips(namen, 'schraube senkkopf').map((x) => x.wort);
+    expect(c).not.toContain('Schraube');
+    expect(c).not.toContain('Senkkopf');
   });
 });

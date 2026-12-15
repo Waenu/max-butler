@@ -4,7 +4,8 @@
   import { db } from '../lib/instanz';
   import { normalisiereName, suchSchluessel } from '../lib/normalisieren';
   import { warenkorbName } from '../lib/rubriken';
-  import { kannNeuAnlegen, sucheArtikel } from '../lib/suche';
+  import { kannNeuAnlegen, sucheArtikel, waehleWortChips } from '../lib/suche';
+  import WortChips from './WortChips.svelte';
   import Icon from './Icon.svelte';
   import type { Liste } from '../lib/types';
   import Markiert from './Markiert.svelte';
@@ -40,6 +41,12 @@
 
   const treffer = $derived(sucheArtikel(alle, eingabe, 30));
   const verborgenTreffer = $derived(treffer.filter((t) => (vorkommen.get(t.artikel.id) ?? []).some((v) => v.zeile.verborgen)).length);
+  // Chips aus allen Treffern (nicht nur den 30 gezeigten); ein Tipp hängt das Wort an die Eingabe an.
+  const chips = $derived(eingabe.trim() ? waehleWortChips(sucheArtikel(alle, eingabe, 100000).map((t) => t.artikel.name), eingabe) : []);
+  const wortWaehlen = (w: string) => {
+    eingabe = `${eingabe.trim()} ${w} `;
+    feld?.focus();
+  };
   const neuMoeglich = $derived(kannNeuAnlegen(alle, eingabe));
   const sauber = $derived(normalisiereName(eingabe));
   /** Früher bestellte Texte (ohne Artikel), die zur Eingabe passen. */
@@ -68,6 +75,7 @@
 <Sheet titel={waehlen ? 'Weiterer Artikel' : 'Suche überall'} {onSchliessen}>
   <input bind:this={feld} class="field" type="search" placeholder="Artikel in allen Rubriken suchen" autocomplete="off" aria-label="Suche überall" bind:value={eingabe} />
 
+  <WortChips {chips} onWahl={wortWaehlen} />
   {#if !eingabe.trim()}
     <p class="muted">Tippe los. Du siehst sofort, in welcher Rubrik und in welchem Laden der Artikel steht.</p>
   {:else if treffer.length === 0}

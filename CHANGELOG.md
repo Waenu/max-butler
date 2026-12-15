@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.67.0.0 – Wort-Chips unter der Suche (nur Testversion) (2026-12-08, Testversion)
+
+Art: Neu
+
+- **Wort-Chips:** Unter der Suche (in der Liste und in der Suche über alles) erscheinen anklickbare Wörter aus den Treffern mit der Zahl der Treffer, die häufigsten zuerst, zum Beispiel «weiss 11 · Senkschrauben 6 · M4 5». Ein Tipp hängt das Wort an die Suche an und engt die Treffer ein (im Test 224 → 14)
+- Nicht als Chips: Wörter, die schon in der Eingabe stehen, Füllwörter (und, mit, für …), Wörter unter 2 Zeichen und Wörter, die in allen Treffern vorkommen. Grössen wie «5×60» und «5x60» zählen als ein Wort
+- **Nur in der Testversion sichtbar:** Der Schalter `CHIPS_SICHTBAR` in `src/lib/variante.ts` steht auf `TESTVERSION`. In der normalen App erscheinen keine Chips; nach der Erprobung wird er auf `true` gesetzt
+- Die Chips erscheinen ab 6 Treffern, höchstens 12, seitlich wischbar. Gezählt wird über alle Treffer, nicht nur über die gezeigten
+
+Geprüft: Typprüfung; 310 Unit-Tests (neu: Zählen, Reihenfolge, Ausschluss von Eingabewörtern und Wörtern aller Treffer, Grössen als ein Wort, keine Chips bei wenigen Treffern); Browsertest 98 (Liste: Chips da, Tipp hängt Wort an, 224 → 14 Treffer; Suche über alles: Chips da, 30 → 18, keine Fehler); Bild angeschaut; beide Bauarten geprüft: normale App 0 Chips, Testversion 12 Chips
+Nicht geprüft: Echtes Handy; Chips beim Anlegen eines neuen Artikels (Vorschläge) gibt es nicht, nur in den beiden Suchen; Verhalten bei mehreren tausend Artikeln (Rechenzeit) nicht gemessen; Gross- und Kleinschreibung zeigt das erste Vorkommen («Mm» oder «mm»)
+
 ## 0.66.0.0 – Suche mit mehreren Wörtern und «Variante hinzufügen» (2026-12-08, Testversion)
 
 Art: Neu

@@ -381,3 +381,10 @@ html[data-knopflage='unten'] .toast.kurz { bottom: calc(70px + env(safe-area-ins
 .vz { display: flex; align-items: center; gap: 6px; }
 .vz .vorschlag { flex: 1; min-width: 0; }
 .varbtn { flex: none; }
+
+/* Wort-Chips unter der Suche: ein Tipp engt die Treffer ein */
+.wortchips { display: flex; gap: 6px; overflow-x: auto; padding: 6px 12px 8px; scrollbar-width: none; }
+.wortchips::-webkit-scrollbar { display: none; }
+.wchip { flex: none; border: 1.5px solid var(--line); border-radius: 999px; padding: 6px 12px; background: var(--surface); color: var(--fg); font: inherit; font-size: 0.9rem; cursor: pointer; }
+.wchip small { color: var(--muted); margin-left: 4px; }
+.sheet .wortchips { padding-left: 0; padding-right: 0; }
