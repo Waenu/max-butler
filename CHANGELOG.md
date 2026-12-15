@@ -2,6 +2,19 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.69.0.0 – Wort ersetzen: Schreibweise in allen Artikelnamen vereinheitlichen (2026-12-08, Testversion)
+
+Art: Neu
+
+- **«Wort ersetzen …»** unter den Wort-Chips (Suche in der Liste und Suche über alles): ersetzt ein Wort im Namen aller Artikel in allen Rubriken. Es zählt das ganze Wort (zwischen Leerzeichen), nicht ein Wortteil; Gross/Klein, Umlaute und Grössen-Schreibweisen (5x60 / 5×60) zählen beim Vergleich nicht, Satzzeichen am Wortrand bleiben
+- **Fenster:** Felder «Ersetzen» und «Durch» mit den Wörtern aus den Treffern als Chips zum Antippen, Vorschau mit altem (durchgestrichen) und neuem Namen, Knopf «N Artikel umbenennen»
+- **Keine doppelten Namen:** Würde ein neuer Name schon existieren (auch unter den Artikeln dieses Durchgangs), wird der Artikel übersprungen, mit gelbem Hinweis
+- **Rückgängig:** Hinweis «N Artikel umbenannt» mit Rückgängig; es stellt die alten Namen wieder her, ausser bei Artikeln, deren Name inzwischen von Hand geändert wurde
+- Der Suchschlüssel wird mit angepasst; die Änderung geht in Sicherung und Abgleich wie jede Namensänderung. Ob Wortteile ersetzt werden sollen, ist bewusst nicht eingebaut (zu riskant)
+
+Geprüft: Typprüfung; 316 Unit-Tests (neu: ganze Wörter, Satzzeichen, Gross/Klein und Umlaute, Grössen, Kollision mit vorhandenen Namen, doppelte neue Namen im selben Durchgang, Umbenennen mit Suchschlüssel, Rückgängig lässt von Hand geänderte Namen stehen); Browsertest 102 (Knopf da, Vorschau 17 Artikel, Umbenennen, neues Wort in der Liste gefunden, Rückgängig stellt zurück, keine Konsolenfehler); Bild angeschaut
+Nicht geprüft: Echtes Handy; Abgleich mit einem zweiten Gerät nach dem Umbenennen nicht getestet; das Fenster aus der Suche über alles (Startseite) nicht im Browser geprüft; sehr grosse Mengen (mehrere hundert Artikel auf einmal) nicht gemessen
+
 ## 0.68.0.0 – Wort-Chips: gewählte Wörter bleiben als Chip mit ✕ (2026-12-08, Testversion)
 
 Art: Änderung

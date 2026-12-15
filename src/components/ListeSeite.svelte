@@ -39,6 +39,7 @@
   import { reiterIcon } from '../lib/reiterIcons';
   import { entferneWort, passtZuSuche, suchWoerter, waehleWortChips, wortSchluessel } from '../lib/suche';
   import WortChips from './WortChips.svelte';
+  import WortErsetzen from './WortErsetzen.svelte';
   import SchnellPrio from './SchnellPrio.svelte';
 
   let {
@@ -202,6 +203,7 @@
   const sichtbar = $derived(tab === 'a' || (schluessel && tab !== 'o') ? imFilter : imFilter.filter((e) => reiterVon(e) === tab));
   // Wort-Chips unter der Suchzeile: Wörter aus den Treffern dieser Liste.
   const chips = $derived(schluessel ? waehleWortChips(imFilter.map((e) => e.artikel.name), filter) : []);
+  let ersetzenOffen = $state(false);
   let gewaehlteWoerter = $state<string[]>([]);
   const aktivWoerter = $derived(schluessel ? gewaehlteWoerter.filter((w) => suchWoerter(filter).includes(wortSchluessel(w))) : []);
   const anzahlB = $derived(imFilter.filter((e) => reiterVon(e) === 'b').length);
@@ -436,6 +438,7 @@
   <WortChips
     {chips}
     aktiv={aktivWoerter}
+    onErsetzen={() => (ersetzenOffen = true)}
     onWahl={(w) => {
       gewaehlteWoerter = [...gewaehlteWoerter.filter((x) => wortSchluessel(x) !== wortSchluessel(w)), w];
       filter = `${filter.trim()} ${w} `;
@@ -572,6 +575,10 @@
   <div class="kassenbar"><button class="btn kassenknopf" type="button" onclick={kasse}>{#if rubrik.symbol === 'cart' || rubrik.symbol === 'bag'}<Icon name={reiterIcon(rubrik, 1)} size={24} />{/if}{rubrik.symbol === 'cart' || rubrik.symbol === 'bag' ? 'Zur Kasse: alle' : 'Alle'} {anzahlW} abhaken{hatPreise ? ` · CHF ${summe.summe.toFixed(2)}` : ''}</button></div>
 {:else if anzeige.summenzeile && tab !== 'v' && tab !== 'a' && tab !== 'o' && hatPreise}
   <div class="summenbar">{tab === 'w' ? wkName : 'Summe'}: CHF {summe.summe.toFixed(2)}{#if summe.ohnePreis > 0}{' '}<span>· {summe.ohnePreis} ohne Preis</span>{/if}</div>
+{/if}
+
+{#if ersetzenOffen}
+  <WortErsetzen namen={imFilter.map((e) => e.artikel.name)} onSchliessen={() => (ersetzenOffen = false)} onFertig={laden} />
 {/if}
 
 {#if menue}

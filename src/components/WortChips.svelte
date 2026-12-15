@@ -4,7 +4,7 @@
 
   // Wörter aus den Treffern: ein Tipp hängt das Wort an die Suche an und engt die Treffer ein.
   // Gewählte Wörter bleiben vorne als gefüllte Chips mit ✕; ein Tipp darauf nimmt das Wort wieder aus der Suche.
-  let { chips, aktiv = [], onWahl, onEntfernen }: { chips: WortChip[]; aktiv?: string[]; onWahl: (wort: string) => void; onEntfernen: (wort: string) => void } = $props();
+  let { chips, aktiv = [], onWahl, onEntfernen, onErsetzen = undefined }: { chips: WortChip[]; aktiv?: string[]; onWahl: (wort: string) => void; onEntfernen: (wort: string) => void; /** Knopf «Wort ersetzen …» am Ende der Chips. */ onErsetzen?: () => void } = $props();
 </script>
 
 {#if CHIPS_SICHTBAR && (chips.length || aktiv.length)}
@@ -15,5 +15,6 @@
     {#each chips as c (c.wort)}
       <button type="button" class="wchip" onclick={() => onWahl(c.wort)}>{c.wort} <small>{c.anzahl}</small></button>
     {/each}
+    {#if onErsetzen}<button type="button" class="wchip ersetzknopf" id="ersetzeinstieg" onclick={onErsetzen}>Wort ersetzen …</button>{/if}
   </div>
 {/if}

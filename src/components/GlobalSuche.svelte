@@ -6,6 +6,7 @@
   import { warenkorbName } from '../lib/rubriken';
   import { entferneWort, kannNeuAnlegen, sucheArtikel, waehleWortChips, wortSchluessel, suchWoerter } from '../lib/suche';
   import WortChips from './WortChips.svelte';
+  import WortErsetzen from './WortErsetzen.svelte';
   import Icon from './Icon.svelte';
   import type { Liste } from '../lib/types';
   import Markiert from './Markiert.svelte';
@@ -44,6 +45,7 @@
   // Chips aus allen Treffern (nicht nur den 30 gezeigten); ein Tipp hängt das Wort an die Eingabe an.
   const chips = $derived(eingabe.trim() ? waehleWortChips(sucheArtikel(alle, eingabe, 100000).map((t) => t.artikel.name), eingabe) : []);
   // Per Chip gewählte Wörter; aktiv bleiben nur die, die noch in der Eingabe stehen.
+  let ersetzenOffen = $state(false);
   let gewaehlteWoerter = $state<string[]>([]);
   const aktivWoerter = $derived(gewaehlteWoerter.filter((w) => suchWoerter(eingabe).includes(wortSchluessel(w))));
   const wortWaehlen = (w: string) => {
@@ -84,7 +86,7 @@
 <Sheet titel={waehlen ? 'Weiterer Artikel' : 'Suche überall'} {onSchliessen}>
   <input bind:this={feld} class="field" type="search" placeholder="Artikel in allen Rubriken suchen" autocomplete="off" aria-label="Suche überall" bind:value={eingabe} />
 
-  <WortChips {chips} aktiv={aktivWoerter} onWahl={wortWaehlen} onEntfernen={wortEntfernen} />
+  <WortChips {chips} aktiv={aktivWoerter} onWahl={wortWaehlen} onEntfernen={wortEntfernen} onErsetzen={() => (ersetzenOffen = true)} />
   {#if !eingabe.trim()}
     <p class="muted">Tippe los. Du siehst sofort, in welcher Rubrik und in welchem Laden der Artikel steht.</p>
   {:else if treffer.length === 0}
@@ -114,3 +116,13 @@
     {#if neuMoeglich}<button class="addrow" onclick={() => onNeu(sauber)}><Icon name="plus" />«{sauber}» hinzufügen</button>{/if}
   {/if}
 </Sheet>
+
+{#if ersetzenOffen}
+  <WortErsetzen
+    namen={sucheArtikel(alle, eingabe, 100000).map((t) => t.artikel.name)}
+    onSchliessen={() => (ersetzenOffen = false)}
+    onFertig={async () => {
+      alle = await ladeSuchArtikel(db);
+    }}
+  />
+{/if}

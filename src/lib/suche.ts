@@ -217,3 +217,22 @@ export function entferneWort(eingabe: string, wort: string): string {
   const rest = eingabe.split(/\s+/).filter((t) => t && wortSchluessel(t) !== w);
   return rest.length ? `${rest.join(' ')} ` : '';
 }
+
+/** Alle Wörter der Namen mit Zahl der Namen, in denen sie vorkommen (häufigste zuerst). Für die Auswahl beim Ersetzen. */
+export function zaehleWoerter(namen: readonly string[], max = 15): WortChip[] {
+  const zaehler = new Map<string, WortChip>();
+  for (const name of namen) {
+    const gesehen = new Set<string>();
+    for (const roh of name.split(/[\s,;()/]+/)) {
+      const wort = roh.replace(/^[.:;!?]+|[.:;!?]+$/g, '');
+      if (!wort) continue;
+      const key = wortSchluessel(wort);
+      if (key.length < 2 || gesehen.has(key)) continue;
+      gesehen.add(key);
+      const alt = zaehler.get(key);
+      if (alt) alt.anzahl++;
+      else zaehler.set(key, { wort, anzahl: 1 });
+    }
+  }
+  return [...zaehler.values()].sort((a, b) => b.anzahl - a.anzahl || a.wort.localeCompare(b.wort, 'de-CH', { numeric: true })).slice(0, max);
+}
