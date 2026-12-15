@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.63.1.0 – Fotos bei Artikeln standardmässig an (2026-12-08, Testversion)
+
+Art: Änderung
+
+- **Vorgabe** für «Fotos bei Artikeln» ist jetzt an (vorher aus). Neue Geräte und Geräte ohne gespeicherte Einstellung zeigen die Foto-Zeile im Artikel sofort
+- **Wer den Schalter selbst ausgeschaltet hat**, behält seine Wahl (gespeicherte Einstellungen gehen vor)
+
+Geprüft: Typprüfung; 300 Unit-Tests (Vorgabe-Test angepasst)
+Nicht geprüft: Echtes Handy; Verhalten bei bereits gespeichertem «aus» nicht auf dem Gerät gesehen; der Browsertest 16 (Fotos aus als Vorgabe) ist nicht mehr gültig
+
 ## 0.63.0.1 – Fenster: Reiterleiste verdeckt das Häkchen nicht mehr (2026-12-08, Testversion)
 
 Art: Korrektur

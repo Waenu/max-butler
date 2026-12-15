@@ -156,7 +156,7 @@ export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   warenkorb: true,
   reiterAlle: false,
   ersterGross: true,
-  fotos: false,
+  fotos: true,
   knopfSortieren: true,
   knopfListenSuche: true,
   knopfSucheUeberall: true,

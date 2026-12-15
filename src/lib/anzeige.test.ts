@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { bereinigeAnzeige, rundeSkala, STANDARD_ANZEIGE, bereinigeKnopfOrdnung, startKnoepfe } from './anzeigeKern';
 
 describe('bereinigeAnzeige', () => {
-  it('nimmt ohne Gespeichertes die Vorgaben: alles an, nur Vorschauzeile und Fotos aus', () => {
+  it('nimmt ohne Gespeichertes die Vorgaben: Fotos an, Vorschauzeile aus', () => {
     expect(bereinigeAnzeige(undefined)).toEqual(STANDARD_ANZEIGE);
     expect(bereinigeAnzeige(null)).toEqual(STANDARD_ANZEIGE);
     expect(STANDARD_ANZEIGE.vorschau).toBe('aus');
-    expect(STANDARD_ANZEIGE.fotos).toBe(false);
+    expect(STANDARD_ANZEIGE.fotos).toBe(true);
     expect(STANDARD_ANZEIGE.reiterAlle).toBe(false); // der Reiter «Alle» ist erst einmal aus
     expect(STANDARD_ANZEIGE.ladenSumme).toBe(false);
     expect(Object.entries(STANDARD_ANZEIGE).filter(([k, v]) => k !== 'vorschau' && k !== 'fotos' && k !== 'ladenSumme' && k !== 'ladenSummeKorb' && k !== 'notiz' && k !== 'reiterAlle' && k !== 'knopfStartRechner' && k !== 'knopfSpalten' && k !== 'seiten' && typeof v === 'boolean' && v !== true)).toEqual([]);
