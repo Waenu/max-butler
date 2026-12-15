@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.68.0.0",
+    "datum": "2026-12-08",
+    "titel": "Wort-Chips: gewählte Wörter bleiben als Chip mit ✕",
+    "art": "Änderung",
+    "punkte": [
+      "Gewählte Wörter bleiben vorne als gefüllte Chips mit ✕ (Akzentfarbe). Ein Tipp darauf nimmt das Wort wieder aus der Suche, die anderen Vorschläge kommen zurück. Gilt in der Liste und in der Suche über alles",
+      "Die gewählten Chips bleiben auch bei weniger als 6 Treffern sichtbar (die Vorschläge zum Eingrenzen weiter erst ab 6). Per Hand ins Suchfeld getippte Wörter werden nicht zum Chip; löscht man ein gewähltes Wort im Suchfeld, verschwindet der Chip",
+      "Das Entfernen erkennt auch andere Schreibweisen einer Grösse («5x60» und «5×60»)"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "311 Unit-Tests (neu: Wort aus der Eingabe nehmen)",
+      "Browsertest 101 (Liste: Tipp wählt «weiss» und «Stecker» als aktive Chips, Treffer 224 → 14 → 3, ✕ nimmt sie einzeln heraus, am Schluss wieder 224 Treffer, keine Konsolenfehler)",
+      "Bild angeschaut"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "Suche über alles in diesem Durchgang nicht neu im Browser geprüft (gleiche Logik und gleiche Komponente)",
+      "helles Design nicht im Bild angeschaut"
+    ]
+  },
+  {
     "version": "0.67.2.0",
     "datum": "2026-12-08",
     "titel": "Wort-Chips auffälliger",

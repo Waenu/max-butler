@@ -4,7 +4,7 @@
   import { db } from '../lib/instanz';
   import { normalisiereName, suchSchluessel } from '../lib/normalisieren';
   import { warenkorbName } from '../lib/rubriken';
-  import { kannNeuAnlegen, sucheArtikel, waehleWortChips } from '../lib/suche';
+  import { entferneWort, kannNeuAnlegen, sucheArtikel, waehleWortChips, wortSchluessel, suchWoerter } from '../lib/suche';
   import WortChips from './WortChips.svelte';
   import Icon from './Icon.svelte';
   import type { Liste } from '../lib/types';
@@ -43,8 +43,17 @@
   const verborgenTreffer = $derived(treffer.filter((t) => (vorkommen.get(t.artikel.id) ?? []).some((v) => v.zeile.verborgen)).length);
   // Chips aus allen Treffern (nicht nur den 30 gezeigten); ein Tipp hängt das Wort an die Eingabe an.
   const chips = $derived(eingabe.trim() ? waehleWortChips(sucheArtikel(alle, eingabe, 100000).map((t) => t.artikel.name), eingabe) : []);
+  // Per Chip gewählte Wörter; aktiv bleiben nur die, die noch in der Eingabe stehen.
+  let gewaehlteWoerter = $state<string[]>([]);
+  const aktivWoerter = $derived(gewaehlteWoerter.filter((w) => suchWoerter(eingabe).includes(wortSchluessel(w))));
   const wortWaehlen = (w: string) => {
+    gewaehlteWoerter = [...gewaehlteWoerter.filter((x) => wortSchluessel(x) !== wortSchluessel(w)), w];
     eingabe = `${eingabe.trim()} ${w} `;
+    feld?.focus();
+  };
+  const wortEntfernen = (w: string) => {
+    eingabe = entferneWort(eingabe, w);
+    gewaehlteWoerter = gewaehlteWoerter.filter((x) => wortSchluessel(x) !== wortSchluessel(w));
     feld?.focus();
   };
   const neuMoeglich = $derived(kannNeuAnlegen(alle, eingabe));
@@ -75,7 +84,7 @@
 <Sheet titel={waehlen ? 'Weiterer Artikel' : 'Suche überall'} {onSchliessen}>
   <input bind:this={feld} class="field" type="search" placeholder="Artikel in allen Rubriken suchen" autocomplete="off" aria-label="Suche überall" bind:value={eingabe} />
 
-  <WortChips {chips} onWahl={wortWaehlen} />
+  <WortChips {chips} aktiv={aktivWoerter} onWahl={wortWaehlen} onEntfernen={wortEntfernen} />
   {#if !eingabe.trim()}
     <p class="muted">Tippe los. Du siehst sofort, in welcher Rubrik und in welchem Laden der Artikel steht.</p>
   {:else if treffer.length === 0}

@@ -3,11 +3,15 @@
   import { CHIPS_SICHTBAR } from '../lib/variante';
 
   // Wörter aus den Treffern: ein Tipp hängt das Wort an die Suche an und engt die Treffer ein.
-  let { chips, onWahl }: { chips: WortChip[]; onWahl: (wort: string) => void } = $props();
+  // Gewählte Wörter bleiben vorne als gefüllte Chips mit ✕; ein Tipp darauf nimmt das Wort wieder aus der Suche.
+  let { chips, aktiv = [], onWahl, onEntfernen }: { chips: WortChip[]; aktiv?: string[]; onWahl: (wort: string) => void; onEntfernen: (wort: string) => void } = $props();
 </script>
 
-{#if CHIPS_SICHTBAR && chips.length}
+{#if CHIPS_SICHTBAR && (chips.length || aktiv.length)}
   <div class="wortchips" role="group" aria-label="Suche eingrenzen" id="wortchips">
+    {#each aktiv as w (w)}
+      <button type="button" class="wchip an" aria-pressed="true" aria-label="{w} entfernen" onclick={() => onEntfernen(w)}>{w} <b aria-hidden="true">✕</b></button>
+    {/each}
     {#each chips as c (c.wort)}
       <button type="button" class="wchip" onclick={() => onWahl(c.wort)}>{c.wort} <small>{c.anzahl}</small></button>
     {/each}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aehnlicheNamen, existiertGenau, kannNeuAnlegen, markiere, sucheArtikel, waehleWortChips, type SuchArtikel } from './suche';
+import { aehnlicheNamen, existiertGenau, kannNeuAnlegen, markiere, sucheArtikel, waehleWortChips, entferneWort, type SuchArtikel } from './suche';
 
 const a = (name: string, extra: Partial<SuchArtikel> = {}): SuchArtikel => ({
   id: name,
@@ -145,5 +145,14 @@ describe('Wort-Chips', () => {
     const c = waehleWortChips(namen, 'schraube senkkopf').map((x) => x.wort);
     expect(c).not.toContain('Schraube');
     expect(c).not.toContain('Senkkopf');
+  });
+});
+
+
+describe('Wort aus der Suche nehmen', () => {
+  it('entfernt das Wort, auch in anderer Schreibweise, und lässt die anderen stehen', () => {
+    expect(entferneWort('schraube senkkopf ', 'Senkkopf')).toBe('schraube ');
+    expect(entferneWort('schraube 5×60 torx ', '5x60')).toBe('schraube torx ');
+    expect(entferneWort('senkkopf ', 'Senkkopf')).toBe('');
   });
 });

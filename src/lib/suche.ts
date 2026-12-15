@@ -207,3 +207,13 @@ export function waehleWortChips(namen: readonly string[], eingabe: string, max =
     .sort((a, b) => b.anzahl - a.anzahl || a.wort.localeCompare(b.wort, 'de-CH', { numeric: true }))
     .slice(0, max);
 }
+
+/** Suchschlüssel eines einzelnen Worts (klein, ohne Umlaute, Grössen vereinheitlicht). */
+export const wortSchluessel = (wort: string): string => normalisiereGroessen(suchSchluessel(wort));
+
+/** Nimmt ein Wort aus der Sucheingabe (alle Vorkommen, auch in anderer Schreibweise). Gibt die Eingabe mit einem Leerzeichen am Ende zurück. */
+export function entferneWort(eingabe: string, wort: string): string {
+  const w = wortSchluessel(wort);
+  const rest = eingabe.split(/\s+/).filter((t) => t && wortSchluessel(t) !== w);
+  return rest.length ? `${rest.join(' ')} ` : '';
+}

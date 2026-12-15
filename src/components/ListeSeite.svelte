@@ -37,7 +37,7 @@
   import BestellungenListe from './BestellungenListe.svelte';
   import Vorschau from './Vorschau.svelte';
   import { reiterIcon } from '../lib/reiterIcons';
-  import { passtZuSuche, waehleWortChips } from '../lib/suche';
+  import { entferneWort, passtZuSuche, suchWoerter, waehleWortChips, wortSchluessel } from '../lib/suche';
   import WortChips from './WortChips.svelte';
   import SchnellPrio from './SchnellPrio.svelte';
 
@@ -202,6 +202,8 @@
   const sichtbar = $derived(tab === 'a' || (schluessel && tab !== 'o') ? imFilter : imFilter.filter((e) => reiterVon(e) === tab));
   // Wort-Chips unter der Suchzeile: Wörter aus den Treffern dieser Liste.
   const chips = $derived(schluessel ? waehleWortChips(imFilter.map((e) => e.artikel.name), filter) : []);
+  let gewaehlteWoerter = $state<string[]>([]);
+  const aktivWoerter = $derived(schluessel ? gewaehlteWoerter.filter((w) => suchWoerter(filter).includes(wortSchluessel(w))) : []);
   const anzahlB = $derived(imFilter.filter((e) => reiterVon(e) === 'b').length);
   const anzahlW = $derived(imFilter.filter((e) => reiterVon(e) === 'w').length);
   const anzahlV = $derived(imFilter.filter((e) => reiterVon(e) === 'v').length);
@@ -431,7 +433,20 @@
   <div class="filterzeile">
     <input bind:this={filterFeld} class="field" type="search" placeholder="Nur in {liste.name} suchen" autocomplete="off" aria-label="In dieser Liste suchen" bind:value={filter} />
   </div>
-  <WortChips {chips} onWahl={(w) => { filter = `${filter.trim()} ${w} `; filterFeld?.focus(); }} />
+  <WortChips
+    {chips}
+    aktiv={aktivWoerter}
+    onWahl={(w) => {
+      gewaehlteWoerter = [...gewaehlteWoerter.filter((x) => wortSchluessel(x) !== wortSchluessel(w)), w];
+      filter = `${filter.trim()} ${w} `;
+      filterFeld?.focus();
+    }}
+    onEntfernen={(w) => {
+      filter = entferneWort(filter, w);
+      gewaehlteWoerter = gewaehlteWoerter.filter((x) => wortSchluessel(x) !== wortSchluessel(w));
+      filterFeld?.focus();
+    }}
+  />
 {/if}
 
 <!-- Die kleinere Schrift braucht nur die Leiste mit vier oder mehr Reitern. Bei drei Reitern im Online-Laden gilt dieselbe Schrift wie in jedem anderen Laden. -->
