@@ -24,7 +24,7 @@ export const FARBEN_SICHTBAR: boolean = true;
 export const FUNKTIONEN_SICHTBAR: boolean = true;
 
 /**
- * Backup im Drive über das Backup-Hub (Version 0.62.0.0): zuerst nur in der Testversion sichtbar und dort aus, bis Adresse und Schlüssel
- * eingetragen sind. Die Testversion sendet unter dem Namen «Max Butler Test». Für alle freigeschaltet: hier `true` setzen.
+ * Backup im Drive über das Backup-Hub (seit 0.63.0.0 für alle freigeschaltet): Der Reiter «Drive» ist da, die Funktion ist aber aus,
+ * bis Adresse und Schlüssel eingetragen sind. Die Testversion sendet unter dem Namen «Max Butler Test». Für die nächste neue Funktion steht hier wieder `TESTVERSION`.
  */
-export const HUB_SICHTBAR: boolean = TESTVERSION;
+export const HUB_SICHTBAR: boolean = true;

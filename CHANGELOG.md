@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.63.0.0 – Backup im Drive für alle freigeschaltet (2026-12-15)
+
+Art: Freigabe
+
+- Der Reiter «Drive» (Backup im Drive über das Backup-Hub, seit 0.62.0.0 in der Testversion) gibt es jetzt auch in der normalen App. Die Funktion ist **aus**, bis du Adresse und Schlüssel einträgst.
+- Die normale App sendet unter dem Namen «Max Butler» (Ordner `CLAUDE KI BACKUPS/Max Butler`), die Testversion weiter unter «Max Butler Test».
+- Empfehlung: Adresse und Schlüssel zuerst nur auf einem Gerät (Handy) eintragen. Mit mehreren Geräten und Abgleich sendet die App erst nach dem Abgleich.
+- Sonst unverändert (Schalter `HUB_SICHTBAR` in `src/lib/variante.ts` steht auf `true`)
+
+Geprüft: Typprüfung und alle 300 Tests; Browsertest der normalen App in Handybreite (Nachbildung des Hubs): falsche Eingaben abgelehnt, einschalten, erste Sicherung unter «Max Butler», Streifen grün, Schlüssel nur im Gerätespeicher, Test-Wiederherstellung, Ausschalten, keine Konsolenfehler; In 0.62.0.0 mit echtem Hub und Drive in der Testversion geprüft (Ordner und Datei entstanden, Datei wuchs nach einer Änderung).
+Nicht geprüft: Die normale App mit echtem Hub und deinen echten Daten; Echtes Handy (Samsung Internet), «Aus Drive wiederherstellen» bis «Ja, ersetzen» im Browser; Zusammenspiel mit eingeschaltetem GitHub-Abgleich (nur im Unit-Test, nicht auf einem Gerät).
+
 ## 0.62.0.1 – Fehler: Häkchen in Fenstern verschwand beim Scrollen (2026-12-15)
 
 Art: Fehlerkorrektur
