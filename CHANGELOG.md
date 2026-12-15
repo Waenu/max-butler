@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.67.2.0 – Wort-Chips auffälliger (2026-12-08, Testversion)
+
+Art: Änderung
+
+- **Wort-Chips:** feiner Rahmen und Schrift in der Akzentfarbe, wie beim Knopf «Variante» (vorher grauer Rahmen und weisse Schrift). Etwas grösser (mehr Innenabstand), die Zahl dahinter in derselben Farbe, blasser
+
+Geprüft: Typprüfung nicht neu nötig (nur CSS); Browsertest 100 (Liste mit Chips) im dunklen Modus, Bild angeschaut
+Nicht geprüft: Echtes Handy; helles Design und andere Akzentfarben nicht im Bild angeschaut (die Farbe folgt der gewählten Akzentfarbe)
+
 ## 0.67.1.0 – Wort-Chips für alle freigeschaltet (2026-12-08, Testversion)
 
 Art: Freigabe

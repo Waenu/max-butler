@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.67.2.0",
+    "datum": "2026-12-08",
+    "titel": "Wort-Chips auffälliger",
+    "art": "Änderung",
+    "punkte": [
+      "Wort-Chips: feiner Rahmen und Schrift in der Akzentfarbe, wie beim Knopf «Variante» (vorher grauer Rahmen und weisse Schrift). Etwas grösser (mehr Innenabstand), die Zahl dahinter in derselben Farbe, blasser"
+    ],
+    "geprueft": [
+      "Typprüfung nicht neu nötig (nur CSS)",
+      "Browsertest 100 (Liste mit Chips) im dunklen Modus, Bild angeschaut"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "helles Design und andere Akzentfarben nicht im Bild angeschaut (die Farbe folgt der gewählten Akzentfarbe)"
+    ]
+  },
+  {
     "version": "0.67.1.0",
     "datum": "2026-12-08",
     "titel": "Wort-Chips für alle freigeschaltet",
