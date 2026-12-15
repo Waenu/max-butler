@@ -22,3 +22,9 @@ export const FARBEN_SICHTBAR: boolean = true;
  * Eigene Datenbank, rotes Band und fehlender Abgleich bleiben der Testversion vorbehalten.
  */
 export const FUNKTIONEN_SICHTBAR: boolean = true;
+
+/**
+ * Backup im Drive über das Backup-Hub (Version 0.62.0.0): zuerst nur in der Testversion sichtbar und dort aus, bis Adresse und Schlüssel
+ * eingetragen sind. Die Testversion sendet unter dem Namen «Max Butler Test». Für alle freigeschaltet: hier `true` setzen.
+ */
+export const HUB_SICHTBAR: boolean = TESTVERSION;

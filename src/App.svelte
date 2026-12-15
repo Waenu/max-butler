@@ -13,7 +13,8 @@
   import { waehleSpruch } from './lib/begruessung';
   import { migriereEinheiten } from './lib/einheitenVerwaltung';
   import { db } from './lib/instanz';
-  import { FARBEN_SICHTBAR, FUNKTIONEN_SICHTBAR, TESTVERSION } from './lib/variante';
+  import { FARBEN_SICHTBAR, FUNKTIONEN_SICHTBAR, HUB_SICHTBAR, TESTVERSION } from './lib/variante';
+  import { starteHub } from './lib/hub/hubStatus.svelte';
   import { aendereRubrik, belegteFarben, ladeRubriken, legeRubrikAn, loescheRubrik, setzeReihenfolge, stelleRubrikWiederHer, zaehleRubrikInhalt, type VorlagenId } from './lib/rubriken';
   import { ersterStart, META } from './lib/seed';
   import { zeigeFehlerToast, zeigeToast } from './lib/toast.svelte';
@@ -153,6 +154,12 @@
         await ladeZahlen();
       })();
     }));
+  });
+
+  // Backup im Drive (Hub): läuft erst, wenn Adresse und Schlüssel eingetragen sind.
+  $effect(() => {
+    if (status !== 'bereit' || !HUB_SICHTBAR) return;
+    return untrack(() => starteHub(db));
   });
 
   async function willkommenFertig(n: string) {

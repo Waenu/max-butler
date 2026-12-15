@@ -93,6 +93,8 @@ export class ButlerDB extends Dexie {
   fotos!: Table<FotoRecord, string>;
   /** Wird bei jeder Änderung einer Tabelle gerufen (Abgleich). */
   beiAenderung: ((tabelle: TabellenName) => void) | null = null;
+  /** Eigener Platz für das Hub-Backup, damit es den Abgleich (`beiAenderung`) nicht stört. */
+  beiAenderungHub: ((tabelle: TabellenName) => void) | null = null;
 
   constructor(name = 'max-butler') {
     super(name);
@@ -107,15 +109,20 @@ export class ButlerDB extends Dexie {
       // Von der Tabelle «meta» gehen nur die abgeglichenen Schlüssel (Sortierungen) den Abgleich etwas an.
       const meldet = (key: unknown) => name !== 'meta' || istSyncMeta(String(key));
       t.hook('creating', (key, obj) => {
-        if (meldet(key ?? (obj as { key?: string }).key)) this.beiAenderung?.(name);
+        if (meldet(key ?? (obj as { key?: string }).key)) this.meldeAenderung(name);
       });
       t.hook('updating', (_mods, key) => {
-        if (meldet(key)) this.beiAenderung?.(name);
+        if (meldet(key)) this.meldeAenderung(name);
       });
       t.hook('deleting', (key) => {
-        if (meldet(key)) this.beiAenderung?.(name);
+        if (meldet(key)) this.meldeAenderung(name);
       });
     }
+  }
+
+  private meldeAenderung(name: TabellenName) {
+    this.beiAenderung?.(name);
+    this.beiAenderungHub?.(name);
   }
 }
 

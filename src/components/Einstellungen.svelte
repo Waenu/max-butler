@@ -14,11 +14,12 @@
   import { db } from '../lib/instanz';
   let katStat = $state({ ...LEERE_STATISTIK });
   onMount(() => { void ladeKatalogStatistik(db).then((s) => (katStat = s)).catch(() => {}); });
-  import { FUNKTIONEN_SICHTBAR, TESTVERSION } from '../lib/variante';
+  import { FUNKTIONEN_SICHTBAR, HUB_SICHTBAR, TESTVERSION } from '../lib/variante';
   import { APP_VERSION } from '../lib/version';
   import { ladeLetzteSicherung, ladeSicherungHerunter } from '../lib/sicherungHinweis';
   import { abgleich } from '../lib/abgleich/status.svelte';
   import AbgleichPanel from './AbgleichPanel.svelte';
+  import HubPanel from './HubPanel.svelte';
   import EinheitenPanel from './EinheitenPanel.svelte';
   import Farbmischer from './Farbmischer.svelte';
   import { eigeneFarbe, hslAlsHsv, leseEigeneFarbe } from '../lib/farben';
@@ -109,7 +110,7 @@
         return m ? hslAlsHsv(Number(m[1]), Number(m[2]), Number(m[3])) : { h: 40, s: 70, v: 60 };
       })(),
   );
-  type Reiter = 'allgemein' | 'darstellung' | 'laeden' | 'artikel' | 'einheiten' | 'knoepfe' | 'kacheln' | 'papierkorb' | 'abgleich';
+  type Reiter = 'allgemein' | 'darstellung' | 'laeden' | 'artikel' | 'einheiten' | 'knoepfe' | 'kacheln' | 'papierkorb' | 'abgleich' | 'hub';
   let reiter = $state<Reiter>(untrack(() => abgleich.zeigeReiter) ? 'abgleich' : 'allgemein');
   abgleich.zeigeReiter = false;
   const REITER: [Reiter, string][] = [
@@ -122,7 +123,8 @@
     ['papierkorb', 'Papierkorb'],
     ['knoepfe', 'Knöpfe'],
     ['abgleich', 'Abgleich'],
-  ].filter(([id]) => (!TESTVERSION || id !== 'abgleich') && (FUNKTIONEN_SICHTBAR || (id !== 'kacheln' && id !== 'papierkorb'))) as [Reiter, string][];
+    ['hub', 'Drive'],
+  ].filter(([id]) => (!TESTVERSION || id !== 'abgleich') && (HUB_SICHTBAR || id !== 'hub') && (FUNKTIONEN_SICHTBAR || (id !== 'kacheln' && id !== 'papierkorb'))) as [Reiter, string][];
   type Schalter = { key: { [K in keyof Anzeige]: Anzeige[K] extends boolean ? K : never }[keyof Anzeige]; titel: string; text: string };
   const LAEDEN: Schalter[] = [
     { key: 'zaehler', titel: 'Zähler', text: 'Die Zahl der Artikel steht hinter jedem Laden.' },
@@ -400,6 +402,8 @@
     <EinheitenPanel />
   {:else if reiter === 'abgleich'}
     <AbgleichPanel />
+  {:else if reiter === 'hub'}
+    <HubPanel {onEingespielt} />
   {:else}
     {#if FUNKTIONEN_SICHTBAR}
       <p class="lbl" style="margin-top:0">Knopfzeile auf dem Startbildschirm</p>
@@ -427,7 +431,7 @@
     {@render schalterZeilen(KNOEPFE)}
   {/if}
 
-  {#if reiter !== 'allgemein' && reiter !== 'abgleich' && reiter !== 'einheiten' && reiter !== 'kacheln' && reiter !== 'papierkorb'}
+  {#if reiter !== 'allgemein' && reiter !== 'abgleich' && reiter !== 'hub' && reiter !== 'einheiten' && reiter !== 'kacheln' && reiter !== 'papierkorb'}
     <button class="btn zweit" type="button" onclick={() => setzeAnzeigeZurueck(db)}>Alles auf Standard zurücksetzen</button>
   {/if}
   {#if reiter === 'allgemein'}

@@ -41,6 +41,15 @@ export function sicherungsHinweis(e: HinweisEingabe): string | null {
   return `Deine Daten liegen nur auf diesem Gerät. Wenn der Browser die Websitedaten löscht, sind sie weg. Letzte Sicherung: ${wann}.`;
 }
 
+/** Merkt sich, dass jetzt eine Sicherung gemacht wurde (Datei oder Hub). Der Wochenhinweis zählt beides. */
+export function merkeSicherungJetzt(jetzt: Date = new Date()): void {
+  try {
+    localStorage.setItem(KEY_SICHERUNG, jetzt.toISOString());
+  } catch {
+    /* nur Erinnerung */
+  }
+}
+
 export function ladeLetzteSicherung(): string | null {
   try {
     return localStorage.getItem(KEY_SICHERUNG);

@@ -2,6 +2,21 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.62.0.0 – Backup im Drive: Max Butler sichert sich von selbst (2026-12-15, Testversion)
+
+Art: Neue Funktion (zuerst nur in der Testversion sichtbar)
+
+- **Neuer Reiter «Drive» in den Einstellungen** (nur Testversion): Adresse und Schlüssel des Backup-Hubs eintragen, «Prüfen und einschalten». Bis dahin ist die Funktion aus.
+- **Automatisch:** Nach einer Änderung wartet die App eine Minute Ruhe und schickt dann die Sicherung ins Drive (dasselbe Format wie die Sicherungsdatei, **ohne Fotos**). Ohne Änderungen meldet sie sich nur alle paar Stunden. Mit eingeschaltetem Abgleich wird erst nach dem Abgleich gesendet.
+- **Streifen grün, gelb, rot:** Zeigt, wann zuletzt gesichert wurde und was nicht klappt (kein Netz, falscher Schlüssel, Änderungen warten seit Stunden). Wirkt ein Stand verdächtig (viel weniger Daten als vorher), übernimmt das Hub ihn nicht, die App meldet es rot und bietet «Trotzdem sichern» an.
+- **Knöpfe:** «Jetzt sichern», «Test-Wiederherstellung» (spielt den Stand aus dem Drive in eine Wegwerf-Datenbank ein und zählt nach, deine Daten bleiben unberührt), «Aus Drive wiederherstellen» (mit Rückfrage, ersetzt alle Daten), «Ausschalten» (löscht Adresse und Schlüssel auf dem Gerät, im Drive bleibt alles liegen).
+- Adresse und Schlüssel liegen nur im Speicher des Geräts, nie in der Datenbank, nie in der Sicherung. Die Testversion sendet unter dem Namen «Max Butler Test», damit Testdaten die echte Sicherung nicht berühren.
+- Der Wochenhinweis auf der Startseite zählt eine Hub-Sicherung wie eine heruntergeladene Datei mit.
+- Die normale App ist unverändert (Schalter `HUB_SICHTBAR` in `src/lib/variante.ts` steht auf `TESTVERSION`)
+
+Geprüft: Typprüfung; Unit-Tests (neu 19): Adresse, Streifen-Farben, Senden mit Artikelzahl ohne gelöschte, Rundlauf Senden und Einspielen, Probe-Wiederherstellung räumt auf, beschädigter Stand abgelehnt, Zeitplan (eine Minute Ruhe, viele Änderungen ein Stand, Netzfehler, falscher Schlüssel, Quarantäne ohne Dauerfeuer, Lebenszeichen), Zustand nach Neustart. Fünf absichtlich eingebaute Fehler wurden von den Tests bemerkt; Browsertest in Handybreite (Testversion, Nachbildung des Hubs): falsche Adresse und falscher Schlüssel abgelehnt, einschalten, erste Sicherung, Streifen grün, Schlüssel nur im Gerätespeicher, Test-Wiederherstellung, Rückfrage vor dem Ersetzen, «Jetzt sichern», nach Neuladen weiter an, Ausschalten, keine Konsolenfehler.
+Nicht geprüft: Echtes Hub in Google und echtes Handy (nur Nachbildung des Hubs; der Client selbst wurde früher am echten Hub getestet); «Ja, ersetzen» bei «Aus Drive wiederherstellen» im Browser (nur die Rückfrage; das Einspielen selbst im Unit-Test); Wartezeit von einer Minute im Browser (nur im Unit-Test mit Zeitraffer); Wirkung der normalen App: Die Funktion ist dort nicht sichtbar; Änderungen an Anzeige-Einstellungen lösen kein Senden aus, sie gehen beim nächsten Stand mit.
+
 ## 0.61.0.1 – Fehler: Sicherungsdatei war auf dem Handy manchmal 0 Byte gross (2026-12-15, Testversion)
 
 Art: Fehlerkorrektur
