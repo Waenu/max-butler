@@ -49,3 +49,12 @@ describe('Knopfzeilen der Ebenen', () => {
     expect(c.aus).toEqual([]);
   });
 });
+
+describe('Lage der Knopfzeile je Ebene', () => {
+  it('ohne eigene Wahl gilt die bisherige Lage, mit eigener Wahl diese', () => {
+    expect(bereinigeAnzeige({ knopfLage: 'unten' })).toMatchObject({ knopfLage: 'unten', lageRubrik: 'unten', lageLaden: 'unten' });
+    expect(bereinigeAnzeige({ knopfLage: 'oben' })).toMatchObject({ lageRubrik: 'oben', lageLaden: 'oben' });
+    expect(bereinigeAnzeige({ knopfLage: 'unten', lageLaden: 'oben' })).toMatchObject({ knopfLage: 'unten', lageRubrik: 'unten', lageLaden: 'oben' });
+    expect(bereinigeAnzeige({ knopfLage: 'oben', lageRubrik: 'x' })).toMatchObject({ lageRubrik: 'oben' });
+  });
+});

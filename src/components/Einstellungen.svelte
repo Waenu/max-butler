@@ -407,7 +407,7 @@
   {:else}
     {#if FUNKTIONEN_SICHTBAR}
       <p class="lbl" style="margin-top:0">Knopfzeile auf dem Startbildschirm</p>
-      <p class="muted" style="margin-top:0">Wo die Knöpfe stehen und wie viele. Die Einstellungen sind immer dabei.</p>
+      <p class="muted" style="margin-top:0">Wo die Knöpfe stehen und wie viele. Die Lage (oben oder unten) stellst du für Start, Rubrik und Laden einzeln ein. Die Einstellungen sind am Start immer dabei.</p>
       <WertKnopf titel="Lage der Knopfzeile" optionen={[{ id: 'oben', text: 'Oben' }, { id: 'unten', text: 'Unten' }]} wert={anzeige.knopfLage} onWahl={(id) => setzeAnzeige(db, 'knopfLage', id as 'oben' | 'unten')} />
       <WertKnopf titel="Reihen der Knopfzeile" optionen={[{ id: '1', text: '1 Reihe' }, { id: '2', text: '2 Reihen' }]} wert={String(anzeige.knopfReihen)} onWahl={(id) => setzeAnzeige(db, 'knopfReihen', id === '2' ? 2 : 1)} />
       <p class="muted">Oben neben dem Namen passen 4 Knöpfe, unten oder in zwei Reihen 6 je Reihe. Schalter = anzeigen. Verschieben: in der Knopfzeile selbst den Knopf etwa 1 Sekunde halten und ziehen.</p>
@@ -436,6 +436,7 @@
         {@const vollE = belegtE >= MAX_EBENE}
         <p class="lbl" id="knopfebene-{eb.id}">{eb.titel}</p>
         <p class="muted" style="margin-top:0">{eb.text} Hier nur ein- und ausschalten. Verschieben: in der Leiste selbst den Knopf etwa 1 Sekunde halten und ziehen.</p>
+        <WertKnopf titel="Lage der Knopfzeile" optionen={[{ id: 'oben', text: 'Oben' }, { id: 'unten', text: 'Unten' }]} wert={eb.id === 'rubrik' ? anzeige.lageRubrik : anzeige.lageLaden} onWahl={(id) => setzeAnzeige(db, eb.id === 'rubrik' ? 'lageRubrik' : 'lageLaden', id as 'oben' | 'unten')} />
         <p class="muted" id="belegung-{eb.id}">{belegtE} von {MAX_EBENE} Plätzen belegt.{vollE ? ' Die Leiste ist voll: Schalte zuerst einen Knopf aus.' : ''}</p>
         <div class="knopfliste">
           {#each cfg.ordnung as id (id)}

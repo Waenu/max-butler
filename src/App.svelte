@@ -120,9 +120,10 @@
 
   onMount(laden);
 
-  // Lage der Knopfzeile gilt überall: am Wurzelelement vermerkt, damit auch die Knöpfe in Rubrik, Laden und Abos unten stehen können.
+  // Lage der Knopfzeile je Ebene (Start, Rubrik, Laden): am Wurzelelement vermerkt, damit die Knöpfe in Rubrik, Laden und Abos unten stehen können.
   $effect(() => {
-    if (FUNKTIONEN_SICHTBAR && anzeige.knopfLage === 'unten') document.documentElement.setAttribute('data-knopflage', 'unten');
+    const lage = ansicht.typ === 'start' ? anzeige.knopfLage : ansicht.typ === 'liste' ? anzeige.lageLaden : anzeige.lageRubrik;
+    if (FUNKTIONEN_SICHTBAR && lage === 'unten') document.documentElement.setAttribute('data-knopflage', 'unten');
     else document.documentElement.removeAttribute('data-knopflage');
   });
 

@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.73.0.0 – Lage der Knopfzeile (oben oder unten) je Ebene (2026-12-08, Testversion)
+
+Art: Neu
+
+- **Lage je Ebene:** Start, Rubrik (Läden) und Laden (Artikel) haben jeweils ihre eigene Lage der Knopfzeile, oben oder unten. Der Startbildschirm behält «Lage der Knopfzeile» in seinem Abschnitt; für Rubrik und Laden gibt es die Wahl «Lage der Knopfzeile» in den Abschnitten «Knöpfe in der Rubrik» und «Knöpfe im Laden» (Einstellungen → Knöpfe)
+- **Bisherige Einstellung:** Wer vorher «Unten» für alle gewählt hatte, behält es für alle drei Ebenen; erst eine eigene Wahl ändert eine Ebene. Die Abos-Seite folgt der Lage der Rubrik
+- Mit der Lage «Unten» sind am Start 6 statt 4 Knöpfe pro Reihe möglich (siehe 0.72.0.0)
+
+Geprüft: Typprüfung; 325 Unit-Tests (neu: Lage ohne eigene Wahl aus der bisherigen, mit eigener Wahl); Browsertest 112 (Laden standardmässig oben, Laden auf Unten stellen: Leiste unten bei y=741 von 800, Rubrik bleibt oben, Start unverändert, keine Konsolenfehler)
+Nicht geprüft: Echtes Handy; Abos-Seite mit unten nicht einzeln geprüft; Zusammenspiel von «unten» mit Summenzeile, Kassenleiste und «Rückgängig»-Knopf in jeder Ebene nur über die bestehenden Regeln (nicht neu im Bild angeschaut)
+
 ## 0.72.1.0 – Knopfzeilen: bei voller Zeile sind die übrigen Schalter inaktiv (2026-12-08, Testversion)
 
 Art: Änderung

@@ -44,6 +44,10 @@ export function startKnoepfe(a: Pick<Anzeige, 'knopfOrdnung' | 'knopfReihen' | '
 export interface Anzeige {
   /** Knopfzeile des Startbildschirms: oben (in der Kopfzeile) oder unten am Bildschirmrand. */
   knopfLage: KnopfLage;
+  /** Lage der Knopfzeile auf der Rubrik-Seite (Läden). Ohne eigene Wahl gilt die Lage des Startbildschirms. */
+  lageRubrik: KnopfLage;
+  /** Lage der Knopfzeile auf der Laden-Seite (Artikel). Ohne eigene Wahl gilt die Lage des Startbildschirms. */
+  lageLaden: KnopfLage;
   /** Eine Reihe (4 Knöpfe) oder zwei Reihen (8 Knöpfe). */
   knopfReihen: 1 | 2;
   /** Reihenfolge der Knöpfe auf dem Startbildschirm. */
@@ -149,6 +153,8 @@ export function rundeSkala(x: number, min = SKALA_MIN): number {
 
 export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   knopfLage: 'oben',
+  lageRubrik: 'oben',
+  lageLaden: 'oben',
   knopfReihen: 1,
   knopfOrdnung: [...KNOPF_IDS],
   knopfStartRechner: false,
@@ -207,6 +213,10 @@ export function bereinigeAnzeige(roh: unknown): Anzeige {
     const wert = quelle[key];
     if (key === 'knopfLage') {
       if (wert === 'oben' || wert === 'unten') aus.knopfLage = wert;
+    } else if (key === 'lageRubrik' || key === 'lageLaden') {
+      // Ohne eigene Wahl gilt die bisherige Lage (früher eine für alle Ebenen).
+      if (wert === 'oben' || wert === 'unten') aus[key] = wert;
+      else if (quelle.knopfLage === 'unten') aus[key] = 'unten';
     } else if (key === 'knopfReihen') {
       if (wert === 1 || wert === 2) aus.knopfReihen = wert;
     } else if (key === 'papierkorbTage') {
