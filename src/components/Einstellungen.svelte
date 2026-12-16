@@ -11,7 +11,7 @@
   import SchriftWahl from './SchriftWahl.svelte';
   import Icon from './Icon.svelte';
   import { EBENEN_KNOEPFE, MAX_EBENE, schalteKnopf, type Ebene } from '../lib/knoepfe';
-  import { NOTIZ_MODI, startKnoepfe, startMax, type KnopfId, VORSCHAU_MODI, type Anzeige, type NotizModus, type VorschauModus } from '../lib/anzeigeKern';
+  import { NOTIZ_MODI, startPlaetze, startMax, type KnopfId, VORSCHAU_MODI, type Anzeige, type NotizModus, type VorschauModus } from '../lib/anzeigeKern';
   import { fotoStatistik, loescheAlleFotos } from '../lib/fotos';
   import { db } from '../lib/instanz';
   let katStat = $state({ ...LEERE_STATISTIK });
@@ -419,7 +419,7 @@
         {#each anzeige.knopfOrdnung as id (id)}
           {@const k = STARTKNOEPFE[id]}
           {@const an = id === 'einstellungen' ? true : !!anzeige[k.key as 'knopfSchrift']}
-          {@const keinPlatz = an && !startKnoepfe(anzeige).includes(id)}
+          {@const keinPlatz = an && !startPlaetze(anzeige).includes(id)}
           <div class="krow" data-startknopf-zeile={id}>
             <span class="kicon">{#if k.icon}<Icon name={k.icon} size={20} />{:else}AAA{/if}</span>
             <span class="ktext">{k.text}{#if keinPlatz}<small class="keinplatz" style="display:block;color:var(--warn)">kein Platz in der Zeile</small>{/if}</span>

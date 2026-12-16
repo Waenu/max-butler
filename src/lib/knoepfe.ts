@@ -2,6 +2,11 @@
  * Knopfzeilen der Ebenen «Rubrik» (Läden einer Rubrik) und «Laden» (Artikelliste): welche Knöpfe, in welcher Reihenfolge.
  * Der Startbildschirm hat seine eigene Knopfzeile (siehe anzeigeKern.ts).
  */
+import { bereinigePlaetze, type Plaetze } from './plaetze';
+
+/** Höchstzahl Knöpfe in der Leiste der Rubrik- und der Laden-Seite (mehr passen auf einem schmalen Handy nicht nebeneinander). */
+export const MAX_EBENE = 7;
+
 export type Ebene = 'rubrik' | 'laden';
 
 export interface KnopfEbene {
@@ -9,6 +14,8 @@ export interface KnopfEbene {
   ordnung: string[];
   /** Ausgeschaltete Knöpfe. */
   aus: string[];
+  /** Feste Plätze der Knöpfe (null = leerer Platz); fehlt: der Reihe nach. */
+  plaetze?: Plaetze;
 }
 
 export interface KnopfDef {
@@ -60,7 +67,8 @@ export function bereinigeEbene(roh: unknown, ebene: Ebene, vorgabeAus: string[] 
   const aus = Array.isArray(o.aus) ? [...new Set(o.aus.filter((x): x is string => typeof x === 'string' && ids.includes(x)))] : [];
   // Ein Knopf, den es früher nicht gab und der von Anfang an aus ist, erscheint nicht von selbst.
   for (const id of neu) if (STANDARD_AUS.includes(id) && !aus.includes(id)) aus.push(id);
-  return { ordnung, aus };
+  const plaetze = bereinigePlaetze(o.plaetze, ids, MAX_EBENE);
+  return plaetze ? { ordnung, aus, plaetze } : { ordnung, aus };
 }
 
 /** Die Knöpfe, die in der Leiste stehen: in der Reihenfolge der Einstellung, ohne ausgeschaltete und ohne jetzt nicht mögliche. */
@@ -75,8 +83,6 @@ export function ordneNeu(cfg: KnopfEbene, gezeigt: string[], neu: string[]): str
 }
 
 export function schalteKnopf(cfg: KnopfEbene, id: string): KnopfEbene {
-  return { ordnung: cfg.ordnung, aus: cfg.aus.includes(id) ? cfg.aus.filter((x) => x !== id) : [...cfg.aus, id] };
+  return { ...cfg, aus: cfg.aus.includes(id) ? cfg.aus.filter((x) => x !== id) : [...cfg.aus, id] };
 }
 
-/** Höchstzahl Knöpfe in der Leiste der Rubrik- und der Laden-Seite (mehr passen auf einem schmalen Handy nicht nebeneinander). */
-export const MAX_EBENE = 7;

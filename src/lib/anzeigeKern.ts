@@ -4,6 +4,7 @@
  */
 import { istSchrift, STANDARD_SCHRIFT } from './schriften';
 import { bereinigeEbene, standardEbene, type KnopfEbene } from './knoepfe';
+import { bereinigePlaetze, ordnePlaetze, type Plaetze } from './plaetze';
 
 export type VorschauModus = 'aus' | 'laufschrift' | 'wechselnd';
 export const VORSCHAU_MODI: readonly VorschauModus[] = ['aus', 'laufschrift', 'wechselnd'];
@@ -30,6 +31,12 @@ export const startMax = (a: { knopfReihen: 1 | 2; knopfLage?: KnopfLage }): numb
   return a.knopfReihen === 2 ? 2 * proReihe : proReihe;
 };
 
+/** Die Plätze der Knopfzeile am Start: `startMax` Plätze, Knöpfe auf ihrer gewählten Stelle, Lücken als null. «Einstellungen» hat immer einen Platz. */
+export function startPlaetze(a: Pick<Anzeige, 'knopfOrdnung' | 'knopfReihen' | 'knopfSchrift' | 'knopfDunkel' | 'knopfSucheUeberall' | 'knopfStartRechner' | 'knopfSpalten'> & { knopfScan?: boolean; knopfLage?: KnopfLage; knopfPlaetze?: Plaetze }): Plaetze {
+  const an: Record<KnopfId, boolean> = { schrift: a.knopfSchrift, dunkel: a.knopfDunkel, suche: a.knopfSucheUeberall, scan: a.knopfScan ?? false, rechner: a.knopfStartRechner, spalten: a.knopfSpalten, einstellungen: true };
+  return ordnePlaetze(a.knopfPlaetze, (id) => an[id as KnopfId] ?? false, a.knopfOrdnung, startMax(a), ['einstellungen']);
+}
+
 /**
  * Welche Knöpfe auf dem Startbildschirm stehen, in welcher Reihenfolge: nur die eingeschalteten, höchstens 4 (eine Reihe oben in der Kopfzeile), 6 (eine Reihe unten) oder 12 (zwei Reihen).
  * Die Einstellungen sind immer dabei (sonst gäbe es keinen Weg dorthin); passt nicht alles, entfallen die letzten der anderen.
@@ -50,8 +57,10 @@ export interface Anzeige {
   lageLaden: KnopfLage;
   /** Eine Reihe (4 Knöpfe) oder zwei Reihen (8 Knöpfe). */
   knopfReihen: 1 | 2;
-  /** Reihenfolge der Knöpfe auf dem Startbildschirm. */
+  /** Reihenfolge der Knöpfe auf dem Startbildschirm (für neu eingeschaltete Knöpfe). */
   knopfOrdnung: KnopfId[];
+  /** Feste Plätze der Knöpfe auf dem Startbildschirm (null = leerer Platz); leer: der Reihe nach. */
+  knopfPlaetze: Plaetze;
   /** Knopfzeile der Rubrik-Seite (Läden): Reihenfolge und ausgeschaltete Knöpfe. */
   knoepfeRubrik: KnopfEbene;
   /** Knopfzeile der Laden-Seite (Artikelliste). */
@@ -157,6 +166,7 @@ export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   lageLaden: 'oben',
   knopfReihen: 1,
   knopfOrdnung: [...KNOPF_IDS],
+  knopfPlaetze: [],
   knopfStartRechner: false,
   knopfSpalten: false,
   knopfScan: false,
@@ -221,6 +231,8 @@ export function bereinigeAnzeige(roh: unknown): Anzeige {
       if (wert === 1 || wert === 2) aus.knopfReihen = wert;
     } else if (key === 'papierkorbTage') {
       if (wert === 0 || wert === 7 || wert === 30 || wert === 90) aus.papierkorbTage = wert;
+    } else if (key === 'knopfPlaetze') {
+      aus.knopfPlaetze = bereinigePlaetze(wert, KNOPF_IDS, 12) ?? [];
     } else if (key === 'knoepfeRubrik' || key === 'knoepfeLaden') {
       // Ohne gespeicherte Wahl gelten die bisherigen Schalter (Start, Sortieren, Suche, Rechner) als Vorgabe.
       const alt: string[] = [];

@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.74.0.0 – Knopfzeilen auf festen Plätzen: frei anordnen, mit Lücken (2026-12-08, Testversion)
+
+Art: Neu
+
+- **Feste Plätze:** Jede Knopfzeile ist ein Raster. Start: oben neben dem Namen 4 Plätze, unten 6, mit zwei Reihen 12; Rubrik und Laden: 7 Plätze. Ein Knopf sitzt auf einem Platz, leere Plätze bleiben als Lücke stehen
+- **Verschieben:** Knopf etwa 0,6 Sekunden halten und anheben; die leeren Plätze zeigen sich gestrichelt, der Platz unter dem Knopf ist hervorgehoben. Loslassen auf einem leeren Platz setzt den Knopf dorthin, auf einem Knopf tauscht die beiden. Ein Tipp ohne Halten ist weiter ein Tipp; die Wisch-Geste «zurück» läuft in der Leiste nicht mit
+- **Neue Knöpfe** (eingeschaltet) nehmen den ersten freien Platz; ausgeschaltete geben ihn frei. Gibt es weniger Plätze (zum Beispiel Lage oben), rutscht ein Knopf von einem Platz jenseits der Grenze auf den ersten freien. «Einstellungen» hat am Start immer einen Platz
+- **Bisherige Leisten** bleiben, wie sie waren (die Plätze entstehen aus der bisherigen Reihenfolge, «Einstellungen» steht weiter an seiner Stelle). Gespeichert wird je Ebene, sobald man einen Knopf verschoben hat
+
+Geprüft: Typprüfung; 336 Unit-Tests (neu: Platzvergabe mit Lücken, Überlauf, Pflichtknopf, Verschieben und Tauschen, Bereinigen); Browsertest 113 mit Touch-Eingabe: Laden mit Lücke, «Zurück» auf den leeren siebten Platz, Tausch zweier Plätze, bleibt nach Neuladen, Antippen geht noch, Start mit Lücke und «Schrift» auf den leeren Platz, keine Konsolenfehler
+Nicht geprüft: Echtes Handy (Finger, Vibration, Treffen der Plätze); Start mit zwei Reihen und Lage unten beim Ziehen nicht im Bild angeschaut; Abos-Seite nicht betroffen; Verhalten beim Wechsel der Lage mit gespeicherten Plätzen nur im Unit-Test
+
 ## 0.73.0.0 – Lage der Knopfzeile (oben oder unten) je Ebene (2026-12-08, Testversion)
 
 Art: Neu

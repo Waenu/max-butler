@@ -9,8 +9,9 @@
   import Butler from './Butler.svelte';
   import Icon from './Icon.svelte';
   import { FUNKTIONEN_SICHTBAR } from '../lib/variante';
-  import { bereinigeKnopfOrdnung, startKnoepfe, type KnopfId } from '../lib/anzeigeKern';
-  import { Ziehen } from '../lib/ziehen.svelte';
+  import { startPlaetze, type KnopfId } from '../lib/anzeigeKern';
+  import type { Plaetze } from '../lib/plaetze';
+  import KnopfRaster, { type Def } from './KnopfRaster.svelte';
   import { db } from '../lib/instanz';
 
   let {
@@ -178,32 +179,21 @@
     onOeffnen(id);
   }
 
-  const knoepfe = $derived(startKnoepfe(anzeige));
-  const kspalten = $derived(knoepfe.length > 4 ? 6 : 4);
-  // Knöpfe der Knopfzeile: etwa 0,6 Sekunden halten, anheben und an eine andere Stelle ziehen.
-  const gzKnopf = new Ziehen({
-    elemente: '[data-startknopf]',
-    ids: () => knoepfe,
-    dauerMs: 600,
-    onAbsetzen: (neu) => {
-      const it = neu[Symbol.iterator]();
-      const ordnung = bereinigeKnopfOrdnung(anzeige.knopfOrdnung.map((id) => (knoepfe.includes(id) ? (it.next().value as KnopfId) : id)));
-      anzeige.knopfOrdnung = ordnung;
-      void setzeAnzeige(db, 'knopfOrdnung', [...ordnung]);
-    },
-    onHalten: () => {},
-  });
-  const zieh = (id: KnopfId) => ({
-    'data-id': id,
-    'data-gruppe': 'startknopf',
-    'data-startknopf': '',
-    'data-kein-wischen': '',
-    style: gzKnopf.stil(id),
-    onpointerdown: (e: PointerEvent) => gzKnopf.beginn(e, id),
-    onpointermove: gzKnopf.bewegen,
-    onpointerup: gzKnopf.ende,
-    onpointercancel: gzKnopf.abbruch,
-    onpointerleave: gzKnopf.verlassen,
+  // Knopfzeile auf festen Plätzen: leere Plätze bleiben Lücken; Knopf etwa 0,6 Sekunden halten und auf einen Platz ziehen.
+  const plaetze = $derived(startPlaetze(anzeige));
+  const proReihe = $derived(anzeige.knopfLage === 'unten' || anzeige.knopfReihen === 2 ? 6 : 4);
+  function plaetzeAendern(neu: Plaetze) {
+    anzeige.knopfPlaetze = neu as KnopfId[];
+    void setzeAnzeige(db, 'knopfPlaetze', [...neu]);
+  }
+  const startDefs = $derived<Record<string, Def>>({
+    schrift: { label: `Schriftgrösse ändern, jetzt: ${schriftStufe}`, klasse: 'aaa', onclick: onSchrift, inhalt: aaaInhalt },
+    dunkel: { label: dunkel ? 'Hellen Modus einschalten' : 'Dunklen Modus einschalten', icon: dunkel ? 'sun' : 'moon', onclick: onDunkel },
+    suche: { label: 'Suche überall', icon: 'search', onclick: onSuche },
+    scan: { label: 'Strichcode scannen', icon: 'scan', onclick: onScan },
+    rechner: { label: 'Preisrechner', icon: 'calc', onclick: onRechner },
+    spalten: { label: anzeige.spalten === 2 ? '3 Spalten einschalten' : '2 Spalten einschalten', icon: anzeige.spalten === 2 ? 'spalten3' : 'spalten2', klasse: 'spaltenknopf', onclick: onSpalten },
+    einstellungen: { label: 'Einstellungen', icon: 'sliders', onclick: onEinstellungen },
   });
   // Seiten (zuerst nur Testversion): 3 Zeilen pro Seite, die Kachel «Rubrik hinzufügen» steht als letzte. Verschieben geht innerhalb der Seite.
   const NEU_ID = '__neu';
@@ -226,37 +216,22 @@
   const datum = new Date().toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long' });
 </script>
 
-{#snippet knopf(id: KnopfId)}
-  {#if id === 'schrift'}
-    <button class="aaa" {...zieh(id)} onclick={() => gzKnopf.klick(onSchrift)} aria-label="Schriftgrösse ändern, jetzt: {schriftStufe}"><span class="a1" class:an={schriftStufe === 'klein'}>A</span><span class="a2" class:an={schriftStufe === 'mittel'}>A</span><span class="a3" class:an={schriftStufe === 'gross'}>A</span></button>
-  {:else if id === 'dunkel'}
-    <button class="iconbtn" {...zieh(id)} onclick={() => gzKnopf.klick(onDunkel)} aria-label={dunkel ? 'Hellen Modus einschalten' : 'Dunklen Modus einschalten'}><Icon name={dunkel ? 'sun' : 'moon'} /></button>
-  {:else if id === 'suche'}
-    <button class="iconbtn" {...zieh(id)} onclick={() => gzKnopf.klick(onSuche)} aria-label="Suche überall"><Icon name="search" /></button>
-  {:else if id === 'scan'}
-    <button class="iconbtn" {...zieh(id)} onclick={() => gzKnopf.klick(onScan)} aria-label="Strichcode scannen"><Icon name="scan" /></button>
-  {:else if id === 'rechner'}
-    <button class="iconbtn" {...zieh(id)} onclick={() => gzKnopf.klick(onRechner)} aria-label="Preisrechner"><Icon name="calc" /></button>
-  {:else if id === 'spalten'}
-    <button class="iconbtn spaltenknopf" {...zieh(id)} onclick={() => gzKnopf.klick(onSpalten)} aria-label={anzeige.spalten === 2 ? '3 Spalten einschalten' : '2 Spalten einschalten'}><Icon name={anzeige.spalten === 2 ? 'spalten3' : 'spalten2'} /></button>
-  {:else}
-    <button class="iconbtn" {...zieh(id)} onclick={() => gzKnopf.klick(onEinstellungen)} aria-label="Einstellungen"><Icon name="sliders" /></button>
-  {/if}
+{#snippet aaaInhalt()}
+  <span class="a1" class:an={schriftStufe === 'klein'}>A</span><span class="a2" class:an={schriftStufe === 'mittel'}>A</span><span class="a3" class:an={schriftStufe === 'gross'}>A</span>
 {/snippet}
 
-{#snippet leiste()}
-  {#each knoepfe as id (id)}{@render knopf(id)}{/each}
-  {#if gzKnopf.gehobenId}<span class="kbtn platzhalter" style="order:{gzKnopf.platz(gzKnopf.gehobenId)}" aria-hidden="true"></span>{/if}
+{#snippet leiste(spalten: number)}
+  <KnopfRaster {plaetze} {spalten} knoepfe={startDefs} onAendern={plaetzeAendern} kennung="start" />
 {/snippet}
 
 <header class="bar">
   <span class="wordmark"><Icon name="bow" size={26} />Max Butler</span>
   {#if anzeige.knopfLage === 'oben' && anzeige.knopfReihen === 1}
-    {@render leiste()}
+    <div class="startraster">{@render leiste(proReihe)}</div>
   {/if}
 </header>
 {#if anzeige.knopfLage === 'oben' && anzeige.knopfReihen === 2}
-  <nav class="knopfzeile" aria-label="Knöpfe" style="--kspalten:{kspalten}">{@render leiste()}</nav>
+  <nav class="knopfzeile" aria-label="Knöpfe">{@render leiste(proReihe)}</nav>
 {/if}
 <AbgleichStreifen onTippen={onEinstellungen} />
 <SicherungsHinweis {onEinstellungen} />
@@ -340,6 +315,6 @@
 {/if}
 {#if anzeige.knopfLage === 'unten'}
   <div class="knopfplatz" aria-hidden="true"></div>
-  <nav class="knopfzeile unten" aria-label="Knöpfe" style="--kspalten:{kspalten}">{@render leiste()}</nav>
+  <nav class="knopfzeile unten" aria-label="Knöpfe">{@render leiste(proReihe)}</nav>
 {/if}
 <p class="hinweis">{FUNKTIONEN_SICHTBAR ? 'Kachel 1 Sekunde halten: verschieben. Name, Farbe und Löschen: Einstellungen → Kacheln' : 'Kachel 1 Sekunde halten: bearbeiten oder verschieben'}</p>
