@@ -28,7 +28,8 @@
   });
 </script>
 
-<div class="bz2 knopfleiste" role="toolbar" aria-label="Knopfzeile" data-ebene={ebene}>
+<!-- data-kein-wischen: ein Zug nach rechts in der Leiste ist kein Wisch «eine Ebene zurück». -->
+<div class="bz2 knopfleiste" role="toolbar" aria-label="Knopfzeile" data-ebene={ebene} data-kein-wischen>
   {#each ids as id (id)}
     {@const k = knoepfe[id]!}
     <button

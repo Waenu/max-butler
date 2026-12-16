@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.70.1.0 – Knöpfe ziehen: «Start» und «Zurück» ohne Wisch, Startbildschirm ziehbar (2026-12-08, Testversion)
+
+Art: Korrektur und Neu
+
+- **Fehler behoben:** Zog man «Start» oder «Zurück» in der Leiste (Touch) nach rechts, wertete die Wisch-Geste «eine Ebene zurück» das als Wisch und die Seite sprang weg. Die Knopfzeile ist jetzt davon ausgenommen (`data-kein-wischen`). Im Test mit Touch vor der Korrektur nachgestellt (landete eine Ebene höher), danach beide Knöpfe verschiebbar
+- **Startbildschirm:** Die Knöpfe der Knopfzeile (Schrift, Dunkel, Suche, Rechner, Spalten, Einstellungen) lassen sich ebenfalls etwa 0,6 Sekunden halten und ziehen. Die Reihenfolge ist dieselbe wie in der Liste unter Einstellungen → Knöpfe und wird gespeichert. Gilt für Lage oben und unten, eine oder zwei Reihen
+
+Geprüft: Typprüfung; 325 Unit-Tests; Browsertest 106 mit Touch-Eingabe (CDP): «Start» und «Zurück» im Laden ziehen, man bleibt im Laden, Reihenfolge ändert sich; Startbildschirm: erster Knopf an das Ende ziehen, Reihenfolge ändert sich, man bleibt auf dem Startbildschirm; keine Konsolenfehler
+Nicht geprüft: Echtes Handy (Finger statt simulierter Berührung); Startbildschirm mit Lage «unten» und mit zwei Reihen beim Ziehen nicht im Bild angeschaut; Rubrik-Seite nicht einzeln mit Touch getestet (gleiche Komponente)
+
 ## 0.70.0.0 – Knopfzeilen in Rubrik und Laden: verschieben, ein- und ausschalten (2026-12-08, Testversion)
 
 Art: Neu

@@ -393,3 +393,7 @@ html[data-knopflage='unten'] .toast.kurz { bottom: calc(70px + env(safe-area-ins
 .sheet .wortchips { padding-left: 0; padding-right: 0; }
 
 .wchip.ersetzknopf { border-style: dashed; font-weight: 600; }
+
+/* Knöpfe der Knopfzeile am Startbildschirm: beim Ziehen angehoben, Platzhalter hält den Platz */
+[data-startknopf].gehoben { z-index: 60; box-shadow: 0 10px 24px rgb(0 0 0 / 0.35); background: var(--surface); touch-action: none; transform: scale(1.08); }
+.bar .kbtn.platzhalter, .knopfzeile .kbtn.platzhalter { display: inline-block; width: 44px; height: 44px; border: 1.5px dashed var(--line); border-radius: 12px; }
