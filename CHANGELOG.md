@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.75.0.0 – Im Laden auch überall suchen: Knopf unter dem Suchfeld und zweite Lupe (2026-12-08, Testversion)
+
+Art: Neu
+
+- **«Überall suchen» unter dem Suchfeld im Laden:** Sobald du in der Lupe des Ladens etwas tippst, steht darunter ein Knopf «Überall suchen». Ein Tipp öffnet die Suche über alles mit demselben Text. Gibt es im Laden keinen Treffer, wird der Knopf gross: «Nichts in diesem Laden. Überall suchen nach «…»»
+- **Zweite Lupe in der Leiste des Ladens (Option):** neuer Knopf «Suche überall» (einfache Lupe), von Anfang an aus; er öffnet die Suche über alles (mit dem Text aus der Laden-Suche, falls offen). Die Lupe des Ladens hat das Symbol «Lupe über Zeilen» wie bei rShopping. Die Leiste hat weiter 7 Plätze, für den neuen Knopf muss ein anderer ausgeschaltet sein
+- Die Rubrik-Seite behält ihre Lupe «Suche überall»
+
+Geprüft: Typprüfung; 336 Unit-Tests (Vorgaben, Migration, Reihenfolge angepasst); Browsertest 114 (Knopf nur mit Text, öffnet die Suche überall mit dem Text «weiss», ohne Treffer «Nichts in diesem Laden …», zweite Lupe nach Umschalten in der Leiste, Antippen öffnet die Suche, keine Konsolenfehler); Bild angeschaut
+Nicht geprüft: Echtes Handy; das neue Symbol «Lupe über Zeilen» in 24 px auf dem Gerät nicht gesehen (nur im Browserbild)
+
 ## 0.74.0.0 – Knopfzeilen auf festen Plätzen: frei anordnen, mit Lücken (2026-12-08, Testversion)
 
 Art: Neu

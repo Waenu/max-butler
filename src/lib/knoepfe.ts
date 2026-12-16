@@ -39,7 +39,8 @@ export const EBENEN_KNOEPFE: Record<Ebene, KnopfDef[]> = {
     { id: 'zurueck', text: 'Zurück', icon: 'back' },
     { id: 'home', text: 'Zum Startbildschirm', icon: 'home' },
     { id: 'sortieren', text: 'Sortierung wechseln', icon: null },
-    { id: 'listensuche', text: 'In diesem Laden suchen', icon: 'search' },
+    { id: 'listensuche', text: 'In diesem Laden suchen', icon: 'listensuche' },
+    { id: 'suche', text: 'Suche überall', icon: 'search' },
     { id: 'rechner', text: 'Preisrechner', icon: 'calc' },
     { id: 'scan', text: 'Strichcode scannen', icon: 'scan' },
     { id: 'plus', text: 'Artikel hinzufügen', icon: 'plus' },
@@ -48,15 +49,15 @@ export const EBENEN_KNOEPFE: Record<Ebene, KnopfDef[]> = {
 };
 
 /** Knöpfe, die von Anfang an ausgeschaltet sind (die Leisten bleiben, wie sie waren). */
-export const STANDARD_AUS: readonly string[] = ['einstellungen'];
+export const STANDARD_AUS: Record<Ebene, readonly string[]> = { rubrik: ['einstellungen'], laden: ['einstellungen', 'suche'] };
 
-export const standardEbene = (ebene: Ebene): KnopfEbene => ({ ordnung: EBENEN_KNOEPFE[ebene].map((k) => k.id), aus: [...STANDARD_AUS] });
+export const standardEbene = (ebene: Ebene): KnopfEbene => ({ ordnung: EBENEN_KNOEPFE[ebene].map((k) => k.id), aus: [...STANDARD_AUS[ebene]] });
 
 /** Gültige Einstellung: bekannte Knöpfe, jeder einmal; Fehlende hängen hinten an (in Vorgabereihenfolge). */
 export function bereinigeEbene(roh: unknown, ebene: Ebene, vorgabeAus: string[] = []): KnopfEbene {
   const ids = EBENEN_KNOEPFE[ebene].map((k) => k.id);
   const o = roh && typeof roh === 'object' ? (roh as Partial<KnopfEbene>) : null;
-  if (!o) return { ordnung: ids, aus: [...new Set([...STANDARD_AUS, ...vorgabeAus])].filter((x) => ids.includes(x)) };
+  if (!o) return { ordnung: ids, aus: [...new Set([...STANDARD_AUS[ebene], ...vorgabeAus])].filter((x) => ids.includes(x)) };
   const ordnung: string[] = [];
   if (Array.isArray(o.ordnung)) for (const x of o.ordnung) if (typeof x === 'string' && ids.includes(x) && !ordnung.includes(x)) ordnung.push(x);
   const neu: string[] = [];
@@ -66,7 +67,7 @@ export function bereinigeEbene(roh: unknown, ebene: Ebene, vorgabeAus: string[] 
   }
   const aus = Array.isArray(o.aus) ? [...new Set(o.aus.filter((x): x is string => typeof x === 'string' && ids.includes(x)))] : [];
   // Ein Knopf, den es früher nicht gab und der von Anfang an aus ist, erscheint nicht von selbst.
-  for (const id of neu) if (STANDARD_AUS.includes(id) && !aus.includes(id)) aus.push(id);
+  for (const id of neu) if (STANDARD_AUS[ebene].includes(id) && !aus.includes(id)) aus.push(id);
   const plaetze = bereinigePlaetze(o.plaetze, ids, MAX_EBENE);
   return plaetze ? { ordnung, aus, plaetze } : { ordnung, aus };
 }

@@ -51,7 +51,8 @@
     onHome,
     onRechner,
     onEinstellungen,
-  }: { rubrik: Rubrik; liste: Liste; fokusArtikelId?: string | null; onZurueck: () => void; onHome: () => void; onRechner: () => void; onEinstellungen: () => void } = $props();
+    onSucheUeberall,
+  }: { rubrik: Rubrik; liste: Liste; fokusArtikelId?: string | null; onZurueck: () => void; onHome: () => void; onRechner: () => void; onEinstellungen: () => void; /** Öffnet die Suche überall, mit dem Suchtext aus diesem Laden. */ onSucheUeberall: (text: string) => void } = $props();
   // Kommt man aus der Suche, wird der gefundene Artikel geöffnet, angezeigt und gelb hinterlegt.
   let fokusId = $state<string | null>(untrack(() => fokusArtikelId));
 
@@ -413,7 +414,8 @@
       zurueck: { label: 'Zurück', icon: 'back', onclick: onZurueck },
       home: { label: 'Zum Startbildschirm', icon: 'home', onclick: onHome },
       sortieren: { label: `Sortierung: ${ARTIKEL_SORT_TEXT[artikelSort]}. Tippen zum Wechseln`, icon: artikelSort === 'kategorie' ? 'list' : undefined, text: artikelSort === 'kategorie' ? undefined : artikelSort === 'alphabet' ? 'A–Z' : '★', onclick: sortWeiter },
-      listensuche: { label: 'In dieser Liste suchen', icon: filterOffen ? 'close' : 'search', pressed: filterOffen, onclick: filterUmschalten },
+      listensuche: { label: 'In dieser Liste suchen', icon: filterOffen ? 'close' : 'listensuche', pressed: filterOffen, onclick: filterUmschalten },
+      suche: { label: 'Suche überall', icon: 'search', onclick: () => onSucheUeberall(filterOffen ? filter.trim() : '') },
       rechner: { label: 'Preisrechner', icon: 'calc', onclick: onRechner },
       einstellungen: { label: 'Einstellungen', icon: 'sliders', onclick: onEinstellungen },
       scan: { label: 'Strichcode scannen', icon: 'scan', moeglich: SCANNER_SICHTBAR && tab !== 'o', onclick: () => (sheet = { typ: 'scan' }) },
@@ -427,6 +429,11 @@
   <div class="filterzeile">
     <input bind:this={filterFeld} class="field" type="search" placeholder="Nur in {liste.name} suchen" autocomplete="off" aria-label="In dieser Liste suchen" bind:value={filter} />
   </div>
+  {#if filter.trim()}
+    <button type="button" id="ueberallsuchen" class="ueberall" class:gross={imFilter.length === 0} onclick={() => onSucheUeberall(filter.trim())}>
+      <Icon name="search" size={18} />{imFilter.length === 0 ? `Nichts in diesem Laden. Überall suchen nach «${filter.trim()}»` : 'Überall suchen'}
+    </button>
+  {/if}
   <WortChips
     {chips}
     aktiv={aktivWoerter}

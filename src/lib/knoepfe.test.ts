@@ -4,7 +4,7 @@ import { bereinigeEbene, leistenKnoepfe, ordneNeu, schalteKnopf, standardEbene }
 
 describe('Knopfzeilen der Ebenen', () => {
   it('Vorgabe: alle Knöpfe, nichts ausgeschaltet', () => {
-    expect(standardEbene('laden').ordnung).toEqual(['zurueck', 'home', 'sortieren', 'listensuche', 'rechner', 'scan', 'plus', 'einstellungen']);
+    expect(standardEbene('laden').ordnung).toEqual(['zurueck', 'home', 'sortieren', 'listensuche', 'suche', 'rechner', 'scan', 'plus', 'einstellungen']);
     // Der Knopf «Einstellungen» ist von Anfang an aus; die Leisten bleiben, wie sie waren.
     expect(standardEbene('rubrik').aus).toEqual(['einstellungen']);
   });
@@ -18,13 +18,13 @@ describe('Knopfzeilen der Ebenen', () => {
 
   it('ohne gespeicherte Wahl gelten die bisherigen Schalter als Vorgabe', () => {
     const a = bereinigeAnzeige({ knopfHome: false, knopfRechner: false, knopfListenSuche: false, knopfSucheUeberall: false, knopfSortieren: true });
-    expect(a.knoepfeLaden.aus.sort()).toEqual(['einstellungen', 'home', 'listensuche', 'rechner']);
+    expect(a.knoepfeLaden.aus.sort()).toEqual(['einstellungen', 'home', 'listensuche', 'rechner', 'suche']);
     expect(a.knoepfeRubrik.aus.sort()).toEqual(['einstellungen', 'home', 'rechner', 'suche']);
   });
 
   it('gespeicherte Wahl hat Vorrang vor den alten Schaltern', () => {
     const a = bereinigeAnzeige({ knopfHome: false, knoepfeLaden: { ordnung: ['plus', 'zurueck'], aus: [] } });
-    expect(a.knoepfeLaden.aus).toEqual(['einstellungen']);
+    expect(a.knoepfeLaden.aus.sort()).toEqual(['einstellungen', 'suche']);
     expect(a.knoepfeLaden.ordnung.slice(0, 2)).toEqual(['plus', 'zurueck']);
   });
 

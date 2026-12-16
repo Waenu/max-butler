@@ -401,3 +401,7 @@ html[data-knopflage='unten'] .toast.kurz { bottom: calc(70px + env(safe-area-ins
 
 /* Schalter, die wegen voller Zeile gerade nicht gehen */
 .wertknopf:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* «Überall suchen» unter dem Suchfeld im Laden */
+.ueberall { display: flex; align-items: center; gap: 8px; margin: 2px 12px 8px; padding: 8px 14px; border: 1px solid var(--accent); border-radius: 999px; background: transparent; color: var(--accent); font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+.ueberall.gross { padding: 12px 16px; border-radius: 14px; width: calc(100% - 24px); background: color-mix(in srgb, var(--accent) 14%, transparent); }

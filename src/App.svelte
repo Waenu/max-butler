@@ -317,7 +317,10 @@
   {:else if status === 'willkommen'}
     <Willkommen onFertig={willkommenFertig} />
   {:else if ansicht.typ === 'liste' && aktuelleRubrik}
-    {#key neuLadung}<ListeSeite rubrik={aktuelleRubrik} liste={ansicht.liste} fokusArtikelId={ansicht.fokusArtikelId ?? null} onZurueck={() => zurRubrik(aktuelleRubrik.id)} onHome={zumStart} onRechner={() => (sheet = 'rechner')}  onEinstellungen={() => (sheet = 'einstellungen')} />{/key}
+    {#key neuLadung}<ListeSeite rubrik={aktuelleRubrik} liste={ansicht.liste} fokusArtikelId={ansicht.fokusArtikelId ?? null} onZurueck={() => zurRubrik(aktuelleRubrik.id)} onHome={zumStart} onRechner={() => (sheet = 'rechner')}  onEinstellungen={() => (sheet = 'einstellungen')}  onSucheUeberall={(t) => {
+          suchStart = t;
+          sheet = 'suche';
+        }} />{/key}
   {:else if ansicht.typ === 'rubrik' && aktuelleRubrik}
     {#if aktuelleRubrik.typ === 'abos'}
       {#key neuLadung}<AbosSeite rubrik={aktuelleRubrik} onZurueck={zumStart} onHome={zumStart} onRechner={() => (sheet = 'rechner')} onAenderung={ladeZahlen} />{/key}
