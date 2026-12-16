@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.72.1.0",
+    "datum": "2026-12-08",
+    "titel": "Knopfzeilen: bei voller Zeile sind die übrigen Schalter inaktiv",
+    "art": "Änderung",
+    "punkte": [
+      "Start: Sind alle Plätze der Knopfzeile belegt (oben 4, unten oder zwei Reihen 6 je Reihe, «Einstellungen» zählt mit), lassen sich ausgeschaltete Knöpfe nicht mehr einschalten: Der Schalter ist grau und inaktiv, bis du einen anderen Knopf ausschaltest. Über der Liste steht «4 von 4 Plätzen belegt. Die Zeile ist voll …»",
+      "Rubrik und Laden: gleiche Regel, höchstens 7 Knöpfe in der Leiste (mehr passen auf einem schmalen Handy nicht nebeneinander). Im Laden sind es von Anfang an 7 von 7, der Knopf «Einstellungen» lässt sich also erst einschalten, wenn ein anderer aus ist",
+      "Schon gespeicherte Leisten, die über der Grenze liegen, bleiben, wie sie sind; nur das Einschalten weiterer Knöpfe ist gesperrt"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "324 Unit-Tests",
+      "Browsertests 110 (Start: «4 von 4», «Scannen» inaktiv, mit Lage unten wieder wählbar, Knopf erscheint, unbekannter Code öffnet «Neuer Artikel») und 111 (Laden «7 von 7», «Einstellungen» inaktiv, nach Ausschalten von «Scannen» wählbar, Knopf in Laden und Rubrik, keine Konsolenfehler)"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "ob 7 Knöpfe auf sehr schmalen Handys (unter 360 px) nebeneinander passen, nicht geprüft",
+      "Bild der grauen Schalter nicht angeschaut"
+    ]
+  },
+  {
     "version": "0.72.0.0",
     "datum": "2026-12-08",
     "titel": "Scanner-Knopf am Startbildschirm, Schalterliste für die Start-Knöpfe",

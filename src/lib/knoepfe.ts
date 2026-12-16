@@ -77,3 +77,6 @@ export function ordneNeu(cfg: KnopfEbene, gezeigt: string[], neu: string[]): str
 export function schalteKnopf(cfg: KnopfEbene, id: string): KnopfEbene {
   return { ordnung: cfg.ordnung, aus: cfg.aus.includes(id) ? cfg.aus.filter((x) => x !== id) : [...cfg.aus, id] };
 }
+
+/** Höchstzahl Knöpfe in der Leiste der Rubrik- und der Laden-Seite (mehr passen auf einem schmalen Handy nicht nebeneinander). */
+export const MAX_EBENE = 7;

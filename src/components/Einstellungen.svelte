@@ -10,8 +10,8 @@
   import { rundeSkala, SKALA_MIN_NOTIZ, SKALA_SCHRITT, skalaKey, STANDARD_ANZEIGE, type SkalaWort, type Stufe } from '../lib/anzeigeKern';
   import SchriftWahl from './SchriftWahl.svelte';
   import Icon from './Icon.svelte';
-  import { EBENEN_KNOEPFE, schalteKnopf, type Ebene } from '../lib/knoepfe';
-  import { NOTIZ_MODI, startKnoepfe, type KnopfId, VORSCHAU_MODI, type Anzeige, type NotizModus, type VorschauModus } from '../lib/anzeigeKern';
+  import { EBENEN_KNOEPFE, MAX_EBENE, schalteKnopf, type Ebene } from '../lib/knoepfe';
+  import { NOTIZ_MODI, startKnoepfe, startMax, type KnopfId, VORSCHAU_MODI, type Anzeige, type NotizModus, type VorschauModus } from '../lib/anzeigeKern';
   import { fotoStatistik, loescheAlleFotos } from '../lib/fotos';
   import { db } from '../lib/instanz';
   let katStat = $state({ ...LEERE_STATISTIK });
@@ -411,6 +411,10 @@
       <WertKnopf titel="Lage der Knopfzeile" optionen={[{ id: 'oben', text: 'Oben' }, { id: 'unten', text: 'Unten' }]} wert={anzeige.knopfLage} onWahl={(id) => setzeAnzeige(db, 'knopfLage', id as 'oben' | 'unten')} />
       <WertKnopf titel="Reihen der Knopfzeile" optionen={[{ id: '1', text: '1 Reihe' }, { id: '2', text: '2 Reihen' }]} wert={String(anzeige.knopfReihen)} onWahl={(id) => setzeAnzeige(db, 'knopfReihen', id === '2' ? 2 : 1)} />
       <p class="muted">Oben neben dem Namen passen 4 Knöpfe, unten oder in zwei Reihen 6 je Reihe. Schalter = anzeigen. Verschieben: in der Knopfzeile selbst den Knopf etwa 1 Sekunde halten und ziehen.</p>
+      {@const maxStart = startMax(anzeige)}
+      {@const belegtStart = anzeige.knopfOrdnung.filter((x) => x === 'einstellungen' || !!anzeige[STARTKNOEPFE[x].key as 'knopfSchrift']).length}
+      {@const vollStart = belegtStart >= maxStart}
+      <p class="muted" id="startbelegung" style="margin-top:0">{belegtStart} von {maxStart} Plätzen belegt.{vollStart ? ' Die Zeile ist voll: Schalte zuerst einen Knopf aus, dann lässt sich ein anderer einschalten.' : ''}</p>
       <div class="knopfliste" id="knopfebene-start">
         {#each anzeige.knopfOrdnung as id (id)}
           {@const k = STARTKNOEPFE[id]}
@@ -419,7 +423,7 @@
           <div class="krow" data-startknopf-zeile={id}>
             <span class="kicon">{#if k.icon}<Icon name={k.icon} size={20} />{:else}AAA{/if}</span>
             <span class="ktext">{k.text}{#if keinPlatz}<small class="keinplatz" style="display:block;color:var(--warn)">kein Platz in der Zeile</small>{/if}</span>
-            <button type="button" class="wertknopf" class:ein={an} role="switch" aria-checked={an} disabled={id === 'einstellungen'} aria-label="{k.text} anzeigen" onclick={() => id !== 'einstellungen' && setzeAnzeige(db, k.key as 'knopfSchrift', !an)}>{an ? 'Ein' : 'Aus'}</button>
+            <button type="button" class="wertknopf" class:ein={an} role="switch" aria-checked={an} disabled={id === 'einstellungen' || (!an && vollStart)} aria-label="{k.text} anzeigen" onclick={() => id !== 'einstellungen' && (an || !vollStart) && setzeAnzeige(db, k.key as 'knopfSchrift', !an)}>{an ? 'Ein' : 'Aus'}</button>
           </div>
         {/each}
       </div>
@@ -428,15 +432,18 @@
     {#if FUNKTIONEN_SICHTBAR}
       {#each EBENEN as eb (eb.id)}
         {@const cfg = anzeige[eb.key]}
+        {@const belegtE = cfg.ordnung.filter((x) => !cfg.aus.includes(x)).length}
+        {@const vollE = belegtE >= MAX_EBENE}
         <p class="lbl" id="knopfebene-{eb.id}">{eb.titel}</p>
         <p class="muted" style="margin-top:0">{eb.text} Hier nur ein- und ausschalten. Verschieben: in der Leiste selbst den Knopf etwa 1 Sekunde halten und ziehen.</p>
+        <p class="muted" id="belegung-{eb.id}">{belegtE} von {MAX_EBENE} Plätzen belegt.{vollE ? ' Die Leiste ist voll: Schalte zuerst einen Knopf aus.' : ''}</p>
         <div class="knopfliste">
           {#each cfg.ordnung as id (id)}
             {@const an = !cfg.aus.includes(id)}
             <div class="krow" data-ebeneknopf="{eb.id}:{id}">
               <span class="kicon">{#if ebeneIcon(eb.id, id)}<Icon name={ebeneIcon(eb.id, id) as string} size={20} />{:else}123{/if}</span>
               <span class="ktext">{ebeneText(eb.id, id)}</span>
-              <button type="button" class="wertknopf" class:ein={an} role="switch" aria-checked={an} aria-label="{ebeneText(eb.id, id)} anzeigen" onclick={() => speichereEbene(eb.key, schalteKnopf(cfg, id))}>{an ? 'Ein' : 'Aus'}</button>
+              <button type="button" class="wertknopf" class:ein={an} role="switch" aria-checked={an} disabled={!an && vollE} aria-label="{ebeneText(eb.id, id)} anzeigen" onclick={() => (an || !vollE) && speichereEbene(eb.key, schalteKnopf(cfg, id))}>{an ? 'Ein' : 'Aus'}</button>
             </div>
           {/each}
         </div>

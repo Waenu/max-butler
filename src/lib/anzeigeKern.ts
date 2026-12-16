@@ -24,15 +24,19 @@ export function bereinigeKnopfOrdnung(roh: unknown): KnopfId[] {
   return aus;
 }
 
+/** Wie viele Knöpfe die Knopfzeile am Start fasst: oben neben dem Namen 4, in einer eigenen Zeile (unten oder zweite Reihe) 6 je Reihe. */
+export const startMax = (a: { knopfReihen: 1 | 2; knopfLage?: KnopfLage }): number => {
+  const proReihe = a.knopfLage === 'unten' || a.knopfReihen === 2 ? 6 : 4;
+  return a.knopfReihen === 2 ? 2 * proReihe : proReihe;
+};
+
 /**
  * Welche Knöpfe auf dem Startbildschirm stehen, in welcher Reihenfolge: nur die eingeschalteten, höchstens 4 (eine Reihe oben in der Kopfzeile), 6 (eine Reihe unten) oder 12 (zwei Reihen).
  * Die Einstellungen sind immer dabei (sonst gäbe es keinen Weg dorthin); passt nicht alles, entfallen die letzten der anderen.
  */
 export function startKnoepfe(a: Pick<Anzeige, 'knopfOrdnung' | 'knopfReihen' | 'knopfSchrift' | 'knopfDunkel' | 'knopfSucheUeberall' | 'knopfStartRechner' | 'knopfSpalten'> & { knopfScan?: boolean; knopfLage?: KnopfLage }): KnopfId[] {
   const an: Record<KnopfId, boolean> = { schrift: a.knopfSchrift, dunkel: a.knopfDunkel, suche: a.knopfSucheUeberall, scan: a.knopfScan ?? false, rechner: a.knopfStartRechner, spalten: a.knopfSpalten, einstellungen: true };
-  // In der Kopfzeile oben neben dem Namen passen 4 Knöpfe; in einer eigenen Zeile (unten oder zweite Reihe) 6 je Reihe.
-  const proReihe = a.knopfLage === 'unten' || a.knopfReihen === 2 ? 6 : 4;
-  const max = a.knopfReihen === 2 ? 2 * proReihe : proReihe;
+  const max = startMax(a);
   const andere = a.knopfOrdnung.filter((k) => an[k] && k !== 'einstellungen').slice(0, max - 1);
   return a.knopfOrdnung.filter((k) => k === 'einstellungen' || andere.includes(k));
 }
