@@ -25,6 +25,7 @@
     onBearbeiten,
     onReihenfolge,
     onSuche,
+    onScan,
     onEinstellungen,
     dunkel,
     onDunkel,
@@ -46,6 +47,7 @@
     onBearbeiten: (id: string) => void;
     onReihenfolge: (ids: string[]) => void;
     onSuche: () => void;
+    onScan: () => void;
     onEinstellungen: () => void;
     dunkel: boolean;
     onDunkel: () => void;
@@ -177,6 +179,7 @@
   }
 
   const knoepfe = $derived(startKnoepfe(anzeige));
+  const kspalten = $derived(knoepfe.length > 4 ? 6 : 4);
   // Knöpfe der Knopfzeile: etwa 0,6 Sekunden halten, anheben und an eine andere Stelle ziehen.
   const gzKnopf = new Ziehen({
     elemente: '[data-startknopf]',
@@ -230,6 +233,8 @@
     <button class="iconbtn" {...zieh(id)} onclick={() => gzKnopf.klick(onDunkel)} aria-label={dunkel ? 'Hellen Modus einschalten' : 'Dunklen Modus einschalten'}><Icon name={dunkel ? 'sun' : 'moon'} /></button>
   {:else if id === 'suche'}
     <button class="iconbtn" {...zieh(id)} onclick={() => gzKnopf.klick(onSuche)} aria-label="Suche überall"><Icon name="search" /></button>
+  {:else if id === 'scan'}
+    <button class="iconbtn" {...zieh(id)} onclick={() => gzKnopf.klick(onScan)} aria-label="Strichcode scannen"><Icon name="scan" /></button>
   {:else if id === 'rechner'}
     <button class="iconbtn" {...zieh(id)} onclick={() => gzKnopf.klick(onRechner)} aria-label="Preisrechner"><Icon name="calc" /></button>
   {:else if id === 'spalten'}
@@ -251,7 +256,7 @@
   {/if}
 </header>
 {#if anzeige.knopfLage === 'oben' && anzeige.knopfReihen === 2}
-  <nav class="knopfzeile" aria-label="Knöpfe">{@render leiste()}</nav>
+  <nav class="knopfzeile" aria-label="Knöpfe" style="--kspalten:{kspalten}">{@render leiste()}</nav>
 {/if}
 <AbgleichStreifen onTippen={onEinstellungen} />
 <SicherungsHinweis {onEinstellungen} />
@@ -335,6 +340,6 @@
 {/if}
 {#if anzeige.knopfLage === 'unten'}
   <div class="knopfplatz" aria-hidden="true"></div>
-  <nav class="knopfzeile unten" aria-label="Knöpfe">{@render leiste()}</nav>
+  <nav class="knopfzeile unten" aria-label="Knöpfe" style="--kspalten:{kspalten}">{@render leiste()}</nav>
 {/if}
 <p class="hinweis">{FUNKTIONEN_SICHTBAR ? 'Kachel 1 Sekunde halten: verschieben. Name, Farbe und Löschen: Einstellungen → Kacheln' : 'Kachel 1 Sekunde halten: bearbeiten oder verschieben'}</p>

@@ -9,7 +9,7 @@ describe('bereinigeAnzeige', () => {
     expect(STANDARD_ANZEIGE.fotos).toBe(true);
     expect(STANDARD_ANZEIGE.reiterAlle).toBe(false); // der Reiter «Alle» ist erst einmal aus
     expect(STANDARD_ANZEIGE.ladenSumme).toBe(false);
-    expect(Object.entries(STANDARD_ANZEIGE).filter(([k, v]) => k !== 'vorschau' && k !== 'fotos' && k !== 'ladenSumme' && k !== 'ladenSummeKorb' && k !== 'notiz' && k !== 'reiterAlle' && k !== 'knopfStartRechner' && k !== 'knopfSpalten' && k !== 'seiten' && typeof v === 'boolean' && v !== true)).toEqual([]);
+    expect(Object.entries(STANDARD_ANZEIGE).filter(([k, v]) => k !== 'vorschau' && k !== 'fotos' && k !== 'ladenSumme' && k !== 'ladenSummeKorb' && k !== 'notiz' && k !== 'reiterAlle' && k !== 'knopfStartRechner' && k !== 'knopfSpalten' && k !== 'knopfScan' && k !== 'seiten' && typeof v === 'boolean' && v !== true)).toEqual([]);
   });
 
   it('übernimmt gültige Werte und füllt Fehlendes auf', () => {
@@ -63,7 +63,7 @@ describe('Knopfzeile', () => {
     expect(startKnoepfe({ ...basis, knopfReihen: 2, knopfStartRechner: true, knopfSpalten: true })).toEqual(['schrift', 'dunkel', 'suche', 'rechner', 'spalten', 'einstellungen']);
   });
   it('Reihenfolge wird bereinigt', () => {
-    expect(bereinigeKnopfOrdnung(['einstellungen', 'x', 'dunkel', 'dunkel'])).toEqual(['einstellungen', 'dunkel', 'schrift', 'suche', 'rechner', 'spalten']);
+    expect(bereinigeKnopfOrdnung(['einstellungen', 'x', 'dunkel', 'dunkel'])).toEqual(['einstellungen', 'dunkel', 'schrift', 'suche', 'scan', 'rechner', 'spalten']);
     expect(bereinigeAnzeige({ knopfLage: 'unten', knopfReihen: 2, spalten: 3, knopfOrdnung: ['suche'] })).toMatchObject({ knopfLage: 'unten', knopfReihen: 2, spalten: 3 });
     expect(bereinigeAnzeige({ knopfLage: 'x', knopfReihen: 5, spalten: 4 })).toMatchObject({ knopfLage: 'oben', knopfReihen: 1, spalten: 2 });
   });

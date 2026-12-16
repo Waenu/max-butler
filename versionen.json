@@ -1,5 +1,28 @@
 [
   {
+    "version": "0.72.0.0",
+    "datum": "2026-12-08",
+    "titel": "Scanner-Knopf am Startbildschirm, Schalterliste für die Start-Knöpfe",
+    "art": "Neu",
+    "punkte": [
+      "Scanner-Knopf am Startbildschirm (Option, standardmässig aus): Bekannter Strichcode: die «Suche überall» öffnet sich mit dem Namen des Artikels und zeigt, in welcher Rubrik und welchem Laden er steht (mit «Neue Variante» usw.). Unbekannter Code: «Neuer Artikel» mit der Nummer (Katalogsuche, Name, Läden wählen)",
+      "Einstellungen → Knöpfe → Knopfzeile auf dem Startbildschirm: wie bei Rubrik und Laden jetzt eine Liste aller Start-Knöpfe mit Symbol, Name und Schalter Ein/Aus (Schrift, Hell/Dunkel, Suche, Scannen, Rechner, Spalten; «Einstellungen» ist fest). Sie ersetzt die bisherigen einzelnen Schalter (Rechner, Spalten, Schrift, Dunkel, Suche überall)",
+      "Platz: Oben neben dem Namen passen 4 Knöpfe, unten oder in zwei Reihen 6 je Reihe (zwei Reihen: 12). Ist ein Knopf eingeschaltet, passt aber nicht in die Zeile, steht in der Liste «kein Platz in der Zeile». Vorher waren es 4 und 8",
+      "Verschoben wird in der Knopfzeile selbst (Knopf etwa 1 Sekunde halten und ziehen)"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "324 Unit-Tests (Vorgaben und Reihenfolge angepasst)",
+      "Browsertest 109 (Scanner-Knopf standardmässig nicht da, Liste mit 7 Knöpfen, Einstellungen-Schalter fest, Hinweis «kein Platz» oben, Lage unten gibt Platz, Scanner-Knopf erscheint, unbekannter Code öffnet «Neuer Artikel» mit der Nummer, keine Konsolenfehler)"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "bekannter Code am Startbildschirm (öffnet die Suche mit dem Artikelnamen) nicht im Browser getestet",
+      "sechs Knöpfe in einer Reihe nicht im Bild angeschaut",
+      "Kamera und Katalog auf dem Handy"
+    ]
+  },
+  {
     "version": "0.71.0.0",
     "datum": "2026-12-08",
     "titel": "Knopf «Einstellungen» in Rubrik und Laden, Start-Liste entfernt",

@@ -11,7 +11,7 @@
   import SchriftWahl from './SchriftWahl.svelte';
   import Icon from './Icon.svelte';
   import { EBENEN_KNOEPFE, schalteKnopf, type Ebene } from '../lib/knoepfe';
-  import { NOTIZ_MODI, VORSCHAU_MODI, type Anzeige, type NotizModus, type VorschauModus } from '../lib/anzeigeKern';
+  import { NOTIZ_MODI, startKnoepfe, type KnopfId, VORSCHAU_MODI, type Anzeige, type NotizModus, type VorschauModus } from '../lib/anzeigeKern';
   import { fotoStatistik, loescheAlleFotos } from '../lib/fotos';
   import { db } from '../lib/instanz';
   let katStat = $state({ ...LEERE_STATISTIK });
@@ -153,12 +153,19 @@
     if (id !== 'x') void setzeAnzeige(db, 'autoVerbergen', Number(id) as never);
   }
   const NOTIZ_TEXT: Record<NotizModus, string> = { aus: 'Aus', text: 'Text', icon: 'Symbol', laufschrift: 'Laufschrift' };
+  /** Knöpfe der Knopfzeile am Startbildschirm: Name, Symbol und der Schalter in den Einstellungen. */
+  const STARTKNOEPFE: Record<KnopfId, { text: string; icon: string | null; key: string }> = {
+    schrift: { text: 'Schriftgrösse (AAA)', icon: null, key: 'knopfSchrift' },
+    dunkel: { text: 'Hell / Dunkel', icon: 'moon', key: 'knopfDunkel' },
+    suche: { text: 'Suche überall', icon: 'search', key: 'knopfSucheUeberall' },
+    scan: { text: 'Strichcode scannen', icon: 'scan', key: 'knopfScan' },
+    rechner: { text: 'Preisrechner', icon: 'calc', key: 'knopfStartRechner' },
+    spalten: { text: 'Spalten 2 / 3', icon: 'spalten3', key: 'knopfSpalten' },
+    einstellungen: { text: 'Einstellungen (immer dabei)', icon: 'sliders', key: 'einstellungen' },
+  };
   const KNOEPFE: Schalter[] = [
-    { key: 'knopfSucheUeberall', titel: 'Suche überall', text: 'Knopf zum Durchsuchen aller Artikel auf dem Startbildschirm.' },
-    { key: 'knopfSchrift', titel: 'Schriftgrösse', text: 'Knopf «AAA» auf dem Startbildschirm.' },
     { key: 'knopfHome', titel: 'Start auf der Abos-Seite', text: 'Knopf mit dem Haus in der Kopfzeile der Abos. Für Läden und Listen steht er weiter unten bei «Knopfzeile».' },
     { key: 'wischen', titel: 'Wischen', text: 'In der Läden-Liste öffnet ein Wisch nach links den Laden, im Laden führt ein Wisch nach rechts zurück.' },
-    { key: 'knopfDunkel', titel: 'Hell und Dunkel', text: 'Knopf für den Wechsel zwischen hellem und dunklem Modus auf dem Startbildschirm.' },
   ];
   // Knopfzeilen der Ebenen Rubrik und Laden: ein- und ausschalten, verschieben.
   const EBENEN: { id: Ebene; titel: string; text: string; key: 'knoepfeRubrik' | 'knoepfeLaden' }[] = [
@@ -402,11 +409,21 @@
       <p class="lbl" style="margin-top:0">Knopfzeile auf dem Startbildschirm</p>
       <p class="muted" style="margin-top:0">Wo die Knöpfe stehen und wie viele. Die Einstellungen sind immer dabei.</p>
       <WertKnopf titel="Lage der Knopfzeile" optionen={[{ id: 'oben', text: 'Oben' }, { id: 'unten', text: 'Unten' }]} wert={anzeige.knopfLage} onWahl={(id) => setzeAnzeige(db, 'knopfLage', id as 'oben' | 'unten')} />
-      <WertKnopf titel="Reihen der Knopfzeile" optionen={[{ id: '1', text: '1 Reihe (4)' }, { id: '2', text: '2 Reihen (8)' }]} wert={String(anzeige.knopfReihen)} onWahl={(id) => setzeAnzeige(db, 'knopfReihen', id === '2' ? 2 : 1)} />
-      <WertKnopf titel="Preisrechner auf dem Startbildschirm" text="Knopf mit dem Rechner in der Knopfzeile." optionen={AUS_EIN} wert={eiaus(anzeige.knopfStartRechner)} onWahl={(id) => setzeAnzeige(db, 'knopfStartRechner', id === 'ein')} />
-      <WertKnopf titel="Spalten-Knopf auf dem Startbildschirm" text="Wechselt zwischen 2 und 3 Spalten. Das Symbol zeigt den nächsten Zustand." optionen={AUS_EIN} wert={eiaus(anzeige.knopfSpalten)} onWahl={(id) => setzeAnzeige(db, 'knopfSpalten', id === 'ein')} />
+      <WertKnopf titel="Reihen der Knopfzeile" optionen={[{ id: '1', text: '1 Reihe' }, { id: '2', text: '2 Reihen' }]} wert={String(anzeige.knopfReihen)} onWahl={(id) => setzeAnzeige(db, 'knopfReihen', id === '2' ? 2 : 1)} />
+      <p class="muted">Oben neben dem Namen passen 4 Knöpfe, unten oder in zwei Reihen 6 je Reihe. Schalter = anzeigen. Verschieben: in der Knopfzeile selbst den Knopf etwa 1 Sekunde halten und ziehen.</p>
+      <div class="knopfliste" id="knopfebene-start">
+        {#each anzeige.knopfOrdnung as id (id)}
+          {@const k = STARTKNOEPFE[id]}
+          {@const an = id === 'einstellungen' ? true : !!anzeige[k.key as 'knopfSchrift']}
+          {@const keinPlatz = an && !startKnoepfe(anzeige).includes(id)}
+          <div class="krow" data-startknopf-zeile={id}>
+            <span class="kicon">{#if k.icon}<Icon name={k.icon} size={20} />{:else}AAA{/if}</span>
+            <span class="ktext">{k.text}{#if keinPlatz}<small class="keinplatz" style="display:block;color:var(--warn)">kein Platz in der Zeile</small>{/if}</span>
+            <button type="button" class="wertknopf" class:ein={an} role="switch" aria-checked={an} disabled={id === 'einstellungen'} aria-label="{k.text} anzeigen" onclick={() => id !== 'einstellungen' && setzeAnzeige(db, k.key as 'knopfSchrift', !an)}>{an ? 'Ein' : 'Aus'}</button>
+          </div>
+        {/each}
+      </div>
       <p class="lbl">Weitere Knöpfe</p>
-      <p class="muted" style="margin-top:0">Verschieben: in der Knopfzeile selbst den Knopf etwa 1 Sekunde halten und ziehen.</p>
     {/if}
     {#if FUNKTIONEN_SICHTBAR}
       {#each EBENEN as eb (eb.id)}

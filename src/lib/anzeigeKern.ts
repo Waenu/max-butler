@@ -12,9 +12,9 @@ export type NotizModus = 'aus' | 'text' | 'icon' | 'laufschrift';
 export const NOTIZ_MODI: readonly NotizModus[] = ['aus', 'text', 'icon', 'laufschrift'];
 
 export type KnopfLage = 'oben' | 'unten';
-export type KnopfId = 'schrift' | 'dunkel' | 'suche' | 'rechner' | 'spalten' | 'einstellungen';
+export type KnopfId = 'schrift' | 'dunkel' | 'suche' | 'scan' | 'rechner' | 'spalten' | 'einstellungen';
 /** Reihenfolge der Knöpfe auf dem Startbildschirm, wenn nichts gewählt ist. */
-export const KNOPF_IDS: readonly KnopfId[] = ['schrift', 'dunkel', 'suche', 'rechner', 'spalten', 'einstellungen'];
+export const KNOPF_IDS: readonly KnopfId[] = ['schrift', 'dunkel', 'suche', 'scan', 'rechner', 'spalten', 'einstellungen'];
 
 /** Gültige Reihenfolge: bekannte Knöpfe, jeder einmal; Fehlende hängen hinten an (in Vorgabereihenfolge). */
 export function bereinigeKnopfOrdnung(roh: unknown): KnopfId[] {
@@ -25,12 +25,14 @@ export function bereinigeKnopfOrdnung(roh: unknown): KnopfId[] {
 }
 
 /**
- * Welche Knöpfe auf dem Startbildschirm stehen, in welcher Reihenfolge: nur die eingeschalteten, höchstens 4 (eine Reihe) oder 8 (zwei Reihen).
+ * Welche Knöpfe auf dem Startbildschirm stehen, in welcher Reihenfolge: nur die eingeschalteten, höchstens 4 (eine Reihe oben in der Kopfzeile), 6 (eine Reihe unten) oder 12 (zwei Reihen).
  * Die Einstellungen sind immer dabei (sonst gäbe es keinen Weg dorthin); passt nicht alles, entfallen die letzten der anderen.
  */
-export function startKnoepfe(a: Pick<Anzeige, 'knopfOrdnung' | 'knopfReihen' | 'knopfSchrift' | 'knopfDunkel' | 'knopfSucheUeberall' | 'knopfStartRechner' | 'knopfSpalten'>): KnopfId[] {
-  const an: Record<KnopfId, boolean> = { schrift: a.knopfSchrift, dunkel: a.knopfDunkel, suche: a.knopfSucheUeberall, rechner: a.knopfStartRechner, spalten: a.knopfSpalten, einstellungen: true };
-  const max = a.knopfReihen === 2 ? 8 : 4;
+export function startKnoepfe(a: Pick<Anzeige, 'knopfOrdnung' | 'knopfReihen' | 'knopfSchrift' | 'knopfDunkel' | 'knopfSucheUeberall' | 'knopfStartRechner' | 'knopfSpalten'> & { knopfScan?: boolean; knopfLage?: KnopfLage }): KnopfId[] {
+  const an: Record<KnopfId, boolean> = { schrift: a.knopfSchrift, dunkel: a.knopfDunkel, suche: a.knopfSucheUeberall, scan: a.knopfScan ?? false, rechner: a.knopfStartRechner, spalten: a.knopfSpalten, einstellungen: true };
+  // In der Kopfzeile oben neben dem Namen passen 4 Knöpfe; in einer eigenen Zeile (unten oder zweite Reihe) 6 je Reihe.
+  const proReihe = a.knopfLage === 'unten' || a.knopfReihen === 2 ? 6 : 4;
+  const max = a.knopfReihen === 2 ? 2 * proReihe : proReihe;
   const andere = a.knopfOrdnung.filter((k) => an[k] && k !== 'einstellungen').slice(0, max - 1);
   return a.knopfOrdnung.filter((k) => k === 'einstellungen' || andere.includes(k));
 }
@@ -50,6 +52,8 @@ export interface Anzeige {
   knopfStartRechner: boolean;
   /** Knopf «Spalten» (2 oder 3) auf dem Startbildschirm. */
   knopfSpalten: boolean;
+  /** Knopf «Strichcode scannen» auf dem Startbildschirm. */
+  knopfScan: boolean;
   /** Startbildschirm in Seiten (3 Zeilen), seitlich wischen, Punkte zeigen die Seite. */
   seiten: boolean;
   /** Rückgängig-Knopf (rund, verschiebbar) nach dem Löschen und ähnlichen Aktionen; ausgeschaltet gibt es weder Knopf noch Hinweise. */
@@ -145,6 +149,7 @@ export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   knopfOrdnung: [...KNOPF_IDS],
   knopfStartRechner: false,
   knopfSpalten: false,
+  knopfScan: false,
   seiten: false,
   rueckgaengig: true,
   zurueckInApp: true,

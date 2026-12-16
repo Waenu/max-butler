@@ -81,7 +81,7 @@ h1, h2, p { margin: 0; }
 .butler { width: clamp(140px, 42vw, 184px); height: auto; flex: none; margin-right: -4px; }
 .grid.drei { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .grid.drei .tile { padding: 10px; border-radius: 16px; }
-.knopfzeile { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; justify-items: center; padding: 4px 0 8px; }
+.knopfzeile { display: grid; grid-template-columns: repeat(var(--kspalten, 4), 1fr); gap: 4px; justify-items: center; padding: 4px 0 8px; }
 .knopfzeile.unten { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%, 440px); z-index: 5; background: var(--bg); border-top: 1px solid var(--line); padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
 .knopfplatz { height: 130px; }
 .spaltenknopf .sp { font-weight: 800; font-size: 1.1rem; color: var(--fg); }

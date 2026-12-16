@@ -22,6 +22,8 @@
   import Einstellungen, { type Theme } from './components/Einstellungen.svelte';
   import NeuerArtikel from './components/NeuerArtikel.svelte';
   import GlobalSuche from './components/GlobalSuche.svelte';
+  import ScanBlatt from './components/ScanBlatt.svelte';
+  import { ladeArtikelPerCode } from './lib/strichcode';
   import ListeSeite from './components/ListeSeite.svelte';
   import RubrikBearbeiten from './components/RubrikBearbeiten.svelte';
   import NeueRubrik from './components/NeueRubrik.svelte';
@@ -54,7 +56,9 @@
   let abosOffen = $state.raw<Record<string, number>>({});
   let ansicht = $state<Ansicht>({ typ: 'start' });
   let spruch = $state('');
-  let sheet = $state<null | 'einstellungen' | 'neueRubrik' | 'suche' | 'rechner'>(null);
+  let sheet = $state<null | 'einstellungen' | 'neueRubrik' | 'suche' | 'rechner' | 'scan'>(null);
+  let suchStart = $state('');
+  let neuerScanCode = $state<string | null>(null);
   let bearbeite = $state.raw<null | { rubrik: Rubrik; inhalt: { listen: number; artikel: number } }>(null);
   let neuerName = $state<string | null>(null);
   let neuerVorlage = $state<string | null>(null);
@@ -331,7 +335,11 @@
       onNeu={() => (sheet = 'neueRubrik')}
       onBearbeiten={rubrikBearbeiten}
       onReihenfolge={reihenfolgeAendern}
-      onSuche={() => (sheet = 'suche')}
+      onSuche={() => {
+        suchStart = '';
+        sheet = 'suche';
+      }}
+      onScan={() => (sheet = 'scan')}
       onEinstellungen={() => (sheet = 'einstellungen')}
       {dunkel}
       onDunkel={dunkelUmschalten}
@@ -342,9 +350,29 @@
     />
   {/if}
 
-  {#if sheet === 'suche'}
-    <GlobalSuche
+  {#if sheet === 'scan'}
+    <ScanBlatt
       onSchliessen={() => (sheet = null)}
+      onCode={async (code) => {
+        // Bekannter Code: die Suche zeigt, wo der Artikel steht. Unbekannt: «Neuer Artikel» mit dem Code (Katalog, Läden wählen).
+        const a = await ladeArtikelPerCode(db, code);
+        if (a) {
+          suchStart = a.name;
+          sheet = 'suche';
+        } else {
+          sheet = null;
+          neuerScanCode = code;
+          neuerName = '';
+        }
+      }}
+    />
+  {:else if sheet === 'suche'}
+    <GlobalSuche
+      start={suchStart}
+      onSchliessen={() => {
+        sheet = null;
+        suchStart = '';
+      }}
       onOeffne={zumFundort}
       onNeu={(n) => {
         sheet = null;
@@ -399,13 +427,16 @@
       vorgabe={{ rubrikId: aktuelleRubrik?.id ?? '' }}
       name={neuerName}
       vorlageId={neuerVorlage ?? undefined}
+      scanCode={neuerScanCode}
       onSchliessen={() => {
         neuerName = null;
         neuerVorlage = null;
+        neuerScanCode = null;
       }}
       onFertig={async (ziel) => {
         neuerName = null;
         neuerVorlage = null;
+        neuerScanCode = null;
         await ladeZahlen();
         neuLadung++;
         if (ziel) ansicht = { typ: 'liste', rubrikId: ziel.rubrikId, liste: ziel.liste };

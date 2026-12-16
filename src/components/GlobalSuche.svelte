@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { ladeSuchArtikel, ladeVorkommen, vergleichePreise, type SuchEintrag, type Vorkommen } from '../lib/artikel';
   import { db } from '../lib/instanz';
   import { normalisiereName, suchSchluessel } from '../lib/normalisieren';
@@ -17,11 +17,11 @@
   /** Tipp neben den Laden-Namen: der günstigste Laden, sonst der erste. */
   const bester = (v: { listen: Liste[] }, guenstig: Set<string>): Liste | null => v.listen.find((l) => guenstig.has(l.id)) ?? v.listen[0] ?? null;
 
-  let { onSchliessen, onOeffne, onNeu, onVariante = undefined, waehlen = undefined }: { onSchliessen: () => void; onOeffne: (rubrikId: string, liste: Liste | null, artikelId: string) => void; onNeu: (name: string) => void; /** Neue Variante eines gefundenen Artikels anlegen (Vorlage). */ onVariante?: (artikelId: string) => void; /** Wählmodus (Bestellung): Tipp auf «Zur Bestellung» liefert den Artikel. */ waehlen?: (artikelId: string, name: string) => void } = $props();
+  let { onSchliessen, onOeffne, onNeu, onVariante = undefined, waehlen = undefined, start = '' }: { onSchliessen: () => void; onOeffne: (rubrikId: string, liste: Liste | null, artikelId: string) => void; onNeu: (name: string) => void; /** Neue Variante eines gefundenen Artikels anlegen (Vorlage). */ onVariante?: (artikelId: string) => void; /** Wählmodus (Bestellung): Tipp auf «Zur Bestellung» liefert den Artikel. */ /** Vorgegebener Suchtext (zum Beispiel der Artikel eines gescannten Codes). */ start?: string; waehlen?: (artikelId: string, name: string) => void } = $props();
 
   let alle = $state.raw<SuchEintrag[]>([]);
   let vorkommen = $state.raw<Map<string, Vorkommen[]>>(new Map());
-  let eingabe = $state('');
+  let eingabe = $state(untrack(() => start));
   let einheiten = $state.raw<Map<string, { name: string; art: 'gewicht' | 'volumen' | 'laenge' | 'stueck' | 'sonstige'; faktor: number }>>(new Map());
   let feld: HTMLInputElement | undefined = $state();
 
