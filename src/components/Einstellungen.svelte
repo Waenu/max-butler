@@ -276,7 +276,7 @@
       Aus Sicherung wiederherstellen
       <input type="file" accept="application/json,.json" onchange={dateiGewaehlt} style="display:none" />
     </label>
-    <button id="csvexport" class="btn zweit" onclick={() => (csvOffen = 'export')}>Artikel als CSV exportieren</button>
+    <button id="csvexport" class="btn export" onclick={() => (csvOffen = 'export')}>Artikel als CSV exportieren</button>
     <button id="csvimport" class="btn zweit" onclick={() => (csvOffen = 'import')}>Artikel aus CSV importieren</button>
     {#if wartet}
       <div class="warnbox" role="alert">

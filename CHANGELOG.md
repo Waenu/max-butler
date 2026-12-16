@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.77.0.1 – Export-Knöpfe als grüne Buttons (2026-12-16, Testversion)
+
+Art: Anpassung
+
+- Die drei Export-Knöpfe (Suche, Einstellungen, Export-Fenster) sind volle, grüne Buttons wie die anderen.
+
+Geprüft: svelte-check ohne Fehler
+Nicht geprüft: Ansicht im Browser und auf dem Handy; Farbe im dunklen Modus
+
 ## 0.77.0.0 – CSV-Export und -Import der Artikel (2026-12-16, Testversion)
 
 Art: Neue Funktion

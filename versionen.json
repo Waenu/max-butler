@@ -1,5 +1,21 @@
 [
   {
+    "version": "0.77.0.1",
+    "datum": "2026-12-08",
+    "titel": "Export-Knöpfe als grüne Buttons",
+    "art": "Anpassung",
+    "punkte": [
+      "Die drei Export-Knöpfe (Suche, Einstellungen, Export-Fenster) sind volle, grüne Buttons wie die anderen."
+    ],
+    "geprueft": [
+      "svelte-check ohne Fehler"
+    ],
+    "nichtGeprueft": [
+      "Ansicht im Browser und auf dem Handy",
+      "Farbe im dunklen Modus"
+    ]
+  },
+  {
     "version": "0.77.0.0",
     "datum": "2026-12-08",
     "titel": "CSV-Export und -Import der Artikel",

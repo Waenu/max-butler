@@ -112,7 +112,7 @@
     {#if frueheTreffer.length}<div class="vorschlaege" aria-label="Früher bestellt">{#each frueheTreffer as f (f)}<button class="addrow" onclick={() => onNeu(normalisiereName(f))}><Icon name="plus" />{f} <small class="muted">früher bestellt</small></button>{/each}</div>{/if}
     {#if neuMoeglich}<button class="addrow" onclick={() => onNeu(sauber)}><Icon name="plus" />«{sauber}» hinzufügen</button>{/if}
   {:else}
-    <button id="treffercsv" class="addrow" onclick={() => (csvOffen = true)}>Treffer exportieren (CSV)</button>
+    <button id="treffercsv" class="btn export" onclick={() => (csvOffen = true)}>Treffer exportieren (CSV)</button>
     {#if verborgenTreffer > 0}<p class="muted" id="verborgentreffer">{treffer.length} {treffer.length === 1 ? 'Treffer' : 'Treffer'}, davon {verborgenTreffer} verborgen</p>{/if}
     {#each treffer as t (t.artikel.id)}
       {@const alle = (vorkommen.get(t.artikel.id) ?? []).filter((v) => !(rubrikId && nurRubrik) || v.rubrik.id === rubrikId)}

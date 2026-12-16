@@ -47,5 +47,5 @@
   </select>
   <label style="display:flex;gap:.5rem;align-items:center;margin:.6rem 0"><input id="csvcodes" type="checkbox" bind:checked={mitCodes} /> Strichcodes mitexportieren</label>
   {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
-  <button id="csvexportlos" class="btn" onclick={exportieren}>CSV herunterladen</button>
+  <button id="csvexportlos" class="btn export" onclick={exportieren}>CSV herunterladen</button>
 </Sheet>

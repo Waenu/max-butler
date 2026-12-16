@@ -146,6 +146,7 @@ h1, h2, p { margin: 0; }
 .farbe[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--fg); }
 .gefahr { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
 .btn.danger { background: var(--err); color: #fff; }
+.btn.export { background: var(--ok); color: var(--on-accent); margin-top: 8px; }
 .hinweis { color: var(--muted); font-size: 0.8rem; text-align: center; margin-top: 16px; }
 .rbtn { text-align: left; background: none; width: 100%; }
 .sterne { display: flex; gap: 6px; margin-bottom: 8px; }
