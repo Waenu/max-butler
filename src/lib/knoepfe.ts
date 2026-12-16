@@ -66,22 +66,3 @@ export function ordneNeu(cfg: KnopfEbene, gezeigt: string[], neu: string[]): str
 export function schalteKnopf(cfg: KnopfEbene, id: string): KnopfEbene {
   return { ordnung: cfg.ordnung, aus: cfg.aus.includes(id) ? cfg.aus.filter((x) => x !== id) : [...cfg.aus, id] };
 }
-
-export function verschiebeKnopf(cfg: KnopfEbene, id: string, richtung: -1 | 1): KnopfEbene {
-  const o = [...cfg.ordnung];
-  const i = o.indexOf(id);
-  const j = i + richtung;
-  if (i < 0 || j < 0 || j >= o.length) return cfg;
-  [o[i], o[j]] = [o[j] as string, o[i] as string];
-  return { ordnung: o, aus: cfg.aus };
-}
-
-/** Überträgt Reihenfolge und Ein/Aus der Knöpfe, die beide Ebenen haben, von `von` auf `nach` (die übrigen Knöpfe bleiben, wie sie sind). */
-export function uebertrage(von: KnopfEbene, nach: KnopfEbene, ebeneNach: Ebene): KnopfEbene {
-  const ids = EBENEN_KNOEPFE[ebeneNach].map((k) => k.id);
-  const gemeinsam = von.ordnung.filter((id) => ids.includes(id));
-  const it = gemeinsam[Symbol.iterator]();
-  const ordnung = nach.ordnung.map((id) => (gemeinsam.includes(id) ? (it.next().value as string) : id));
-  const aus = [...nach.aus.filter((id) => !gemeinsam.includes(id)), ...von.aus.filter((id) => ids.includes(id))];
-  return { ordnung, aus: [...new Set(aus)] };
-}

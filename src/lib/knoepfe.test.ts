@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bereinigeAnzeige } from './anzeigeKern';
-import { bereinigeEbene, leistenKnoepfe, ordneNeu, schalteKnopf, standardEbene, uebertrage, verschiebeKnopf } from './knoepfe';
+import { bereinigeEbene, leistenKnoepfe, ordneNeu, schalteKnopf, standardEbene } from './knoepfe';
 
 describe('Knopfzeilen der Ebenen', () => {
   it('Vorgabe: alle Knöpfe, nichts ausgeschaltet', () => {
@@ -37,22 +37,11 @@ describe('Knopfzeilen der Ebenen', () => {
     expect(ordneNeu(c, gezeigt, ['plus', 'zurueck', 'scan'])).toEqual(['plus', 'home', 'zurueck', 'scan']);
   });
 
-  it('ein- und ausschalten, verschieben', () => {
+  it('ein- und ausschalten', () => {
     let c = standardEbene('rubrik');
     c = schalteKnopf(c, 'zurueck');
     expect(c.aus).toEqual(['zurueck']);
     c = schalteKnopf(c, 'zurueck');
     expect(c.aus).toEqual([]);
-    c = verschiebeKnopf(c, 'plus', -1);
-    expect(c.ordnung.slice(-2)).toEqual(['plus', 'rechner']);
-    expect(verschiebeKnopf(c, 'zurueck', -1)).toEqual(c); // am Anfang: nichts
-  });
-
-  it('Übertragen: gemeinsame Knöpfe übernehmen Reihenfolge und Ein/Aus, eigene bleiben', () => {
-    const laden = { ordnung: ['plus', 'zurueck', 'home', 'sortieren', 'listensuche', 'rechner', 'scan'], aus: ['zurueck', 'scan'] };
-    const rubrik = uebertrage(laden, standardEbene('rubrik'), 'rubrik');
-    // Gemeinsame Knöpfe: plus, zurueck, home, sortieren, rechner; «suche» (nur Rubrik) behält seinen Platz in der Reihe.
-    expect(rubrik.ordnung).toEqual(['plus', 'zurueck', 'home', 'suche', 'sortieren', 'rechner']);
-    expect(rubrik.aus).toEqual(['zurueck']);
   });
 });

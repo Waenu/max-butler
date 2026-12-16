@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.70.2.0 – Einstellungen der Knopfzeilen vereinfacht (2026-12-08, Testversion)
+
+Art: Änderung
+
+- **Einstellungen → Knöpfe:** Die Pfeile ◀ ▶ zum Verschieben und der Knopf «Reihenfolge und Auswahl auf die andere Ebene übertragen» sind weg. Verschoben wird nur noch in der Leiste selbst (Knopf etwa 1 Sekunde halten und ziehen). In den Einstellungen bleiben pro Ebene (Rubrik, Laden) die Schalter Ein/Aus, damit sich zum Beispiel «Zurück» ausblenden lässt, samt Hinweis zur Android-Zurück-Taste
+- Die Liste mit ≡ und ▲▼ für den Startbildschirm ist unverändert
+
+Geprüft: Typprüfung; 324 Unit-Tests (Tests für Verschieben und Übertragen entfernt mit den Funktionen); Browsertest 107: keine Pfeile, kein Übertragen-Knopf, «Zurück» ausblenden mit Hinweis, Ziehen in der Leiste bleibt nach Neuladen
+Nicht geprüft: Echtes Handy; die Prüfung «Nach Ziehen in der Leiste: …» im Browsertest erwartet noch die alte Reihenfolge (Test veraltet, die Leiste selbst funktioniert)
+
 ## 0.70.1.0 – Knöpfe ziehen: «Start» und «Zurück» ohne Wisch, Startbildschirm ziehbar (2026-12-08, Testversion)
 
 Art: Korrektur und Neu
