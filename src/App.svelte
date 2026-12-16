@@ -312,12 +312,12 @@
   {:else if status === 'willkommen'}
     <Willkommen onFertig={willkommenFertig} />
   {:else if ansicht.typ === 'liste' && aktuelleRubrik}
-    {#key neuLadung}<ListeSeite rubrik={aktuelleRubrik} liste={ansicht.liste} fokusArtikelId={ansicht.fokusArtikelId ?? null} onZurueck={() => zurRubrik(aktuelleRubrik.id)} onHome={zumStart} onRechner={() => (sheet = 'rechner')} />{/key}
+    {#key neuLadung}<ListeSeite rubrik={aktuelleRubrik} liste={ansicht.liste} fokusArtikelId={ansicht.fokusArtikelId ?? null} onZurueck={() => zurRubrik(aktuelleRubrik.id)} onHome={zumStart} onRechner={() => (sheet = 'rechner')}  onEinstellungen={() => (sheet = 'einstellungen')} />{/key}
   {:else if ansicht.typ === 'rubrik' && aktuelleRubrik}
     {#if aktuelleRubrik.typ === 'abos'}
       {#key neuLadung}<AbosSeite rubrik={aktuelleRubrik} onZurueck={zumStart} onHome={zumStart} onRechner={() => (sheet = 'rechner')} onAenderung={ladeZahlen} />{/key}
     {:else}
-    {#key neuLadung}<RubrikSeite rubrik={aktuelleRubrik} onZurueck={zumStart} onOeffne={(l) => (ansicht = { typ: 'liste', rubrikId: l.rubrikId, liste: l })} onSuche={() => (sheet = 'suche')} onHome={zumStart} onRechner={() => (sheet = 'rechner')} />{/key}
+    {#key neuLadung}<RubrikSeite rubrik={aktuelleRubrik} onZurueck={zumStart} onOeffne={(l) => (ansicht = { typ: 'liste', rubrikId: l.rubrikId, liste: l })} onSuche={() => (sheet = 'suche')} onHome={zumStart} onRechner={() => (sheet = 'rechner')}  onEinstellungen={() => (sheet = 'einstellungen')} />{/key}
     {/if}
   {:else}
     <Start

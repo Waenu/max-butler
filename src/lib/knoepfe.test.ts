@@ -4,25 +4,27 @@ import { bereinigeEbene, leistenKnoepfe, ordneNeu, schalteKnopf, standardEbene }
 
 describe('Knopfzeilen der Ebenen', () => {
   it('Vorgabe: alle Knöpfe, nichts ausgeschaltet', () => {
-    expect(standardEbene('laden').ordnung).toEqual(['zurueck', 'home', 'sortieren', 'listensuche', 'rechner', 'scan', 'plus']);
-    expect(standardEbene('rubrik').aus).toEqual([]);
+    expect(standardEbene('laden').ordnung).toEqual(['zurueck', 'home', 'sortieren', 'listensuche', 'rechner', 'scan', 'plus', 'einstellungen']);
+    // Der Knopf «Einstellungen» ist von Anfang an aus; die Leisten bleiben, wie sie waren.
+    expect(standardEbene('rubrik').aus).toEqual(['einstellungen']);
   });
 
   it('bereinigt: Unbekanntes fliegt raus, Fehlendes hängt hinten an', () => {
     const c = bereinigeEbene({ ordnung: ['plus', 'gibtsnicht', 'zurueck', 'plus'], aus: ['home', 'x'] }, 'rubrik');
-    expect(c.ordnung).toEqual(['plus', 'zurueck', 'home', 'sortieren', 'suche', 'rechner']);
-    expect(c.aus).toEqual(['home']);
+    expect(c.ordnung).toEqual(['plus', 'zurueck', 'home', 'sortieren', 'suche', 'rechner', 'einstellungen']);
+    // Der neue Knopf «Einstellungen» erscheint bei schon gespeicherten Leisten nicht von selbst.
+    expect(c.aus.sort()).toEqual(['einstellungen', 'home']);
   });
 
   it('ohne gespeicherte Wahl gelten die bisherigen Schalter als Vorgabe', () => {
     const a = bereinigeAnzeige({ knopfHome: false, knopfRechner: false, knopfListenSuche: false, knopfSucheUeberall: false, knopfSortieren: true });
-    expect(a.knoepfeLaden.aus.sort()).toEqual(['home', 'listensuche', 'rechner']);
-    expect(a.knoepfeRubrik.aus.sort()).toEqual(['home', 'rechner', 'suche']);
+    expect(a.knoepfeLaden.aus.sort()).toEqual(['einstellungen', 'home', 'listensuche', 'rechner']);
+    expect(a.knoepfeRubrik.aus.sort()).toEqual(['einstellungen', 'home', 'rechner', 'suche']);
   });
 
   it('gespeicherte Wahl hat Vorrang vor den alten Schaltern', () => {
     const a = bereinigeAnzeige({ knopfHome: false, knoepfeLaden: { ordnung: ['plus', 'zurueck'], aus: [] } });
-    expect(a.knoepfeLaden.aus).toEqual([]);
+    expect(a.knoepfeLaden.aus).toEqual(['einstellungen']);
     expect(a.knoepfeLaden.ordnung.slice(0, 2)).toEqual(['plus', 'zurueck']);
   });
 
@@ -40,8 +42,10 @@ describe('Knopfzeilen der Ebenen', () => {
   it('ein- und ausschalten', () => {
     let c = standardEbene('rubrik');
     c = schalteKnopf(c, 'zurueck');
-    expect(c.aus).toEqual(['zurueck']);
+    expect(c.aus.sort()).toEqual(['einstellungen', 'zurueck']);
     c = schalteKnopf(c, 'zurueck');
+    expect(c.aus).toEqual(['einstellungen']);
+    c = schalteKnopf(c, 'einstellungen');
     expect(c.aus).toEqual([]);
   });
 });

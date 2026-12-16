@@ -26,6 +26,7 @@ export const EBENEN_KNOEPFE: Record<Ebene, KnopfDef[]> = {
     { id: 'suche', text: 'Suche überall', icon: 'search' },
     { id: 'rechner', text: 'Preisrechner', icon: 'calc' },
     { id: 'plus', text: 'Laden hinzufügen', icon: 'plus' },
+    { id: 'einstellungen', text: 'Einstellungen', icon: 'sliders' },
   ],
   laden: [
     { id: 'zurueck', text: 'Zurück', icon: 'back' },
@@ -35,20 +36,30 @@ export const EBENEN_KNOEPFE: Record<Ebene, KnopfDef[]> = {
     { id: 'rechner', text: 'Preisrechner', icon: 'calc' },
     { id: 'scan', text: 'Strichcode scannen', icon: 'scan' },
     { id: 'plus', text: 'Artikel hinzufügen', icon: 'plus' },
+    { id: 'einstellungen', text: 'Einstellungen', icon: 'sliders' },
   ],
 };
 
-export const standardEbene = (ebene: Ebene): KnopfEbene => ({ ordnung: EBENEN_KNOEPFE[ebene].map((k) => k.id), aus: [] });
+/** Knöpfe, die von Anfang an ausgeschaltet sind (die Leisten bleiben, wie sie waren). */
+export const STANDARD_AUS: readonly string[] = ['einstellungen'];
+
+export const standardEbene = (ebene: Ebene): KnopfEbene => ({ ordnung: EBENEN_KNOEPFE[ebene].map((k) => k.id), aus: [...STANDARD_AUS] });
 
 /** Gültige Einstellung: bekannte Knöpfe, jeder einmal; Fehlende hängen hinten an (in Vorgabereihenfolge). */
 export function bereinigeEbene(roh: unknown, ebene: Ebene, vorgabeAus: string[] = []): KnopfEbene {
   const ids = EBENEN_KNOEPFE[ebene].map((k) => k.id);
   const o = roh && typeof roh === 'object' ? (roh as Partial<KnopfEbene>) : null;
-  if (!o) return { ordnung: ids, aus: vorgabeAus.filter((x) => ids.includes(x)) };
+  if (!o) return { ordnung: ids, aus: [...new Set([...STANDARD_AUS, ...vorgabeAus])].filter((x) => ids.includes(x)) };
   const ordnung: string[] = [];
   if (Array.isArray(o.ordnung)) for (const x of o.ordnung) if (typeof x === 'string' && ids.includes(x) && !ordnung.includes(x)) ordnung.push(x);
-  for (const id of ids) if (!ordnung.includes(id)) ordnung.push(id);
+  const neu: string[] = [];
+  for (const id of ids) if (!ordnung.includes(id)) {
+    ordnung.push(id);
+    neu.push(id);
+  }
   const aus = Array.isArray(o.aus) ? [...new Set(o.aus.filter((x): x is string => typeof x === 'string' && ids.includes(x)))] : [];
+  // Ein Knopf, den es früher nicht gab und der von Anfang an aus ist, erscheint nicht von selbst.
+  for (const id of neu) if (STANDARD_AUS.includes(id) && !aus.includes(id)) aus.push(id);
   return { ordnung, aus };
 }
 

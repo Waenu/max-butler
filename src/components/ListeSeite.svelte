@@ -50,7 +50,8 @@
     onZurueck,
     onHome,
     onRechner,
-  }: { rubrik: Rubrik; liste: Liste; fokusArtikelId?: string | null; onZurueck: () => void; onHome: () => void; onRechner: () => void } = $props();
+    onEinstellungen,
+  }: { rubrik: Rubrik; liste: Liste; fokusArtikelId?: string | null; onZurueck: () => void; onHome: () => void; onRechner: () => void; onEinstellungen: () => void } = $props();
   // Kommt man aus der Suche, wird der gefundene Artikel geöffnet, angezeigt und gelb hinterlegt.
   let fokusId = $state<string | null>(untrack(() => fokusArtikelId));
 
@@ -414,6 +415,7 @@
       sortieren: { label: `Sortierung: ${ARTIKEL_SORT_TEXT[artikelSort]}. Tippen zum Wechseln`, icon: artikelSort === 'kategorie' ? 'list' : undefined, text: artikelSort === 'kategorie' ? undefined : artikelSort === 'alphabet' ? 'A–Z' : '★', onclick: sortWeiter },
       listensuche: { label: 'In dieser Liste suchen', icon: filterOffen ? 'close' : 'search', pressed: filterOffen, onclick: filterUmschalten },
       rechner: { label: 'Preisrechner', icon: 'calc', onclick: onRechner },
+      einstellungen: { label: 'Einstellungen', icon: 'sliders', onclick: onEinstellungen },
       scan: { label: 'Strichcode scannen', icon: 'scan', moeglich: SCANNER_SICHTBAR && tab !== 'o', onclick: () => (sheet = { typ: 'scan' }) },
       plus: { label: tab === 'o' ? 'Bestellung hinzufügen' : 'Artikel hinzufügen', icon: 'plus', onclick: () => (tab === 'o' ? bestellNeu++ : (sheet = { typ: 'neu', name: '' })) },
     }}

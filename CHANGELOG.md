@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.71.0.0 – Knopf «Einstellungen» in Rubrik und Laden, Start-Liste entfernt (2026-12-08, Testversion)
+
+Art: Neu
+
+- **Knopf «Einstellungen»** (Schieberegler-Symbol) gibt es jetzt auch in der Knopfzeile der Rubrik-Seite und der Laden-Seite. Er ist von Anfang an ausgeschaltet (die Leisten bleiben, wie sie waren) und lässt sich unter Einstellungen → Knöpfe pro Ebene einschalten; verschoben wird er in der Leiste wie die anderen. Auch bei schon gespeicherten Leisten erscheint er nicht von selbst
+- **Weg:** Die Liste «Reihenfolge» mit ≡ und ▲▼ für die Knöpfe des Startbildschirms. Verschoben wird nur noch in der Knopfzeile selbst (Knopf etwa 1 Sekunde halten und ziehen); ein Hinweis steht bei «Weitere Knöpfe». Die Ein/Aus-Schalter der Start-Knöpfe (Rechner, Spalten, Suche, Schrift, Dunkel) bleiben
+
+Geprüft: Typprüfung; 324 Unit-Tests (Vorgabe aus, Bereinigung ohne Selbst-Einschalten, Migration, Ein/Aus); Browsertest 108 (im Laden standardmässig kein Knopf, Start-Liste weg, Schalter für Laden und Rubrik, Knopf in beiden Leisten, Antippen öffnet die Einstellungen, keine Konsolenfehler)
+Nicht geprüft: Echtes Handy; Abos-Seite hat keinen solchen Knopf; Knopf in der Leiste mit Lage «unten» nicht im Bild angeschaut
+
 ## 0.70.2.0 – Einstellungen der Knopfzeilen vereinfacht (2026-12-08, Testversion)
 
 Art: Änderung

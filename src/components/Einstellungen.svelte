@@ -11,7 +11,7 @@
   import SchriftWahl from './SchriftWahl.svelte';
   import Icon from './Icon.svelte';
   import { EBENEN_KNOEPFE, schalteKnopf, type Ebene } from '../lib/knoepfe';
-  import { bereinigeKnopfOrdnung, KNOPF_IDS, NOTIZ_MODI, type KnopfId, VORSCHAU_MODI, type Anzeige, type NotizModus, type VorschauModus } from '../lib/anzeigeKern';
+  import { NOTIZ_MODI, VORSCHAU_MODI, type Anzeige, type NotizModus, type VorschauModus } from '../lib/anzeigeKern';
   import { fotoStatistik, loescheAlleFotos } from '../lib/fotos';
   import { db } from '../lib/instanz';
   let katStat = $state({ ...LEERE_STATISTIK });
@@ -160,40 +160,6 @@
     { key: 'wischen', titel: 'Wischen', text: 'In der Läden-Liste öffnet ein Wisch nach links den Laden, im Laden führt ein Wisch nach rechts zurück.' },
     { key: 'knopfDunkel', titel: 'Hell und Dunkel', text: 'Knopf für den Wechsel zwischen hellem und dunklem Modus auf dem Startbildschirm.' },
   ];
-  const KNOPF_TEXT: Record<KnopfId, string> = { schrift: 'Schriftgrösse (AAA)', dunkel: 'Hell / Dunkel', suche: 'Suche überall', rechner: 'Preisrechner', spalten: 'Spalten 2 / 3', einstellungen: 'Einstellungen' };
-  const KNOPF_ICON: Record<KnopfId, string> = { schrift: 'AAA', dunkel: '◐', suche: '🔍', rechner: '🖩', spalten: '▯▯▯', einstellungen: '⚙' };
-  // Reihenfolge der Knöpfe: am Griff ziehen. Gewechselt wird, wenn der Finger die Mitte des Nachbarn erreicht.
-  let ziehId = $state<KnopfId | null>(null);
-  function ziehBeginn(e: PointerEvent, id: KnopfId) {
-    ziehId = id;
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-  }
-  function ziehBewegt(e: PointerEvent) {
-    if (!ziehId) return;
-    const zeilen = [...document.querySelectorAll<HTMLElement>('.knopfliste [data-knopf]')];
-    const ziel = zeilen.find((el) => {
-      const r = el.getBoundingClientRect();
-      return e.clientY >= r.top && e.clientY <= r.bottom;
-    });
-    const zid = ziel?.dataset.knopf as KnopfId | undefined;
-    if (!zid || zid === ziehId) return;
-    const o = [...anzeige.knopfOrdnung];
-    o.splice(o.indexOf(ziehId), 1);
-    o.splice(o.indexOf(zid) + (anzeige.knopfOrdnung.indexOf(zid) > anzeige.knopfOrdnung.indexOf(ziehId) ? 1 : 0), 0, ziehId);
-    anzeige.knopfOrdnung = bereinigeKnopfOrdnung(o);
-  }
-  function ziehEnde() {
-    if (ziehId) void setzeAnzeige(db, 'knopfOrdnung', [...anzeige.knopfOrdnung]);
-    ziehId = null;
-  }
-  function verschiebe(id: KnopfId, d: -1 | 1) {
-    const o = [...anzeige.knopfOrdnung];
-    const i = o.indexOf(id);
-    const j = i + d;
-    if (j < 0 || j >= o.length) return;
-    [o[i], o[j]] = [o[j]!, o[i]!];
-    void setzeAnzeige(db, 'knopfOrdnung', o);
-  }
   // Knopfzeilen der Ebenen Rubrik und Laden: ein- und ausschalten, verschieben.
   const EBENEN: { id: Ebene; titel: string; text: string; key: 'knoepfeRubrik' | 'knoepfeLaden' }[] = [
     { id: 'rubrik', titel: 'Knöpfe in der Rubrik (Läden)', text: 'Die Seite mit den Läden einer Rubrik.', key: 'knoepfeRubrik' },
@@ -439,20 +405,8 @@
       <WertKnopf titel="Reihen der Knopfzeile" optionen={[{ id: '1', text: '1 Reihe (4)' }, { id: '2', text: '2 Reihen (8)' }]} wert={String(anzeige.knopfReihen)} onWahl={(id) => setzeAnzeige(db, 'knopfReihen', id === '2' ? 2 : 1)} />
       <WertKnopf titel="Preisrechner auf dem Startbildschirm" text="Knopf mit dem Rechner in der Knopfzeile." optionen={AUS_EIN} wert={eiaus(anzeige.knopfStartRechner)} onWahl={(id) => setzeAnzeige(db, 'knopfStartRechner', id === 'ein')} />
       <WertKnopf titel="Spalten-Knopf auf dem Startbildschirm" text="Wechselt zwischen 2 und 3 Spalten. Das Symbol zeigt den nächsten Zustand." optionen={AUS_EIN} wert={eiaus(anzeige.knopfSpalten)} onWahl={(id) => setzeAnzeige(db, 'knopfSpalten', id === 'ein')} />
-      <p class="lbl">Reihenfolge</p>
-      <p class="muted" style="margin-top:0">Am Griff ≡ ziehen oder mit ▲ ▼ verschieben.</p>
-      <div class="knopfliste">
-        {#each anzeige.knopfOrdnung as id (id)}
-          <div class="krow" data-knopf={id} class:zieht={ziehId === id}>
-            <span class="griff" role="presentation" onpointerdown={(e) => ziehBeginn(e, id)} onpointermove={ziehBewegt} onpointerup={ziehEnde} onpointercancel={ziehEnde}>≡</span>
-            <span class="kicon">{KNOPF_ICON[id]}</span>
-            <span class="ktext">{KNOPF_TEXT[id]}</span>
-            <button class="iconbtn" aria-label="{KNOPF_TEXT[id]} nach oben" onclick={() => verschiebe(id, -1)}>▲</button>
-            <button class="iconbtn" aria-label="{KNOPF_TEXT[id]} nach unten" onclick={() => verschiebe(id, 1)}>▼</button>
-          </div>
-        {/each}
-      </div>
       <p class="lbl">Weitere Knöpfe</p>
+      <p class="muted" style="margin-top:0">Verschieben: in der Knopfzeile selbst den Knopf etwa 1 Sekunde halten und ziehen.</p>
     {/if}
     {#if FUNKTIONEN_SICHTBAR}
       {#each EBENEN as eb (eb.id)}
