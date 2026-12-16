@@ -1,5 +1,28 @@
 [
   {
+    "version": "0.77.0.0",
+    "datum": "2026-12-08",
+    "titel": "CSV-Export und -Import der Artikel",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Export (Einstellungen → Allgemein, und «Treffer exportieren» in der Suche): eine Zeile pro Artikel mit Name, Kategorie, Einheit, Priorität, Notiz, Rubriken, Läden, Status, Anzahl, Preise; mehrere Werte in einer Zelle mit «;» getrennt; wahlweise nur eine Rubrik, Strichcodes auf Wunsch.",
+      "Import mit Vorschau (neu / neu in einer Rubrik / geändert / unverändert / nicht übernommen mit Zeilennummer), Schalter «Neue Läden anlegen», danach «Rückgängig».",
+      "Geändert wird nur, was in der Datei steht; leere Zellen bleiben unverändert; nichts wird gelöscht; Strichcodes, Fotos und Verlauf bleiben unberührt.",
+      "Ohne Spalte «Rubriken» gelten Status und Anzahl für die Rubriken, in denen der Artikel schon steht."
+    ],
+    "geprueft": [
+      "349 Unit-Tests (Export, Import, Laden mehrdeutig/unbekannt, Duplikate, Rückgängig)",
+      "svelte-check",
+      "Browsertest: Export (815 Zeilen), geänderte CSV mit Vorschau und Übernehmen, keine Konsolenfehler"
+    ],
+    "nichtGeprueft": [
+      "Rückgängig im Browser",
+      "Excel selbst (Öffnen, Speichern, Umlaute)",
+      "echtes Handy",
+      "sehr grosse Dateien"
+    ]
+  },
+  {
     "version": "0.76.0.0",
     "datum": "2026-12-08",
     "titel": "Suche je Ebene: Rubrik mit Wahl «Überall», Notizen werden mitgesucht",

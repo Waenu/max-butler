@@ -18,6 +18,8 @@
   onMount(() => { void ladeKatalogStatistik(db).then((s) => (katStat = s)).catch(() => {}); });
   import { FUNKTIONEN_SICHTBAR, HUB_SICHTBAR, TESTVERSION } from '../lib/variante';
   import { APP_VERSION } from '../lib/version';
+  import CsvExport from './CsvExport.svelte';
+  import CsvImport from './CsvImport.svelte';
   import { ladeLetzteSicherung, ladeSicherungHerunter } from '../lib/sicherungHinweis';
   import { hub } from '../lib/hub/hubStatus.svelte';
   import { abgleich } from '../lib/abgleich/status.svelte';
@@ -205,6 +207,7 @@
     return t <= 0 ? 'heute' : t === 1 ? 'vor 1 Tag' : `vor ${t} Tagen`;
   });
   let fehler = $state('');
+  let csvOffen = $state<null | 'export' | 'import'>(null);
   // $state.raw: kein Proxy. IndexedDB kann Proxy-Objekte nicht speichern (DataCloneError).
   let wartet = $state.raw<Sicherung | null>(null);
 
@@ -273,6 +276,8 @@
       Aus Sicherung wiederherstellen
       <input type="file" accept="application/json,.json" onchange={dateiGewaehlt} style="display:none" />
     </label>
+    <button id="csvexport" class="btn zweit" onclick={() => (csvOffen = 'export')}>Artikel als CSV exportieren</button>
+    <button id="csvimport" class="btn zweit" onclick={() => (csvOffen = 'import')}>Artikel aus CSV importieren</button>
     {#if wartet}
       <div class="warnbox" role="alert">
         Die Sicherung vom {datumVon(wartet)} (Version {wartet.version}) ersetzt alle Daten auf diesem Gerät.
@@ -466,3 +471,9 @@
   {/if}
   <p class="foot">Max Butler {APP_VERSION}{TESTVERSION ? ' (Testversion)' : ''}</p>
 </Sheet>
+
+{#if csvOffen === 'export'}
+  <CsvExport onSchliessen={() => (csvOffen = null)} />
+{:else if csvOffen === 'import'}
+  <CsvImport onSchliessen={() => (csvOffen = null)} />
+{/if}

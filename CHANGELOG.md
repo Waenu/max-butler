@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.77.0.0 – CSV-Export und -Import der Artikel (2026-12-16, Testversion)
+
+Art: Neue Funktion
+
+- **Export** (Einstellungen → Allgemein, und «Treffer exportieren» in der Suche): eine Zeile pro Artikel mit Name, Kategorie, Einheit, Priorität, Notiz, Rubriken, Läden, Status, Anzahl, Preise; mehrere Werte in einer Zelle mit «;» getrennt; wahlweise nur eine Rubrik, Strichcodes auf Wunsch.
+- **Import** mit Vorschau (neu / neu in einer Rubrik / geändert / unverändert / nicht übernommen mit Zeilennummer), Schalter «Neue Läden anlegen», danach «Rückgängig».
+- Geändert wird nur, was in der Datei steht; leere Zellen bleiben unverändert; nichts wird gelöscht; Strichcodes, Fotos und Verlauf bleiben unberührt.
+- Ohne Spalte «Rubriken» gelten Status und Anzahl für die Rubriken, in denen der Artikel schon steht.
+
+Geprüft: 349 Unit-Tests (Export, Import, Laden mehrdeutig/unbekannt, Duplikate, Rückgängig); svelte-check; Browsertest: Export (815 Zeilen), geänderte CSV mit Vorschau und Übernehmen, keine Konsolenfehler
+Nicht geprüft: Rückgängig im Browser; Excel selbst (Öffnen, Speichern, Umlaute); echtes Handy; sehr grosse Dateien
+
 ## 0.76.0.0 – Suche je Ebene: Rubrik mit Wahl «Überall», Notizen werden mitgesucht (2026-12-08, Testversion)
 
 Art: Neu

@@ -6,6 +6,7 @@
   import { warenkorbName } from '../lib/rubriken';
   import { entferneWort, kannNeuAnlegen, notizAusschnitt, sucheArtikel, waehleWortChips, wortSchluessel, suchWoerter } from '../lib/suche';
   import WortChips from './WortChips.svelte';
+  import CsvExport from './CsvExport.svelte';
   import WortErsetzen from './WortErsetzen.svelte';
   import Icon from './Icon.svelte';
   import type { Liste } from '../lib/types';
@@ -23,6 +24,7 @@
   let vorkommen = $state.raw<Map<string, Vorkommen[]>>(new Map());
   let eingabe = $state(untrack(() => start));
   let einheiten = $state.raw<Map<string, { name: string; art: 'gewicht' | 'volumen' | 'laenge' | 'stueck' | 'sonstige'; faktor: number }>>(new Map());
+  let csvOffen = $state(false);
   let feld: HTMLInputElement | undefined = $state();
 
   onMount(async () => {
@@ -110,6 +112,7 @@
     {#if frueheTreffer.length}<div class="vorschlaege" aria-label="Früher bestellt">{#each frueheTreffer as f (f)}<button class="addrow" onclick={() => onNeu(normalisiereName(f))}><Icon name="plus" />{f} <small class="muted">früher bestellt</small></button>{/each}</div>{/if}
     {#if neuMoeglich}<button class="addrow" onclick={() => onNeu(sauber)}><Icon name="plus" />«{sauber}» hinzufügen</button>{/if}
   {:else}
+    <button id="treffercsv" class="addrow" onclick={() => (csvOffen = true)}>Treffer exportieren (CSV)</button>
     {#if verborgenTreffer > 0}<p class="muted" id="verborgentreffer">{treffer.length} {treffer.length === 1 ? 'Treffer' : 'Treffer'}, davon {verborgenTreffer} verborgen</p>{/if}
     {#each treffer as t (t.artikel.id)}
       {@const alle = (vorkommen.get(t.artikel.id) ?? []).filter((v) => !(rubrikId && nurRubrik) || v.rubrik.id === rubrikId)}
@@ -142,4 +145,8 @@
       alle = await ladeSuchArtikel(db);
     }}
   />
+{/if}
+
+{#if csvOffen}
+  <CsvExport onSchliessen={() => (csvOffen = false)} trefferIds={treffer.map((t) => t.artikel.id)} suchtext={eingabe} />
 {/if}
