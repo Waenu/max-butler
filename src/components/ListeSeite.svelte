@@ -201,7 +201,7 @@
   // Verborgene Artikel (Sortiment) erscheinen nur bei einer Suche.
   const verborgenAnz = $derived(eintraege.filter((e) => e.zeile.verborgen).length);
   const basis = $derived(schluessel ? eintraege : eintraege.filter((e) => !e.zeile.verborgen));
-  const imFilter = $derived(schluessel ? basis.filter((e) => passtZuSuche(e.artikel.nameNorm, filter)) : basis);
+  const imFilter = $derived(schluessel ? basis.filter((e) => passtZuSuche(`${e.artikel.nameNorm} ${e.artikel.notiz ? suchSchluessel(e.artikel.notiz) : ''}`, filter)) : basis);
   // Beim Suchen zeigt die Liste Treffer aus allen Reitern (ausser den Bestellungen), damit kein Fund fehlt.
   const sichtbar = $derived(tab === 'a' || (schluessel && tab !== 'o') ? imFilter : imFilter.filter((e) => reiterVon(e) === tab));
   // Wort-Chips unter der Suchzeile: Wörter aus den Treffern dieser Liste.

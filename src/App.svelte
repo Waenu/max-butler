@@ -58,6 +58,7 @@
   let spruch = $state('');
   let sheet = $state<null | 'einstellungen' | 'neueRubrik' | 'suche' | 'rechner' | 'scan'>(null);
   let suchStart = $state('');
+  let suchRubrik = $state<string | null>(null);
   let neuerScanCode = $state<string | null>(null);
   let bearbeite = $state.raw<null | { rubrik: Rubrik; inhalt: { listen: number; artikel: number } }>(null);
   let neuerName = $state<string | null>(null);
@@ -319,13 +320,18 @@
   {:else if ansicht.typ === 'liste' && aktuelleRubrik}
     {#key neuLadung}<ListeSeite rubrik={aktuelleRubrik} liste={ansicht.liste} fokusArtikelId={ansicht.fokusArtikelId ?? null} onZurueck={() => zurRubrik(aktuelleRubrik.id)} onHome={zumStart} onRechner={() => (sheet = 'rechner')}  onEinstellungen={() => (sheet = 'einstellungen')}  onSucheUeberall={(t) => {
           suchStart = t;
+          suchRubrik = null;
           sheet = 'suche';
         }} />{/key}
   {:else if ansicht.typ === 'rubrik' && aktuelleRubrik}
     {#if aktuelleRubrik.typ === 'abos'}
       {#key neuLadung}<AbosSeite rubrik={aktuelleRubrik} onZurueck={zumStart} onHome={zumStart} onRechner={() => (sheet = 'rechner')} onAenderung={ladeZahlen} />{/key}
     {:else}
-    {#key neuLadung}<RubrikSeite rubrik={aktuelleRubrik} onZurueck={zumStart} onOeffne={(l) => (ansicht = { typ: 'liste', rubrikId: l.rubrikId, liste: l })} onSuche={() => (sheet = 'suche')} onHome={zumStart} onRechner={() => (sheet = 'rechner')}  onEinstellungen={() => (sheet = 'einstellungen')} />{/key}
+    {#key neuLadung}<RubrikSeite rubrik={aktuelleRubrik} onZurueck={zumStart} onOeffne={(l) => (ansicht = { typ: 'liste', rubrikId: l.rubrikId, liste: l })} onSuche={() => {
+        suchStart = '';
+        suchRubrik = aktuelleRubrik.id;
+        sheet = 'suche';
+      }} onHome={zumStart} onRechner={() => (sheet = 'rechner')}  onEinstellungen={() => (sheet = 'einstellungen')} />{/key}
     {/if}
   {:else}
     <Start
@@ -341,6 +347,7 @@
       onReihenfolge={reihenfolgeAendern}
       onSuche={() => {
         suchStart = '';
+        suchRubrik = null;
         sheet = 'suche';
       }}
       onScan={() => (sheet = 'scan')}
@@ -362,6 +369,7 @@
         const a = await ladeArtikelPerCode(db, code);
         if (a) {
           suchStart = a.name;
+          suchRubrik = null;
           sheet = 'suche';
         } else {
           sheet = null;
@@ -373,9 +381,11 @@
   {:else if sheet === 'suche'}
     <GlobalSuche
       start={suchStart}
+      rubrikId={suchRubrik ?? undefined}
       onSchliessen={() => {
         sheet = null;
         suchStart = '';
+        suchRubrik = null;
       }}
       onOeffne={zumFundort}
       onNeu={(n) => {

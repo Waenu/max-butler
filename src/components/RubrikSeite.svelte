@@ -170,7 +170,7 @@
       zurueck: { label: 'Zurück', icon: 'back', onclick: onZurueck },
       home: { label: 'Zum Startbildschirm', icon: 'home', onclick: onHome },
       sortieren: { label: `Sortierung: ${SORT_TEXT[sortierung]}. Tippen zum Wechseln`, icon: sortierung === 'handisch' ? 'lines' : undefined, text: sortierung === 'handisch' ? undefined : sortierung === 'alphabet' ? 'A–Z' : '123', onclick: sortierWeiter },
-      suche: { label: 'Suche überall', icon: 'search', onclick: onSuche },
+      suche: { label: 'Suche in dieser Rubrik', icon: 'search', onclick: onSuche },
       rechner: { label: 'Preisrechner', icon: 'calc', onclick: onRechner },
       einstellungen: { label: 'Einstellungen', icon: 'sliders', onclick: onEinstellungen },
       plus: { label: `${einzahlListe(rubrik.bezeichnungListe)} hinzufügen`, icon: 'plus', onclick: () => (neu = true) },

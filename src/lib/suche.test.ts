@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aehnlicheNamen, existiertGenau, kannNeuAnlegen, markiere, sucheArtikel, waehleWortChips, entferneWort, type SuchArtikel } from './suche';
+import { aehnlicheNamen, existiertGenau, kannNeuAnlegen, markiere, sucheArtikel, waehleWortChips, entferneWort, notizAusschnitt, type SuchArtikel } from './suche';
 
 const a = (name: string, extra: Partial<SuchArtikel> = {}): SuchArtikel => ({
   id: name,
@@ -154,5 +154,28 @@ describe('Wort aus der Suche nehmen', () => {
     expect(entferneWort('schraube senkkopf ', 'Senkkopf')).toBe('schraube ');
     expect(entferneWort('schraube 5×60 torx ', '5x60')).toBe('schraube torx ');
     expect(entferneWort('senkkopf ', 'Senkkopf')).toBe('');
+  });
+});
+
+
+describe('Suche in der Notiz', () => {
+  const a = (id: string, name: string, notiz: string | null = null): SuchArtikel => ({ id, name, notiz });
+  const liste = [a('1', 'Schraube M6', 'Edelstahl A2, 50 Stück'), a('2', 'Edelstahl Spüle'), a('3', 'Dübel', 'passt zu Schraube M6'), a('4', 'Leim')];
+  it('Treffer im Namen stehen vor Treffern nur in der Notiz', () => {
+    const t = sucheArtikel(liste, 'edelstahl');
+    expect(t.map((x) => x.artikel.id)).toEqual(['2', '1']);
+    expect(t.map((x) => x.art)).toEqual(['praefix', 'notiz']);
+  });
+  it('Wörter dürfen auf Name und Notiz verteilt sein', () => {
+    expect(sucheArtikel(liste, 'schraube edelstahl').map((x) => x.artikel.id)).toEqual(['1']);
+  });
+  it('ohne Notiz-Treffer bleibt alles wie vorher', () => {
+    expect(sucheArtikel(liste, 'leim').map((x) => x.art)).toEqual(['praefix']);
+    expect(sucheArtikel(liste, 'gibtsnicht')).toEqual([]);
+  });
+  it('Ausschnitt der Notiz um das gefundene Wort', () => {
+    expect(notizAusschnitt('Edelstahl A2, 50 Stück', 'edelstahl')).toContain('Edelstahl');
+    expect(notizAusschnitt(null, 'x')).toBe('');
+    expect(notizAusschnitt('x'.repeat(100) + ' passt gut ' + 'y'.repeat(100), 'passt')).toMatch(/….*passt/);
   });
 });

@@ -272,7 +272,7 @@ export async function ladeSuchArtikel(db: ButlerDB): Promise<SuchEintrag[]> {
   }
   return (await db.artikel.toArray())
     .filter((a) => a.geloeschtAm === null)
-    .map((a) => ({ id: a.id, name: a.name, kategorieId: a.kategorieId, haeufigkeit: haeufig.get(a.id) ?? 0, zuletzt: zuletzt.get(a.id) ?? 0 }));
+    .map((a) => ({ id: a.id, name: a.name, notiz: a.notiz, kategorieId: a.kategorieId, haeufigkeit: haeufig.get(a.id) ?? 0, zuletzt: zuletzt.get(a.id) ?? 0 }));
 }
 
 export interface Vorkommen {

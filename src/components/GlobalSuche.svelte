@@ -4,7 +4,7 @@
   import { db } from '../lib/instanz';
   import { normalisiereName, suchSchluessel } from '../lib/normalisieren';
   import { warenkorbName } from '../lib/rubriken';
-  import { entferneWort, kannNeuAnlegen, sucheArtikel, waehleWortChips, wortSchluessel, suchWoerter } from '../lib/suche';
+  import { entferneWort, kannNeuAnlegen, notizAusschnitt, sucheArtikel, waehleWortChips, wortSchluessel, suchWoerter } from '../lib/suche';
   import WortChips from './WortChips.svelte';
   import WortErsetzen from './WortErsetzen.svelte';
   import Icon from './Icon.svelte';
@@ -17,7 +17,7 @@
   /** Tipp neben den Laden-Namen: der günstigste Laden, sonst der erste. */
   const bester = (v: { listen: Liste[] }, guenstig: Set<string>): Liste | null => v.listen.find((l) => guenstig.has(l.id)) ?? v.listen[0] ?? null;
 
-  let { onSchliessen, onOeffne, onNeu, onVariante = undefined, waehlen = undefined, start = '' }: { onSchliessen: () => void; onOeffne: (rubrikId: string, liste: Liste | null, artikelId: string) => void; onNeu: (name: string) => void; /** Neue Variante eines gefundenen Artikels anlegen (Vorlage). */ onVariante?: (artikelId: string) => void; /** Wählmodus (Bestellung): Tipp auf «Zur Bestellung» liefert den Artikel. */ /** Vorgegebener Suchtext (zum Beispiel der Artikel eines gescannten Codes). */ start?: string; waehlen?: (artikelId: string, name: string) => void } = $props();
+  let { onSchliessen, onOeffne, onNeu, onVariante = undefined, waehlen = undefined, start = '', rubrikId = undefined }: { onSchliessen: () => void; onOeffne: (rubrikId: string, liste: Liste | null, artikelId: string) => void; onNeu: (name: string) => void; /** Neue Variante eines gefundenen Artikels anlegen (Vorlage). */ onVariante?: (artikelId: string) => void; /** Wählmodus (Bestellung): Tipp auf «Zur Bestellung» liefert den Artikel. */ /** Nur Artikel dieser Rubrik durchsuchen (mit der Wahl «Überall»). */ rubrikId?: string; /** Vorgegebener Suchtext (zum Beispiel der Artikel eines gescannten Codes). */ start?: string; waehlen?: (artikelId: string, name: string) => void } = $props();
 
   let alle = $state.raw<SuchEintrag[]>([]);
   let vorkommen = $state.raw<Map<string, Vorkommen[]>>(new Map());
@@ -40,10 +40,20 @@
   });
   let frueher = $state.raw<string[]>([]);
 
-  const treffer = $derived(sucheArtikel(alle, eingabe, 30));
+  // Aus einer Rubrik gestartet: zuerst nur deren Artikel (in allen Läden der Rubrik), mit der Wahl «Überall».
+  let nurRubrik = $state(true);
+  let rubrikName = $state('');
+  let rubrikArtikel = $state.raw<Set<string> | null>(null);
+  const imBereich = $derived(rubrikId && nurRubrik && rubrikArtikel ? alle.filter((a) => rubrikArtikel!.has(a.id)) : alle);
+  onMount(async () => {
+    if (!rubrikId) return;
+    rubrikName = (await db.rubriken.get(rubrikId))?.name ?? '';
+    rubrikArtikel = new Set((await db.artikelRubriken.where('rubrikId').equals(rubrikId).toArray()).filter((z) => z.geloeschtAm === null).map((z) => z.artikelId));
+  });
+  const treffer = $derived(sucheArtikel(imBereich, eingabe, 30));
   const verborgenTreffer = $derived(treffer.filter((t) => (vorkommen.get(t.artikel.id) ?? []).some((v) => v.zeile.verborgen)).length);
   // Chips aus allen Treffern (nicht nur den 30 gezeigten); ein Tipp hängt das Wort an die Eingabe an.
-  const chips = $derived(eingabe.trim() ? waehleWortChips(sucheArtikel(alle, eingabe, 100000).map((t) => t.artikel.name), eingabe) : []);
+  const chips = $derived(eingabe.trim() ? waehleWortChips(sucheArtikel(imBereich, eingabe, 100000).map((t) => t.artikel.name), eingabe) : []);
   // Per Chip gewählte Wörter; aktiv bleiben nur die, die noch in der Eingabe stehen.
   let ersetzenOffen = $state(false);
   let gewaehlteWoerter = $state<string[]>([]);
@@ -86,6 +96,12 @@
 <Sheet titel={waehlen ? 'Weiterer Artikel' : 'Suche überall'} {onSchliessen}>
   <input bind:this={feld} class="field" type="search" placeholder="Artikel in allen Rubriken suchen" autocomplete="off" aria-label="Suche überall" bind:value={eingabe} />
 
+  {#if rubrikId}
+    <div class="bereichwahl" role="group" aria-label="Suchbereich">
+      <button type="button" class="wchip" class:an={nurRubrik} aria-pressed={nurRubrik} onclick={() => (nurRubrik = true)}>Nur in {rubrikName || 'dieser Rubrik'}</button>
+      <button type="button" class="wchip" class:an={!nurRubrik} aria-pressed={!nurRubrik} onclick={() => (nurRubrik = false)}>Überall</button>
+    </div>
+  {/if}
   <WortChips {chips} aktiv={aktivWoerter} onWahl={wortWaehlen} onEntfernen={wortEntfernen} onErsetzen={() => (ersetzenOffen = true)} />
   {#if !eingabe.trim()}
     <p class="muted">Tippe los. Du siehst sofort, in welcher Rubrik und in welchem Laden der Artikel steht.</p>
@@ -96,12 +112,13 @@
   {:else}
     {#if verborgenTreffer > 0}<p class="muted" id="verborgentreffer">{treffer.length} {treffer.length === 1 ? 'Treffer' : 'Treffer'}, davon {verborgenTreffer} verborgen</p>{/if}
     {#each treffer as t (t.artikel.id)}
-      {@const alle = vorkommen.get(t.artikel.id) ?? []}
+      {@const alle = (vorkommen.get(t.artikel.id) ?? []).filter((v) => !(rubrikId && nurRubrik) || v.rubrik.id === rubrikId)}
       {@const vgl = vergleichePreise(alle, einheiten)}
       {@const guenstig = vgl.guenstig}
       <div class="res gsres">
         <div class="rmain">
           <div class="rname"><Markiert text={t.artikel.name} suche={eingabe} /></div>
+          {#if t.art === 'notiz'}<div class="muted notizfund" style="font-size:0.85rem">in der Notiz: {notizAusschnitt(t.artikel.notiz, eingabe)}</div>{/if}
           {#if waehlen}<button type="button" class="btn zweit wahlbtn" onclick={() => waehlen(t.artikel.id, t.artikel.name)}>Zur Bestellung hinzufügen</button>{/if}
           {#if onVariante && !waehlen}<button type="button" class="mini varbtn gsvar" aria-label="Neue Variante von {t.artikel.name}" onclick={() => onVariante(t.artikel.id)}>Neue Variante</button>{/if}
           {#each alle as v (v.rubrik.id)}
@@ -119,7 +136,7 @@
 
 {#if ersetzenOffen}
   <WortErsetzen
-    namen={sucheArtikel(alle, eingabe, 100000).map((t) => t.artikel.name)}
+    namen={sucheArtikel(imBereich, eingabe, 100000).map((t) => t.artikel.name)}
     onSchliessen={() => (ersetzenOffen = false)}
     onFertig={async () => {
       alle = await ladeSuchArtikel(db);

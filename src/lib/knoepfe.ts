@@ -30,7 +30,7 @@ export const EBENEN_KNOEPFE: Record<Ebene, KnopfDef[]> = {
     { id: 'zurueck', text: 'Zurück', icon: 'back' },
     { id: 'home', text: 'Zum Startbildschirm', icon: 'home' },
     { id: 'sortieren', text: 'Sortierung wechseln', icon: null },
-    { id: 'suche', text: 'Suche überall', icon: 'search' },
+    { id: 'suche', text: 'Suche in der Rubrik (mit «Überall»)', icon: 'search' },
     { id: 'rechner', text: 'Preisrechner', icon: 'calc' },
     { id: 'plus', text: 'Laden hinzufügen', icon: 'plus' },
     { id: 'einstellungen', text: 'Einstellungen', icon: 'sliders' },

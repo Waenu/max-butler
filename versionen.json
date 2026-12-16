@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.76.0.0",
+    "datum": "2026-12-08",
+    "titel": "Suche je Ebene: Rubrik mit Wahl «Überall», Notizen werden mitgesucht",
+    "art": "Neu",
+    "punkte": [
+      "Rubrik-Seite: Die Lupe sucht jetzt zuerst nur Artikel dieser Rubrik (in allen ihren Läden). Oben stehen zwei Knöpfe «Nur in <Rubrik>» und «Überall»; jeder Treffer zeigt in welchem Laden oder welchen Läden der Artikel steht. Die Wahl «Überall» zeigt die Treffer aus allen Rubriken. Der Knopf heisst jetzt «Suche in der Rubrik» (Einstellungen → Knöpfe)",
+      "Startbildschirm: unverändert, sucht über alles. Laden: sucht im Laden, mit «Überall suchen» (seit 0.75.0.0)",
+      "Notizen werden mitgesucht, schwächer gewertet: Treffer im Namen stehen zuerst, Treffer nur in der Notiz danach mit der Zeile «in der Notiz: …». Die Wörter dürfen auf Name und Notiz verteilt sein (zum Beispiel «schraube edelstahl»). Gilt in der Suche über alles, der Rubrik-Suche und der Suche im Laden. Die Kategorie wird nicht durchsucht, die Wort-Chips bleiben beim Namen"
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "340 Unit-Tests (neu: Name vor Notiz, Wörter über Name und Notiz verteilt, ohne Notiz-Treffer wie vorher, Ausschnitt der Notiz)",
+      "Browsertest 115 (Rubrik-Suche mit «Nur in Shoppen | Überall», 26 Treffer in der Rubrik, alle Fundorte in «Shoppen» mit Laden, Überall 27 Treffer, Start ohne Wahl, keine Konsolenfehler)"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy",
+      "die Zeile «in der Notiz: …» im Browser nicht angeschaut (nur als Unit-Test des Ausschnitts)",
+      "Suche im Laden mit Notiz-Treffern nicht im Browser getestet",
+      "Verhalten bei sehr langen Notizen nur im Unit-Test"
+    ]
+  },
+  {
     "version": "0.75.0.0",
     "datum": "2026-12-08",
     "titel": "Im Laden auch überall suchen: Knopf unter dem Suchfeld und zweite Lupe",

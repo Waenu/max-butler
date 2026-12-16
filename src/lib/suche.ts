@@ -7,9 +7,11 @@ export interface SuchArtikel {
   haeufigkeit?: number;
   /** Zeitpunkt der letzten Benutzung (grösser = neuer). */
   zuletzt?: number;
+  /** Notiz des Artikels: wird mitgesucht, aber schwächer gewertet als der Name. */
+  notiz?: string | null;
 }
 
-export type Trefferart = 'praefix' | 'wortanfang' | 'enthaelt';
+export type Trefferart = 'praefix' | 'wortanfang' | 'enthaelt' | 'notiz';
 
 export interface Treffer<T extends SuchArtikel> {
   artikel: T;
@@ -37,7 +39,7 @@ export function passtZuSuche(nameNorm: string, eingabe: string): boolean {
   return w.every((x) => n.includes(x));
 }
 
-const RANG: Record<Trefferart, number> = { praefix: 0, wortanfang: 1, enthaelt: 2 };
+const RANG: Record<Trefferart, number> = { praefix: 0, wortanfang: 1, enthaelt: 2, notiz: 3 };
 
 /**
  * Sofort-Suche. Reihenfolge: Präfix-Treffer, dann Wortanfang, dann «enthält».
@@ -55,7 +57,14 @@ export function sucheArtikel<T extends SuchArtikel>(
   const treffer: Treffer<T>[] = [];
   for (const a of artikel) {
     const n = normalisiereGroessen(suchSchluessel(a.name));
-    if (!woerter.every((w) => n.includes(w))) continue;
+    if (!woerter.every((w) => n.includes(w))) {
+      // Nicht im Namen: die Notiz zählt mit (alle Wörter zusammen aus Name und Notiz), schwächer gewertet.
+      if (a.notiz) {
+        const nn = `${n} ${normalisiereGroessen(suchSchluessel(a.notiz))}`;
+        if (woerter.every((w) => nn.includes(w))) treffer.push({ artikel: a, art: 'notiz' });
+      }
+      continue;
+    }
     const teile = n.split(/[\s\-/,.()]+/);
     let art: Trefferart;
     if (n.startsWith(key) || n.startsWith(woerter[0] as string)) art = 'praefix';
@@ -235,4 +244,19 @@ export function zaehleWoerter(namen: readonly string[], max = 15): WortChip[] {
     }
   }
   return [...zaehler.values()].sort((a, b) => b.anzahl - a.anzahl || a.wort.localeCompare(b.wort, 'de-CH', { numeric: true })).slice(0, max);
+}
+
+/** Ein Stück der Notiz rund um das erste gefundene Wort, für die Zeile «in der Notiz: …» (leer, wenn nichts gefunden). */
+export function notizAusschnitt(notiz: string | null | undefined, eingabe: string, breite = 36): string {
+  if (!notiz) return '';
+  const norm = normalisiereGroessen(suchSchluessel(notiz));
+  for (const w of suchWoerter(eingabe)) {
+    const i = norm.indexOf(w);
+    if (i >= 0) {
+      // suchSchluessel kann die Länge ändern (Umlaute); der Ausschnitt ist darum nur eine Näherung am Anfang des Treffers.
+      const von = Math.max(0, i - Math.floor(breite / 2));
+      return `${von > 0 ? '…' : ''}${notiz.slice(von, von + breite + w.length)}${von + breite + w.length < notiz.length ? '…' : ''}`;
+    }
+  }
+  return notiz.length > breite ? `${notiz.slice(0, breite)}…` : notiz;
 }
