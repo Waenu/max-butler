@@ -1,5 +1,20 @@
 [
   {
+    "version": "0.77.0.2",
+    "datum": "2026-12-08",
+    "titel": "Knopf «Treffer exportieren» kleiner",
+    "art": "Anpassung",
+    "punkte": [
+      "«Treffer exportieren (CSV)» in der Suche ist ein kleiner grüner Knopf statt einer vollen Zeile. Die Export-Knöpfe in den Einstellungen und im Export-Fenster bleiben gross."
+    ],
+    "geprueft": [
+      "svelte-check ohne Fehler"
+    ],
+    "nichtGeprueft": [
+      "Ansicht im Browser und auf dem Handy"
+    ]
+  },
+  {
     "version": "0.77.0.1",
     "datum": "2026-12-08",
     "titel": "Export-Knöpfe als grüne Buttons",

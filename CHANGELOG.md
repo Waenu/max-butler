@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.77.0.2 – Knopf «Treffer exportieren» kleiner (2026-12-16, Testversion)
+
+Art: Anpassung
+
+- «Treffer exportieren (CSV)» in der Suche ist ein kleiner grüner Knopf statt einer vollen Zeile. Die Export-Knöpfe in den Einstellungen und im Export-Fenster bleiben gross.
+
+Geprüft: svelte-check ohne Fehler
+Nicht geprüft: Ansicht im Browser und auf dem Handy
+
 ## 0.77.0.1 – Export-Knöpfe als grüne Buttons (2026-12-16, Testversion)
 
 Art: Anpassung
