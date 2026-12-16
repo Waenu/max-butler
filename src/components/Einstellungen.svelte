@@ -9,6 +9,9 @@
   import { anzeige, setzeAnzeige, setzeAnzeigeZurueck } from '../lib/anzeige.svelte';
   import { rundeSkala, SKALA_MIN_NOTIZ, SKALA_SCHRITT, skalaKey, STANDARD_ANZEIGE, type SkalaWort, type Stufe } from '../lib/anzeigeKern';
   import SchriftWahl from './SchriftWahl.svelte';
+  import Icon from './Icon.svelte';
+  import { zeigeToast } from '../lib/toast.svelte';
+  import { EBENEN_KNOEPFE, schalteKnopf, uebertrage, verschiebeKnopf, type Ebene } from '../lib/knoepfe';
   import { bereinigeKnopfOrdnung, KNOPF_IDS, NOTIZ_MODI, type KnopfId, VORSCHAU_MODI, type Anzeige, type NotizModus, type VorschauModus } from '../lib/anzeigeKern';
   import { fotoStatistik, loescheAlleFotos } from '../lib/fotos';
   import { db } from '../lib/instanz';
@@ -152,12 +155,9 @@
   }
   const NOTIZ_TEXT: Record<NotizModus, string> = { aus: 'Aus', text: 'Text', icon: 'Symbol', laufschrift: 'Laufschrift' };
   const KNOEPFE: Schalter[] = [
-    { key: 'knopfSortieren', titel: 'Sortieren', text: 'Knopf zum Umschalten der Reihenfolge der Läden und der Artikel in einem Laden.' },
-    { key: 'knopfListenSuche', titel: 'Hier suchen', text: 'Knopf zum Durchsuchen der Artikel eines Ladens.' },
-    { key: 'knopfSucheUeberall', titel: 'Suche überall', text: 'Knopf zum Durchsuchen aller Artikel auf dem Startbildschirm und bei den Läden.' },
+    { key: 'knopfSucheUeberall', titel: 'Suche überall', text: 'Knopf zum Durchsuchen aller Artikel auf dem Startbildschirm.' },
     { key: 'knopfSchrift', titel: 'Schriftgrösse', text: 'Knopf «AAA» auf dem Startbildschirm.' },
-    { key: 'knopfHome', titel: 'Start', text: 'Knopf mit dem Haus in den Kopfzeilen der Läden und Listen, führt direkt zum Startbildschirm.' },
-    { key: 'knopfRechner', titel: 'Preisrechner', text: 'Knopf mit dem Rechner in den Kopfzeilen der Läden und Listen.' },
+    { key: 'knopfHome', titel: 'Start auf der Abos-Seite', text: 'Knopf mit dem Haus in der Kopfzeile der Abos. Für Läden und Listen steht er weiter unten bei «Knopfzeile».' },
     { key: 'wischen', titel: 'Wischen', text: 'In der Läden-Liste öffnet ein Wisch nach links den Laden, im Laden führt ein Wisch nach rechts zurück.' },
     { key: 'knopfDunkel', titel: 'Hell und Dunkel', text: 'Knopf für den Wechsel zwischen hellem und dunklem Modus auf dem Startbildschirm.' },
   ];
@@ -194,6 +194,22 @@
     if (j < 0 || j >= o.length) return;
     [o[i], o[j]] = [o[j]!, o[i]!];
     void setzeAnzeige(db, 'knopfOrdnung', o);
+  }
+  // Knopfzeilen der Ebenen Rubrik und Laden: ein- und ausschalten, verschieben.
+  const EBENEN: { id: Ebene; titel: string; text: string; key: 'knoepfeRubrik' | 'knoepfeLaden' }[] = [
+    { id: 'rubrik', titel: 'Knopfzeile in der Rubrik (Läden)', text: 'Die Seite mit den Läden einer Rubrik.', key: 'knoepfeRubrik' },
+    { id: 'laden', titel: 'Knopfzeile im Laden (Artikel)', text: 'Die Seite mit den Artikeln eines Ladens.', key: 'knoepfeLaden' },
+  ];
+  const ebeneText = (e: Ebene, id: string) => EBENEN_KNOEPFE[e].find((k) => k.id === id)?.text ?? id;
+  const ebeneIcon = (e: Ebene, id: string) => EBENEN_KNOEPFE[e].find((k) => k.id === id)?.icon ?? null;
+  function speichereEbene(key: 'knoepfeRubrik' | 'knoepfeLaden', neu: { ordnung: string[]; aus: string[] }) {
+    anzeige[key] = neu;
+    void setzeAnzeige(db, key, { ordnung: [...neu.ordnung], aus: [...neu.aus] } as never);
+  }
+  function uebertrageAuf(von: (typeof EBENEN)[number]) {
+    const ziel = EBENEN.find((x) => x.id !== von.id)!;
+    speichereEbene(ziel.key, uebertrage(anzeige[von.key], anzeige[ziel.key], ziel.id));
+    zeigeToast(`Reihenfolge und Auswahl in «${ziel.titel.replace('Knopfzeile ', '')}» übernommen`);
   }
   // Fotos: Platzbedarf anzeigen und alle löschen können.
   let fotoInfo = $state({ anzahl: 0, bytes: 0 });
@@ -443,6 +459,30 @@
         {/each}
       </div>
       <p class="lbl">Weitere Knöpfe</p>
+    {/if}
+    {#if FUNKTIONEN_SICHTBAR}
+      {#each EBENEN as eb (eb.id)}
+        {@const cfg = anzeige[eb.key]}
+        <p class="lbl" id="knopfebene-{eb.id}">{eb.titel}</p>
+        <p class="muted" style="margin-top:0">{eb.text} Schalter = anzeigen. In der Leiste selbst: Knopf etwa 1 Sekunde halten und ziehen.</p>
+        <div class="knopfliste">
+          {#each cfg.ordnung as id (id)}
+            {@const an = !cfg.aus.includes(id)}
+            <div class="krow" data-ebeneknopf="{eb.id}:{id}">
+              <span class="kicon">{#if ebeneIcon(eb.id, id)}<Icon name={ebeneIcon(eb.id, id) as string} size={20} />{:else}123{/if}</span>
+              <span class="ktext">{ebeneText(eb.id, id)}</span>
+              <button class="iconbtn" aria-label="{ebeneText(eb.id, id)} nach links" onclick={() => speichereEbene(eb.key, verschiebeKnopf(cfg, id, -1))}>◀</button>
+              <button class="iconbtn" aria-label="{ebeneText(eb.id, id)} nach rechts" onclick={() => speichereEbene(eb.key, verschiebeKnopf(cfg, id, 1))}>▶</button>
+              <button type="button" class="wertknopf" class:ein={an} role="switch" aria-checked={an} aria-label="{ebeneText(eb.id, id)} anzeigen" onclick={() => speichereEbene(eb.key, schalteKnopf(cfg, id))}>{an ? 'Ein' : 'Aus'}</button>
+            </div>
+          {/each}
+        </div>
+        {#if cfg.aus.includes('zurueck')}
+          <p class="muted" id="zurueckhinweis-{eb.id}">Ohne «Zurück»-Knopf kommst du mit der Zurück-Taste von Android zurück.{anzeige.zurueckInApp ? '' : ' Der Schalter «Zurück-Knopf von Android: Bleibt in der App» ist aus, dann verlässt die Taste die App.'}</p>
+          {#if !anzeige.zurueckInApp}<button class="btn zweit" type="button" onclick={() => setzeAnzeige(db, 'zurueckInApp', true)}>«Bleibt in der App» einschalten</button>{/if}
+        {/if}
+        <button class="btn zweit" type="button" onclick={() => uebertrageAuf(eb)}>Reihenfolge und Auswahl auf die andere Ebene übertragen</button>
+      {/each}
     {/if}
     <p class="muted" style="margin-top:0">Welche Knöpfe in den Kopfzeilen stehen. Die Einstellungen selbst bleiben immer erreichbar.</p>
     {@render schalterZeilen(KNOEPFE)}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Knopfleiste from './Knopfleiste.svelte';
   import { farbStil } from '../lib/farben';
   import { ladenWebsite } from '../lib/abosIcon';
   import AboIcon from './AboIcon.svelte';
@@ -162,26 +163,17 @@
       <div class="t2">{rubrik.bezeichnungListe.toUpperCase()} · {SORT_KURZ[sortierung]}</div>
     </div>
   </div>
-  <div class="bz2">
-    <div class="bz2links">
-      <button class="iconbtn" onclick={onZurueck} aria-label="Zurück"><Icon name="back" /></button>
-    {#if anzeige.knopfHome}
-      <button class="iconbtn" onclick={onHome} aria-label="Zum Startbildschirm"><Icon name="home" /></button>
-    {/if}
-    </div>
-    {#if anzeige.knopfSortieren}
-    <button class="iconbtn sortbtn" onclick={sortierWeiter} aria-label="Sortierung: {SORT_TEXT[sortierung]}. Tippen zum Wechseln">
-      {#if sortierung === 'handisch'}<Icon name="lines" />{:else if sortierung === 'alphabet'}<span class="sorttext">A–Z</span>{:else}<span class="sorttext">123</span>{/if}
-    </button>
-    {/if}
-    {#if anzeige.knopfSucheUeberall}
-    <button class="iconbtn" onclick={onSuche} aria-label="Suche überall"><Icon name="search" /></button>
-    {/if}
-    {#if anzeige.knopfRechner}
-      <button class="iconbtn" onclick={onRechner} aria-label="Preisrechner"><Icon name="calc" /></button>
-    {/if}
-    <button class="iconbtn" onclick={() => (neu = true)} aria-label="{einzahlListe(rubrik.bezeichnungListe)} hinzufügen"><Icon name="plus" /></button>
-  </div>
+  <Knopfleiste
+    ebene="rubrik"
+    knoepfe={{
+      zurueck: { label: 'Zurück', icon: 'back', onclick: onZurueck },
+      home: { label: 'Zum Startbildschirm', icon: 'home', onclick: onHome },
+      sortieren: { label: `Sortierung: ${SORT_TEXT[sortierung]}. Tippen zum Wechseln`, icon: sortierung === 'handisch' ? 'lines' : undefined, text: sortierung === 'handisch' ? undefined : sortierung === 'alphabet' ? 'A–Z' : '123', onclick: sortierWeiter },
+      suche: { label: 'Suche überall', icon: 'search', onclick: onSuche },
+      rechner: { label: 'Preisrechner', icon: 'calc', onclick: onRechner },
+      plus: { label: `${einzahlListe(rubrik.bezeichnungListe)} hinzufügen`, icon: 'plus', onclick: () => (neu = true) },
+    }}
+  />
 </header>
 
 {#if geladen && uebersicht.length === 0}

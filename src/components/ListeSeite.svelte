@@ -39,6 +39,7 @@
   import { reiterIcon } from '../lib/reiterIcons';
   import { entferneWort, passtZuSuche, suchWoerter, waehleWortChips, wortSchluessel } from '../lib/suche';
   import WortChips from './WortChips.svelte';
+  import Knopfleiste from './Knopfleiste.svelte';
   import WortErsetzen from './WortErsetzen.svelte';
   import SchnellPrio from './SchnellPrio.svelte';
 
@@ -405,29 +406,18 @@
       <div class="t2">{rubrik.name.toUpperCase()}{artikelSort !== 'kategorie' ? ` · ${ARTIKEL_SORT_TEXT[artikelSort].toUpperCase()}` : ''}</div>
     </div>
   </div>
-  <div class="bz2">
-    <div class="bz2links">
-      <button class="iconbtn" onclick={onZurueck} aria-label="Zurück"><Icon name="back" /></button>
-    {#if anzeige.knopfHome}
-      <button class="iconbtn" onclick={onHome} aria-label="Zum Startbildschirm"><Icon name="home" /></button>
-    {/if}
-    </div>
-    {#if anzeige.knopfSortieren}
-      <button class="iconbtn sortbtn" onclick={sortWeiter} aria-label="Sortierung: {ARTIKEL_SORT_TEXT[artikelSort]}. Tippen zum Wechseln">
-        {#if artikelSort === 'kategorie'}<Icon name="list" />{:else if artikelSort === 'alphabet'}<span class="sorttext">A–Z</span>{:else}<span class="sorttext">★</span>{/if}
-      </button>
-    {/if}
-    {#if anzeige.knopfListenSuche}
-      <button class="iconbtn" onclick={filterUmschalten} aria-label="In dieser Liste suchen" aria-pressed={filterOffen}><Icon name={filterOffen ? 'close' : 'search'} /></button>
-    {/if}
-    {#if anzeige.knopfRechner}
-      <button class="iconbtn" onclick={onRechner} aria-label="Preisrechner"><Icon name="calc" /></button>
-    {/if}
-    {#if SCANNER_SICHTBAR && tab !== 'o'}
-      <button class="iconbtn" onclick={() => (sheet = { typ: 'scan' })} aria-label="Strichcode scannen"><Icon name="scan" /></button>
-    {/if}
-    <button class="iconbtn" onclick={() => (tab === 'o' ? bestellNeu++ : (sheet = { typ: 'neu', name: '' }))} aria-label={tab === 'o' ? 'Bestellung hinzufügen' : 'Artikel hinzufügen'}><Icon name="plus" /></button>
-  </div>
+  <Knopfleiste
+    ebene="laden"
+    knoepfe={{
+      zurueck: { label: 'Zurück', icon: 'back', onclick: onZurueck },
+      home: { label: 'Zum Startbildschirm', icon: 'home', onclick: onHome },
+      sortieren: { label: `Sortierung: ${ARTIKEL_SORT_TEXT[artikelSort]}. Tippen zum Wechseln`, icon: artikelSort === 'kategorie' ? 'list' : undefined, text: artikelSort === 'kategorie' ? undefined : artikelSort === 'alphabet' ? 'A–Z' : '★', onclick: sortWeiter },
+      listensuche: { label: 'In dieser Liste suchen', icon: filterOffen ? 'close' : 'search', pressed: filterOffen, onclick: filterUmschalten },
+      rechner: { label: 'Preisrechner', icon: 'calc', onclick: onRechner },
+      scan: { label: 'Strichcode scannen', icon: 'scan', moeglich: SCANNER_SICHTBAR && tab !== 'o', onclick: () => (sheet = { typ: 'scan' }) },
+      plus: { label: tab === 'o' ? 'Bestellung hinzufügen' : 'Artikel hinzufügen', icon: 'plus', onclick: () => (tab === 'o' ? bestellNeu++ : (sheet = { typ: 'neu', name: '' })) },
+    }}
+  />
 </header>
 
 <div class="kopfblock">

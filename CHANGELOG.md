@@ -2,6 +2,20 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.70.0.0 – Knopfzeilen in Rubrik und Laden: verschieben, ein- und ausschalten (2026-12-08, Testversion)
+
+Art: Neu
+
+- **Knopfzeile der Rubrik-Seite und der Laden-Seite** (eine Reihe) ist einstellbar: jeder Knopf, auch «Zurück» und «Start», lässt sich ein- und ausschalten und verschieben
+- **In der Leiste:** Knopf etwa 0,6 Sekunden halten, anheben und an eine andere Stelle ziehen; die Reihenfolge wird gespeichert. Antippen geht wie bisher
+- **Einstellungen → Knöpfe:** pro Ebene eine Liste («Knopfzeile in der Rubrik», «Knopfzeile im Laden») mit allen Knöpfen der Ebene: Symbol, Name, ◀ ▶ zum Verschieben und Schalter Ein/Aus. Der Knopf «Reihenfolge und Auswahl auf die andere Ebene übertragen» gleicht beide Ebenen ab (Knöpfe, die nur eine Ebene hat, bleiben unberührt)
+- **Zurück ausblenden:** Dazu erscheint der Hinweis, dass dann die Zurück-Taste von Android gilt; ist «Zurück-Knopf von Android: Bleibt in der App» aus, steht ein Knopf zum Einschalten da
+- **Bisherige Schalter:** Sortieren, Hier suchen und Preisrechner in den Kopfzeilen sind in die neue Liste übergegangen (Vorgabe aus den alten Schaltern, wenn noch nichts gespeichert war). «Start» gilt nur noch für die Abos-Seite; für Läden und Listen steht er in der Liste
+- Der Startbildschirm behält seine eigene Knopfzeile (4 Knöpfe, 2 Reihen mit 8 optional); Lage oben/unten gilt wie bisher für alle Ebenen. Es gibt nur eine Reihe pro Ebene, eine Einstellung pro Ebene, keine pro Rubrik
+
+Geprüft: Typprüfung; 325 Unit-Tests (neu: Vorgabe, Bereinigung, Migration aus den alten Schaltern, Vorrang der gespeicherten Wahl, Leiste ohne ausgeschaltete Knöpfe, Umstellen mit nicht gezeigten Knöpfen, Ein/Aus, Verschieben, Übertragen); Browsertest 104 (Laden: Vorgabe-Leiste, «Zurück» ausblenden mit Hinweis, «Plus» in den Einstellungen nach vorn, Ziehen in der Leiste mit Maus und langem Drücken, Reihenfolge bleibt nach Neuladen, Antippen öffnet die Suche); beide Bilder angeschaut
+Nicht geprüft: Echtes Handy (langes Drücken mit dem Finger, Rutschen des Fingers, Vibration); Rubrik-Seite nicht im Browser getestet (gleiche Komponente); Lage «unten» mit der neuen Leiste und mit gezogenem Knopf nicht im Bild angeschaut; Abos-Seite unverändert; langes Drücken am Start-Bildschirm noch nicht umgesetzt
+
 ## 0.69.1.0 – Wort ersetzen: einzelne Artikel mit ✕ ausnehmen (2026-12-08, Testversion)
 
 Art: Änderung

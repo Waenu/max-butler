@@ -3,6 +3,7 @@
  * Alles ist standardmässig an, ausser der Vorschauzeile unter den Läden und den Fotos.
  */
 import { istSchrift, STANDARD_SCHRIFT } from './schriften';
+import { bereinigeEbene, standardEbene, type KnopfEbene } from './knoepfe';
 
 export type VorschauModus = 'aus' | 'laufschrift' | 'wechselnd';
 export const VORSCHAU_MODI: readonly VorschauModus[] = ['aus', 'laufschrift', 'wechselnd'];
@@ -41,6 +42,10 @@ export interface Anzeige {
   knopfReihen: 1 | 2;
   /** Reihenfolge der Knöpfe auf dem Startbildschirm. */
   knopfOrdnung: KnopfId[];
+  /** Knopfzeile der Rubrik-Seite (Läden): Reihenfolge und ausgeschaltete Knöpfe. */
+  knoepfeRubrik: KnopfEbene;
+  /** Knopfzeile der Laden-Seite (Artikelliste). */
+  knoepfeLaden: KnopfEbene;
   /** Knopf «Preisrechner» auf dem Startbildschirm. */
   knopfStartRechner: boolean;
   /** Knopf «Spalten» (2 oder 3) auf dem Startbildschirm. */
@@ -159,6 +164,8 @@ export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   reiterAlle: false,
   ersterGross: true,
   fotos: true,
+  knoepfeRubrik: standardEbene('rubrik'),
+  knoepfeLaden: standardEbene('laden'),
   autoVerbergen: 0,
   knopfSortieren: true,
   knopfListenSuche: true,
@@ -195,6 +202,15 @@ export function bereinigeAnzeige(roh: unknown): Anzeige {
       if (wert === 1 || wert === 2) aus.knopfReihen = wert;
     } else if (key === 'papierkorbTage') {
       if (wert === 0 || wert === 7 || wert === 30 || wert === 90) aus.papierkorbTage = wert;
+    } else if (key === 'knoepfeRubrik' || key === 'knoepfeLaden') {
+      // Ohne gespeicherte Wahl gelten die bisherigen Schalter (Start, Sortieren, Suche, Rechner) als Vorgabe.
+      const alt: string[] = [];
+      if (quelle.knopfHome === false) alt.push('home');
+      if (quelle.knopfSortieren === false) alt.push('sortieren');
+      if (quelle.knopfRechner === false) alt.push('rechner');
+      if (key === 'knoepfeRubrik' && quelle.knopfSucheUeberall === false) alt.push('suche');
+      if (key === 'knoepfeLaden' && quelle.knopfListenSuche === false) alt.push('listensuche');
+      aus[key] = bereinigeEbene(wert, key === 'knoepfeRubrik' ? 'rubrik' : 'laden', alt);
     } else if (key === 'autoVerbergen') {
       if (typeof wert === 'number' && Number.isInteger(wert) && wert >= 0 && wert <= 120) aus.autoVerbergen = wert;
     } else if (key === 'spalten') {
