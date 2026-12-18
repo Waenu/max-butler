@@ -504,7 +504,7 @@
 
 <!-- Die drei Felder in der Farbe der Kachel; ausgegraut = nicht angezeigt. Nur das mittlere hat ein ✕. -->
 <div class="reiterfarbe" style={farbStil(rubrik.farbe)}>
-<ReiterLeiste klasse="">
+<ReiterLeiste klasse={wkAn || !anzeige.warenkorb ? '' : 'mitteZu'}>
   {@render feld('b', rubrik.bezeichnungBenoetigt, anzahlB, 0)}
   {#if anzeige.warenkorb}
     {#if zu.eingeklappt}

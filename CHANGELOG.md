@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.81.4.0 – Eingeklapptes mittleres Feld schwebt über der Naht (2026-12-18, Testversion)
+
+Art: Anpassung
+
+- Eingeklappt teilen sich die beiden äusseren Felder die ganze Breite, der Kreis mit dem Symbol schwebt mittig über der Naht, mit einem Ring in der Hintergrundfarbe (wie in rShopping). Namen und Anzahl der Nachbarfelder weichen dem Kreis aus.
+
+Geprüft: svelte-check; Browsertest und Screenshot angeschaut (hell)
+Nicht geprüft: Handy; dunkler Modus; sehr lange Namen
+
 ## 0.81.3.0 – Zurück-Knopf: Puffer nach jedem Zurück neu und echt anlegen (2026-12-18, Testversion)
 
 Art: Fehlerbehebung

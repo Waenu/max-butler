@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.81.4.0",
+    "datum": "2026-12-08",
+    "titel": "Eingeklapptes mittleres Feld schwebt über der Naht",
+    "art": "Anpassung",
+    "punkte": [
+      "Eingeklappt teilen sich die beiden äusseren Felder die ganze Breite, der Kreis mit dem Symbol schwebt mittig über der Naht, mit einem Ring in der Hintergrundfarbe (wie in rShopping). Namen und Anzahl der Nachbarfelder weichen dem Kreis aus."
+    ],
+    "geprueft": [
+      "svelte-check",
+      "Browsertest und Screenshot angeschaut (hell)"
+    ],
+    "nichtGeprueft": [
+      "Handy",
+      "dunkler Modus",
+      "sehr lange Namen"
+    ]
+  },
+  {
     "version": "0.81.3.0",
     "datum": "2026-12-08",
     "titel": "Zurück-Knopf: Puffer nach jedem Zurück neu und echt anlegen",

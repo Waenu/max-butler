@@ -292,3 +292,9 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .reiterfarbe .tabs button .n { position: absolute; right: 10px; bottom: 7px; line-height: 1; }
 .reiterfarbe .tabs .tabx { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); margin: 0; padding: 4px; line-height: 0; }
 .reiterfarbe .tabs button.zu { display: inline-grid; padding: 0; }
+/* Mittleres Feld eingeklappt (wie in rShopping): die beiden Felder teilen sich die Breite, der Kreis schwebt über der Naht */
+.reiterfarbe .tabs { position: relative; }
+.reiterfarbe .tabs button.zu { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 48px; height: 48px; aspect-ratio: auto; align-self: auto; z-index: 1; box-shadow: 0 0 0 4px var(--bg, #11151b); }
+.reiterfarbe .tabs.mitteZu #tab-b .rl { right: 30px; }
+.reiterfarbe .tabs.mitteZu #tab-v .rl { left: 30px; }
+.reiterfarbe .tabs.mitteZu #tab-b .n { right: 32px; }
