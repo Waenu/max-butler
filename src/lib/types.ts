@@ -123,6 +123,8 @@ export interface ArtikelRubrik extends Basis {
   zuletztGekauftAm: string | null;
   /** Im Sortiment verborgen: nicht in den Listen und Zählern, nur die Suche findet den Artikel. Fehlt = sichtbar. */
   verborgen?: boolean;
+  /** Einkaufsrubrik: In welchem Laden der Artikel im Warenkorb liegt. In den anderen Läden steht er dann im Sortiment. Fehlt = in allen Läden im Warenkorb. */
+  korbListeId?: string;
 }
 
 /** Laden-Zuordnung; Preis und Gang hängen am Laden. */

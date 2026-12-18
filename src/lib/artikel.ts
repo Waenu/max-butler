@@ -108,8 +108,9 @@ export async function setzeStatus(
   const zeile = await db.artikelRubriken.where('[artikelId+rubrikId]').equals([artikelId, rubrikId]).first();
   if (!zeile) throw new Error('Der Artikel gehört nicht zu dieser Rubrik.');
   const t = jetzt();
+  const proListe = await giltProListe(db, rubrikId);
   // Rubriken mit Status pro Liste: nur diese Liste ändern (Verlauf wird trotzdem geführt).
-  if (listeId && (status === 'benoetigt' || status === 'vorhanden') && (await giltProListe(db, rubrikId)) && (await setzeListenStatusKern(db, rubrikId, artikelId, listeId, status))) {
+  if (listeId && (status === 'benoetigt' || status === 'vorhanden') && proListe && (await setzeListenStatusKern(db, rubrikId, artikelId, listeId, status))) {
     await db.verlauf.add({ ...basis(), artikelId, rubrikId, listeId, benutzerId, aktion: aktion ?? (status === 'benoetigt' ? 'benoetigt' : 'gekauft'), zeitpunkt: t, anzahl: zeile.anzahl });
     return;
   }
@@ -119,6 +120,8 @@ export async function setzeStatus(
       geaendertAm: t,
       // Ein neuer Status macht einen verborgenen Artikel wieder sichtbar (Dexie entfernt das Feld bei undefined).
       verborgen: undefined,
+      // Einkaufsrubrik: der Warenkorb gehört dem Laden, in dem der Artikel eingelegt wurde.
+      korbListeId: status === 'imWarenkorb' && listeId && !proListe ? listeId : undefined,
       ...(status === 'vorhanden' ? { zuletztGekauftVon: benutzerId, zuletztGekauftAm: t } : {}),
     });
     const alte = (await db.anforderungen.where('artikelId').equals(artikelId).toArray()).filter((a) => a.rubrikId === rubrikId);
@@ -268,7 +271,9 @@ export async function ladeListenInhalt(db: ButlerDB, rubrikId: string, listeId: 
     const z0 = a ? zeilen.get(a.id) : undefined;
     if (a && a.geloeschtAm === null && z0) {
       const v = verbindungen.find((x) => x.artikelId === a.id);
-      const z = pro && z0.status === 'benoetigt' && v?.ruht ? { ...z0, status: 'vorhanden' as ArtikelStatus } : z0;
+      // «Ruht»: in dieser Liste erledigt. Warenkorb eines anderen Ladens: hier steht der Artikel im Sortiment.
+      const fremderKorb = !pro && z0.status === 'imWarenkorb' && !!z0.korbListeId && z0.korbListeId !== listeId;
+      const z = (pro && z0.status === 'benoetigt' && v?.ruht) || fremderKorb ? { ...z0, status: 'vorhanden' as ArtikelStatus } : z0;
       aus.push({ artikel: a, zeile: z, preis: v?.preis ?? null, pack: v?.packMenge ? { menge: v.packMenge, einheitId: v.packEinheitId ?? null } : null });
     }
   });
@@ -304,7 +309,8 @@ export async function ladeListenUebersicht(db: ButlerDB, rubrikId: string, benut
   const alleVerbindungen = (await db.artikelListen.where('listeId').anyOf(listen.map((l) => l.id)).toArray()).filter((v) => v.geloeschtAm === null);
   const pro = await giltProListe(db, rubrikId);
   const verbindungen = alleVerbindungen.filter((v) => benoetigt.has(v.artikelId) && !(pro && v.ruht));
-  const korbVerbindungen = alleVerbindungen.filter((v) => korb.has(v.artikelId));
+  const korbLaden = new Map((await db.artikelRubriken.where('rubrikId').equals(rubrikId).toArray()).filter((z) => z.geloeschtAm === null && z.korbListeId).map((z) => [z.artikelId, z.korbListeId]));
+  const korbVerbindungen = alleVerbindungen.filter((v) => korb.has(v.artikelId) && (!korbLaden.has(v.artikelId) || korbLaden.get(v.artikelId) === v.listeId));
   const ids = [...new Set(verbindungen.map((v) => v.artikelId))];
   const mengen = new Map((await db.artikelRubriken.where('rubrikId').equals(rubrikId).toArray()).filter((z) => z.geloeschtAm === null).map((z) => [z.artikelId, z.anzahl]));
   const namen = new Map((await db.artikel.bulkGet(ids)).filter((a): a is Artikel => !!a && a.geloeschtAm === null).map((a) => [a.id, a.name]));

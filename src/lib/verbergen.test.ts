@@ -122,3 +122,21 @@ describe('Status pro Liste (Rubrik ohne Einkaufswagen)', () => {
     expect(liste.id).toBeTruthy();
   });
 });
+
+describe('Warenkorb gehört dem Laden (Einkaufsrubrik)', () => {
+  it('Apfelessig in Landi eingelegt: in Landi im Warenkorb, in Migros im Sortiment; Kasse und Zurück wirken für beide', async () => {
+    const { db, shoppen, liste: landi } = await aufgebaut();
+    const migros = await legeListeAn(db, shoppen.id, 'Migros');
+    const kategorieId = (await ladeKategorien(db)).kategorien[0]!.id;
+    const a = await legeArtikelAn(db, { name: 'Apfelessig', anzahl: 1, einheitId: null, kategorieId, rubrikId: shoppen.id, listenIds: [landi.id, migros.id] });
+    const st = async (lid: string) => (await ladeListenInhalt(db, shoppen.id, lid)).find((e) => e.artikel.id === a.id)!.zeile.status;
+    await setzeStatus(db, shoppen.id, a.id, 'imWarenkorb', undefined, undefined, landi.id);
+    expect(await st(landi.id)).toBe('imWarenkorb');
+    expect(await st(migros.id)).toBe('vorhanden');
+    const u = await ladeListenUebersicht(db, shoppen.id);
+    expect(u.map((x) => [x.liste.name, x.anzahl, x.korbAnzahl]).sort()).toEqual([['Coop', 0, 1], ['Migros', 0, 0]]);
+    await setzeStatus(db, shoppen.id, a.id, 'benoetigt', undefined, 'rueckgaengig', landi.id);
+    expect(await st(migros.id)).toBe('benoetigt');
+    expect((await db.artikelRubriken.where('artikelId').equals(a.id).first())!.korbListeId).toBeUndefined();
+  });
+});

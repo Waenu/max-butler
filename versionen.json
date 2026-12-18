@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.79.1.0",
+    "datum": "2026-12-08",
+    "titel": "Warenkorb gehört dem Laden, in dem der Artikel eingelegt wurde",
+    "art": "Fehlerbehebung",
+    "punkte": [
+      "Einkaufsrubrik (Shoppen): Legst du Apfelessig im Landi in den Warenkorb, liegt er nur dort im Warenkorb. Im Migros steht er dann im Sortiment (nicht mehr im Warenkorb und nicht mehr benötigt).",
+      "Der Zähler «Warenkorb» der Läden zählt nur den Laden, in dem der Artikel liegt. Kasse, «Zurück auf die Liste» und Rückgängig wirken für beide Läden (zurück auf die Liste: wieder in beiden benötigt).",
+      "Neues optionales Feld `korbListeId` an der Rubrik-Zeile des Artikels; alte Daten ohne das Feld verhalten sich wie bisher (Warenkorb in allen Läden). Rubriken mit Status pro Liste sind nicht betroffen."
+    ],
+    "geprueft": [
+      "352 Unit-Tests (neu: Apfelessig Landi/Migros, Zähler, Zurück)",
+      "svelte-check",
+      "Browsertest der Rubrik Shoppen läuft (Leeren-Dialog)"
+    ],
+    "nichtGeprueft": [
+      "Handy",
+      "bereits im Warenkorb liegende Artikel (haben noch kein Feld, bleiben in allen Läden im Warenkorb, bis sie neu eingelegt werden)"
+    ]
+  },
+  {
     "version": "0.79.0.1",
     "datum": "2026-12-08",
     "titel": "Frage beim Leeren ohne Schlusssatz",

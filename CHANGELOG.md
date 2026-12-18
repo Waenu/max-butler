@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.79.1.0 – Warenkorb gehört dem Laden, in dem der Artikel eingelegt wurde (2026-12-18, Testversion)
+
+Art: Fehlerbehebung
+
+- Einkaufsrubrik (Shoppen): Legst du Apfelessig im Landi in den Warenkorb, liegt er nur dort im Warenkorb. Im Migros steht er dann im Sortiment (nicht mehr im Warenkorb und nicht mehr benötigt).
+- Der Zähler «Warenkorb» der Läden zählt nur den Laden, in dem der Artikel liegt. Kasse, «Zurück auf die Liste» und Rückgängig wirken für beide Läden (zurück auf die Liste: wieder in beiden benötigt).
+- Neues optionales Feld `korbListeId` an der Rubrik-Zeile des Artikels; alte Daten ohne das Feld verhalten sich wie bisher (Warenkorb in allen Läden). Rubriken mit Status pro Liste sind nicht betroffen.
+
+Geprüft: 352 Unit-Tests (neu: Apfelessig Landi/Migros, Zähler, Zurück); svelte-check; Browsertest der Rubrik Shoppen läuft (Leeren-Dialog)
+Nicht geprüft: Handy; bereits im Warenkorb liegende Artikel (haben noch kein Feld, bleiben in allen Läden im Warenkorb, bis sie neu eingelegt werden)
+
 ## 0.79.0.1 – Frage beim Leeren ohne Schlusssatz (2026-12-18, Testversion)
 
 Art: Anpassung
