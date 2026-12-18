@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.81.0.0 – Reiter wie in rShopping: Kachelfarbe, ausgrauen, mittleres Feld einklappen (2026-12-18, Testversion)
+
+Art: Anpassung
+
+- Die drei Felder (Benötigt, Mitte, Sortiment) haben die Farbe der Rubrik-Kachel und bleiben gleich gross.
+- Tippen graut ein Feld aus (seine Artikel stehen nicht in der Liste), nochmals tippen macht es wieder normal. Mehrere Felder können gleichzeitig aktiv sein, auch alle ausgegraut (dann hilft die Suche beim Hinzufügen).
+- Nur das mittlere Feld hat ein ✕. Einklappen zeigt nur noch das Symbol, die Artikel darin gehen ins Sortiment (mit Rückgängig), und Abhaken geht direkt ins Sortiment. Links und rechts werden dann breiter. Tippen auf das Symbol klappt es wieder auf.
+- Der Reiter «Alle» entfällt in der Liste (alle Felder aktiv = alles sichtbar); die Einstellung «Alle» ist ohne Wirkung und kann später entfernt werden.
+
+Geprüft: 352 Unit-Tests; svelte-check; Browsertest: Ausgrauen und Zurück, ✕ nur in der Mitte, Einklappen (links 112 → 145 px), Aufklappen, alle grau = leere Liste, keine Konsolenfehler
+Nicht geprüft: Handy; Verschieben der Warenkorb-Artikel beim Einklappen mit Rückgängig im Browser; Online-Läden mit Bestellungen
+
 ## 0.80.0.0 – Einklappbare Reiter in der Liste (2026-12-18, Testversion)
 
 Art: Neue Funktion
