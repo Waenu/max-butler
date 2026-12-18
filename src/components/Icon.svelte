@@ -60,6 +60,7 @@
     tasche: '<path d="M4 8h16v12H4z"/><path d="M9 8V5.500h6V8M4 13h16"/>',
     pille: '<rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9.500 9.700l4.800 4.600" transform="rotate(0)"/>',
     tag: '<path d="M3.5 12.500V4.500h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.200"/>',
+    tragkorb: '<path d="M4 11h16l-1.500 9h-13z"/><path d="M9 11V6.500a3 3 0 016 0V11"/><path d="M7.500 14.500h9M7 17.500h10"/>',
     korb: '<path d="M3 10h18l-2 10H5z"/><path d="M7.5 10l4.5-6.5L16.500 10"/><path d="M8.500 13.500v3.500M12 13.500v3.500M15.500 13.500v3.500"/>',
     listensuche: '<path d="M3 6h13M3 10h7M3 14h4M3 18h7"/><circle cx="15.5" cy="14" r="4"/><path d="M18.500 17l3 3"/>',
     sortiment: '<rect x="2.8" y="11" width="4.4" height="9" rx="0.6"/><path d="M5 9.2v1.8"/><path d="M5 4.800c1.400 1.400 1.800 2.600 0 4.400-1.800-1.800-1.400-3 0-4.400z"/><path d="M12 3a4.3 4.3 0 012.6 7.7V13H9.4v-2.3A4.3 4.3 0 0112 3z"/><path d="M9.600 15.500h4.800M10.400 18h3.200"/><path d="M16.200 3.500h2v2.600h2.600V3.500h2v4.400a3.300 3.300 0 01-2 3V20.500h-2.600V10.900a3.300 3.300 0 01-2-3z"/><path d="M1.500 21.800h21"/>',

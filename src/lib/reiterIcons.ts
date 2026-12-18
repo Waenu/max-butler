@@ -2,7 +2,7 @@ import type { Rubrik } from './types';
 
 /** Alle Symbole, die für die drei Reiter (links, mitte, rechts) wählbar sind. */
 export const REITER_ICONS: readonly string[] = [
-  'cart', 'cartfull', 'kasse', 'sortiment', 'regal', 'regal_gestell', 'korb', 'bag', 'tasche', 'koffer_offen', 'koffer_rollen', 'tshirt', 'liste', 'zahnrad', 'sanduhr', 'check', 'lkw', 'kisten', 'kiste_bereit', 'werkzeug',
+  'cart', 'cartfull', 'kasse', 'sortiment', 'regal', 'regal_gestell', 'korb', 'tragkorb', 'bag', 'tasche', 'koffer_offen', 'koffer_rollen', 'tshirt', 'liste', 'zahnrad', 'sanduhr', 'check', 'lkw', 'kisten', 'kiste_bereit', 'werkzeug',
   'kalender', 'karte', 'uhr', 'stern', 'herz', 'haus', 'auto', 'flugzeug', 'buch', 'glocke', 'schloss', 'geschenk', 'pille', 'tag', 'plus',
 ];
 
@@ -15,7 +15,7 @@ const VORGABEN: Record<string, Dreier> = {
   case: ['koffer_offen', 'koffer_rollen', 'regal'],
   todo: ['liste', 'zahnrad', 'check'],
   box: ['cart', 'lkw', 'kisten'],
-  list: ['liste', 'uhr', 'check'],
+  list: ['liste', 'tragkorb', 'check'],
   repeat: ['kalender', 'karte', 'check'],
 };
 
@@ -23,8 +23,8 @@ const VORGABEN: Record<string, Dreier> = {
 export function reiterIcon(r: Pick<Rubrik, 'symbol' | 'reiterSymbole'>, pos: 0 | 1 | 2): string {
   const e = r.reiterSymbole?.[pos];
   if (e && REITER_ICONS.includes(e)) return e;
-  return (VORGABEN[r.symbol] ?? VORGABEN.list ?? ['liste', 'uhr', 'check'])[pos]!;
+  return (VORGABEN[r.symbol] ?? VORGABEN.list ?? ['liste', 'tragkorb', 'check'])[pos]!;
 }
 
 /** Vorgabe für Rüstliste (gleiches Kachel-Symbol wie «Leer»). */
-export const RUEST_SYMBOLE: Dreier = ['werkzeug', 'kiste_bereit', 'check'];
+export const RUEST_SYMBOLE: Dreier = ['werkzeug', 'tragkorb', 'check'];

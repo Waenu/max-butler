@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.82.0.0",
+    "datum": "2026-12-08",
+    "titel": "Neues Symbol Tragkorb für den mittleren Reiter",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Neues Reiter-Symbol «Tragkorb» (Korb mit Henkel, Variante E): wählbar bei den Reiter-Symbolen jeder Rubrik.",
+      "Es ist jetzt das Standard-Symbol des mittleren Reiters bei Rubriken mit dem Kachel-Symbol «Liste» (Rüstliste, Leer) statt der Uhr, und bei neuen Rüstlisten. Rubriken mit eigener Wahl behalten ihre Wahl."
+    ],
+    "geprueft": [
+      "352 Unit-Tests",
+      "svelte-check"
+    ],
+    "nichtGeprueft": [
+      "Ansicht auf dem Handy",
+      "bestehende Rüstliste mit eigener Symbolwahl (dort in den Rubrik-Einstellungen das Symbol wählen)"
+    ]
+  },
+  {
     "version": "0.81.4.0",
     "datum": "2026-12-08",
     "titel": "Eingeklapptes mittleres Feld schwebt über der Naht",

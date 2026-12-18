@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.82.0.0 – Neues Symbol Tragkorb für den mittleren Reiter (2026-12-18, Testversion)
+
+Art: Neue Funktion
+
+- Neues Reiter-Symbol «Tragkorb» (Korb mit Henkel, Variante E): wählbar bei den Reiter-Symbolen jeder Rubrik.
+- Es ist jetzt das Standard-Symbol des mittleren Reiters bei Rubriken mit dem Kachel-Symbol «Liste» (Rüstliste, Leer) statt der Uhr, und bei neuen Rüstlisten. Rubriken mit eigener Wahl behalten ihre Wahl.
+
+Geprüft: 352 Unit-Tests; svelte-check
+Nicht geprüft: Ansicht auf dem Handy; bestehende Rüstliste mit eigener Symbolwahl (dort in den Rubrik-Einstellungen das Symbol wählen)
+
 ## 0.81.4.0 – Eingeklapptes mittleres Feld schwebt über der Naht (2026-12-18, Testversion)
 
 Art: Anpassung
