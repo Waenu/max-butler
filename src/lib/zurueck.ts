@@ -20,10 +20,20 @@ export function aktiviereZurueck(schritt: () => boolean, hinweis: () => void, fe
   if (navigator.userActivation?.hasBeenActive) lege();
   else for (const e of ereignisse) window.addEventListener(e, einmal, true);
   let letzter = 0;
+  // Den Puffer, den die App nach einem «Zurück» selbst anlegt, entsteht ohne Berührung: Chrome und der Samsung-Browser überspringen ihn
+  // beim nächsten «Zurück», und die App wird verlassen. Darum legt die nächste Berührung einen zweiten, echten Puffer an.
+  let echterPufferNoetig = false;
+  const echtNachlegen = () => {
+    if (!echterPufferNoetig || !bereit) return;
+    echterPufferNoetig = false;
+    history.pushState({ mb: 'app' }, '');
+  };
+  for (const e of ereignisse) window.addEventListener(e, echtNachlegen, true);
   const bei = () => {
     if (!bereit) return;
     if (schritt()) {
       history.pushState({ mb: 'app' }, '');
+      echterPufferNoetig = true;
       return;
     }
     if (Date.now() - letzter < fensterMs) {
@@ -33,11 +43,15 @@ export function aktiviereZurueck(schritt: () => boolean, hinweis: () => void, fe
     letzter = Date.now();
     hinweis();
     history.pushState({ mb: 'app' }, '');
+    echterPufferNoetig = true;
   };
   window.addEventListener('popstate', bei);
   return () => {
     window.removeEventListener('popstate', bei);
-    for (const e of ereignisse) window.removeEventListener(e, einmal, true);
+    for (const e of ereignisse) {
+      window.removeEventListener(e, einmal, true);
+      window.removeEventListener(e, echtNachlegen, true);
+    }
     // Puffer wieder abbauen, damit «Zurück» danach wie bisher die App verlässt (kein zusätzlicher Tipp nötig).
     if (bereit && history.state?.mb === 'app') history.back();
   };

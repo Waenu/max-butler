@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.81.3.0 – Zurück-Knopf: Puffer nach jedem Zurück neu und echt anlegen (2026-12-18, Testversion)
+
+Art: Fehlerbehebung
+
+- Nach einem «Zurück» legt die App den Puffer-Eintrag selbst an, ohne Berührung. Chrome und der Samsung-Browser überspringen solche Einträge beim nächsten «Zurück», und die App wurde direkt verlassen (Laden → Ausstieg statt Rubrik). Jetzt legt die nächste Berührung einen zweiten, echten Puffer an.
+- Vermutete Ursache; auf dem Handy zu bestätigen.
+
+Geprüft: svelte-check; Browsertest (Laden → Rubrik → Start, auch schnell zweimal und mit Tippen dazwischen) ohne Rückschritt, keine Konsolenfehler
+Nicht geprüft: Das Überspringen von Einträgen lässt sich im Browsertest nicht nachstellen: ob das Problem auf dem Handy weg ist, zeigt nur dein Test (Samsung-Browser)
+
 ## 0.81.2.0 – Die drei Felder einheitlich: gleich hoch, Name oben, Anzahl unten rechts, ✕ unten Mitte (2026-12-18, Testversion)
 
 Art: Anpassung
