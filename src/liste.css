@@ -286,3 +286,9 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .reiterfarbe .tabs button.grau, .reiterfarbe .tabs button.grau[aria-selected='false'] { background: var(--surface2); color: var(--muted); }
 .reiterfarbe .tabs button.zu { flex: 0 0 auto; align-self: stretch; height: auto; aspect-ratio: 1 / 1; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; background: var(--kachel-bg, hsl(var(--th) var(--kachel-s) var(--kachel-l))); color: var(--kt-ic, var(--fg)); }
 .reiterfarbe .tabs .tabx { opacity: 0.8; margin-left: 6px; }
+/* Einheitliche Felder in allen Rubriken: gleich hoch, Name oben, Anzahl unten rechts, ✕ unten in der Mitte */
+.reiterfarbe .tabs button { position: relative; height: 64px; padding: 0; display: block; }
+.reiterfarbe .tabs .rl { position: absolute; top: 9px; left: 6px; right: 6px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+.reiterfarbe .tabs button .n { position: absolute; right: 10px; bottom: 7px; line-height: 1; }
+.reiterfarbe .tabs .tabx { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); margin: 0; padding: 4px; line-height: 0; }
+.reiterfarbe .tabs button.zu { display: inline-grid; padding: 0; }

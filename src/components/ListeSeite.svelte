@@ -499,7 +499,7 @@
 {/if}
 
 {#snippet feld(k: 'b' | 'w' | 'v', name: string, n: number, pos: 0 | 1 | 2)}
-  <button role="tab" id="tab-{k}" class:grau={!aktivK(k)} aria-selected={aktivK(k)} onclick={() => schalte(k)}>{name} <span class="n">{n}</span></button>
+  <button role="tab" id="tab-{k}" class:grau={!aktivK(k)} aria-selected={aktivK(k)} onclick={() => schalte(k)}><span class="rl">{name}</span><span class="n">{n}</span></button>
 {/snippet}
 
 <!-- Die drei Felder in der Farbe der Kachel; ausgegraut = nicht angezeigt. Nur das mittlere hat ein ✕. -->
@@ -510,7 +510,7 @@
     {#if zu.eingeklappt}
       <button role="tab" class="zu" id="tab-w" aria-selected="false" aria-label="{wkName} aufklappen" onclick={klappeMitteAuf}><Icon name={reiterIcon(rubrik, 1)} size={22} /></button>
     {:else}
-      <button role="tab" id="tab-w" class:grau={zu.w} aria-selected={!zu.w} onclick={() => schalte('w')}>{wkName} <span class="n">{anzahlW}</span><span class="tabx" role="button" tabindex="-1" aria-label="{wkName} einklappen" onclick={(e) => { e.stopPropagation(); klappeMitteEin(); }} onkeydown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); klappeMitteEin(); } }}><Icon name="close" size={14} /></span></button>
+      <button role="tab" id="tab-w" class:grau={zu.w} aria-selected={!zu.w} onclick={() => schalte('w')}><span class="rl">{wkName}</span><span class="n">{anzahlW}</span><span class="tabx" role="button" tabindex="-1" aria-label="{wkName} einklappen" onclick={(e) => { e.stopPropagation(); klappeMitteEin(); }} onkeydown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); klappeMitteEin(); } }}><Icon name="close" size={20} /></span></button>
     {/if}
   {/if}
   {@render feld('v', rubrik.bezeichnungVorhanden, anzahlV, 2)}

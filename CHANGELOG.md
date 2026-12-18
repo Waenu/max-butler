@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.81.2.0 – Die drei Felder einheitlich: gleich hoch, Name oben, Anzahl unten rechts, ✕ unten Mitte (2026-12-18, Testversion)
+
+Art: Anpassung
+
+- Die drei Felder haben in allen Rubriken dieselbe feste Höhe (64 px).
+- Der Name steht im oberen Drittel (eine Zeile, bei Platzmangel abgekürzt), die Anzahl unten rechts, das ✕ des mittleren Feldes etwas grösser unten in der Mitte. Immer am selben Ort, egal wie lang der Name ist.
+
+Geprüft: svelte-check; Browsertest: Höhe 64 px bei allen drei Feldern, Screenshot geprüft
+Nicht geprüft: Handy; sehr lange Namen und grosse Schrift; Rubriken Lager und Rüstliste im Browser
+
 ## 0.81.0.1 – Eingeklapptes mittleres Feld gleich hoch (2026-12-18, Testversion)
 
 Art: Fehlerbehebung

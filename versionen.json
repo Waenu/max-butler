@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.81.2.0",
+    "datum": "2026-12-08",
+    "titel": "Die drei Felder einheitlich: gleich hoch, Name oben, Anzahl unten rechts, ✕ unten Mitte",
+    "art": "Anpassung",
+    "punkte": [
+      "Die drei Felder haben in allen Rubriken dieselbe feste Höhe (64 px).",
+      "Der Name steht im oberen Drittel (eine Zeile, bei Platzmangel abgekürzt), die Anzahl unten rechts, das ✕ des mittleren Feldes etwas grösser unten in der Mitte. Immer am selben Ort, egal wie lang der Name ist."
+    ],
+    "geprueft": [
+      "svelte-check",
+      "Browsertest: Höhe 64 px bei allen drei Feldern, Screenshot geprüft"
+    ],
+    "nichtGeprueft": [
+      "Handy",
+      "sehr lange Namen und grosse Schrift",
+      "Rubriken Lager und Rüstliste im Browser"
+    ]
+  },
+  {
     "version": "0.81.0.1",
     "datum": "2026-12-08",
     "titel": "Eingeklapptes mittleres Feld gleich hoch",
