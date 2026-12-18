@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.77.1.1 – Ladenname bricht bündig unter dem Text um (2026-12-18, Testversion)
+
+Art: Fehlerbehebung
+
+- In der Ladenliste einer Rubrik beginnt die zweite Zeile eines langen Namens unter dem Text statt unter dem Icon.
+
+Geprüft: svelte-check; Browsertest mit langem Namen (Umbruch bündig, Icon mittig)
+Nicht geprüft: Handy (Samsung-Browser); Namen mit angeheftetem Pin und grosser Schrift
+
 ## 0.77.1.0 – Laden-Icons in der Rubrik grösser (2026-12-18, Testversion)
 
 Art: Anpassung

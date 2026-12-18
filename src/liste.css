@@ -270,3 +270,7 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 /* Verborgene Artikel im Sortiment */
 .verborgenzeile { margin: 8px 16px 0; color: var(--muted); font-size: 0.9rem; }
 .rsub .verborgen { color: var(--warn); font-weight: 600; }
+/* Ladenname in der Rubrik: Icon links, Text rechts daneben; bei Umbruch bleibt die zweite Zeile unter dem Text, nicht unter dem Icon. */
+.lname.flexname { display: flex; align-items: center; min-width: 0; }
+.lname.flexname .aboicon, .lname.flexname .pinicon { flex: none; }
+.lname.flexname .lntext { min-width: 0; overflow-wrap: anywhere; }

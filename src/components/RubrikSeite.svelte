@@ -203,7 +203,7 @@
         oncontextmenu={(e) => e.preventDefault()}
       >
         <span class="lmain">
-          <span class="lname ladenname"><AboIcon name={u.liste.name} website={ladenWebsite(u.liste)} farbton={u.liste.farbe ?? null} groesse={42} />{#if u.gepinnt}<span class="pinicon" aria-label="angeheftet"><Icon name="pin" size={15} /></span>{/if}{u.liste.name}</span>
+          <span class="lname ladenname flexname"><AboIcon name={u.liste.name} website={ladenWebsite(u.liste)} farbton={u.liste.farbe ?? null} groesse={42} />{#if u.gepinnt}<span class="pinicon" aria-label="angeheftet"><Icon name="pin" size={15} /></span>{/if}<span class="lntext">{u.liste.name}</span></span>
           {#if anzeige.vorschau !== 'aus'}<Vorschau namen={u.namen} modus={anzeige.vorschau} />{/if}
         </span>
         {#if anzeige.ladenSumme && u.summe > 0}<span class="lsum">CHF {u.summe.toFixed(2)}</span>{/if}
