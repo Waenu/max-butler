@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.78.0.0 – Laden leeren per Tipp aufs Laden-Icon (2026-12-18, Testversion)
+
+Art: Neue Funktion
+
+- Tipp aufs Icon eines Ladens in der Rubrik fragt: «Sind Sie sicher? N benötigte Artikel gehen im Laden X zurück ins Sortiment.» Mit «Ja» verschwinden sie von der Liste (Status wieder «vorhanden»), danach «Rückgängig».
+- Es wird nichts als gekauft abgehakt: «zuletzt gekauft» und der Verlauf bleiben unberührt. Der Tipp auf den Namen öffnet den Laden wie bisher.
+- Artikel, die auch in einem anderen Laden der Rubrik stehen, bleiben benötigt (der Status gilt pro Rubrik, nicht pro Laden); die Frage nennt ihre Zahl.
+
+Geprüft: 350 Unit-Tests (inkl. Laden leeren und Rückgängig); svelte-check; Browsertest: Frage, Ja (Zähler 5 → 0), Rückgängig (5), Namen-Tipp öffnet Laden, keine Konsolenfehler
+Nicht geprüft: Handy (Samsung-Browser), Tippfläche des Icons; Artikel in mehreren Läden im Browser
+
 ## 0.77.1.1 – Ladenname bricht bündig unter dem Text um (2026-12-18, Testversion)
 
 Art: Fehlerbehebung

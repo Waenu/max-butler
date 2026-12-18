@@ -274,3 +274,5 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .lname.flexname { display: flex; align-items: center; min-width: 0; }
 .lname.flexname .aboicon, .lname.flexname .pinicon { flex: none; }
 .lname.flexname .lntext { min-width: 0; overflow-wrap: anywhere; }
+.ladenicon { display: inline-grid; flex: none; margin-right: 10px; cursor: pointer; }
+.lname.flexname .ladenicon .aboicon { margin-right: 0; }

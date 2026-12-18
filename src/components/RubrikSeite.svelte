@@ -4,7 +4,7 @@
   import { ladenWebsite } from '../lib/abosIcon';
   import AboIcon from './AboIcon.svelte';
   import { onMount } from 'svelte';
-  import { ladeListenUebersicht, type ListenUebersicht } from '../lib/artikel';
+  import { ladeListenUebersicht, leereLaden, planeLadenLeeren, type LadenLeeren, type ListenUebersicht } from '../lib/artikel';
   import { anzeige } from '../lib/anzeige.svelte';
   import { db } from '../lib/instanz';
   import { einzahlListe, ladeRubriken } from '../lib/rubriken';
@@ -31,6 +31,7 @@
   import LadenOptionen from './LadenOptionen.svelte';
   import NeueListe from './NeueListe.svelte';
   import Vorschau from './Vorschau.svelte';
+  import Sheet from './Sheet.svelte';
 
   let {
     rubrik,
@@ -46,6 +47,22 @@
   let sortierung = $state<Sortierung>('haeufigkeit');
   let geladen = $state(false);
   let neu = $state(false);
+  // «Laden leeren»: Tipp aufs Laden-Icon, danach eine Frage mit Zahl der betroffenen Artikel.
+  let leeren = $state<{ liste: Liste; plan: LadenLeeren } | null>(null);
+  async function frageLeeren(liste: Liste) {
+    leeren = { liste, plan: await planeLadenLeeren(db, rubrik.id, liste.id) };
+  }
+  async function leerenAusfuehren() {
+    if (!leeren) return;
+    const { liste, plan } = leeren;
+    leeren = null;
+    const zurueck = await leereLaden(db, rubrik.id, plan.artikelIds);
+    await laden();
+    zeigeToast(`${plan.artikelIds.length} Artikel zurück im Sortiment (${liste.name})`, async () => {
+      await zurueck();
+      await laden();
+    });
+  }
   let ziele = $state.raw<Rubrik[]>([]);
   let bearbeite = $state.raw<null | { u: ListenUebersicht; inhalt: { artikel: number; nurHier: number } }>(null);
 
@@ -203,7 +220,7 @@
         oncontextmenu={(e) => e.preventDefault()}
       >
         <span class="lmain">
-          <span class="lname ladenname flexname"><AboIcon name={u.liste.name} website={ladenWebsite(u.liste)} farbton={u.liste.farbe ?? null} groesse={42} />{#if u.gepinnt}<span class="pinicon" aria-label="angeheftet"><Icon name="pin" size={15} /></span>{/if}<span class="lntext">{u.liste.name}</span></span>
+          <span class="lname ladenname flexname"><span class="ladenicon" role="button" tabindex="-1" aria-label="Laden leeren: {u.liste.name}" onclick={(e) => { e.stopPropagation(); frageLeeren(u.liste); }} onpointerdown={(e) => e.stopPropagation()} onkeydown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); frageLeeren(u.liste); } }}><AboIcon name={u.liste.name} website={ladenWebsite(u.liste)} farbton={u.liste.farbe ?? null} groesse={42} /></span>{#if u.gepinnt}<span class="pinicon" aria-label="angeheftet"><Icon name="pin" size={15} /></span>{/if}<span class="lntext">{u.liste.name}</span></span>
           {#if anzeige.vorschau !== 'aus'}<Vorschau namen={u.namen} modus={anzeige.vorschau} />{/if}
         </span>
         {#if anzeige.ladenSumme && u.summe > 0}<span class="lsum">CHF {u.summe.toFixed(2)}</span>{/if}
@@ -236,4 +253,18 @@
     onVerschieben={ladenVerschieben}
     onLoeschen={ladenLoeschen}
   />
+{/if}
+
+{#if leeren}
+  <Sheet titel="{leeren.liste.name} leeren" onSchliessen={() => (leeren = null)}>
+    {#if leeren.plan.artikelIds.length === 0}
+      <p id="leerenfrage">Hier ist nichts zu leeren{leeren.plan.bleiben ? `: ${leeren.plan.bleiben} benötigte Artikel stehen auch in anderen Läden und bleiben` : ': es sind keine Artikel benötigt'}.</p>
+      <button class="btn zweit" onclick={() => (leeren = null)}>Schliessen</button>
+    {:else}
+      <p id="leerenfrage">Sind Sie sicher? {leeren.plan.artikelIds.length === 1 ? '1 benötigter Artikel geht' : `${leeren.plan.artikelIds.length} benötigte Artikel gehen`} im Laden «{leeren.liste.name}» zurück ins Sortiment. Gekauft wird nichts abgehakt.</p>
+      {#if leeren.plan.bleiben}<p class="muted">{leeren.plan.bleiben} {leeren.plan.bleiben === 1 ? 'Artikel steht' : 'Artikel stehen'} auch in einem anderen Laden und {leeren.plan.bleiben === 1 ? 'bleibt' : 'bleiben'} benötigt.</p>{/if}
+      <button id="leerenja" class="btn" onclick={leerenAusfuehren}>Ja, zurück ins Sortiment</button>
+      <button class="btn zweit" onclick={() => (leeren = null)}>Abbrechen</button>
+    {/if}
+  </Sheet>
 {/if}

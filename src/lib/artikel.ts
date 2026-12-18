@@ -7,7 +7,7 @@ import { berechneGrundpreis, type Grundpreis } from './preisrechner';
 import type { Einheit } from './einheiten';
 import { jetzt, LOKALER_BENUTZER, neueId } from './rubriken';
 import type { SuchArtikel } from './suche';
-import type { Artikel, ArtikelRubrik, ArtikelStatus, Liste, Rubrik, Verlauf } from './types';
+import type { Anforderung, Artikel, ArtikelRubrik, ArtikelStatus, Liste, Rubrik, Verlauf } from './types';
 
 const basis = () => {
   const t = jetzt();
@@ -557,5 +557,55 @@ export async function setzeStatusMehrere(
   for (const id of artikelIds) await setzeStatus(db, rubrikId, id, status, benutzerId, undefined, listeId);
   return async () => {
     for (const [id, alt] of vorher) await setzeStatus(db, rubrikId, id, alt, benutzerId, 'rueckgaengig', listeId);
+  };
+}
+
+export interface LadenLeeren {
+  /** Artikel, die nur in diesem Laden benötigt werden und zurück ins Sortiment gehen. */
+  artikelIds: string[];
+  /** Benötigte Artikel, die auch in einem anderen Laden dieser Rubrik stehen und deshalb benötigt bleiben. */
+  bleiben: number;
+}
+
+/** Plant «Laden leeren»: welche benötigten Artikel zurück ins Sortiment gehen und welche bleiben (weil sie auch in einem anderen Laden stehen). */
+export async function planeLadenLeeren(db: ButlerDB, rubrikId: string, listeId: string): Promise<LadenLeeren> {
+  const inhalt = await ladeListenInhalt(db, rubrikId, listeId);
+  const laeden = new Set((await db.listen.where('rubrikId').equals(rubrikId).toArray()).filter((l) => l.geloeschtAm === null).map((l) => l.id));
+  const artikelIds: string[] = [];
+  let bleiben = 0;
+  for (const e of inhalt) {
+    if (e.zeile.status !== 'benoetigt') continue;
+    const verb = (await db.artikelListen.where('artikelId').equals(e.artikel.id).toArray()).filter((v) => v.geloeschtAm === null && laeden.has(v.listeId) && v.listeId !== listeId);
+    if (verb.length > 0) bleiben++;
+    else artikelIds.push(e.artikel.id);
+  }
+  return { artikelIds, bleiben };
+}
+
+/**
+ * Nimmt die geplanten Artikel von der Liste: Status wieder «vorhanden» (Sortiment). Es ist kein Einkauf:
+ * «zuletzt gekauft» und der Verlauf bleiben unberührt. Gibt «Rückgängig» zurück.
+ */
+export async function leereLaden(db: ButlerDB, rubrikId: string, artikelIds: string[]): Promise<() => Promise<void>> {
+  const t = jetzt();
+  const vorher: { zeile: ArtikelRubrik; anf: Anforderung[] }[] = [];
+  await db.transaction('rw', [db.artikelRubriken, db.anforderungen], async () => {
+    for (const id of artikelIds) {
+      const zeile = await db.artikelRubriken.where('[artikelId+rubrikId]').equals([id, rubrikId]).first();
+      if (!zeile || zeile.status !== 'benoetigt') continue;
+      const anf = (await db.anforderungen.where('artikelId').equals(id).toArray()).filter((a) => a.rubrikId === rubrikId);
+      vorher.push({ zeile, anf });
+      await db.artikelRubriken.update(zeile.id, { status: 'vorhanden', geaendertAm: t, verborgen: undefined });
+      await db.anforderungen.bulkDelete(anf.map((a) => a.id));
+    }
+  });
+  return async () => {
+    const t2 = jetzt();
+    await db.transaction('rw', [db.artikelRubriken, db.anforderungen], async () => {
+      for (const v of vorher) {
+        await db.artikelRubriken.put({ ...v.zeile, geaendertAm: t2 });
+        await db.anforderungen.bulkPut(v.anf);
+      }
+    });
   };
 }

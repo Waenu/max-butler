@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { ladeListenInhalt, legeArtikelAn, setzeStatus, setzeVerborgen, verbirgeAlteArtikel, zaehleVerborgenProRubrik } from './artikel';
+import { ladeListenInhalt, legeArtikelAn, leereLaden, planeLadenLeeren, setzeStatus, setzeVerborgen, verbirgeAlteArtikel, zaehleVerborgenProRubrik } from './artikel';
 import { ButlerDB } from './db';
 import { ladeKategorien } from './kategorien';
 import { legeListeAn } from './listen';
@@ -64,5 +64,26 @@ describe('Automatisch verbergen', () => {
     expect(von(frisch.id).verborgen).toBeFalsy();
     expect(von(liste.id).verborgen).toBeFalsy();
     expect(await verbirgeAlteArtikel(db, 12)).toBe(0); // schon verborgen
+  });
+});
+
+describe('Laden leeren', () => {
+  it('benötigte Artikel nur dieses Ladens gehen zurück ins Sortiment, Artikel in zwei Läden bleiben, Rückgängig stellt her', async () => {
+    const { db, shoppen, liste, neu } = await aufgebaut();
+    const migros = await legeListeAn(db, shoppen.id, 'Migros');
+    const kategorieId = (await ladeKategorien(db)).kategorien[0]!.id;
+    const nurCoop = await neu('Nur Coop');
+    const beide = await legeArtikelAn(db, { name: 'Beide', anzahl: 1, einheitId: null, kategorieId, rubrikId: shoppen.id, listenIds: [liste.id, migros.id] });
+    const plan = await planeLadenLeeren(db, shoppen.id, liste.id);
+    expect(plan.artikelIds).toEqual([nurCoop.id]);
+    expect(plan.bleiben).toBe(1);
+    const zurueck = await leereLaden(db, shoppen.id, plan.artikelIds);
+    const st = async (id: string) => (await db.artikelRubriken.where('[artikelId+rubrikId]').equals([id, shoppen.id]).first())!.status;
+    expect(await st(nurCoop.id)).toBe('vorhanden');
+    expect(await st(beide.id)).toBe('benoetigt');
+    expect(await db.anforderungen.where('artikelId').equals(nurCoop.id).count()).toBe(0);
+    await zurueck();
+    expect(await st(nurCoop.id)).toBe('benoetigt');
+    expect(await db.anforderungen.where('artikelId').equals(nurCoop.id).count()).toBe(1);
   });
 });
