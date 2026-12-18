@@ -128,6 +128,15 @@
     else document.documentElement.removeAttribute('data-knopflage');
   });
 
+  // Beim Wechsel der Ansicht oben beginnen. Sonst bleibt die Scrollposition der vorigen Seite stehen, und der erste Laden steckt unter der Kopfzeile.
+  $effect(() => {
+    const a = ansicht;
+    void (a.typ === 'start' ? '' : a.rubrikId);
+    void (a.typ === 'liste' ? a.liste.id : '');
+    if (a.typ === 'liste' && a.fokusArtikelId) return;
+    requestAnimationFrame(() => window.scrollTo(0, 0));
+  });
+
   // Zurück-Knopf von Android: zuerst offene Fenster schliessen, dann eine Ebene hoch, auf dem Startbildschirm doppelt zum Beenden.
   function zurueckSchritt(): boolean {
     if (document.querySelector('.scrim')) {

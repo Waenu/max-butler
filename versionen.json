@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.82.2.0",
+    "datum": "2026-12-08",
+    "titel": "Rubrik beginnt oben: erster Laden nicht mehr unter der Kopfzeile",
+    "art": "Fehlerbehebung",
+    "punkte": [
+      "Beim Wechsel der Ansicht (Start, Rubrik, Laden) springt die Seite nach oben. Vorher blieb die Scrollposition der vorigen Seite stehen, und der erste Laden steckte unter der Kopfzeile. Ausnahme: Öffnen eines Artikels aus der Suche scrollt weiter zum Artikel."
+    ],
+    "geprueft": [
+      "svelte-check",
+      "Browsertest: Laden auf 600 px gescrollt, zurück in die Rubrik: Position 0, keine Konsolenfehler"
+    ],
+    "nichtGeprueft": [
+      "Handy (Samsung-Browser)",
+      "vermutete Ursache, vorher im Browser nicht nachgestellt"
+    ]
+  },
+  {
     "version": "0.82.1.0",
     "datum": "2026-12-08",
     "titel": "Neues Symbol Hammer für ToDo «In Arbeit»",

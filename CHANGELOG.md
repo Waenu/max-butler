@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.82.2.0 – Rubrik beginnt oben: erster Laden nicht mehr unter der Kopfzeile (2026-12-18, Testversion)
+
+Art: Fehlerbehebung
+
+- Beim Wechsel der Ansicht (Start, Rubrik, Laden) springt die Seite nach oben. Vorher blieb die Scrollposition der vorigen Seite stehen, und der erste Laden steckte unter der Kopfzeile. Ausnahme: Öffnen eines Artikels aus der Suche scrollt weiter zum Artikel.
+
+Geprüft: svelte-check; Browsertest: Laden auf 600 px gescrollt, zurück in die Rubrik: Position 0, keine Konsolenfehler
+Nicht geprüft: Handy (Samsung-Browser); vermutete Ursache, vorher im Browser nicht nachgestellt
+
 ## 0.82.1.0 – Neues Symbol Hammer für ToDo «In Arbeit» (2026-12-18, Testversion)
 
 Art: Neue Funktion
