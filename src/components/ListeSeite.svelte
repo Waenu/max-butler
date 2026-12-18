@@ -37,6 +37,7 @@
   import BestellungenListe from './BestellungenListe.svelte';
   import Vorschau from './Vorschau.svelte';
   import { reiterIcon } from '../lib/reiterIcons';
+  import { ladeReiterZu, speichereReiterZu, type ReiterZu } from '../lib/reiterZu';
   import { entferneWort, passtZuSuche, suchWoerter, waehleWortChips, wortSchluessel } from '../lib/suche';
   import WortChips from './WortChips.svelte';
   import Knopfleiste from './Knopfleiste.svelte';
@@ -56,7 +57,20 @@
   // Kommt man aus der Suche, wird der gefundene Artikel geöffnet, angezeigt und gelb hinterlegt.
   let fokusId = $state<string | null>(untrack(() => fokusArtikelId));
 
-  let tab = $state<'b' | 'w' | 'v' | 'a' | 'o'>('b');
+  let tab = $state<'b' | 'w' | 'v' | 'a' | 'o' | 'n'>('b');
+  // Eingeklappte Reiter (nur dieses Gerät, pro Rubrik). Eingeklappt: nur das Symbol; mittlerer Reiter zu = Abhaken geht direkt ins Sortiment.
+  let zu = $state<ReiterZu>(untrack(() => ladeReiterZu(rubrik.id)));
+  const wkAn = $derived(anzeige.warenkorb && !zu.w);
+  function klappe(k: 'b' | 'w' | 'v', ein: boolean) {
+    zu = { ...zu, [k]: !ein };
+    speichereReiterZu(rubrik.id, zu);
+    if (ein) tab = k;
+  }
+  /** Zeigt den Reiter des Artikels (klappt ihn bei Bedarf auf). */
+  function waehleReiter(k: 'b' | 'w' | 'v') {
+    if (zu[k]) klappe(k, true);
+    tab = k;
+  }
   // Online-Läden haben zusätzlich den Reiter «Bestellungen» (zuerst nur in der Testversion).
   const istOnline = $derived(NEU_SICHTBAR && (liste.onlineHaendler || /^online/i.test(liste.name)));
   let bestellNeu = $state(0);
@@ -112,7 +126,7 @@
     if (!fokusId) return;
     const e = eintraege.find((x) => x.artikel.id === fokusId);
     if (!e) return;
-    tab = reiterVon(e);
+    waehleReiter(reiterVon(e));
     ausnahmen = new Set([e.artikel.kategorieId]);
     await tick();
     document.querySelector(`[data-artikel="${fokusId}"]`)?.scrollIntoView({ block: 'center' });
@@ -151,7 +165,7 @@
     const e = eintraege.find((x) => x.artikel.id === id);
     sheet = null;
     if (!e) return;
-    tab = reiterVon(e);
+    waehleReiter(reiterVon(e));
     filterOffen = false;
     filter = '';
     fokusId = id;
@@ -177,7 +191,7 @@
   }
 
   // Ist der Warenkorb ausgeschaltet, gelten Artikel darin als «benötigt» (so gehen sie nicht verloren).
-  const statusVon = (e: ListenEintrag): ArtikelStatus => (e.zeile.status === 'imWarenkorb' && !anzeige.warenkorb ? 'benoetigt' : e.zeile.status);
+  const statusVon = (e: ListenEintrag): ArtikelStatus => (e.zeile.status === 'imWarenkorb' && !wkAn ? 'benoetigt' : e.zeile.status);
   const reiterVon = (e: ListenEintrag): 'b' | 'w' | 'v' => {
     const st = statusVon(e);
     return st === 'imWarenkorb' ? 'w' : st === 'vorhanden' ? 'v' : 'b';
@@ -191,7 +205,11 @@
   });
 
   $effect(() => {
-    if (!anzeige.warenkorb && tab === 'w') tab = 'b';
+    if (!wkAn && tab === 'w') tab = 'b';
+    // Ist der gewählte Reiter eingeklappt, springt die Ansicht auf den nächsten offenen (sonst bleibt nur die Suche).
+    const offen = (['b', 'w', 'v'] as const).find((k) => !zu[k] && (k !== 'w' || anzeige.warenkorb));
+    if ((tab === 'b' || tab === 'w' || tab === 'v') && zu[tab]) tab = offen ?? (anzeige.reiterAlle ? 'a' : 'n');
+    else if (tab === 'n' && offen) tab = offen;
     if (!anzeige.reiterAlle && tab === 'a') tab = 'b';
   });
   const schluessel = $derived(filterOffen ? suchSchluessel(filter) : '');
@@ -214,13 +232,13 @@
   const anzahlV = $derived(imFilter.filter((e) => reiterVon(e) === 'v').length);
   const anzahlAlle = $derived(imFilter.length);
   /** Wie viele Reiter die Leiste zeigt: Einkauf und Auswahl immer, dazu Warenkorb, Alle und die Bestellungen der Online-Läden. */
-  const anzahlReiter = $derived(2 + (anzeige.warenkorb ? 1 : 0) + (anzeige.reiterAlle ? 1 : 0));
+  const anzahlReiter = $derived(2 + (wkAn ? 1 : 0) + (anzeige.reiterAlle ? 1 : 0));
   const anderswo = $derived(
     [
       { k: 'b', n: anzahlB, t: rubrik.bezeichnungBenoetigt },
       { k: 'w', n: anzahlW, t: wkName },
       { k: 'v', n: anzahlV, t: rubrik.bezeichnungVorhanden },
-    ].filter((x) => x.k !== tab && x.n > 0 && (x.k !== 'w' || anzeige.warenkorb)),
+    ].filter((x) => x.k !== tab && x.n > 0 && (x.k !== 'w' || wkAn)),
   );
   const bekannt = $derived(new Set(gruppen.flatMap((g) => g.kategorien.map((k) => k.id))));
   const ohneZuordnung = $derived(sichtbar.filter((e) => !bekannt.has(e.artikel.kategorieId)));
@@ -368,7 +386,7 @@
   /** Das Symbol links: Einkauf → Warenkorb (oder direkt abhaken), Warenkorb → vorhanden, Auswahl → auf die Liste. */
   async function umschalten(e: ListenEintrag) {
     const t = reiterVon(e);
-    await aufStatus(e, t === 'b' ? (anzeige.warenkorb ? 'imWarenkorb' : 'vorhanden') : t === 'w' ? 'vorhanden' : 'benoetigt');
+    await aufStatus(e, t === 'b' ? (wkAn ? 'imWarenkorb' : 'vorhanden') : t === 'w' ? 'vorhanden' : 'benoetigt');
   }
 
   /** An der Kasse: alle Artikel im Warenkorb dieses Ladens sind vorhanden. */
@@ -390,11 +408,11 @@
 
   const ersterText = (e: ListenEintrag) => {
     const t = reiterVon(e);
-    return t === 'b' ? (anzeige.warenkorb ? (wkName === 'Kasse' ? 'Zur Kasse legen' : `In den ${wkName === 'Im Warenkorb' ? 'Warenkorb' : wkName} legen`) : 'Abhaken') : t === 'w' ? 'Abhaken' : 'Auf die Liste setzen';
+    return t === 'b' ? (wkAn ? (wkName === 'Kasse' ? 'Zur Kasse legen' : `In den ${wkName === 'Im Warenkorb' ? 'Warenkorb' : wkName} legen`) : 'Abhaken') : t === 'w' ? 'Abhaken' : 'Auf die Liste setzen';
   };
   const zusatzEintraege = (e: ListenEintrag): { id: MenueAktion; text: string }[] => {
     const t = reiterVon(e);
-    if (t === 'b' && anzeige.warenkorb) return [{ id: 'vorhanden', text: 'Direkt als vorhanden abhaken' }];
+    if (t === 'b' && wkAn) return [{ id: 'vorhanden', text: 'Direkt als vorhanden abhaken' }];
     if (t === 'w') return [{ id: 'zurueck', text: 'Zurück auf die Liste' }];
     if (t === 'v') return [e.zeile.verborgen ? { id: 'anzeigen', text: 'Wieder anzeigen' } : { id: 'verbergen', text: 'Verbergen (nur die Suche findet ihn)' }];
     return [];
@@ -451,13 +469,21 @@
   />
 {/if}
 
+{#snippet reiter(k: 'b' | 'w' | 'v', name: string, n: number, pos: 0 | 1 | 2)}
+  {#if zu[k]}
+    <button role="tab" class="zu" id="tab-{k}" aria-selected="false" aria-label="{name} aufklappen" onclick={() => klappe(k, true)}><Icon name={reiterIcon(rubrik, pos)} size={22} /></button>
+  {:else}
+    <button role="tab" id="tab-{k}" aria-selected={tab === k} onclick={(e) => { tab = k; zeigeReiter(e); }}>{name} <span class="n">{n}</span>{#if tab === k}<span class="tabx" role="button" tabindex="-1" aria-label="{name} einklappen" onclick={(e) => { e.stopPropagation(); klappe(k, false); }} onkeydown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); klappe(k, false); } }}><Icon name="close" size={14} /></span>{/if}</button>
+  {/if}
+{/snippet}
+
 <!-- Die kleinere Schrift braucht nur die Leiste mit vier oder mehr Reitern. Bei drei Reitern im Online-Laden gilt dieselbe Schrift wie in jedem anderen Laden. -->
 <ReiterLeiste klasse={anzahlReiter >= 4 ? 'vier' : ''}>
-  <button role="tab" aria-selected={tab === 'b'} onclick={(e) => { tab = 'b'; zeigeReiter(e); }}>{rubrik.bezeichnungBenoetigt} <span class="n">{anzahlB}</span></button>
+  {@render reiter('b', rubrik.bezeichnungBenoetigt, anzahlB, 0)}
   {#if anzeige.warenkorb}
-    <button role="tab" aria-selected={tab === 'w'} onclick={(e) => { tab = 'w'; zeigeReiter(e); }}>{wkName} <span class="n">{anzahlW}</span></button>
+    {@render reiter('w', wkName, anzahlW, 1)}
   {/if}
-  <button role="tab" aria-selected={tab === 'v'} onclick={(e) => { tab = 'v'; zeigeReiter(e); }}>{rubrik.bezeichnungVorhanden} <span class="n">{anzahlV}</span></button>
+  {@render reiter('v', rubrik.bezeichnungVorhanden, anzahlV, 2)}
   {#if anzeige.reiterAlle}
     <button role="tab" id="tab-alle" aria-selected={tab === 'a'} onclick={(e) => { tab = 'a'; zeigeReiter(e); }}>Alle <span class="n">{anzahlAlle}</span></button>
   {/if}
@@ -480,7 +506,7 @@
 {#snippet zeile(e: ListenEintrag)}
   <div class="row" data-artikel={e.artikel.id}>
     {#if reiterVon(e) === 'b'}
-      {#if anzeige.warenkorb}
+      {#if wkAn}
         <button class="chk benoetigt" aria-label="{e.artikel.name} → {wkName}" onclick={() => umschalten(e)}><Icon name={reiterIcon(rubrik, 0)} size={24} /></button>
       {:else}
         <button class="chk" aria-label="{e.artikel.name} abhaken" onclick={() => umschalten(e)}><Icon name="check" /></button>
@@ -507,7 +533,10 @@
 {#if tab === 'o'}
   <BestellungenListe {rubrik} {liste} neuSignal={bestellNeu} onAenderung={zaehleBestellungen} />
 {:else}
-{#if geladen && sichtbar.length === 0}
+{#if tab === 'n'}
+  <p class="empty">Alle Reiter sind eingeklappt. Tippe ein Symbol an, oder suche oben und füge Artikel hinzu.</p>
+  {@render neuZeile()}
+{:else if geladen && sichtbar.length === 0}
   <p class="empty">
     {#if schluessel}Kein Treffer{tab === 'a' ? '' : ` unter «${tab === 'b' ? rubrik.bezeichnungBenoetigt : tab === 'w' ? wkName : rubrik.bezeichnungVorhanden}»`}{#if anderswo.length > 0}, aber {anderswo.map((a) => `${a.n} unter «${a.t}»`).join(' und ')}{/if}.{:else if eintraege.length === 0}Noch keine Artikel. Tippe auf «+», um den ersten anzulegen.{:else if tab === 'b'}Nichts auf der Liste.{:else if tab === 'w'}Nichts unter «{wkName}».{:else}Hier ist nichts.{/if}
   </p>

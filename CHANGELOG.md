@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.80.0.0 – Einklappbare Reiter in der Liste (2026-12-18, Testversion)
+
+Art: Neue Funktion
+
+- Der ausgewählte Reiter (Benötigt, mittlerer Reiter, Sortiment) hat ein ✕. Antippen klappt ihn zu einem Symbol zusammen, Antippen des Symbols klappt ihn wieder auf. Gespeichert pro Rubrik, nur auf diesem Gerät.
+- Ist der mittlere Reiter (Kasse, Gepackt, …) eingeklappt, geht Abhaken direkt ins Sortiment statt in den Warenkorb.
+- Sind alle Reiter eingeklappt, zeigt die Liste einen Hinweis und das Suchfeld; Artikel lassen sich über die Suche zu Benötigt hinzufügen.
+
+Geprüft: 352 Unit-Tests; svelte-check; Browsertest: ✕ nur am gewählten Reiter, Einklappen, Wechsel auf Benötigt, Abhaken geht ins Sortiment (29 → 30), Aufklappen, keine Konsolenfehler
+Nicht geprüft: Handy (Tippfläche ✕); alle drei Reiter eingeklappt; Online-Läden mit Bestellungen
+
 ## 0.79.1.0 – Warenkorb gehört dem Laden, in dem der Artikel eingelegt wurde (2026-12-18, Testversion)
 
 Art: Fehlerbehebung

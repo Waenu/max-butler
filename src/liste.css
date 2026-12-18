@@ -276,3 +276,7 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .lname.flexname .lntext { min-width: 0; overflow-wrap: anywhere; }
 .ladenicon { display: inline-grid; flex: none; margin-right: 10px; cursor: pointer; }
 .lname.flexname .ladenicon .aboicon { margin-right: 0; }
+/* Einklappbare Reiter: eingeklappt nur das Symbol, ausgewählt mit ✕ zum Einklappen */
+.tabs button.zu { flex: 0 0 auto; padding: 9px 12px; display: inline-grid; place-items: center; }
+.tabs .tabx { display: inline-grid; place-items: center; vertical-align: middle; margin-left: 4px; padding: 3px; border-radius: 50%; opacity: 0.65; }
+.tabs .tabx:hover { opacity: 1; }
