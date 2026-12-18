@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.82.1.0",
+    "datum": "2026-12-08",
+    "titel": "Neues Symbol Hammer für ToDo «In Arbeit»",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Neues Reiter-Symbol «Hammer» (schräg, Kopf mit einer keilförmig abgeschrägten Seite, Variante B2): wählbar bei den Reiter-Symbolen jeder Rubrik.",
+      "Standard für den mittleren Reiter von ToDo-Rubriken (statt Zahnrad). Rubriken mit eigener Wahl behalten ihre Wahl."
+    ],
+    "geprueft": [
+      "352 Unit-Tests",
+      "svelte-check",
+      "Browsertest: ToDo-Liste, eingeklappt zeigt der Kreis den Hammer, keine Konsolenfehler"
+    ],
+    "nichtGeprueft": [
+      "Handy",
+      "bestehende ToDo-Rubrik mit eigener Symbolwahl (dort Hammer in den Rubrik-Einstellungen wählen)"
+    ]
+  },
+  {
     "version": "0.82.0.0",
     "datum": "2026-12-08",
     "titel": "Neues Symbol Tragkorb für den mittleren Reiter",
