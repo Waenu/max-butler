@@ -258,11 +258,11 @@
 {#if leeren}
   <Sheet titel="{leeren.liste.name} leeren" onSchliessen={() => (leeren = null)}>
     {#if leeren.plan.artikelIds.length === 0}
-      <p id="leerenfrage">Hier ist nichts zu leeren{leeren.plan.bleiben ? `: ${leeren.plan.bleiben} benötigte Artikel stehen auch in anderen Läden und bleiben` : ': es sind keine Artikel benötigt'}.</p>
+      <p id="leerenfrage">Hier ist nichts zu leeren{': es sind keine Artikel benötigt'}.</p>
       <button class="btn zweit" onclick={() => (leeren = null)}>Schliessen</button>
     {:else}
-      <p id="leerenfrage">Sind Sie sicher? {leeren.plan.artikelIds.length === 1 ? '1 benötigter Artikel geht' : `${leeren.plan.artikelIds.length} benötigte Artikel gehen`} im Laden «{leeren.liste.name}» zurück ins Sortiment. Gekauft wird nichts abgehakt.</p>
-      {#if leeren.plan.bleiben}<p class="muted">{leeren.plan.bleiben} {leeren.plan.bleiben === 1 ? 'Artikel steht' : 'Artikel stehen'} auch in einem anderen Laden und {leeren.plan.bleiben === 1 ? 'bleibt' : 'bleiben'} benötigt.</p>{/if}
+      <p id="leerenfrage">Sind Sie sicher? {leeren.plan.artikelIds.length === 1 ? '1 benötigter Artikel geht' : `${leeren.plan.artikelIds.length} benötigte Artikel gehen`} im Laden «{leeren.liste.name}» zurück ins Sortiment, in allen Läden dieser Rubrik. Gekauft wird nichts abgehakt.</p>
+      {#if leeren.plan.auchAnderswo}<p class="muted">{leeren.plan.auchAnderswo} {leeren.plan.auchAnderswo === 1 ? 'Artikel steht' : 'Artikel stehen'} auch in einem anderen Laden dieser Rubrik und {leeren.plan.auchAnderswo === 1 ? 'verschwindet' : 'verschwinden'} dort ebenfalls. In anderen Rubriken ändert sich nichts.</p>{/if}
       <button id="leerenja" class="btn" onclick={leerenAusfuehren}>Ja, zurück ins Sortiment</button>
       <button class="btn zweit" onclick={() => (leeren = null)}>Abbrechen</button>
     {/if}

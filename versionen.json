@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.78.1.0",
+    "datum": "2026-12-08",
+    "titel": "Laden leeren entfernt auch in den anderen Läden der Rubrik",
+    "art": "Anpassung",
+    "punkte": [
+      "«Laden leeren» nimmt alle benötigten Artikel des Ladens von der Liste, auch die, die in einem anderen Laden derselben Rubrik stehen (wie in rShopping). Andere Rubriken bleiben unberührt.",
+      "Die Frage nennt, wie viele Artikel auch in anderen Läden verschwinden."
+    ],
+    "geprueft": [
+      "350 Unit-Tests (angepasst)",
+      "svelte-check",
+      "Browsertest: Frage, Ja, Rückgängig"
+    ],
+    "nichtGeprueft": [
+      "Handy",
+      "Rubriken wie Reisen, Rüstliste und Lager (dort soll der Status später pro Liste gelten, noch nicht gebaut)"
+    ]
+  },
+  {
     "version": "0.78.0.0",
     "datum": "2026-12-08",
     "titel": "Laden leeren per Tipp aufs Laden-Icon",

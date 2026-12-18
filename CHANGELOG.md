@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.78.1.0 – Laden leeren entfernt auch in den anderen Läden der Rubrik (2026-12-18, Testversion)
+
+Art: Anpassung
+
+- «Laden leeren» nimmt alle benötigten Artikel des Ladens von der Liste, auch die, die in einem anderen Laden derselben Rubrik stehen (wie in rShopping). Andere Rubriken bleiben unberührt.
+- Die Frage nennt, wie viele Artikel auch in anderen Läden verschwinden.
+
+Geprüft: 350 Unit-Tests (angepasst); svelte-check; Browsertest: Frage, Ja, Rückgängig
+Nicht geprüft: Handy; Rubriken wie Reisen, Rüstliste und Lager (dort soll der Status später pro Liste gelten, noch nicht gebaut)
+
 ## 0.78.0.0 – Laden leeren per Tipp aufs Laden-Icon (2026-12-18, Testversion)
 
 Art: Neue Funktion

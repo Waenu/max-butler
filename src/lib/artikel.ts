@@ -561,25 +561,25 @@ export async function setzeStatusMehrere(
 }
 
 export interface LadenLeeren {
-  /** Artikel, die nur in diesem Laden benötigt werden und zurück ins Sortiment gehen. */
+  /** Alle benötigten Artikel dieses Ladens: sie gehen zurück ins Sortiment (der Status gilt für die ganze Rubrik). */
   artikelIds: string[];
-  /** Benötigte Artikel, die auch in einem anderen Laden dieser Rubrik stehen und deshalb benötigt bleiben. */
-  bleiben: number;
+  /** Davon stehen so viele auch in einem anderen Laden dieser Rubrik und verschwinden dort ebenfalls. */
+  auchAnderswo: number;
 }
 
-/** Plant «Laden leeren»: welche benötigten Artikel zurück ins Sortiment gehen und welche bleiben (weil sie auch in einem anderen Laden stehen). */
+/** Plant «Laden leeren»: die benötigten Artikel dieses Ladens. Wie in rShopping verschwinden sie in allen Läden derselben Rubrik, in anderen Rubriken bleiben sie unberührt. */
 export async function planeLadenLeeren(db: ButlerDB, rubrikId: string, listeId: string): Promise<LadenLeeren> {
   const inhalt = await ladeListenInhalt(db, rubrikId, listeId);
   const laeden = new Set((await db.listen.where('rubrikId').equals(rubrikId).toArray()).filter((l) => l.geloeschtAm === null).map((l) => l.id));
   const artikelIds: string[] = [];
-  let bleiben = 0;
+  let auchAnderswo = 0;
   for (const e of inhalt) {
     if (e.zeile.status !== 'benoetigt') continue;
+    artikelIds.push(e.artikel.id);
     const verb = (await db.artikelListen.where('artikelId').equals(e.artikel.id).toArray()).filter((v) => v.geloeschtAm === null && laeden.has(v.listeId) && v.listeId !== listeId);
-    if (verb.length > 0) bleiben++;
-    else artikelIds.push(e.artikel.id);
+    if (verb.length > 0) auchAnderswo++;
   }
-  return { artikelIds, bleiben };
+  return { artikelIds, auchAnderswo };
 }
 
 /**
