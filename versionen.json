@@ -1,5 +1,20 @@
 [
   {
+    "version": "0.77.1.0",
+    "datum": "2026-12-08",
+    "titel": "Laden-Icons in der Rubrik grösser",
+    "art": "Anpassung",
+    "punkte": [
+      "Die Icons der Läden in der Ladenliste einer Rubrik sind von 28 auf 42 Pixel gewachsen."
+    ],
+    "geprueft": [
+      "svelte-check ohne Fehler"
+    ],
+    "nichtGeprueft": [
+      "Ansicht im Browser und auf dem Handy (lange Namen, Zeilenumbruch)"
+    ]
+  },
+  {
     "version": "0.77.0.2",
     "datum": "2026-12-08",
     "titel": "Knopf «Treffer exportieren» kleiner",

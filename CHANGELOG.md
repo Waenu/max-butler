@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.77.1.0 – Laden-Icons in der Rubrik grösser (2026-12-18, Testversion)
+
+Art: Anpassung
+
+- Die Icons der Läden in der Ladenliste einer Rubrik sind von 28 auf 42 Pixel gewachsen.
+
+Geprüft: svelte-check ohne Fehler
+Nicht geprüft: Ansicht im Browser und auf dem Handy (lange Namen, Zeilenumbruch)
+
 ## 0.77.0.2 – Knopf «Treffer exportieren» kleiner (2026-12-16, Testversion)
 
 Art: Anpassung
