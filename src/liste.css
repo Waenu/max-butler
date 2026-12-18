@@ -281,8 +281,8 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .tabs .tabx { display: inline-grid; place-items: center; vertical-align: middle; margin-left: 4px; padding: 3px; border-radius: 50%; opacity: 0.65; }
 .tabs .tabx:hover { opacity: 1; }
 /* Die drei Felder in Kachelfarbe wie in rShopping: gleich gross, ausgegraut = nicht angezeigt, mittleres Feld einklappbar */
-.reiterfarbe .tabs { background: transparent; padding: 0; gap: 6px; align-items: center; }
+.reiterfarbe .tabs { background: transparent; padding: 0; gap: 6px; align-items: stretch; }
 .reiterfarbe .tabs button, .reiterfarbe .tabs button[aria-selected='true'] { background: var(--kachel-bg, hsl(var(--th) var(--kachel-s) var(--kachel-l))); color: var(--kt-fg, var(--fg)); box-shadow: none; padding: 12px 6px; border-radius: 12px; }
 .reiterfarbe .tabs button.grau, .reiterfarbe .tabs button.grau[aria-selected='false'] { background: var(--surface2); color: var(--muted); }
-.reiterfarbe .tabs button.zu { flex: 0 0 auto; width: 46px; height: 46px; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; background: var(--kachel-bg, hsl(var(--th) var(--kachel-s) var(--kachel-l))); color: var(--kt-ic, var(--fg)); }
+.reiterfarbe .tabs button.zu { flex: 0 0 auto; align-self: stretch; height: auto; aspect-ratio: 1 / 1; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; background: var(--kachel-bg, hsl(var(--th) var(--kachel-s) var(--kachel-l))); color: var(--kt-ic, var(--fg)); }
 .reiterfarbe .tabs .tabx { opacity: 0.8; margin-left: 6px; }

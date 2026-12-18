@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.81.0.1 – Eingeklapptes mittleres Feld gleich hoch (2026-12-18, Testversion)
+
+Art: Fehlerbehebung
+
+- Der Kreis des eingeklappten mittleren Feldes ist genauso hoch wie die beiden anderen Felder.
+
+Geprüft: svelte-check; Browsertest: alle drei Felder 43 px hoch (eingeklappt)
+Nicht geprüft: Handy
+
 ## 0.81.0.0 – Reiter wie in rShopping: Kachelfarbe, ausgrauen, mittleres Feld einklappen (2026-12-18, Testversion)
 
 Art: Anpassung

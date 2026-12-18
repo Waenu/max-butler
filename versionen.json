@@ -1,5 +1,21 @@
 [
   {
+    "version": "0.81.0.1",
+    "datum": "2026-12-08",
+    "titel": "Eingeklapptes mittleres Feld gleich hoch",
+    "art": "Fehlerbehebung",
+    "punkte": [
+      "Der Kreis des eingeklappten mittleren Feldes ist genauso hoch wie die beiden anderen Felder."
+    ],
+    "geprueft": [
+      "svelte-check",
+      "Browsertest: alle drei Felder 43 px hoch (eingeklappt)"
+    ],
+    "nichtGeprueft": [
+      "Handy"
+    ]
+  },
+  {
     "version": "0.81.0.0",
     "datum": "2026-12-08",
     "titel": "Reiter wie in rShopping: Kachelfarbe, ausgrauen, mittleres Feld einklappen",
