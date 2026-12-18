@@ -2,7 +2,7 @@
   import { suchSchluessel } from '../lib/normalisieren';
   import EinheitWahl from './EinheitWahl.svelte';
   import { onMount, untrack } from 'svelte';
-  import { fuegeZuRubrikHinzu, ladeRubrikZeilen, ladeSuchArtikel, ladeVorkommen, legeArtikelUeberallAn, ordneListeZu, setzePreis, setzeStatus, speichereArtikel, type SuchEintrag } from '../lib/artikel';
+  import { fuegeZuRubrikHinzu, ladeRubrikZeilen, ladeSuchArtikel, ladeVorkommen, legeArtikelUeberallAn, ordneListeZu, setzePreis, stelleAufListe, speichereArtikel, type SuchEintrag } from '../lib/artikel';
   import { ladeEinheitenSortiert } from '../lib/einheitenVerwaltung';
   import { db } from '../lib/instanz';
   import { ladeKategorien } from '../lib/kategorien';
@@ -200,8 +200,8 @@
       const z = rubrikZeilen.get(t.id);
       if (!z) await fuegeZuRubrikHinzu(db, t.id, vorgabe.rubrikId, [listeId]);
       else {
-        if (z.status !== 'benoetigt') await setzeStatus(db, vorgabe.rubrikId, t.id, 'benoetigt', LOKALER_BENUTZER, undefined, listeId);
         if (!imLaden.has(t.id)) await ordneListeZu(db, t.id, vorgabe.rubrikId, listeId);
+        await stelleAufListe(db, vorgabe.rubrikId, t.id, listeId);
       }
       zeigeToast(`${t.name} steht auf der Liste`);
       await onFertig();

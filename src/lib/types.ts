@@ -139,6 +139,11 @@ export interface ArtikelListe extends Basis {
   /** Später (Konzept 12a): Alarm, wenn der Bestand diesen Wert erreicht oder unterschreitet. */
   mindestbestand: number | null;
   bestandGeprueftAm: string | null;
+  /**
+   * Nur in Rubriken, in denen der Status pro Liste gilt (alle ausser Einkaufswagen und Tasche): Der Artikel steht in der Rubrik auf «benötigt»,
+   * ist aber in dieser Liste erledigt (zum Beispiel Socken nicht für Adelboden, aber für den Städte-Trip).
+   */
+  ruht?: boolean;
 }
 
 /** Wer hat «benötigt» gesetzt. */

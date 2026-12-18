@@ -108,6 +108,11 @@ export async function setzeStatus(
   const zeile = await db.artikelRubriken.where('[artikelId+rubrikId]').equals([artikelId, rubrikId]).first();
   if (!zeile) throw new Error('Der Artikel gehört nicht zu dieser Rubrik.');
   const t = jetzt();
+  // Rubriken mit Status pro Liste: nur diese Liste ändern (Verlauf wird trotzdem geführt).
+  if (listeId && (status === 'benoetigt' || status === 'vorhanden') && (await giltProListe(db, rubrikId)) && (await setzeListenStatusKern(db, rubrikId, artikelId, listeId, status))) {
+    await db.verlauf.add({ ...basis(), artikelId, rubrikId, listeId, benutzerId, aktion: aktion ?? (status === 'benoetigt' ? 'benoetigt' : 'gekauft'), zeitpunkt: t, anzahl: zeile.anzahl });
+    return;
+  }
   await db.transaction('rw', [db.artikelRubriken, db.anforderungen, db.verlauf], async () => {
     await db.artikelRubriken.update(zeile.id, {
       status,
@@ -137,6 +142,7 @@ export async function setzeStatus(
       anzahl: zeile.anzahl,
     });
   });
+  await loescheRuht(db, artikelId, rubrikId);
 }
 
 /** Nimmt einen bestehenden Artikel in eine Rubrik auf (z.B. Zahnpasta aus Reisen jetzt auch im Einkauf). */
@@ -189,16 +195,80 @@ export interface ListenEintrag {
   pack: { menge: number; einheitId: string | null } | null;
 }
 
-/** Alle Artikel einer Liste mit ihrem Status in der Rubrik. */
+/** In Einkaufsrubriken (Symbol Einkaufswagen oder Tasche) gilt der Status für die ganze Rubrik, in allen anderen (Reisen, Rüstliste, Lager …) pro Liste. */
+export async function giltProListe(db: ButlerDB, rubrikId: string): Promise<boolean> {
+  const r = await db.rubriken.get(rubrikId);
+  return !!r && r.symbol !== 'cart' && r.symbol !== 'bag';
+}
+
+/** Status, wie er in einer bestimmten Liste gilt: «benötigt» in der Rubrik, aber in dieser Liste erledigt = «vorhanden». */
+const statusInListe = (zeile: ArtikelRubrik, v: { ruht?: boolean } | undefined, proListe: boolean): ArtikelStatus => (proListe && zeile.status === 'benoetigt' && v?.ruht ? 'vorhanden' : zeile.status);
+
+/**
+ * Setzt «benötigt» oder «vorhanden» nur für eine Liste (Rubriken mit Status pro Liste). Steht der Artikel in allen Listen auf erledigt,
+ * wird er in der Rubrik «vorhanden». Gibt false zurück, wenn der Fall nicht passt (dann gilt der Status der ganzen Rubrik).
+ */
+export async function setzeListenStatusKern(db: ButlerDB, rubrikId: string, artikelId: string, listeId: string, status: 'benoetigt' | 'vorhanden'): Promise<boolean> {
+  const zeile = await db.artikelRubriken.where('[artikelId+rubrikId]').equals([artikelId, rubrikId]).first();
+  if (!zeile || zeile.geloeschtAm !== null || (zeile.status !== 'benoetigt' && zeile.status !== 'vorhanden')) return false;
+  const listenIds = new Set((await db.listen.where('rubrikId').equals(rubrikId).toArray()).filter((l) => l.geloeschtAm === null).map((l) => l.id));
+  const verb = (await db.artikelListen.where('artikelId').equals(artikelId).toArray()).filter((v) => v.geloeschtAm === null && listenIds.has(v.listeId));
+  const diese = verb.find((v) => v.listeId === listeId);
+  if (!diese) return false;
+  const t = jetzt();
+  await db.transaction('rw', [db.artikelRubriken, db.artikelListen, db.anforderungen], async () => {
+    const ruht = async (v: { id: string; ruht?: boolean }, wert: boolean) => {
+      if (!!v.ruht !== wert) await db.artikelListen.update(v.id, { ruht: wert ? true : undefined, geaendertAm: t });
+    };
+    if (status === 'vorhanden') {
+      if (zeile.status === 'vorhanden') return;
+      await ruht(diese, true);
+      if (verb.every((v) => v.id === diese.id || v.ruht)) {
+        await db.artikelRubriken.update(zeile.id, { status: 'vorhanden', geaendertAm: t });
+        for (const v of verb) await ruht(v.id === diese.id ? { ...v, ruht: true } : v, false);
+        const alte = (await db.anforderungen.where('artikelId').equals(artikelId).toArray()).filter((a) => a.rubrikId === rubrikId);
+        await db.anforderungen.bulkDelete(alte.map((a) => a.id));
+      }
+    } else if (zeile.status === 'benoetigt') {
+      await ruht(diese, false);
+    } else {
+      await db.artikelRubriken.update(zeile.id, { status: 'benoetigt', geaendertAm: t, verborgen: undefined });
+      const alte = (await db.anforderungen.where('artikelId').equals(artikelId).toArray()).filter((a) => a.rubrikId === rubrikId);
+      if (!alte.some((a) => a.benutzerId === LOKALER_BENUTZER)) await db.anforderungen.add({ ...basis(), artikelId, rubrikId, benutzerId: LOKALER_BENUTZER, zeitpunkt: t });
+      for (const v of verb) await ruht(v, v.id !== diese.id);
+    }
+  });
+  return true;
+}
+
+/** Nach einem Status für die ganze Rubrik gilt wieder für alle Listen dasselbe: «ruht» wird gelöscht. */
+async function loescheRuht(db: ButlerDB, artikelId: string, rubrikId: string): Promise<void> {
+  const listenIds = new Set((await db.listen.where('rubrikId').equals(rubrikId).toArray()).map((l) => l.id));
+  const t = jetzt();
+  for (const v of await db.artikelListen.where('artikelId').equals(artikelId).toArray()) {
+    if (v.ruht && listenIds.has(v.listeId)) await db.artikelListen.update(v.id, { ruht: undefined, geaendertAm: t });
+  }
+}
+
+/** Stellt einen Artikel auf die Liste («benötigt») dieser Liste, ohne unnötigen Verlaufseintrag. */
+export async function stelleAufListe(db: ButlerDB, rubrikId: string, artikelId: string, listeId: string): Promise<void> {
+  const zeile = await db.artikelRubriken.where('[artikelId+rubrikId]').equals([artikelId, rubrikId]).first();
+  if (!zeile) return;
+  if (zeile.status !== 'benoetigt' || (await giltProListe(db, rubrikId))) await setzeStatus(db, rubrikId, artikelId, 'benoetigt', LOKALER_BENUTZER, undefined, listeId);
+}
+
+/** Alle Artikel einer Liste mit ihrem Status in dieser Liste (in Rubriken mit Status pro Liste kann er von der Rubrik abweichen). */
 export async function ladeListenInhalt(db: ButlerDB, rubrikId: string, listeId: string): Promise<ListenEintrag[]> {
   const verbindungen = (await db.artikelListen.where('listeId').equals(listeId).toArray()).filter((v) => v.geloeschtAm === null);
   const artikel = await db.artikel.bulkGet(verbindungen.map((v) => v.artikelId));
   const zeilen = new Map((await db.artikelRubriken.where('rubrikId').equals(rubrikId).toArray()).filter((z) => z.geloeschtAm === null).map((z) => [z.artikelId, z]));
+  const pro = await giltProListe(db, rubrikId);
   const aus: ListenEintrag[] = [];
   artikel.forEach((a) => {
-    const z = a ? zeilen.get(a.id) : undefined;
-    if (a && a.geloeschtAm === null && z) {
+    const z0 = a ? zeilen.get(a.id) : undefined;
+    if (a && a.geloeschtAm === null && z0) {
       const v = verbindungen.find((x) => x.artikelId === a.id);
+      const z = pro && z0.status === 'benoetigt' && v?.ruht ? { ...z0, status: 'vorhanden' as ArtikelStatus } : z0;
       aus.push({ artikel: a, zeile: z, preis: v?.preis ?? null, pack: v?.packMenge ? { menge: v.packMenge, einheitId: v.packEinheitId ?? null } : null });
     }
   });
@@ -232,7 +302,8 @@ export async function ladeListenUebersicht(db: ButlerDB, rubrikId: string, benut
     (await db.artikelRubriken.where('rubrikId').equals(rubrikId).toArray()).filter((z) => z.status === 'imWarenkorb' && z.geloeschtAm === null).map((z) => z.artikelId),
   );
   const alleVerbindungen = (await db.artikelListen.where('listeId').anyOf(listen.map((l) => l.id)).toArray()).filter((v) => v.geloeschtAm === null);
-  const verbindungen = alleVerbindungen.filter((v) => benoetigt.has(v.artikelId));
+  const pro = await giltProListe(db, rubrikId);
+  const verbindungen = alleVerbindungen.filter((v) => benoetigt.has(v.artikelId) && !(pro && v.ruht));
   const korbVerbindungen = alleVerbindungen.filter((v) => korb.has(v.artikelId));
   const ids = [...new Set(verbindungen.map((v) => v.artikelId))];
   const mengen = new Map((await db.artikelRubriken.where('rubrikId').equals(rubrikId).toArray()).filter((z) => z.geloeschtAm === null).map((z) => [z.artikelId, z.anzahl]));
@@ -561,32 +632,46 @@ export async function setzeStatusMehrere(
 }
 
 export interface LadenLeeren {
-  /** Alle benötigten Artikel dieses Ladens: sie gehen zurück ins Sortiment (der Status gilt für die ganze Rubrik). */
+  /** Alle benötigten Artikel dieser Liste: sie gehen zurück ins Sortiment. */
   artikelIds: string[];
-  /** Davon stehen so viele auch in einem anderen Laden dieser Rubrik und verschwinden dort ebenfalls. */
+  /** Davon stehen so viele auch in einem anderen Laden dieser Rubrik und verschwinden dort ebenfalls (nur bei Rubriken mit Einkaufswagen). */
   auchAnderswo: number;
+  /** Rubrik mit Status pro Liste (Reisen, Rüstliste, Lager …): nur diese Liste wird geleert. */
+  proListe: boolean;
 }
 
-/** Plant «Laden leeren»: die benötigten Artikel dieses Ladens. Wie in rShopping verschwinden sie in allen Läden derselben Rubrik, in anderen Rubriken bleiben sie unberührt. */
+/**
+ * Plant «Laden leeren». Einkaufswagen-Rubrik (Shoppen): wie in rShopping verschwinden die Artikel in allen Läden der Rubrik.
+ * Alle anderen Rubriken: nur in dieser Liste, die anderen Listen bleiben unberührt. Andere Rubriken ändern sich nie.
+ */
 export async function planeLadenLeeren(db: ButlerDB, rubrikId: string, listeId: string): Promise<LadenLeeren> {
   const inhalt = await ladeListenInhalt(db, rubrikId, listeId);
+  const proListe = await giltProListe(db, rubrikId);
   const laeden = new Set((await db.listen.where('rubrikId').equals(rubrikId).toArray()).filter((l) => l.geloeschtAm === null).map((l) => l.id));
   const artikelIds: string[] = [];
   let auchAnderswo = 0;
   for (const e of inhalt) {
     if (e.zeile.status !== 'benoetigt') continue;
     artikelIds.push(e.artikel.id);
+    if (proListe) continue;
     const verb = (await db.artikelListen.where('artikelId').equals(e.artikel.id).toArray()).filter((v) => v.geloeschtAm === null && laeden.has(v.listeId) && v.listeId !== listeId);
     if (verb.length > 0) auchAnderswo++;
   }
-  return { artikelIds, auchAnderswo };
+  return { artikelIds, auchAnderswo, proListe };
 }
 
 /**
  * Nimmt die geplanten Artikel von der Liste: Status wieder «vorhanden» (Sortiment). Es ist kein Einkauf:
  * «zuletzt gekauft» und der Verlauf bleiben unberührt. Gibt «Rückgängig» zurück.
  */
-export async function leereLaden(db: ButlerDB, rubrikId: string, artikelIds: string[]): Promise<() => Promise<void>> {
+export async function leereLaden(db: ButlerDB, rubrikId: string, listeId: string, artikelIds: string[]): Promise<() => Promise<void>> {
+  if (await giltProListe(db, rubrikId)) {
+    const getan: string[] = [];
+    for (const id of artikelIds) if (await setzeListenStatusKern(db, rubrikId, id, listeId, 'vorhanden')) getan.push(id);
+    return async () => {
+      for (const id of getan) await setzeListenStatusKern(db, rubrikId, id, listeId, 'benoetigt');
+    };
+  }
   const t = jetzt();
   const vorher: { zeile: ArtikelRubrik; anf: Anforderung[] }[] = [];
   await db.transaction('rw', [db.artikelRubriken, db.anforderungen], async () => {

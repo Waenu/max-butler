@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { ladeListenInhalt, legeArtikelAn, leereLaden, planeLadenLeeren, setzeStatus, setzeVerborgen, verbirgeAlteArtikel, zaehleVerborgenProRubrik } from './artikel';
+import { ladeListenInhalt, ladeListenUebersicht, legeArtikelAn, leereLaden, planeLadenLeeren, setzeStatus, setzeVerborgen, verbirgeAlteArtikel, zaehleVerborgenProRubrik } from './artikel';
 import { ButlerDB } from './db';
 import { ladeKategorien } from './kategorien';
 import { legeListeAn } from './listen';
@@ -77,7 +77,7 @@ describe('Laden leeren', () => {
     const plan = await planeLadenLeeren(db, shoppen.id, liste.id);
     expect(plan.artikelIds.sort()).toEqual([nurCoop.id, beide.id].sort());
     expect(plan.auchAnderswo).toBe(1);
-    const zurueck = await leereLaden(db, shoppen.id, plan.artikelIds);
+    const zurueck = await leereLaden(db, shoppen.id, liste.id, plan.artikelIds);
     const st = async (id: string) => (await db.artikelRubriken.where('[artikelId+rubrikId]').equals([id, shoppen.id]).first())!.status;
     expect(await st(nurCoop.id)).toBe('vorhanden');
     expect(await st(beide.id)).toBe('vorhanden');
@@ -85,5 +85,40 @@ describe('Laden leeren', () => {
     await zurueck();
     expect(await st(nurCoop.id)).toBe('benoetigt');
     expect(await db.anforderungen.where('artikelId').equals(nurCoop.id).count()).toBe(1);
+  });
+});
+
+describe('Status pro Liste (Rubrik ohne Einkaufswagen)', () => {
+  it('Socken nur aus Adelboden entfernen, im Städte-Trip bleiben; Shoppen bleibt unberührt; Rückgängig; alle Listen leer = Rubrik vorhanden', async () => {
+    const { db, neu, shoppen, liste } = await aufgebaut();
+    const reisen = (await ladeRubriken(db)).find((r) => r.symbol === 'case')!;
+    const adelboden = await legeListeAn(db, reisen.id, 'Adelboden');
+    const stadt = await legeListeAn(db, reisen.id, 'Städte-Trip');
+    const kategorieId = (await ladeKategorien(db)).kategorien[0]!.id;
+    const socken = await legeArtikelAn(db, { name: 'Socken', anzahl: 1, einheitId: null, kategorieId, rubrikId: reisen.id, listenIds: [adelboden.id, stadt.id] });
+    await neu('Socken Shop'); // anderer Artikel in Shoppen, soll unberührt bleiben
+    const st = async (rid: string, id: string) => (await db.artikelRubriken.where('[artikelId+rubrikId]').equals([id, rid]).first())!.status;
+    const inListe = async (lid: string) => (await ladeListenInhalt(db, reisen.id, lid)).find((e) => e.artikel.id === socken.id)!.zeile.status;
+    const plan = await planeLadenLeeren(db, reisen.id, adelboden.id);
+    expect(plan.proListe).toBe(true);
+    expect(plan.artikelIds).toEqual([socken.id]);
+    const zurueck = await leereLaden(db, reisen.id, adelboden.id, plan.artikelIds);
+    expect(await inListe(adelboden.id)).toBe('vorhanden');
+    expect(await inListe(stadt.id)).toBe('benoetigt');
+    expect(await st(reisen.id, socken.id)).toBe('benoetigt');
+    expect((await ladeListenUebersicht(db, reisen.id)).map((u) => [u.liste.name, u.anzahl]).sort()).toEqual([['Adelboden', 0], ['Städte-Trip', 1]]);
+    await zurueck();
+    expect(await inListe(adelboden.id)).toBe('benoetigt');
+    // beide einzeln erledigen: dann ist der Artikel in der Rubrik vorhanden
+    await setzeStatus(db, reisen.id, socken.id, 'vorhanden', undefined, undefined, adelboden.id);
+    await setzeStatus(db, reisen.id, socken.id, 'vorhanden', undefined, undefined, stadt.id);
+    expect(await st(reisen.id, socken.id)).toBe('vorhanden');
+    // wieder auf die Liste: nur in Adelboden
+    await setzeStatus(db, reisen.id, socken.id, 'benoetigt', undefined, undefined, adelboden.id);
+    expect(await inListe(adelboden.id)).toBe('benoetigt');
+    expect(await inListe(stadt.id)).toBe('vorhanden');
+    // Shoppen: Status gilt weiter für die ganze Rubrik
+    expect(await st(shoppen.id, (await db.artikel.where('nameNorm').equals('socken shop').first())!.id)).toBe('benoetigt');
+    expect(liste.id).toBeTruthy();
   });
 });

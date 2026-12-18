@@ -1,5 +1,5 @@
 import type { ButlerDB } from './db';
-import { fuegeZuRubrikHinzu, ordneListeZu, setzeStatus, aendereArtikelFeld } from './artikel';
+import { fuegeZuRubrikHinzu, ordneListeZu, stelleAufListe, aendereArtikelFeld } from './artikel';
 import { LOKALER_BENUTZER } from './rubriken';
 import type { Artikel } from './types';
 
@@ -67,7 +67,7 @@ export async function setzeArtikelAufListe(
     await fuegeZuRubrikHinzu(db, artikelId, rubrikId, [listeId], anzahl);
   } else {
     await ordneListeZu(db, artikelId, rubrikId, listeId);
-    if (zeile.status !== 'benoetigt') await setzeStatus(db, rubrikId, artikelId, 'benoetigt', LOKALER_BENUTZER, undefined, listeId);
+    await stelleAufListe(db, rubrikId, artikelId, listeId);
   }
   await aendereArtikelFeld(db, artikelId, rubrikId, { anzahl, einheitId });
 }

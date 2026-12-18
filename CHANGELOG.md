@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.79.0.0 – Status pro Liste in Reisen, Rüstliste, Lager und den übrigen Rubriken (2026-12-18, Testversion)
+
+Art: Neue Funktion
+
+- Einkaufsrubriken (Symbol Einkaufswagen oder Tasche, bei dir Shoppen): der Status gilt wie bisher für die ganze Rubrik. «Laden leeren» entfernt die benötigten Artikel in allen Läden der Rubrik.
+- Alle anderen Rubriken (Reisen, Rüstliste, Lager, ToDo …): der Status gilt pro Liste. Ein Artikel kann in «Ferien Adelboden» erledigt sein und im «Städte-Trip» benötigt bleiben. Abhaken, Zurück auf die Liste, «Liste leeren» und Rückgängig wirken nur auf diese Liste.
+- Neues optionales Feld `ruht` an der Zuordnung Artikel–Liste; alte Daten bleiben unverändert. Ist der Artikel in allen Listen erledigt, wird er in der Rubrik «vorhanden».
+- Die Frage beim Leeren nennt, was passiert: «in allen Läden dieser Rubrik» oder «nur aus <Liste>, andere Listen ändern sich nicht».
+
+Geprüft: 351 Unit-Tests (neu: Socken nur aus Adelboden entfernen, Städte-Trip bleibt, Shoppen unberührt, Rückgängig, alle Listen erledigt); svelte-check; Browsertest Shoppen: Frage mit richtigem Text, Ja, Rückgängig
+Nicht geprüft: Browsertest mit einer Reisen-Liste und Handy; CSV-Export/-Import zeigt weiter den Status der ganzen Rubrik (nicht pro Liste); Abgleich mit dem neuen Feld über zwei Geräte
+
 ## 0.78.1.0 – Laden leeren entfernt auch in den anderen Läden der Rubrik (2026-12-18, Testversion)
 
 Art: Anpassung
