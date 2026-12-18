@@ -261,7 +261,7 @@
       <p id="leerenfrage">Hier ist nichts zu leeren{': es sind keine Artikel benötigt'}.</p>
       <button class="btn zweit" onclick={() => (leeren = null)}>Schliessen</button>
     {:else}
-      <p id="leerenfrage">Sind Sie sicher? {leeren.plan.proListe ? `${leeren.plan.artikelIds.length === 1 ? '1 Artikel wird' : `${leeren.plan.artikelIds.length} Artikel werden`} nur aus «${leeren.liste.name}» aus «benötigt» entfernt. Andere Listen ändern sich nicht.` : `${leeren.plan.artikelIds.length === 1 ? '1 benötigter Artikel verschwindet' : `${leeren.plan.artikelIds.length} benötigte Artikel verschwinden`} in allen Läden dieser Rubrik aus «benötigt».`} Gekauft wird nichts abgehakt.</p>
+      <p id="leerenfrage">Sind Sie sicher? {leeren.plan.proListe ? `${leeren.plan.artikelIds.length === 1 ? '1 Artikel wird' : `${leeren.plan.artikelIds.length} Artikel werden`} nur aus «${leeren.liste.name}» aus «benötigt» entfernt. Andere Listen ändern sich nicht.` : `${leeren.plan.artikelIds.length === 1 ? '1 benötigter Artikel verschwindet' : `${leeren.plan.artikelIds.length} benötigte Artikel verschwinden`} in allen Läden dieser Rubrik aus «benötigt».`}</p>
       {#if leeren.plan.auchAnderswo}<p class="muted">{leeren.plan.auchAnderswo} {leeren.plan.auchAnderswo === 1 ? 'davon steht' : 'davon stehen'} auch in einem anderen Laden. In anderen Rubriken ändert sich nichts.</p>{/if}
       <button id="leerenja" class="btn" onclick={leerenAusfuehren}>Ja, entfernen</button>
       <button class="btn zweit" onclick={() => (leeren = null)}>Abbrechen</button>

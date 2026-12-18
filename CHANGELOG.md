@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.79.0.1 – Frage beim Leeren ohne Schlusssatz (2026-12-18, Testversion)
+
+Art: Anpassung
+
+- Der Satz «Gekauft wird nichts abgehakt» ist aus der Frage beim Leeren gestrichen (er war verwirrend).
+
+Geprüft: svelte-check ohne Fehler
+Nicht geprüft: Ansicht auf dem Handy
+
 ## 0.79.0.0 – Status pro Liste in Reisen, Rüstliste, Lager und den übrigen Rubriken (2026-12-18, Testversion)
 
 Art: Neue Funktion

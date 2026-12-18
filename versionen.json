@@ -1,5 +1,20 @@
 [
   {
+    "version": "0.79.0.1",
+    "datum": "2026-12-08",
+    "titel": "Frage beim Leeren ohne Schlusssatz",
+    "art": "Anpassung",
+    "punkte": [
+      "Der Satz «Gekauft wird nichts abgehakt» ist aus der Frage beim Leeren gestrichen (er war verwirrend)."
+    ],
+    "geprueft": [
+      "svelte-check ohne Fehler"
+    ],
+    "nichtGeprueft": [
+      "Ansicht auf dem Handy"
+    ]
+  },
+  {
     "version": "0.79.0.0",
     "datum": "2026-12-08",
     "titel": "Status pro Liste in Reisen, Rüstliste, Lager und den übrigen Rubriken",
