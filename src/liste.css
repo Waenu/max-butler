@@ -298,3 +298,5 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .reiterfarbe .tabs.mitteZu #tab-b .rl { right: 30px; }
 .reiterfarbe .tabs.mitteZu #tab-v .rl { left: 30px; }
 .reiterfarbe .tabs.mitteZu #tab-b .n { right: 32px; }
+/* Einheiten-Auswahl (Felder mit «Mehr …») braucht die ganze Breite. */
+.zweispalt > div:has(.einwahl), .form .two > div:has(.einwahl) { grid-column: 1 / -1; }

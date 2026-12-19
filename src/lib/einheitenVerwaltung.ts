@@ -103,6 +103,23 @@ export async function loescheEinheit(db: ButlerDB, id: string): Promise<number> 
   return n;
 }
 
+/** Steht die Einheit in der Auswahl unter «Mehr …»? Ohne eigene Wahl sind es die Zählbegriffe (Sack, Pack, Rolle …); Stk und alle Masse stehen sofort da. */
+export const istMehr = (e: Pick<EinheitRecord, 'art' | 'mehr'>): boolean => e.mehr ?? e.art === 'sonstige';
+
+/**
+ * Neue Anordnung direkt in der Einheiten-Auswahl: erst die sofort sichtbaren, dann die unter «Mehr …», jeweils in der gegebenen Reihenfolge.
+ * Die Reihenfolge wird zur eigenen Reihenfolge (auch unter Einstellungen → Einheiten).
+ */
+export async function setzeEinheitenAnordnung(db: ButlerDB, normal: readonly string[], mehr: readonly string[]): Promise<void> {
+  const t = jetzt();
+  await db.transaction('rw', [db.einheiten, db.meta], async () => {
+    let position = 0;
+    for (const id of normal) await db.einheiten.update(id, { position: position++, mehr: false, geaendertAm: t });
+    for (const id of mehr) await db.einheiten.update(id, { position: position++, mehr: true, geaendertAm: t });
+    await setzeEinheitenSortierung(db, 'eigene');
+  });
+}
+
 /** Eigene Reihenfolge: die Positionen werden in der Reihenfolge der Ids neu vergeben. */
 export async function setzeEinheitenReihenfolge(db: ButlerDB, ids: readonly string[]): Promise<void> {
   const t = jetzt();

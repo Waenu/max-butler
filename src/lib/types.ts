@@ -90,6 +90,8 @@ export interface BenutzerListe extends Basis {
 export interface EinheitRecord extends Basis, Einheit {
   /** Eigene Reihenfolge in den Auswahllisten. Fehlt bei älteren Daten. */
   position?: number;
+  /** In der Einheiten-Auswahl unter «Mehr …» statt sofort sichtbar. Fehlt: Zählbegriffe (Art «sonstige») stehen unter «Mehr». */
+  mehr?: boolean;
 }
 
 export interface Artikel extends Basis {

@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.90.0.0 – Einheiten: Felder mit «Mehr …» und Anordnen direkt in der Auswahl (2026-12-19, Testversion)
+
+Art: Neue Funktion
+
+- Die Einheit wählst du jetzt über Felder statt über das Drop-down. Sofort sichtbar: «keine», Stk und alle Masse (g, kg, ml, cl, dl, l, m). Die Zählbegriffe (Dose, Packung, Tafel, Tube, Sack, Rolle …) stehen unter «Mehr … (n) ▾», zugeklappt; ist die gewählte Einheit darunter, steht es offen.
+- Anordnen direkt dort: Einheit etwa 0,6 Sekunden halten und an eine andere Stelle ziehen, auch zwischen den beiden Gruppen. Die Reihenfolge und die Gruppe gelten überall, auch unter Einstellungen → Einheiten (dort wird die Sortierung «Eigene»).
+- «+ Neue Einheit …» legt wie bisher eine Einheit an der Stelle an.
+- Die Auswahl nimmt in Artikel, neuem Artikel und Scan die volle Breite.
+
+Geprüft: 353 Unit-Tests (neu: Gruppen und Anordnung); svelte-check; Browsertest: Felder, Mehr zugeklappt, aufklappen, Tipp wählt, Ziehen aus Mehr nach vorn (Dose vor Stk), keine Konsolenfehler, Screenshots geprüft
+Nicht geprüft: Handy (Touch-Ziehen); Preis-Blatt und Schnell-Anzahl (benutzen die Auswahl ebenfalls, nicht einzeln geprüft)
+
 ## 0.89.0.0 – Ein Reiter «Daten & Sicherung», Rahmen bei aktiven Knöpfen (2026-12-19, Testversion)
 
 Art: Anpassung

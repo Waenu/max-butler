@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { ButlerDB, holeMeta } from './db';
-import { benenneEinheitUm, ladeEinheitenSortiert, legeEinheitAn, loescheEinheit, migriereEinheiten, setzeEinheitenReihenfolge, setzeEinheitenSortierung, standardPosition } from './einheitenVerwaltung';
+import { benenneEinheitUm, istMehr, ladeEinheitenSortiert, setzeEinheitenAnordnung, legeEinheitAn, loescheEinheit, migriereEinheiten, setzeEinheitenReihenfolge, setzeEinheitenSortierung, standardPosition } from './einheitenVerwaltung';
 import { ersterStart } from './seed';
 
 const neueDb = () => new ButlerDB('test-' + crypto.randomUUID());
@@ -106,5 +106,25 @@ describe('Einheiten: Anpassung der bestehenden Daten (cm weg, Zweige weg)', () =
     const vorher = JSON.stringify(await db.einheiten.toArray());
     await migriereEinheiten(db);
     expect(JSON.stringify(await db.einheiten.toArray())).toBe(vorher);
+  });
+});
+
+describe('Einheiten: Gruppen «Mehr» und Anordnung', () => {
+  it('Zählbegriffe stehen unter Mehr, Masse sofort; die Anordnung gilt überall', async () => {
+    const db = neueDb();
+    await ersterStart(db);
+    const sack = await legeEinheitAn(db, 'Sack');
+    const alle = await ladeEinheitenSortiert(db, 'eigene');
+    expect(alle.filter((e) => istMehr(e)).map((e) => e.name)).toEqual(['Sack']);
+    expect(alle.filter((e) => !istMehr(e)).map((e) => e.name)).toContain('kg');
+    // kg nach Mehr, Sack nach vorn
+    const kg = alle.find((e) => e.name === 'kg')!;
+    const normal = alle.filter((e) => e.id !== kg.id && e.id !== sack.id).map((e) => e.id);
+    await setzeEinheitenAnordnung(db, [sack.id, ...normal], [kg.id]);
+    const neu = await ladeEinheitenSortiert(db, 'eigene');
+    expect(neu[0]!.name).toBe('Sack');
+    expect(istMehr(neu.find((e) => e.name === 'Sack')!)).toBe(false);
+    expect(istMehr(neu.find((e) => e.name === 'kg')!)).toBe(true);
+    expect(neu[neu.length - 1]!.name).toBe('kg');
   });
 });
