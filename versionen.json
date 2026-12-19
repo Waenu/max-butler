@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.88.1.0",
+    "datum": "2026-12-08",
+    "titel": "Kacheln mittig zwischen Butler und Knopfleiste",
+    "art": "Anpassung",
+    "punkte": [
+      "Die Kacheln der Startseite stehen senkrecht mittig zwischen der Begrüssung mit dem Butler und der Knopfleiste (vorher oben angeschlagen)."
+    ],
+    "geprueft": [
+      "svelte-check",
+      "Browsertest: Abstand oben und unten gleich (412×915: 63/63 px, 380×800: 31/31 px)"
+    ],
+    "nichtGeprueft": [
+      "Handy",
+      "sehr niedrige Bildschirme (dort ist die Begrüssung ausgeblendet)"
+    ]
+  },
+  {
     "version": "0.88.0.0",
     "datum": "2026-12-08",
     "titel": "Kacheln etwas kleiner, Knopfleisten in Rubrik und Laden wie auf der Startseite",

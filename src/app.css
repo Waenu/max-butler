@@ -456,3 +456,5 @@ html:has(.app > .seiten), body:has(.app > .seiten) { height: 100%; overflow: hid
 /* Knopfleisten in Rubrik und Laden wie auf der Startseite: grosse Knöpfe, 4 pro Reihe, keine Trennlinie. */
 .bar2 .bz2:has(.knopfraster.gross) { display: block; padding-inline: 12px; }
 html[data-knopflage='unten'] .bar2 .bz2:has(.knopfraster.gross) { border-top: 0; padding-top: 6px; }
+/* Kacheln mittig zwischen Butler und Knopfleiste. */
+.seiten .grid { height: 100%; align-content: center; }

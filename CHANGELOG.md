@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.88.1.0 – Kacheln mittig zwischen Butler und Knopfleiste (2026-12-19, Testversion)
+
+Art: Anpassung
+
+- Die Kacheln der Startseite stehen senkrecht mittig zwischen der Begrüssung mit dem Butler und der Knopfleiste (vorher oben angeschlagen).
+
+Geprüft: svelte-check; Browsertest: Abstand oben und unten gleich (412×915: 63/63 px, 380×800: 31/31 px)
+Nicht geprüft: Handy; sehr niedrige Bildschirme (dort ist die Begrüssung ausgeblendet)
+
 ## 0.88.0.0 – Kacheln etwas kleiner, Knopfleisten in Rubrik und Laden wie auf der Startseite (2026-12-19, Testversion)
 
 Art: Anpassung
