@@ -195,11 +195,10 @@
     spalten: { label: anzeige.spalten === 2 ? '3 Spalten einschalten' : '2 Spalten einschalten', icon: anzeige.spalten === 2 ? 'spalten3' : 'spalten2', klasse: 'spaltenknopf', onclick: onSpalten },
     einstellungen: { label: 'Einstellungen', icon: 'sliders', onclick: onEinstellungen },
   });
-  // Seiten (zuerst nur Testversion): 3 Zeilen pro Seite, die Kachel «Rubrik hinzufügen» steht als letzte. Verschieben geht innerhalb der Seite.
-  const NEU_ID = '__neu';
+  // Seiten (zuerst nur Testversion): 3 Zeilen pro Seite. Verschieben geht innerhalb der Seite.
   const proSeite = $derived(anzeige.spalten * 3);
   const seitenListe = $derived.by(() => {
-    const ids = [...reihenfolge, NEU_ID];
+    const ids = [...reihenfolge];
     const aus: string[][] = [];
     for (let i = 0; i < ids.length; i += proSeite) aus.push(ids.slice(i, i + proSeite));
     return aus;
@@ -276,20 +275,13 @@
   {/if}
 {/snippet}
 
-{#snippet neuKachel()}
-  <button class="tile add" style="order:1000" onclick={onNeu}>
-    <Icon name="plus" size={36} />
-    <span>Rubrik hinzufügen</span>
-  </button>
-{/snippet}
-
 {#if anzeige.seiten}
   <div class="seiten" bind:this={seitenEl} onscroll={seitenScroll}>
     {#each seitenListe as seite, si (si)}
       <div class="seite">
         <div class="grid" class:drei={anzeige.spalten === 3} use:einpassenGruppe={`${schriftStufe}|${anzeige.skalaNormal}|${anzeige.skalaGross}|${anzeige.skalaSehrgross}|${anzeige.schriftKachel}|${rubriken.map((x) => x.name).join(',')}`}>
           {#each seite as id (id)}
-            {#if id === NEU_ID}{@render neuKachel()}{:else}{@const r = rubriken.find((x) => x.id === id)}{#if r}{@render kachel(r)}{/if}{/if}
+            {@const r = rubriken.find((x) => x.id === id)}{#if r}{@render kachel(r)}{/if}
           {/each}
         </div>
       </div>
@@ -307,14 +299,9 @@
   {#each rubriken as r (r.id)}
     {@render kachel(r)}
   {/each}
-  <button class="tile add" style="order:1000" onclick={onNeu}>
-    <Icon name="plus" size={36} />
-    <span>Rubrik hinzufügen</span>
-  </button>
 </div>
 {/if}
 {#if anzeige.knopfLage === 'unten'}
   <div class="knopfplatz" aria-hidden="true"></div>
   <nav class="knopfzeile unten" aria-label="Knöpfe">{@render leiste(proReihe)}</nav>
 {/if}
-<p class="hinweis">{FUNKTIONEN_SICHTBAR ? 'Kachel 1 Sekunde halten: verschieben. Name, Farbe und Löschen: Einstellungen → Kacheln' : 'Kachel 1 Sekunde halten: bearbeiten oder verschieben'}</p>

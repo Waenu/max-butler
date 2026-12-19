@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.85.0.0 – Startseite ohne Scrollen, «Neue Kachel» in den Einstellungen (2026-12-19, Testversion)
+
+Art: Anpassung
+
+- Die Startseite füllt genau den Bildschirm: Begrüssung, drei Zeilen Kacheln, Seitenpunkte, Knopfleiste. Die Kacheln passen ihre Höhe an (nicht mehr quadratisch), gemessen bei 360×640, 380×800 und 412×915: kein Scrollen.
+- Die Kachel «Rubrik hinzufügen» ist weg. Neu: Einstellungen → Kacheln → «Neue Kachel hinzufügen».
+- Der Hinweistext «Kachel 1 Sekunde halten …» unter den Kacheln entfällt (er steht in den Einstellungen).
+
+Geprüft: 352 Unit-Tests; svelte-check; Browsertest bei drei Bildschirmgrössen (kein Scrollen), Neue-Kachel-Knopf in den Einstellungen, Fenster öffnet, keine Konsolenfehler
+Nicht geprüft: Handy; 3 Spalten; Sicherungshinweis oben (der lange Hinweis vom Wochenstart kann weiter scrollen); sehr kleine Bildschirme unter 300 px Kachelbereich
+
 ## 0.84.0.0 – Kachelseiten mit Wischen und Seitenpunkten (2026-12-19, Testversion)
 
 Art: Neue Funktion

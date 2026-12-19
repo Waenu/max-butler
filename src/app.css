@@ -410,3 +410,12 @@ html[data-knopflage='unten'] .toast.kurz { bottom: calc(70px + env(safe-area-ins
 
 .bereichwahl { display: flex; gap: 6px; padding: 8px 0 2px; }
 .bereichwahl .wchip { padding: 7px 14px; }
+
+/* Startseite ohne Scrollen: Kachelseiten füllen die Höhe zwischen Begrüssung und Punkten, die Kacheln passen sich an. */
+.app:has(> .seiten) { display: flex; flex-direction: column; height: 100dvh; min-height: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
+html[data-knopflage='unten'] .app:has(> .seiten) { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+.app:has(> .seiten) > .seiten { flex: 1 1 0; min-height: 300px; }
+.seiten .seite { height: 100%; }
+.seiten .grid { height: 100%; grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.seiten .tile { aspect-ratio: auto; }
+.app:has(> .seiten) > .knopfplatz { flex: none; }

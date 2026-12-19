@@ -413,6 +413,7 @@
     <NeueRubrik onSchliessen={() => (sheet = null)} onErstellen={rubrikErstellen} />
   {:else if sheet === 'einstellungen'}
     <Einstellungen
+      onNeueRubrik={() => (sheet = 'neueRubrik')}
       {name}
       {theme}
       {akzent}

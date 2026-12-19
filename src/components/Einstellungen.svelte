@@ -61,6 +61,7 @@
   ] as const;
 
   let {
+    onNeueRubrik,
     name,
     theme,
     akzent,
@@ -80,6 +81,7 @@
     onPapierkorbGeaendert,
     onSchliessen,
   }: {
+    onNeueRubrik: () => void;
     name: string;
     theme: Theme;
     akzent: string;
@@ -401,6 +403,7 @@
     {/if}
     {#if meldung}<p class="ok">{meldung}</p>{/if}
   {:else if reiter === 'kacheln'}
+    <button id="neuekachel" class="btn" type="button" onclick={onNeueRubrik}>Neue Kachel hinzufügen</button>
     <KachelEinstellungen {rubriken} {zahlen} onAendern={onRubrikAendern} onBearbeiten={onRubrikBearbeiten} />
   {:else if reiter === 'papierkorb'}
     <PapierkorbPanel onGeaendert={onPapierkorbGeaendert} />

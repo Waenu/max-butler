@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.85.0.0",
+    "datum": "2026-12-08",
+    "titel": "Startseite ohne Scrollen, «Neue Kachel» in den Einstellungen",
+    "art": "Anpassung",
+    "punkte": [
+      "Die Startseite füllt genau den Bildschirm: Begrüssung, drei Zeilen Kacheln, Seitenpunkte, Knopfleiste. Die Kacheln passen ihre Höhe an (nicht mehr quadratisch), gemessen bei 360×640, 380×800 und 412×915: kein Scrollen.",
+      "Die Kachel «Rubrik hinzufügen» ist weg. Neu: Einstellungen → Kacheln → «Neue Kachel hinzufügen».",
+      "Der Hinweistext «Kachel 1 Sekunde halten …» unter den Kacheln entfällt (er steht in den Einstellungen)."
+    ],
+    "geprueft": [
+      "352 Unit-Tests",
+      "svelte-check",
+      "Browsertest bei drei Bildschirmgrössen (kein Scrollen), Neue-Kachel-Knopf in den Einstellungen, Fenster öffnet, keine Konsolenfehler"
+    ],
+    "nichtGeprueft": [
+      "Handy",
+      "3 Spalten",
+      "Sicherungshinweis oben (der lange Hinweis vom Wochenstart kann weiter scrollen)",
+      "sehr kleine Bildschirme unter 300 px Kachelbereich"
+    ]
+  },
+  {
     "version": "0.84.0.0",
     "datum": "2026-12-08",
     "titel": "Kachelseiten mit Wischen und Seitenpunkten",
