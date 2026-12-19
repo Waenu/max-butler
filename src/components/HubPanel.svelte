@@ -100,7 +100,6 @@
   }
 </script>
 
-<p class="lbl" style="margin-top:0">Backup im Drive</p>
 <p class="muted" style="margin-top:0">
   Die App schickt deine Daten von selbst in dein Google Drive, ohne Fotos. Sie wartet nach einer Änderung eine Minute und sendet dann. Ohne Änderungen meldet sie sich nur ab und zu.
   Gespeichert wird unter dem Namen «{HUB_APP_NAME}».

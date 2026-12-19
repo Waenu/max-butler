@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.89.0.0 – Ein Reiter «Daten & Sicherung», Rahmen bei aktiven Knöpfen (2026-12-19, Testversion)
+
+Art: Anpassung
+
+- Die Reiter «Abgleich» und «Drive» sind zu einem Reiter «Daten & Sicherung» zusammengelegt, mit vier nummerierten Abschnitten: 1. Backup im Drive, 2. Abgleich mit GitHub, 3. Sicherung als Datei, 4. Excel (CSV).
+- In der Liste Knöpfe haben eingeschaltete Knöpfe einen Rahmen in der Akzentfarbe, ausgeschaltete nur einen dünnen.
+- Die Sprünge aus dem Sicherungshinweis und dem Abgleichstreifen führen weiter in die Einstellungen, jetzt in diesen Reiter.
+
+Geprüft: 352 Unit-Tests; svelte-check; Browsertest: Reiterliste, vier Abschnitte, Rahmen (2 px aktiv, 1 px aus), keine Konsolenfehler, Screenshot geprüft
+Nicht geprüft: Handy; Abschnitt 2 in der Testversion (dort ohne Abgleich)
+
 ## 0.88.1.0 – Kacheln mittig zwischen Butler und Knopfleiste (2026-12-19, Testversion)
 
 Art: Anpassung

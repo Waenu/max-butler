@@ -117,8 +117,8 @@
         return m ? hslAlsHsv(Number(m[1]), Number(m[2]), Number(m[3])) : { h: 40, s: 70, v: 60 };
       })(),
   );
-  type Reiter = 'allgemein' | 'darstellung' | 'laeden' | 'artikel' | 'einheiten' | 'knoepfe' | 'kacheln' | 'papierkorb' | 'abgleich' | 'hub';
-  let reiter = $state<Reiter>(untrack(() => (hub.zeigeReiter ? 'hub' : abgleich.zeigeReiter ? 'abgleich' : 'allgemein')));
+  type Reiter = 'allgemein' | 'darstellung' | 'laeden' | 'artikel' | 'einheiten' | 'knoepfe' | 'kacheln' | 'papierkorb' | 'daten';
+  let reiter = $state<Reiter>(untrack(() => (hub.zeigeReiter || abgleich.zeigeReiter ? 'daten' : 'allgemein')));
   abgleich.zeigeReiter = false;
   hub.zeigeReiter = false;
   const REITER: [Reiter, string][] = [
@@ -130,9 +130,8 @@
     ['kacheln', 'Kacheln'],
     ['papierkorb', 'Papierkorb'],
     ['knoepfe', 'Knöpfe'],
-    ['abgleich', 'Abgleich'],
-    ['hub', 'Drive'],
-  ].filter(([id]) => (!TESTVERSION || id !== 'abgleich') && (HUB_SICHTBAR || id !== 'hub') && (FUNKTIONEN_SICHTBAR || (id !== 'kacheln' && id !== 'papierkorb'))) as [Reiter, string][];
+    ['daten', 'Daten & Sicherung'],
+  ].filter(([id]) => (FUNKTIONEN_SICHTBAR || (id !== 'kacheln' && id !== 'papierkorb'))) as [Reiter, string][];
   type Schalter = { key: { [K in keyof Anzeige]: Anzeige[K] extends boolean ? K : never }[keyof Anzeige]; titel: string; text: string };
   const LAEDEN: Schalter[] = [
     { key: 'zaehler', titel: 'Zähler', text: 'Die Zahl der Artikel steht hinter jedem Laden.' },
@@ -389,11 +388,17 @@
     <PapierkorbPanel onGeaendert={onPapierkorbGeaendert} />
   {:else if reiter === 'einheiten'}
     <EinheitenPanel />
-  {:else if reiter === 'abgleich'}
-    <AbgleichPanel />
-  {:else if reiter === 'hub'}
-    <HubPanel {onEingespielt} />
-    <p class="lbl">Sicherung als Datei</p>
+  {:else if reiter === 'daten'}
+    <p class="muted" style="margin-top:0">Hier steht alles zu Sicherung, Abgleich und Austausch deiner Daten. Deine Daten liegen auf diesem Gerät: sichere sie regelmässig.</p>
+    {#if HUB_SICHTBAR}
+      <h3 class="dabschnitt">1. Backup im Drive</h3>
+      <HubPanel {onEingespielt} />
+    {/if}
+    {#if !TESTVERSION}
+      <h3 class="dabschnitt">2. Abgleich mit GitHub</h3>
+      <AbgleichPanel />
+    {/if}
+    <h3 class="dabschnitt">3. Sicherung als Datei</h3>
     <p class="muted" style="margin-top:0">Deine Daten liegen nur auf diesem Gerät. Lade jede Woche eine Sicherung herunter. Die Datei liegt im Ordner «Downloads» und übersteht ein Löschen der Browserdaten. <b id="sicherungwann">Letzte Sicherung: {sicherungWann}.</b></p>
     <button class="btn zweit" onclick={herunterladen}>Sicherung herunterladen</button>
     <label class="btn zweit" style="cursor:pointer">
@@ -409,7 +414,7 @@
     {/if}
     {#if meldung}<p class="ok">{meldung}</p>{/if}
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
-    <p class="lbl">Excel (CSV)</p>
+    <h3 class="dabschnitt">4. Excel (CSV)</h3>
     <p class="muted" style="margin-top:0">Artikel mit Kategorie, Rubriken, Läden, Status, Anzahl und Preisen als Tabelle: exportieren, in Excel bearbeiten und wieder importieren. Vor dem Import siehst du eine Vorschau.</p>
     <button id="csvexport" class="btn export" onclick={() => (csvOffen = 'export')}>Artikel als CSV exportieren</button>
     <button id="csvimport" class="btn zweit" onclick={() => (csvOffen = 'import')}>Artikel aus CSV importieren</button>
@@ -467,7 +472,7 @@
     {@render schalterZeilen(KNOEPFE)}
   {/if}
 
-  {#if reiter !== 'allgemein' && reiter !== 'abgleich' && reiter !== 'hub' && reiter !== 'einheiten' && reiter !== 'kacheln' && reiter !== 'papierkorb'}
+  {#if reiter !== 'allgemein' && reiter !== 'daten' && reiter !== 'einheiten' && reiter !== 'kacheln' && reiter !== 'papierkorb'}
     <button class="btn zweit" type="button" onclick={() => setzeAnzeigeZurueck(db)}>Alles auf Standard zurücksetzen</button>
   {/if}
   {#if reiter === 'allgemein'}
