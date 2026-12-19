@@ -625,6 +625,7 @@
 {#if wahl === 'kategorie'}
   <KategorieWahl
     gewaehlt={kategorieId}
+    name={name}
     onWaehlen={(id) => {
       kategorieId = id;
       wahl = null;

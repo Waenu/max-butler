@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.92.0.0 – Kategorie wählen: Vorschlag, Zuletzt benutzt, Suche, kompakter (2026-12-19, Testversion)
+
+Art: Neue Funktion
+
+- Oben in der Kategorie-Auswahl steht ein Suchfeld: Tippen zeigt die passenden Kategorien mit ihrer Gruppe, ohne aufzuklappen.
+- «Vorschlag (ähnliche Artikel)»: Kategorien, in denen Artikel mit ähnlichem Namen liegen (gemeinsame Wörter, Schraube/Schrauben passen), die häufigste zuerst, höchstens drei.
+- «Zuletzt benutzt»: die letzten fünf gewählten Kategorien als Felder (nur dieses Gerät, für alle Rubriken gemeinsam).
+- Die Beispielartikel unter den Kategorien entfallen, die Zeilen sind halb so hoch. Aufklappen, Halten zum Bearbeiten und Verschieben bleiben.
+
+Geprüft: 354 Unit-Tests (neu: Vorschlag); svelte-check; Browsertest: Suchfeld, Vorschlag, Treffer bei «garten», Zuletzt benutzt nach der Wahl, keine Konsolenfehler, Screenshots geprüft
+Nicht geprüft: Handy; Qualität der Vorschläge mit deinen echten Artikeln
+
 ## 0.91.0.0 – Kacheln-Einstellungen wie in Zeit Butler, aktueller Reiter gefärbt (2026-12-19, Testversion)
 
 Art: Anpassung

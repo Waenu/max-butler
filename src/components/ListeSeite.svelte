@@ -698,6 +698,7 @@
   {@const e = sheet.eintrag}
   <KategorieWahl
     gewaehlt={e.artikel.kategorieId}
+    name={e.artikel.name}
     onWaehlen={(id) => schnell(e, { kategorieId: id })}
     onSchliessen={() => {
       sheet = null;

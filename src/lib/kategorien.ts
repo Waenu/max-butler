@@ -256,3 +256,54 @@ export function ordneTeilmenge(voll: readonly string[], teil: readonly string[])
   let i = 0;
   return voll.map((id) => (menge.has(id) ? (teil[i++] as string) : id));
 }
+
+// ---------------------------------------------------------------- Auswahl: Vorschlag und zuletzt benutzt
+
+const ZULETZT_KEY = 'mb-kategorie-zuletzt';
+const ZULETZT_MAX = 5;
+
+/** Die zuletzt gewählten Kategorien (nur dieses Gerät), die neuste zuerst. */
+export function ladeZuletztKategorien(): string[] {
+  try {
+    const roh = JSON.parse(localStorage.getItem(ZULETZT_KEY) ?? '[]');
+    return Array.isArray(roh) ? roh.filter((x): x is string => typeof x === 'string').slice(0, ZULETZT_MAX) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function merkeKategorie(id: string): void {
+  try {
+    const neu = [id, ...ladeZuletztKategorien().filter((x) => x !== id)].slice(0, ZULETZT_MAX);
+    localStorage.setItem(ZULETZT_KEY, JSON.stringify(neu));
+  } catch {
+    /* nur eine Bequemlichkeit */
+  }
+}
+
+const woerter = (text: string): string[] => suchSchluessel(text).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3);
+/** Zwei Wörter passen, wenn eines mit dem anderen beginnt (Schraube / Schrauben). */
+const passt = (a: string, b: string): boolean => a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a)));
+
+/**
+ * Kategorien, in denen Artikel mit ähnlichem Namen liegen: je gemeinsames Wort ein Punkt, die häufigsten zuerst.
+ * «ausserId» (zum Beispiel «Ohne Kategorie») wird nie vorgeschlagen.
+ */
+export function schlageKategorienVorAus(name: string, artikel: readonly { name: string; kategorieId: string }[], ausserId?: string, max = 3): string[] {
+  const mein = woerter(name);
+  if (mein.length === 0) return [];
+  const punkte = new Map<string, number>();
+  for (const a of artikel) {
+    if (!a.kategorieId || a.kategorieId === ausserId) continue;
+    const fremd = woerter(a.name);
+    const gleich = mein.filter((w) => fremd.some((f) => passt(w, f))).length;
+    if (gleich > 0) punkte.set(a.kategorieId, (punkte.get(a.kategorieId) ?? 0) + gleich);
+  }
+  return [...punkte.entries()].sort((x, y) => y[1] - x[1]).slice(0, max).map(([id]) => id);
+}
+
+export async function schlageKategorienVor(db: ButlerDB, name: string, ausserId?: string, max = 3): Promise<string[]> {
+  const eigener = suchSchluessel(name);
+  const artikel = (await db.artikel.toArray()).filter((a) => a.geloeschtAm === null && a.nameNorm !== eigener);
+  return schlageKategorienVorAus(name, artikel, ausserId, max);
+}

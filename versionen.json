@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.92.0.0",
+    "datum": "2026-12-08",
+    "titel": "Kategorie wählen: Vorschlag, Zuletzt benutzt, Suche, kompakter",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Oben in der Kategorie-Auswahl steht ein Suchfeld: Tippen zeigt die passenden Kategorien mit ihrer Gruppe, ohne aufzuklappen.",
+      "«Vorschlag (ähnliche Artikel)»: Kategorien, in denen Artikel mit ähnlichem Namen liegen (gemeinsame Wörter, Schraube/Schrauben passen), die häufigste zuerst, höchstens drei.",
+      "«Zuletzt benutzt»: die letzten fünf gewählten Kategorien als Felder (nur dieses Gerät, für alle Rubriken gemeinsam).",
+      "Die Beispielartikel unter den Kategorien entfallen, die Zeilen sind halb so hoch. Aufklappen, Halten zum Bearbeiten und Verschieben bleiben."
+    ],
+    "geprueft": [
+      "354 Unit-Tests (neu: Vorschlag)",
+      "svelte-check",
+      "Browsertest: Suchfeld, Vorschlag, Treffer bei «garten», Zuletzt benutzt nach der Wahl, keine Konsolenfehler, Screenshots geprüft"
+    ],
+    "nichtGeprueft": [
+      "Handy",
+      "Qualität der Vorschläge mit deinen echten Artikeln"
+    ]
+  },
+  {
     "version": "0.91.0.0",
     "datum": "2026-12-08",
     "titel": "Kacheln-Einstellungen wie in Zeit Butler, aktueller Reiter gefärbt",

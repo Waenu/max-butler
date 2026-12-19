@@ -5,11 +5,13 @@
   import {
     aendereKategorie,
     gruppiereKategorien,
-    ladeKategorieBeispiele,
     ladeKategorien,
+    ladeZuletztKategorien,
     legeKategorieAn,
     loescheKategorie,
+    merkeKategorie,
     OHNE_KATEGORIE,
+    schlageKategorienVor,
     setzeKategorienReihenfolge,
     stelleKategorieWiederHer,
     zaehleKategorieArtikel,
@@ -17,6 +19,7 @@
   } from '../lib/kategorien';
   import { zeigeFehlerToast, zeigeToast } from '../lib/toast.svelte';
   import type { Kategorie, Oberkategorie } from '../lib/types';
+  import { suchSchluessel } from '../lib/normalisieren';
   import { Ziehen } from '../lib/ziehen.svelte';
   import KategorieBearbeiten from './KategorieBearbeiten.svelte';
   import Sheet from './Sheet.svelte';
@@ -24,11 +27,14 @@
   // Kurzer Tipp wählt aus, 1 Sekunde halten öffnet das Bearbeiten, Ziehen verschiebt innerhalb der Gruppe.
   let {
     gewaehlt,
+    name = '',
     onWaehlen,
     onSchliessen,
     onGeloescht,
   }: {
     gewaehlt: string;
+    /** Name des Artikels: damit macht die App Vorschläge aus ähnlichen Artikeln. */
+    name?: string;
     onWaehlen: (id: string) => void;
     onSchliessen: () => void;
     /** Die gewählte Kategorie wurde gelöscht; `ersatzId` ist «Ohne Kategorie». */
@@ -37,17 +43,18 @@
 
   let gruppen = $state.raw<KategorieGruppe[]>([]);
   let ober = $state.raw<Oberkategorie[]>([]);
-  let beispiele = $state.raw<Map<string, string[]>>(new Map());
+  let vorschlag = $state.raw<string[]>([]);
+  let suche = $state('');
   // Offene Gruppen (Oberkategorien). Beim Öffnen ist die Gruppe der gewählten Kategorie offen, sonst die erste.
   let offen = $state.raw<Set<string>>(new Set());
   let bearbeite = $state.raw<null | { kategorie: Kategorie | null; oberId: string; artikel: number }>(null);
 
   async function laden() {
     const k = await ladeKategorien(db);
-    const b = await ladeKategorieBeispiele(db, 3);
     ober = k.ober;
-    beispiele = b;
     gruppen = gruppiereKategorien(k.ober, k.kategorien);
+    const ohneKat = k.kategorien.find((x) => x.name === OHNE_KATEGORIE)?.id;
+    vorschlag = name.trim() ? await schlageKategorienVor(db, name, ohneKat) : [];
     if (!erstesLaden) return;
     erstesLaden = false;
     // Alle Gruppen sind zu. Nur die Gruppe der schon gewählten Kategorie steht offen, damit man sie sieht.
@@ -62,6 +69,19 @@
     if (n.has(id)) n.delete(id);
     else n.add(id);
     offen = n;
+  }
+  const alleKat = $derived(gruppen.flatMap((g) => g.kategorien.map((k) => ({ k, ober: g.ober.name }))));
+  const nachId = $derived(new Map(alleKat.map((x) => [x.k.id, x])));
+  const vorschlagListe = $derived(vorschlag.map((id) => nachId.get(id)).filter((x) => !!x) as typeof alleKat);
+  const zuletzt = ladeZuletztKategorien();
+  const zuletztListe = $derived(zuletzt.map((id) => nachId.get(id)).filter((x) => !!x && !vorschlag.includes(x.k.id)) as typeof alleKat);
+  const treffer = $derived.by(() => {
+    const q = suchSchluessel(suche);
+    return q ? alleKat.filter((x) => suchSchluessel(x.k.name).includes(q) || suchSchluessel(x.ober).includes(q)) : [];
+  });
+  function waehle(id: string) {
+    merkeKategorie(id);
+    onWaehlen(id);
   }
   const alleOffen = $derived(gruppen.length > 0 && gruppen.every((g) => offen.has(g.ober.id)));
   function alleUmschalten() {
@@ -120,9 +140,36 @@
 </script>
 
 <Sheet titel="Kategorie wählen" {onSchliessen}>
-  <p class="muted">Tippen wählt aus. 1 Sekunde halten: bearbeiten oder verschieben.</p>
-  <div class="alleleiste"><button type="button" class="alle" onclick={alleUmschalten}>{alleOffen ? 'Alle zuklappen' : 'Alle aufklappen'}</button></div>
-  <div class="kwahl">
+  <input id="katsuche" class="field" type="search" placeholder="Kategorie suchen" autocomplete="off" aria-label="Kategorie suchen" bind:value={suche} />
+  {#if suche.trim()}
+    <div class="kchips" role="listbox" aria-label="Treffer">
+      {#each treffer as x (x.k.id)}
+        <button type="button" class="kchip" class:an={gewaehlt === x.k.id} onclick={() => waehle(x.k.id)}><i class="dot" style="--ch:{x.k.farbe}"></i>{x.k.name}<small>{x.ober}</small></button>
+      {:else}
+        <p class="muted" style="margin:6px 0">Keine Kategorie gefunden.</p>
+      {/each}
+    </div>
+  {:else}
+    {#if vorschlagListe.length}
+      <p class="klbl">Vorschlag (ähnliche Artikel)</p>
+      <div class="kchips" id="katvorschlag">
+        {#each vorschlagListe as x (x.k.id)}
+          <button type="button" class="kchip vor" class:an={gewaehlt === x.k.id} onclick={() => waehle(x.k.id)}><i class="dot" style="--ch:{x.k.farbe}"></i>{x.k.name}</button>
+        {/each}
+      </div>
+    {/if}
+    {#if zuletztListe.length}
+      <p class="klbl">Zuletzt benutzt</p>
+      <div class="kchips" id="katzuletzt">
+        {#each zuletztListe as x (x.k.id)}
+          <button type="button" class="kchip" class:an={gewaehlt === x.k.id} onclick={() => waehle(x.k.id)}><i class="dot" style="--ch:{x.k.farbe}"></i>{x.k.name}</button>
+        {/each}
+      </div>
+    {/if}
+    <p class="muted">Tippen wählt aus. 1 Sekunde halten: bearbeiten oder verschieben.</p>
+    <div class="alleleiste"><button type="button" class="alle" onclick={alleUmschalten}>{alleOffen ? 'Alle zuklappen' : 'Alle aufklappen'}</button></div>
+  {/if}
+  <div class="kwahl" class:aus={!!suche.trim()}>
     {#each gruppen as g (g.ober.id)}
       {@const istOffen = offen.has(g.ober.id)}
       <button type="button" class="kgkopf" aria-expanded={istOffen} onclick={() => umschaltenGruppe(g.ober.id)}>
@@ -133,7 +180,6 @@
       {#if istOffen}
       <div class="kgrid">
         {#each g.kategorien as k (k.id)}
-          {@const bsp = beispiele.get(k.id) ?? []}
           <button
             class="kk"
             class:gehoben={z.gehobenId === k.id}
@@ -141,7 +187,7 @@
             data-gruppe={g.ober.id}
             style="--ch:{k.farbe};{z.stil(k.id)}"
             aria-pressed={gewaehlt === k.id}
-            onclick={() => z.klick(() => onWaehlen(k.id))}
+            onclick={() => z.klick(() => waehle(k.id))}
             onpointerdown={(e) => z.beginn(e, k.id)}
             onpointermove={z.bewegen}
             onpointerup={z.ende}
@@ -150,7 +196,6 @@
             oncontextmenu={(e) => e.preventDefault()}
           >
             <span class="kt"><i class="dot" style="--ch:{k.farbe}"></i>{k.name}</span>
-            {#if bsp.length}<span class="kb">{bsp.join(', ')}, …</span>{/if}
           </button>
         {/each}
         {#if z.gehobenId && g.kategorien.some((k) => k.id === z.gehobenId)}
@@ -176,3 +221,14 @@
     onLoeschen={loeschen}
   />
 {/if}
+
+<style>
+  .klbl { margin: 10px 0 4px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .kchips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .kchip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; background: var(--surface2); border: 2px solid transparent; font-weight: 600; }
+  .kchip.an { border-color: var(--accent); }
+  .kchip.vor { border-color: var(--line); }
+  .kchip small { font-weight: 400; color: var(--muted); }
+  .kchip .dot { width: 12px; height: 12px; margin: 0; }
+  .kwahl.aus { display: none; }
+</style>
