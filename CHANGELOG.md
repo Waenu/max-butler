@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.88.0.0 – Kacheln etwas kleiner, Knopfleisten in Rubrik und Laden wie auf der Startseite (2026-12-19, Testversion)
+
+Art: Anpassung
+
+- Die Kacheln der Startseite sind 10 % kleiner (412 px Breite: 166 px).
+- Die Knopfleisten in Rubrik und Laden haben denselben Stil wie auf der Startseite: grosse Knöpfe (50 px hoch), 4 pro Reihe, bis zu 8 Plätze; die zweite Reihe erscheint von selbst. Platzbelegung siehe Einstellungen → Knöpfe (jetzt «von 8 Plätzen»).
+- Bereits gespeicherte Anordnungen bleiben, die Plätze 5 bis 7 rutschen dabei in die zweite Reihe.
+
+Geprüft: 352 Unit-Tests; svelte-check; Browsertest: Rubrik (6 Knöpfe, 4 + 2) und Laden (7 Knöpfe, 4 + 3) mit Knöpfen 50 px hoch, Screenshot geprüft, keine Konsolenfehler
+Nicht geprüft: Handy; Knopfleiste unten in Rubrik und Laden mit zwei Reihen; Verschieben in die zweite Reihe per Touch
+
 ## 0.87.1.0 – Startseite: Butler und Spruch kleiner, Kacheln grösser (2026-12-19, Testversion)
 
 Art: Anpassung

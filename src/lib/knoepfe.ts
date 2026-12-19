@@ -5,7 +5,9 @@
 import { bereinigePlaetze, type Plaetze } from './plaetze';
 
 /** Höchstzahl Knöpfe in der Leiste der Rubrik- und der Laden-Seite (mehr passen auf einem schmalen Handy nicht nebeneinander). */
-export const MAX_EBENE = 7;
+/** Höchstens 8 Knöpfe, 4 pro Reihe; die zweite Reihe erscheint von selbst (wie auf der Startseite). */
+export const MAX_EBENE = 8;
+export const EBENE_PRO_REIHE = 4;
 
 export type Ebene = 'rubrik' | 'laden';
 

@@ -1,11 +1,11 @@
 <script lang="ts">
   import { db } from '../lib/instanz';
   import { anzeige, setzeAnzeige } from '../lib/anzeige.svelte';
-  import { MAX_EBENE, type Ebene } from '../lib/knoepfe';
+  import { EBENE_PRO_REIHE, MAX_EBENE, type Ebene } from '../lib/knoepfe';
   import { ordnePlaetze, type Plaetze } from '../lib/plaetze';
   import KnopfRaster, { type Def } from './KnopfRaster.svelte';
 
-  // Knopfzeile einer Ebene (Rubrik oder Laden) auf festen Plätzen (7). Ein Knopf lässt sich durch langes Halten anheben und auf einen
+  // Knopfzeile einer Ebene (Rubrik oder Laden) auf festen Plätzen (8, 4 pro Reihe). Ein Knopf lässt sich durch langes Halten anheben und auf einen
   // leeren Platz oder auf einen anderen Knopf (tauscht) ziehen. Welche Knöpfe es gibt, stellt man in den Einstellungen ein.
   type Eintrag = Def & { moeglich?: boolean };
   let { ebene, knoepfe }: { ebene: Ebene; knoepfe: Record<string, Eintrag> } = $props();
@@ -24,5 +24,5 @@
 </script>
 
 <div class="bz2 knopfleiste" data-ebene={ebene}>
-  <KnopfRaster {plaetze} spalten={MAX_EBENE} knoepfe={sichtbar} onAendern={aendern} kennung={ebene} />
+  <KnopfRaster {plaetze} spalten={EBENE_PRO_REIHE} knoepfe={sichtbar} onAendern={aendern} kennung={ebene} gross />
 </div>

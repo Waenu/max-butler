@@ -449,3 +449,10 @@ html:has(.app > .seiten), body:has(.app > .seiten) { height: 100%; overflow: hid
 .app:has(> .seiten) .hero .butler { width: clamp(84px, 26vw, 108px); }
 .app:has(> .seiten) .hero .kopfmarke { font-size: 0.9rem; }
 .seiten .grid { --g: 12px; }
+
+/* Kacheln der Startseite etwas kleiner (90 %). */
+.seiten .grid { --s: calc(min(calc((100cqw - var(--g)) / 2), calc((100cqh - 2 * var(--g)) / 3)) * 0.9); }
+.seiten .grid.drei { --s: calc(min(calc((100cqw - 2 * var(--g)) / 3), calc((100cqh - 2 * var(--g)) / 3)) * 0.9); }
+/* Knopfleisten in Rubrik und Laden wie auf der Startseite: grosse Knöpfe, 4 pro Reihe, keine Trennlinie. */
+.bar2 .bz2:has(.knopfraster.gross) { display: block; padding-inline: 12px; }
+html[data-knopflage='unten'] .bar2 .bz2:has(.knopfraster.gross) { border-top: 0; padding-top: 6px; }
