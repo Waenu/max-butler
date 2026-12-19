@@ -270,23 +270,6 @@
   {#if reiter === 'allgemein'}
     <label class="lbl" for="meinname">Dein Name</label>
     <input id="meinname" class="field" bind:value={neuerName} maxlength="40" onchange={() => neuerName.trim() && onName(neuerName.trim())} />
-
-    <p class="lbl">Daten</p>
-    <p class="muted" style="margin-top:0">Deine Daten liegen nur auf diesem Gerät. Lade jede Woche eine Sicherung herunter. Die Datei liegt im Ordner «Downloads» und übersteht ein Löschen der Browserdaten. <b id="sicherungwann">Letzte Sicherung: {sicherungWann}.</b></p>
-    <button class="btn zweit" onclick={herunterladen}>Sicherung herunterladen</button>
-    <label class="btn zweit" style="cursor:pointer">
-      Aus Sicherung wiederherstellen
-      <input type="file" accept="application/json,.json" onchange={dateiGewaehlt} style="display:none" />
-    </label>
-    {#if wartet}
-      <div class="warnbox" role="alert">
-        Die Sicherung vom {datumVon(wartet)} (Version {wartet.version}) ersetzt alle Daten auf diesem Gerät.
-        <button class="btn" onclick={einspielen}>Ja, ersetzen</button>
-        <button class="btn zweit" onclick={() => (wartet = null)}>Abbrechen</button>
-      </div>
-    {/if}
-    {#if meldung}<p class="ok">{meldung}</p>{/if}
-    {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
   {:else if reiter === 'darstellung'}
     <WertKnopf titel="Hell oder dunkel" optionen={[{ id: 'system', text: 'System' }, { id: 'light', text: 'Hell' }, { id: 'dark', text: 'Dunkel' }]} wert={theme} onWahl={(id) => onTheme(id as Theme)} />
 
@@ -410,6 +393,22 @@
     <AbgleichPanel />
   {:else if reiter === 'hub'}
     <HubPanel {onEingespielt} />
+    <p class="lbl">Sicherung als Datei</p>
+    <p class="muted" style="margin-top:0">Deine Daten liegen nur auf diesem Gerät. Lade jede Woche eine Sicherung herunter. Die Datei liegt im Ordner «Downloads» und übersteht ein Löschen der Browserdaten. <b id="sicherungwann">Letzte Sicherung: {sicherungWann}.</b></p>
+    <button class="btn zweit" onclick={herunterladen}>Sicherung herunterladen</button>
+    <label class="btn zweit" style="cursor:pointer">
+      Aus Sicherung wiederherstellen
+      <input type="file" accept="application/json,.json" onchange={dateiGewaehlt} style="display:none" />
+    </label>
+    {#if wartet}
+      <div class="warnbox" role="alert">
+        Die Sicherung vom {datumVon(wartet)} (Version {wartet.version}) ersetzt alle Daten auf diesem Gerät.
+        <button class="btn" onclick={einspielen}>Ja, ersetzen</button>
+        <button class="btn zweit" onclick={() => (wartet = null)}>Abbrechen</button>
+      </div>
+    {/if}
+    {#if meldung}<p class="ok">{meldung}</p>{/if}
+    {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
     <p class="lbl">Excel (CSV)</p>
     <p class="muted" style="margin-top:0">Artikel mit Kategorie, Rubriken, Läden, Status, Anzahl und Preisen als Tabelle: exportieren, in Excel bearbeiten und wieder importieren. Vor dem Import siehst du eine Vorschau.</p>
     <button id="csvexport" class="btn export" onclick={() => (csvOffen = 'export')}>Artikel als CSV exportieren</button>

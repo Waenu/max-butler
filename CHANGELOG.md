@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.86.5.0 – Sicherung als Datei und Excel gesammelt im Reiter Drive (2026-12-19, Testversion)
+
+Art: Anpassung
+
+- «Sicherung herunterladen» und «Aus Sicherung wiederherstellen» stehen jetzt im Reiter «Drive» (ganz hinten) unter «Sicherung als Datei», gefolgt von «Excel (CSV)». In «Allgemein» bleibt nur der Name.
+
+Geprüft: 352 Unit-Tests; svelte-check; Browsertest: Allgemein ohne Sicherungsknöpfe, Drive mit Sicherung und Excel, Download der Sicherungsdatei, keine Konsolenfehler
+Nicht geprüft: Handy; Wiederherstellen aus Datei im neuen Reiter
+
 ## 0.86.4.0 – Startseite: feine Linie weg, Knöpfe etwas kleiner (2026-12-19, Testversion)
 
 Art: Anpassung

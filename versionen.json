@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.86.5.0",
+    "datum": "2026-12-08",
+    "titel": "Sicherung als Datei und Excel gesammelt im Reiter Drive",
+    "art": "Anpassung",
+    "punkte": [
+      "«Sicherung herunterladen» und «Aus Sicherung wiederherstellen» stehen jetzt im Reiter «Drive» (ganz hinten) unter «Sicherung als Datei», gefolgt von «Excel (CSV)». In «Allgemein» bleibt nur der Name."
+    ],
+    "geprueft": [
+      "352 Unit-Tests",
+      "svelte-check",
+      "Browsertest: Allgemein ohne Sicherungsknöpfe, Drive mit Sicherung und Excel, Download der Sicherungsdatei, keine Konsolenfehler"
+    ],
+    "nichtGeprueft": [
+      "Handy",
+      "Wiederherstellen aus Datei im neuen Reiter"
+    ]
+  },
+  {
     "version": "0.86.4.0",
     "datum": "2026-12-08",
     "titel": "Startseite: feine Linie weg, Knöpfe etwas kleiner",
