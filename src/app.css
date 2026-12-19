@@ -423,7 +423,7 @@ html[data-knopflage='unten'] .app:has(> .seiten) { padding-bottom: calc(12px + e
 html:has(.app > .seiten), body:has(.app > .seiten) { overscroll-behavior: none; }
 .app:has(> .seiten) { overflow-x: hidden; overflow-y: auto; overscroll-behavior: none; }
 /* Startseite: die Knopfzeile unten ist Teil der Seite (kein eigenes, schwebendes Band), sonst verdeckt sie Kacheln und die Seite lässt sich verschieben. */
-.app:has(> .seiten) > .knopfzeile.unten { position: static; transform: none; width: auto; flex: none; margin: 0 -2px; }
+.app:has(> .seiten) > .knopfzeile.unten { position: static; transform: none; width: auto; flex: none; margin: 6px -2px 0; }
 .app:has(> .seiten) > .knopfplatz { display: none; }
 html:has(.app > .seiten), body:has(.app > .seiten) { height: 100%; overflow: hidden; }
 /* Kacheln der Startseite passen ihren Inhalt der verfügbaren Höhe an (z. B. mit zwei Reihen Knöpfen unten): Symbol und Abstände schrumpfen, nichts wird abgeschnitten. */

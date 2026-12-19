@@ -271,7 +271,6 @@
   {/if}
 {/snippet}
 
-{#if anzeige.seiten}
   <div class="seiten" bind:this={seitenEl} onscroll={seitenScroll}>
     {#each seitenListe as seite, si (si)}
       <div class="seite">
@@ -290,13 +289,6 @@
       {/each}
     </div>
   {/if}
-{:else}
-<div class="grid" class:drei={anzeige.spalten === 3} use:einpassenGruppe={`${schriftStufe}|${anzeige.skalaNormal}|${anzeige.skalaGross}|${anzeige.skalaSehrgross}|${anzeige.schriftKachel}|${rubriken.map((x) => x.name).join(',')}`}>
-  {#each rubriken as r (r.id)}
-    {@render kachel(r)}
-  {/each}
-</div>
-{/if}
 {#if anzeige.knopfLage === 'unten'}
   <div class="knopfplatz" aria-hidden="true"></div>
   <nav class="knopfzeile unten" aria-label="Knöpfe">{@render leiste(START_PRO_REIHE)}</nav>

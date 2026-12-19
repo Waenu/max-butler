@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.86.3.0",
+    "datum": "2026-12-08",
+    "titel": "Startseite: Kachelseiten immer an, Knöpfe kleiner, nichts verschiebt sich",
+    "art": "Fehlerbehebung",
+    "punkte": [
+      "Ursache des Verschiebens auf dem Handy: Die Einstellung «Seiten mit Wischen» stand dort noch auf «aus» (alter gespeicherter Wert, die neue Vorgabe «an» gilt nur ohne gespeicherten Wert). Dann galt das alte Layout mit quadratischen Kacheln und schwebender Knopfleiste. Jetzt gibt es nur noch das Seiten-Layout; der Schalter «Seiten mit Wischen» entfällt.",
+      "Die Knopfleiste liegt auf der Ebene der Kacheln (kein eigenes schwebendes Band), die Seite verschiebt sich nicht.",
+      "Die Knöpfe sind kleiner: 56 px hoch, 18 px Rundung, Symbol 26 px, 10 px Abstand."
+    ],
+    "geprueft": [
+      "352 Unit-Tests",
+      "svelte-check",
+      "Browsertest mit gespeichertem «Seiten aus», Knopfleiste unten und 6 Rubriken bei 412×915, 380×800, 360×640: Seiten-Layout aktiv, Leiste statisch, nichts lässt sich verschieben (Fenster, App, Kachelbereich), Kacheln nicht verdeckt, keine Konsolenfehler"
+    ],
+    "nichtGeprueft": [
+      "Handy (Samsung, installierte App)"
+    ]
+  },
+  {
     "version": "0.86.2.0",
     "datum": "2026-12-08",
     "titel": "Knöpfe der Startseite wie in Zeit Butler",
