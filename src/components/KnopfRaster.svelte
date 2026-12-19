@@ -52,9 +52,10 @@
   .zelle.zieht { border: 1.5px dashed var(--line); }
   .zelle.ziel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
   .kbtn { touch-action: manipulation; }
-  .gross { gap: 8px; }
-  .gross .zelle { min-height: 64px; border-radius: 16px; }
-  .gross .kbtn { width: 100%; height: 64px; border-radius: 16px; background: var(--surface2); }
-  .gross :global(.kbtn svg) { width: 30px; height: 30px; }
-  .kbtn.gehoben { box-shadow: 0 10px 24px rgb(0 0 0 / 0.35); background: var(--surface); touch-action: none; transform: scale(1.08); }
+  /* Grosse Knöpfe wie in Zeit Butler: fast quadratisch, grosse Rundung, Symbole in der Akzentfarbe, Luft zwischen den Knöpfen. */
+  .gross { gap: 12px; padding-inline: 6px; box-sizing: border-box; }
+  .gross .zelle { min-height: 72px; border-radius: 22px; }
+  .gross .kbtn { width: 100%; height: 72px; border-radius: 22px; background: var(--surface2); color: var(--accent); }
+  .gross :global(.kbtn svg) { width: 32px; height: 32px; }
+  .gross :global(.kbtn.aaa span.an) { color: var(--accent); }
 </style>

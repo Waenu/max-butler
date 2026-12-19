@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.86.2.0",
+    "datum": "2026-12-08",
+    "titel": "Knöpfe der Startseite wie in Zeit Butler",
+    "art": "Anpassung",
+    "punkte": [
+      "Die Knöpfe der Startseite sind fast quadratisch (72 px hoch), stärker abgerundet (22 px), mit mehr Luft dazwischen und Symbolen in der Akzentfarbe.",
+      "Die Kacheln darüber passen Symbol und Abstände der verfügbaren Höhe an; bei zwei Reihen Knöpfen wird nichts mehr abgeschnitten.",
+      "Auf sehr niedrigen Bildschirmen (unter 680 px Höhe) weicht die Begrüssung, damit alles ohne Scrollen passt."
+    ],
+    "geprueft": [
+      "352 Unit-Tests",
+      "svelte-check",
+      "Browsertest: oben 4 Knöpfe (72 px), unten 7 Knöpfe in zwei Reihen, Kachelinhalt nicht abgeschnitten bei 380×800 und 360×640, kein Scrollen"
+    ],
+    "nichtGeprueft": [
+      "Handy (Samsung, 412×915)",
+      "Verschieben in die zweite Reihe per Touch"
+    ]
+  },
+  {
     "version": "0.86.1.0",
     "datum": "2026-12-08",
     "titel": "Excel (CSV) im Reiter Drive statt in Allgemein",

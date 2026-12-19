@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.86.2.0 – Knöpfe der Startseite wie in Zeit Butler (2026-12-19, Testversion)
+
+Art: Anpassung
+
+- Die Knöpfe der Startseite sind fast quadratisch (72 px hoch), stärker abgerundet (22 px), mit mehr Luft dazwischen und Symbolen in der Akzentfarbe.
+- Die Kacheln darüber passen Symbol und Abstände der verfügbaren Höhe an; bei zwei Reihen Knöpfen wird nichts mehr abgeschnitten.
+- Auf sehr niedrigen Bildschirmen (unter 680 px Höhe) weicht die Begrüssung, damit alles ohne Scrollen passt.
+
+Geprüft: 352 Unit-Tests; svelte-check; Browsertest: oben 4 Knöpfe (72 px), unten 7 Knöpfe in zwei Reihen, Kachelinhalt nicht abgeschnitten bei 380×800 und 360×640, kein Scrollen
+Nicht geprüft: Handy (Samsung, 412×915); Verschieben in die zweite Reihe per Touch
+
 ## 0.86.1.0 – Excel (CSV) im Reiter Drive statt in Allgemein (2026-12-19, Testversion)
 
 Art: Anpassung

@@ -426,3 +426,8 @@ html:has(.app > .seiten), body:has(.app > .seiten) { overscroll-behavior: none; 
 .app:has(> .seiten) > .knopfzeile.unten { position: static; transform: none; width: auto; flex: none; margin: 0 -2px; }
 .app:has(> .seiten) > .knopfplatz { display: none; }
 html:has(.app > .seiten), body:has(.app > .seiten) { height: 100%; overflow: hidden; }
+/* Kacheln der Startseite passen ihren Inhalt der verfügbaren Höhe an (z. B. mit zwei Reihen Knöpfen unten): Symbol und Abstände schrumpfen, nichts wird abgeschnitten. */
+.seiten .tile { container-type: size; padding: clamp(8px, 7cqh, 16px) 14px; }
+.seiten .tile > svg { width: clamp(22px, 36cqh, 52px); height: clamp(22px, 36cqh, 52px); }
+/* Sehr niedrige Bildschirme: die Begrüssung weicht, damit die Kacheln und die Knopfleiste ohne Scrollen passen. */
+@media (max-height: 680px) { .app:has(> .seiten) .hero { display: none; } }
