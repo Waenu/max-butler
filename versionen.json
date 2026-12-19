@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.86.1.0",
+    "datum": "2026-12-08",
+    "titel": "Excel (CSV) im Reiter Drive statt in Allgemein",
+    "art": "Anpassung",
+    "punkte": [
+      "Die Knöpfe «Artikel als CSV exportieren» und «Artikel aus CSV importieren» stehen jetzt im Reiter «Drive» (ganz hinten, bei den Datenfunktionen) mit kurzer Erklärung, nicht mehr in «Allgemein». «Treffer exportieren» in der Suche bleibt."
+    ],
+    "geprueft": [
+      "352 Unit-Tests",
+      "svelte-check",
+      "Browsertest: in Allgemein keine CSV-Knöpfe, im Reiter Drive beide Knöpfe, Export-Fenster öffnet, keine Konsolenfehler"
+    ],
+    "nichtGeprueft": [
+      "Handy"
+    ]
+  },
+  {
     "version": "0.86.0.0",
     "datum": "2026-12-08",
     "titel": "Knopfleiste der Startseite: grosse Knöpfe, 4 pro Reihe, bis zu 8, oben oder unten",

@@ -278,8 +278,6 @@
       Aus Sicherung wiederherstellen
       <input type="file" accept="application/json,.json" onchange={dateiGewaehlt} style="display:none" />
     </label>
-    <button id="csvexport" class="btn export" onclick={() => (csvOffen = 'export')}>Artikel als CSV exportieren</button>
-    <button id="csvimport" class="btn zweit" onclick={() => (csvOffen = 'import')}>Artikel aus CSV importieren</button>
     {#if wartet}
       <div class="warnbox" role="alert">
         Die Sicherung vom {datumVon(wartet)} (Version {wartet.version}) ersetzt alle Daten auf diesem Gerät.
@@ -413,6 +411,11 @@
     <AbgleichPanel />
   {:else if reiter === 'hub'}
     <HubPanel {onEingespielt} />
+    <p class="lbl">Excel (CSV)</p>
+    <p class="muted" style="margin-top:0">Artikel mit Kategorie, Rubriken, Läden, Status, Anzahl und Preisen als Tabelle: exportieren, in Excel bearbeiten und wieder importieren. Vor dem Import siehst du eine Vorschau.</p>
+    <button id="csvexport" class="btn export" onclick={() => (csvOffen = 'export')}>Artikel als CSV exportieren</button>
+    <button id="csvimport" class="btn zweit" onclick={() => (csvOffen = 'import')}>Artikel aus CSV importieren</button>
+
   {:else}
     {#if FUNKTIONEN_SICHTBAR}
       <p class="lbl" style="margin-top:0">Knopfzeile auf dem Startbildschirm</p>
