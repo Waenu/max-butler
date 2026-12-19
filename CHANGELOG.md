@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.85.2.0 – Sicherungshinweis als schmales Band: Startseite bewegt sich nicht mehr (2026-12-19, Testversion)
+
+Art: Fehlerbehebung
+
+- Der lange Sicherungshinweis (Text und vier Knöpfe) liess die Startseite überlaufen und wackeln. Jetzt steht oben nur noch eine schmale Zeile (36 px) «Sicherung fehlt oder ist alt: tippen». Ein Tipp öffnet ein Fenster mit dem Text und den Knöpfen (Drive, Datei, Abgleich, Später).
+
+Geprüft: 352 Unit-Tests; svelte-check; Browsertest bei 380×800 und 360×640 mit sichtbarem Band: kein Scrollen; Fenster mit den Sicherungsknöpfen öffnet; keine Konsolenfehler
+Nicht geprüft: Handy (installierte App); Hinweis «Später» im Fenster; Abgleichstreifen bei Fehler
+
 ## 0.85.1.0 – Startseite lässt sich nicht mehr verschieben (2026-12-19, Testversion)
 
 Art: Fehlerbehebung

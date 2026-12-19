@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.85.2.0",
+    "datum": "2026-12-08",
+    "titel": "Sicherungshinweis als schmales Band: Startseite bewegt sich nicht mehr",
+    "art": "Fehlerbehebung",
+    "punkte": [
+      "Der lange Sicherungshinweis (Text und vier Knöpfe) liess die Startseite überlaufen und wackeln. Jetzt steht oben nur noch eine schmale Zeile (36 px) «Sicherung fehlt oder ist alt: tippen». Ein Tipp öffnet ein Fenster mit dem Text und den Knöpfen (Drive, Datei, Abgleich, Später)."
+    ],
+    "geprueft": [
+      "352 Unit-Tests",
+      "svelte-check",
+      "Browsertest bei 380×800 und 360×640 mit sichtbarem Band: kein Scrollen",
+      "Fenster mit den Sicherungsknöpfen öffnet",
+      "keine Konsolenfehler"
+    ],
+    "nichtGeprueft": [
+      "Handy (installierte App)",
+      "Hinweis «Später» im Fenster",
+      "Abgleichstreifen bei Fehler"
+    ]
+  },
+  {
     "version": "0.85.1.0",
     "datum": "2026-12-08",
     "titel": "Startseite lässt sich nicht mehr verschieben",
