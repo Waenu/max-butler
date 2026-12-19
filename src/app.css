@@ -414,7 +414,7 @@ html[data-knopflage='unten'] .toast.kurz { bottom: calc(70px + env(safe-area-ins
 /* Startseite ohne Scrollen: Kachelseiten füllen die Höhe zwischen Begrüssung und Punkten, die Kacheln passen sich an. */
 .app:has(> .seiten) { display: flex; flex-direction: column; height: 100dvh; min-height: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
 html[data-knopflage='unten'] .app:has(> .seiten) { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
-.app:has(> .seiten) > .seiten { flex: 1 1 0; min-height: 300px; }
+.app:has(> .seiten) > .seiten { flex: 1 1 0; min-height: 240px; }
 .seiten .seite { height: 100%; }
 .seiten .grid { height: 100%; grid-template-rows: repeat(3, minmax(0, 1fr)); }
 .seiten .tile { aspect-ratio: auto; }
@@ -422,3 +422,7 @@ html[data-knopflage='unten'] .app:has(> .seiten) { padding-bottom: calc(12px + e
 /* Startseite: kein Wackeln und Mitziehen nach oben oder unten. Nur wenn der Inhalt wirklich nicht passt (zum Beispiel mit dem langen Sicherungshinweis), scrollt die Seite. */
 html:has(.app > .seiten), body:has(.app > .seiten) { overscroll-behavior: none; }
 .app:has(> .seiten) { overflow-x: hidden; overflow-y: auto; overscroll-behavior: none; }
+/* Startseite: die Knopfzeile unten ist Teil der Seite (kein eigenes, schwebendes Band), sonst verdeckt sie Kacheln und die Seite lässt sich verschieben. */
+.app:has(> .seiten) > .knopfzeile.unten { position: static; transform: none; width: auto; flex: none; margin: 0 -2px; }
+.app:has(> .seiten) > .knopfplatz { display: none; }
+html:has(.app > .seiten), body:has(.app > .seiten) { height: 100%; overflow: hidden; }

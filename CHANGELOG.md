@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.85.3.0 – Knopfleiste unten ist Teil der Seite, Startseite verschiebt sich nicht (2026-12-19, Testversion)
+
+Art: Fehlerbehebung
+
+- Die untere Knopfleiste der Startseite schwebte als eigene Ebene über den Kacheln und liess unten Platz frei. Jetzt gehört sie zur Seite (unter den Kacheln, nicht überlagernd). Die Seite hat kein Scrollen mehr; Kacheln und Leiste passen genau auf den Bildschirm (360×640, 380×800, 412×915).
+
+Geprüft: 352 Unit-Tests; svelte-check; Browsertest mit Knopfleiste unten und 6 Rubriken bei drei Bildschirmgrössen: Leiste statisch, letzte Kachel endet über der Leiste, Scroll-Versuch bleibt bei 0, keine Konsolenfehler
+Nicht geprüft: Handy (installierte App, Samsung); Knopfleiste in zwei Reihen (kommt in Version 3)
+
 ## 0.85.2.0 – Sicherungshinweis als schmales Band: Startseite bewegt sich nicht mehr (2026-12-19, Testversion)
 
 Art: Fehlerbehebung
