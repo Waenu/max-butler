@@ -6,14 +6,21 @@
 
   // Knopfzeile auf festen Plätzen. Leere Plätze sind unsichtbar, ausser beim Verschieben (Knopf etwa 0,6 Sekunden halten und ziehen).
   export type Def = { label: string; icon?: string; text?: string; inhalt?: Snippet; onclick: () => void; pressed?: boolean; klasse?: string };
-  let { plaetze, spalten, knoepfe, onAendern, kennung }: { plaetze: Plaetze; spalten: number; knoepfe: Record<string, Def>; onAendern: (neu: Plaetze) => void; kennung: string } = $props();
+  let { plaetze, spalten, knoepfe, onAendern, kennung, gross = false }: { plaetze: Plaetze; spalten: number; knoepfe: Record<string, Def>; onAendern: (neu: Plaetze) => void; kennung: string; /** Grosse Knöpfe (Startseite): zweite Reihe nur, wenn dort etwas steht oder beim Verschieben. */ gross?: boolean } = $props();
 
   const rz = new RasterZiehen({ zellen: '.knopfraster .zelle', plaetze: () => plaetze, onAbsetzen: (neu) => onAendern(neu) });
+  // Sichtbare Plätze: bei grossen Knöpfen nur die Reihen bis zum letzten belegten Platz (mindestens eine); beim Verschieben alle.
+  const sichtbar = $derived.by(() => {
+    if (!gross || rz.gehobenId !== null) return plaetze.length;
+    const letzter = plaetze.reduce((m, id, i) => (id ? i : m), -1);
+    return Math.max(spalten, Math.ceil((letzter + 1) / spalten) * spalten);
+  });
   // Beim Ziehen laufen die Wisch-Gesten der Seite nicht mit (data-kein-wischen).
 </script>
 
-<div class="knopfraster" role="toolbar" aria-label="Knopfzeile" data-raster={kennung} data-kein-wischen style="--sp:{spalten}">
+<div class="knopfraster" role="toolbar" aria-label="Knopfzeile" data-raster={kennung} data-kein-wischen class:gross style="--sp:{spalten}">
   {#each plaetze as id, i (i)}
+    {#if i < sichtbar}
     {@const k = id ? knoepfe[id] : undefined}
     <div class="zelle" data-platz={i} class:frei={!id} class:zieht={rz.gehobenId !== null && (!id || id === rz.gehobenId)} class:ziel={rz.gehobenId !== null && rz.ziel === i}>
       {#if id && k}
@@ -35,6 +42,7 @@
         </button>
       {/if}
     </div>
+    {/if}
   {/each}
 </div>
 
@@ -44,5 +52,9 @@
   .zelle.zieht { border: 1.5px dashed var(--line); }
   .zelle.ziel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
   .kbtn { touch-action: manipulation; }
+  .gross { gap: 8px; }
+  .gross .zelle { min-height: 64px; border-radius: 16px; }
+  .gross .kbtn { width: 100%; height: 64px; border-radius: 16px; background: var(--surface2); }
+  .gross :global(.kbtn svg) { width: 30px; height: 30px; }
   .kbtn.gehoben { box-shadow: 0 10px 24px rgb(0 0 0 / 0.35); background: var(--surface); touch-action: none; transform: scale(1.08); }
 </style>

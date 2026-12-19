@@ -55,12 +55,14 @@ describe('Knopfzeile', () => {
   it('Vorgabe: vier Knöpfe wie bisher', () => {
     expect(startKnoepfe(basis)).toEqual(['schrift', 'dunkel', 'suche', 'einstellungen']);
   });
-  it('Rechner dazu: bei einer Reihe fällt der letzte andere weg, die Einstellungen bleiben', () => {
-    expect(startKnoepfe({ ...basis, knopfStartRechner: true })).toEqual(['schrift', 'dunkel', 'suche', 'einstellungen']);
-    expect(startKnoepfe({ ...basis, knopfStartRechner: true, knopfOrdnung: ['rechner', 'schrift', 'dunkel', 'suche', 'spalten', 'einstellungen'] })).toEqual(['rechner', 'schrift', 'dunkel', 'einstellungen']);
+  it('Rechner dazu: es sind bis zu acht Plätze, 4 pro Reihe, alle bleiben', () => {
+    expect(startKnoepfe({ ...basis, knopfStartRechner: true })).toEqual(['schrift', 'dunkel', 'suche', 'rechner', 'einstellungen']);
   });
-  it('Zwei Reihen: bis zu acht', () => {
-    expect(startKnoepfe({ ...basis, knopfReihen: 2, knopfStartRechner: true, knopfSpalten: true })).toEqual(['schrift', 'dunkel', 'suche', 'rechner', 'spalten', 'einstellungen']);
+  it('Höchstens acht Knöpfe: die Einstellungen bleiben, die letzten anderen entfallen', () => {
+    const alle = { ...basis, knopfStartRechner: true, knopfSpalten: true, knopfScan: true };
+    const k = startKnoepfe(alle);
+    expect(k.length).toBeLessThanOrEqual(8);
+    expect(k).toContain('einstellungen');
   });
   it('Reihenfolge wird bereinigt', () => {
     expect(bereinigeKnopfOrdnung(['einstellungen', 'x', 'dunkel', 'dunkel'])).toEqual(['einstellungen', 'dunkel', 'schrift', 'suche', 'scan', 'rechner', 'spalten']);

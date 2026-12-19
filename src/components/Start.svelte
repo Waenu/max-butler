@@ -9,7 +9,7 @@
   import Butler from './Butler.svelte';
   import Icon from './Icon.svelte';
   import { FUNKTIONEN_SICHTBAR } from '../lib/variante';
-  import { startPlaetze, type KnopfId } from '../lib/anzeigeKern';
+  import { startPlaetze, START_PRO_REIHE, type KnopfId } from '../lib/anzeigeKern';
   import type { Plaetze } from '../lib/plaetze';
   import KnopfRaster, { type Def } from './KnopfRaster.svelte';
   import { db } from '../lib/instanz';
@@ -181,7 +181,6 @@
 
   // Knopfzeile auf festen Plätzen: leere Plätze bleiben Lücken; Knopf etwa 0,6 Sekunden halten und auf einen Platz ziehen.
   const plaetze = $derived(startPlaetze(anzeige));
-  const proReihe = $derived(anzeige.knopfLage === 'unten' || anzeige.knopfReihen === 2 ? 6 : 4);
   function plaetzeAendern(neu: Plaetze) {
     anzeige.knopfPlaetze = neu as KnopfId[];
     void setzeAnzeige(db, 'knopfPlaetze', [...neu]);
@@ -220,17 +219,14 @@
 {/snippet}
 
 {#snippet leiste(spalten: number)}
-  <KnopfRaster {plaetze} {spalten} knoepfe={startDefs} onAendern={plaetzeAendern} kennung="start" />
+  <KnopfRaster {plaetze} {spalten} knoepfe={startDefs} onAendern={plaetzeAendern} kennung="start" gross />
 {/snippet}
 
 <header class="bar">
   <span class="wordmark"><Icon name="bow" size={26} />Max Butler</span>
-  {#if anzeige.knopfLage === 'oben' && anzeige.knopfReihen === 1}
-    <div class="startraster">{@render leiste(proReihe)}</div>
-  {/if}
 </header>
-{#if anzeige.knopfLage === 'oben' && anzeige.knopfReihen === 2}
-  <nav class="knopfzeile" aria-label="Knöpfe">{@render leiste(proReihe)}</nav>
+{#if anzeige.knopfLage === 'oben'}
+  <nav class="knopfzeile oben" aria-label="Knöpfe">{@render leiste(START_PRO_REIHE)}</nav>
 {/if}
 <AbgleichStreifen onTippen={onEinstellungen} />
 <SicherungsHinweis {onEinstellungen} />
@@ -303,5 +299,5 @@
 {/if}
 {#if anzeige.knopfLage === 'unten'}
   <div class="knopfplatz" aria-hidden="true"></div>
-  <nav class="knopfzeile unten" aria-label="Knöpfe">{@render leiste(proReihe)}</nav>
+  <nav class="knopfzeile unten" aria-label="Knöpfe">{@render leiste(START_PRO_REIHE)}</nav>
 {/if}

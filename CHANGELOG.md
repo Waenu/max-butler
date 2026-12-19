@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.86.0.0 – Knopfleiste der Startseite: grosse Knöpfe, 4 pro Reihe, bis zu 8, oben oder unten (2026-12-19, Testversion)
+
+Art: Anpassung
+
+- Die Knöpfe der Startseite sind grösser (64 px hoch, volle Zellenbreite, Symbol 30 px).
+- Es gibt höchstens 8 Plätze, 4 pro Reihe. Die zweite Reihe erscheint von selbst, sobald dort ein Knopf steht, und beim Verschieben (Knopf etwa 0,6 s halten und ziehen).
+- Alle Knöpfe sind entweder oben (unter dem Namen) oder unten (am Rand); die Lage bleibt eine Einstellung. Die frühere Wahl «Reihen der Knopfzeile» entfällt, ebenso die Knöpfe neben dem Namen in der Kopfzeile.
+- Wer vorher mehr als 8 Knöpfe belegt hatte, behält sie in der Liste der Einstellungen; was nicht mehr passt, wird als «kein Platz» angezeigt.
+
+Geprüft: 352 Unit-Tests (Test zur Knopfzahl angepasst); svelte-check; Browsertest: oben 4 Knöpfe in einer Reihe, 64 px hoch; unten 7 Knöpfe in zwei Reihen (4 + 3), kein Scrollen, keine Konsolenfehler
+Nicht geprüft: Handy (Samsung); Verschieben eines Knopfes in die zweite Reihe (Touch); Rubrik- und Laden-Leisten (unverändert, noch klein)
+
 ## 0.85.3.0 – Knopfleiste unten ist Teil der Seite, Startseite verschiebt sich nicht (2026-12-19, Testversion)
 
 Art: Fehlerbehebung

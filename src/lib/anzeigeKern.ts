@@ -27,11 +27,10 @@ export function bereinigeKnopfOrdnung(roh: unknown): KnopfId[] {
   return aus;
 }
 
-/** Wie viele Knöpfe die Knopfzeile am Start fasst: oben neben dem Namen 4, in einer eigenen Zeile (unten oder zweite Reihe) 6 je Reihe. */
-export const startMax = (a: { knopfReihen: 1 | 2; knopfLage?: KnopfLage }): number => {
-  const proReihe = a.knopfLage === 'unten' || a.knopfReihen === 2 ? 6 : 4;
-  return a.knopfReihen === 2 ? 2 * proReihe : proReihe;
-};
+/** Wie viele Knöpfe die Knopfzeile am Start fasst: höchstens 8, 4 pro Reihe. Die zweite Reihe erscheint von selbst, sobald ein Knopf dort steht. */
+export const START_PRO_REIHE = 4;
+export const START_MAX = 8;
+export const startMax = (_a?: { knopfReihen?: 1 | 2; knopfLage?: KnopfLage }): number => START_MAX;
 
 /** Die Plätze der Knopfzeile am Start: `startMax` Plätze, Knöpfe auf ihrer gewählten Stelle, Lücken als null. «Einstellungen» hat immer einen Platz. */
 export function startPlaetze(a: Pick<Anzeige, 'knopfOrdnung' | 'knopfReihen' | 'knopfSchrift' | 'knopfDunkel' | 'knopfSucheUeberall' | 'knopfStartRechner' | 'knopfSpalten'> & { knopfScan?: boolean; knopfLage?: KnopfLage; knopfPlaetze?: Plaetze }): Plaetze {
@@ -40,7 +39,7 @@ export function startPlaetze(a: Pick<Anzeige, 'knopfOrdnung' | 'knopfReihen' | '
 }
 
 /**
- * Welche Knöpfe auf dem Startbildschirm stehen, in welcher Reihenfolge: nur die eingeschalteten, höchstens 4 (eine Reihe oben in der Kopfzeile), 6 (eine Reihe unten) oder 12 (zwei Reihen).
+ * Welche Knöpfe auf dem Startbildschirm stehen, in welcher Reihenfolge: nur die eingeschalteten, höchstens 8 (zwei Reihen zu je 4).
  * Die Einstellungen sind immer dabei (sonst gäbe es keinen Weg dorthin); passt nicht alles, entfallen die letzten der anderen.
  */
 export function startKnoepfe(a: Pick<Anzeige, 'knopfOrdnung' | 'knopfReihen' | 'knopfSchrift' | 'knopfDunkel' | 'knopfSucheUeberall' | 'knopfStartRechner' | 'knopfSpalten'> & { knopfScan?: boolean; knopfLage?: KnopfLage }): KnopfId[] {

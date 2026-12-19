@@ -418,8 +418,7 @@
       <p class="lbl" style="margin-top:0">Knopfzeile auf dem Startbildschirm</p>
       <p class="muted" style="margin-top:0">Wo die Knöpfe stehen und wie viele. Die Lage (oben oder unten) stellst du für Start, Rubrik und Laden einzeln ein. Die Einstellungen sind am Start immer dabei.</p>
       <WertKnopf titel="Lage der Knopfzeile" optionen={[{ id: 'oben', text: 'Oben' }, { id: 'unten', text: 'Unten' }]} wert={anzeige.knopfLage} onWahl={(id) => setzeAnzeige(db, 'knopfLage', id as 'oben' | 'unten')} />
-      <WertKnopf titel="Reihen der Knopfzeile" optionen={[{ id: '1', text: '1 Reihe' }, { id: '2', text: '2 Reihen' }]} wert={String(anzeige.knopfReihen)} onWahl={(id) => setzeAnzeige(db, 'knopfReihen', id === '2' ? 2 : 1)} />
-      <p class="muted">Oben neben dem Namen passen 4 Knöpfe, unten oder in zwei Reihen 6 je Reihe. Schalter = anzeigen. Verschieben: in der Knopfzeile selbst den Knopf etwa 1 Sekunde halten und ziehen.</p>
+      <p class="muted">Bis zu 8 Knöpfe, 4 pro Reihe. Die zweite Reihe erscheint von selbst, sobald ein Knopf dort steht. Alle oben oder alle unten. Schalter = anzeigen. Verschieben: in der Knopfzeile selbst den Knopf etwa 1 Sekunde halten und ziehen.</p>
       {@const maxStart = startMax(anzeige)}
       {@const belegtStart = anzeige.knopfOrdnung.filter((x) => x === 'einstellungen' || !!anzeige[STARTKNOEPFE[x].key as 'knopfSchrift']).length}
       {@const vollStart = belegtStart >= maxStart}
