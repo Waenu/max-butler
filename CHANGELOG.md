@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.86.4.0 – Startseite: feine Linie weg, Knöpfe etwas kleiner (2026-12-19, Testversion)
+
+Art: Anpassung
+
+- Die feine Linie über der Knopfleiste ist weg.
+- Die Knöpfe sind etwas kleiner: 50 px hoch, 16 px Rundung, Symbol 24 px.
+
+Geprüft: 352 Unit-Tests; svelte-check; Browsertest bei drei Bildschirmgrössen: Rahmen oben 0 px, Seite verschiebt sich nicht, Kacheln nicht verdeckt
+Nicht geprüft: Handy
+
 ## 0.86.3.0 – Startseite: Kachelseiten immer an, Knöpfe kleiner, nichts verschiebt sich (2026-12-19, Testversion)
 
 Art: Fehlerbehebung

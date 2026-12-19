@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.86.4.0",
+    "datum": "2026-12-08",
+    "titel": "Startseite: feine Linie weg, Knöpfe etwas kleiner",
+    "art": "Anpassung",
+    "punkte": [
+      "Die feine Linie über der Knopfleiste ist weg.",
+      "Die Knöpfe sind etwas kleiner: 50 px hoch, 16 px Rundung, Symbol 24 px."
+    ],
+    "geprueft": [
+      "352 Unit-Tests",
+      "svelte-check",
+      "Browsertest bei drei Bildschirmgrössen: Rahmen oben 0 px, Seite verschiebt sich nicht, Kacheln nicht verdeckt"
+    ],
+    "nichtGeprueft": [
+      "Handy"
+    ]
+  },
+  {
     "version": "0.86.3.0",
     "datum": "2026-12-08",
     "titel": "Startseite: Kachelseiten immer an, Knöpfe kleiner, nichts verschiebt sich",

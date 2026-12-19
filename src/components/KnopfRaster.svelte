@@ -54,8 +54,8 @@
   .kbtn { touch-action: manipulation; }
   /* Grosse Knöpfe wie in Zeit Butler: fast quadratisch, grosse Rundung, Symbole in der Akzentfarbe, Luft zwischen den Knöpfen. */
   .gross { gap: 10px; box-sizing: border-box; }
-  .gross .zelle { min-height: 56px; border-radius: 18px; }
-  .gross .kbtn { width: 100%; height: 56px; border-radius: 18px; background: var(--surface2); color: var(--accent); }
-  .gross :global(.kbtn svg) { width: 26px; height: 26px; }
+  .gross .zelle { min-height: 50px; border-radius: 16px; }
+  .gross .kbtn { width: 100%; height: 50px; border-radius: 16px; background: var(--surface2); color: var(--accent); }
+  .gross :global(.kbtn svg) { width: 24px; height: 24px; }
   .gross :global(.kbtn.aaa span.an) { color: var(--accent); }
 </style>
