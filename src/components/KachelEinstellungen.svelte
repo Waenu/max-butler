@@ -148,18 +148,17 @@
   <p class="muted" style="margin-top:0">Tippe eine Kachel an, dann änderst du sie hier. Auf dem Startbildschirm hält man eine Kachel nur noch zum Verschieben.</p>
   <div class="kachelwahl" role="listbox" aria-label="Kachel wählen">
     {#each rubriken as r (r.id)}
-      <button type="button" class="mini" class:an={r.id === rubrik.id} class:aus={r.versteckt} role="option" aria-selected={r.id === rubrik.id} aria-label={r.name} style={farbStil(r.farbe)} onclick={() => (gewaehlt = r.id)}>
+      <button type="button" class="mini" class:an={r.id === rubrik.id} class:aus={r.versteckt} role="option" aria-selected={r.id === rubrik.id} aria-label={r.name} style={farbStil(r.id === rubrik.id ? aktuelleFarbe : r.farbe)} onclick={() => (gewaehlt = r.id)}>
         <Icon name={r.symbol === 'bag' ? 'cart' : r.symbol} size={22} />
       </button>
     {/each}
   </div>
 
-  <div class="probe-kachel">
-    <div class="tile" class:versteckt={rubrik.versteckt} style={farbStil(aktuelleFarbe)} aria-label="Probekachel {rubrik.name}">
-      <Icon name={rubrik.symbol === 'bag' ? 'cart' : rubrik.symbol} size={44} />
-      <span class="tb"><span class="tn">{rubrik.name}</span><span class="tc">{text(rubrik)}</span></span>
-    </div>
-  </div>
+  <label class="lbl" for="kachelname">Name</label>
+  <input id="kachelname" class="field" bind:value={name} maxlength="40" autocomplete="off" onchange={benenne} />
+  {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
+
+  <WertKnopf titel="Auf der Startseite" text="Ausgeblendet: die Kachel steht nicht mehr auf dem Startbildschirm, die Rubrik bleibt aber erhalten und über die Suche erreichbar." optionen={[{ id: 'aus', text: 'Versteckt' }, { id: 'ein', text: 'Sichtbar' }]} wert={rubrik.versteckt ? 'aus' : 'ein'} onWahl={(id) => onAendern(rubrik.id, { versteckt: id === 'aus' })} />
 
   <p class="lbl">Farbe</p>
   <Farbmischer eigen={!!leseEigeneFarbe(rubrik.farbe)} wert={mischerWert} onAendern={(c) => (entwurf = { ...c, t: mischerWert.t })} onFertig={(c) => setzeFarbe(eigeneFarbe({ ...c, t: mischerWert.t }))} />
@@ -181,14 +180,8 @@
   <WertKnopf titel="Stufe" text="Wie kräftig die Farbe ist: von blass bis satt, gleicher Farbton." optionen={STUFE_OPTIONEN} wert={aktuelleStufe} onWahl={setzeStufe} />
   <WertKnopf titel="Schriftfarbe" text="Automatisch wählt weiss oder dunkel nach Kontrast." optionen={SCHRIFTFARBEN} wert={mischerWert.t ?? 'auto'} onWahl={setzeSchriftfarbe} />
 
-  <label class="lbl" for="kachelname">Name</label>
-  <input id="kachelname" class="field" bind:value={name} maxlength="40" autocomplete="off" onchange={benenne} />
-  {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
-
-  <WertKnopf titel="Auf der Startseite" text="Ausgeblendet: die Kachel steht nicht mehr auf dem Startbildschirm, die Rubrik bleibt aber erhalten und über die Suche erreichbar." optionen={[{ id: 'aus', text: 'Versteckt' }, { id: 'ein', text: 'Sichtbar' }]} wert={rubrik.versteckt ? 'aus' : 'ein'} onWahl={(id) => onAendern(rubrik.id, { versteckt: id === 'aus' })} />
-
   {#if WOERTER.length}
-    <p class="lbl">Reiternamen</p>
+    <p class="lbl">Reiter der Rubrik «{rubrik.name}»</p>
     {#each WOERTER as [feld, titel, wert], i (feld)}
       <label class="lbl" for="w-{feld}">{titel}</label>
       <div class="wzeile">
@@ -208,7 +201,7 @@
     {/each}
   {/if}
 
-  <button class="btn zweit" type="button" onclick={() => onBearbeiten(rubrik.id)}>Farbe, Reiter und Löschen …</button>
+  <button class="btn zweit" type="button" onclick={() => onBearbeiten(rubrik.id)}>Rubrik «{rubrik.name}» löschen …</button>
 
   {#if eigeneAnzahl > 0}
     {#if frageZurueck}
@@ -220,7 +213,7 @@
         </div>
       </div>
     {:else}
-      <button class="btn zweit" type="button" onclick={() => (frageZurueck = true)}>Alle eigenen Farben zurücksetzen …</button>
+      <button class="btn zweit" type="button" onclick={() => (frageZurueck = true)}>Farben aller Kacheln auf Standard zurücksetzen …</button>
     {/if}
   {/if}
 {:else}

@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.91.0.0 – Kacheln-Einstellungen wie in Zeit Butler, aktueller Reiter gefärbt (2026-12-19, Testversion)
+
+Art: Anpassung
+
+- Einstellungen → Kacheln: oben das Gitter aller Kacheln (die gewählte mit Rahmen und mit der Farbe, die du gerade mischst), darunter Name, «Auf der Startseite» (Sichtbar oder Ausgeblendet) und dann die Farbe mit Mischer. Die grosse Probekachel entfällt.
+- Klarere Beschriftung: «Reiter der Rubrik «ToDo»» für die Reiternamen und -symbole, «Rubrik «ToDo» löschen …» (statt «Farbe, Reiter und Löschen …») und «Farben aller Kacheln auf Standard zurücksetzen …».
+- Der aktuelle Reiter in den Einstellungen ist in der Akzentfarbe gefärbt und umrahmt.
+
+Geprüft: 353 Unit-Tests; svelte-check; Browsertest und Screenshot der Kacheln-Einstellungen geprüft
+Nicht geprüft: Handy; Farbwahl und Löschen im neuen Aufbau; die eine Zurücksetzen-Stelle mit eigenem Standard und die vier eigenen Akzentfarben sind noch offen
+
 ## 0.90.0.0 – Einheiten: Felder mit «Mehr …» und Anordnen direkt in der Auswahl (2026-12-19, Testversion)
 
 Art: Neue Funktion

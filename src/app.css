@@ -464,3 +464,6 @@ html[data-knopflage='unten'] .bar2 .bz2:has(.knopfraster.gross) { border-top: 0;
 .dabschnitt:first-of-type { border-top: 0; padding-top: 0; }
 /* Liste Knöpfe: eingeschaltete Zeilen mit Rahmen in der Akzentfarbe */
 .krow:has(.wertknopf.ein) { border: 2px solid var(--accent); }
+
+/* Einstellungen: der aktuelle Reiter ist in der Akzentfarbe gefärbt und umrahmt. */
+.sheet .tabs button[aria-selected='true'] { background: var(--accent); color: var(--on-accent); box-shadow: none; outline: 2px solid var(--accent); outline-offset: -2px; }
