@@ -441,3 +441,11 @@ html:has(.app > .seiten), body:has(.app > .seiten) { height: 100%; overflow: hid
 .seiten .grid.drei { --s: min(calc((100cqw - 2 * var(--g)) / 3), calc((100cqh - 2 * var(--g)) / 3)); grid-template-columns: repeat(3, var(--s)); }
 .seiten .tile { width: var(--s); height: var(--s); aspect-ratio: 1 / 1; }
 @media (max-height: 680px) { .app:has(> .seiten):has(.hero) > .bar { display: flex; } }
+/* Startseite: Begrüssung und Butler kompakt, damit die quadratischen Kacheln so gross werden wie in Zeit Butler. */
+.app:has(> .seiten) .hero { margin-bottom: 6px; align-items: center; }
+.app:has(> .seiten) .hero .eyebrow { margin-top: 4px; font-size: 0.68rem; }
+.app:has(> .seiten) .hero .hello { font-size: clamp(1.15rem, 5vw, 1.4rem); margin: 2px 0 0; }
+.app:has(> .seiten) .hero .sub { display: none; }
+.app:has(> .seiten) .hero .butler { width: clamp(84px, 26vw, 108px); }
+.app:has(> .seiten) .hero .kopfmarke { font-size: 0.9rem; }
+.seiten .grid { --g: 12px; }

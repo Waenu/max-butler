@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.87.1.0 – Startseite: Butler und Spruch kleiner, Kacheln grösser (2026-12-19, Testversion)
+
+Art: Anpassung
+
+- Der Butler ist kleiner (84 bis 108 px breit), die Begrüssung kompakter (kleinere Schrift, die Zeile «Max Butler zu Diensten.» entfällt).
+- Dadurch werden die quadratischen Kacheln grösser: 184 px bei 412 px Breite (Zeit Butler: etwa 160 px), 167 px bei 380×800.
+
+Geprüft: svelte-check; Browsertest bei drei Bildschirmgrössen: Kacheln quadratisch (184, 167, 124 px), nichts verschiebt sich, Leiste auf der Ebene der Kacheln, Screenshot geprüft
+Nicht geprüft: Handy; sehr lange Sprüche (zwei Zeilen)
+
 ## 0.87.0.0 – Startseite: quadratische Kacheln, «Max Butler» über dem Butler (2026-12-19, Testversion)
 
 Art: Anpassung
