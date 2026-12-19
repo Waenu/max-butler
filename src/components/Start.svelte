@@ -256,7 +256,7 @@
       class="tile"
       class:gehoben={gehobenId === r.id}
       data-id={r.id}
-      style="{farbStil(r.farbe)};order:{platz(r.id)};{gehobenId === r.id ? `position:fixed;left:${schwebe.x}px;top:${schwebe.y}px;width:${schwebe.w}px;height:${schwebe.h}px;margin:0` : ''}"
+      style="{farbStil(r.farbe)}{anzeige.kachelSymbol === 'weiss' ? ';--kt-ic:#fff' : anzeige.kachelSymbol === 'schwarz' ? ';--kt-ic:#111' : ''};order:{platz(r.id)};{gehobenId === r.id ? `position:fixed;left:${schwebe.x}px;top:${schwebe.y}px;width:${schwebe.w}px;height:${schwebe.h}px;margin:0` : ''}"
       onclick={() => tipp(r.id)}
       onpointerdown={(e) => druckBeginn(e, r.id)}
       onpointermove={druckBewegt}

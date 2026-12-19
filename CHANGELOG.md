@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.83.0.0 – Startseite: kleinere Kacheln und Farbe der Symbole (2026-12-19, Testversion)
+
+Art: Anpassung
+
+- Die Kacheln auf der Startseite sind etwas kleiner (seitlicher Rand 14 px, Abstand 14 px).
+- Neue Einstellung «Farbe der Symbole» (Einstellungen → Darstellung → Kacheln): Automatisch (je Kachel der bessere Kontrast), Weiss oder Schwarz.
+
+Geprüft: 352 Unit-Tests; svelte-check; Browsertest: Weiss setzt die Symbole auf rgb(255,255,255), Screenshots geprüft, keine Konsolenfehler
+Nicht geprüft: Handy; 3 Spalten; Schwarz im dunklen Modus
+
 ## 0.82.2.0 – Rubrik beginnt oben: erster Laden nicht mehr unter der Kopfzeile (2026-12-18, Testversion)
 
 Art: Fehlerbehebung

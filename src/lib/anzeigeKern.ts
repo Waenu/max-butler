@@ -13,6 +13,8 @@ export type NotizModus = 'aus' | 'text' | 'icon' | 'laufschrift';
 export const NOTIZ_MODI: readonly NotizModus[] = ['aus', 'text', 'icon', 'laufschrift'];
 
 export type KnopfLage = 'oben' | 'unten';
+export type SymbolFarbe = 'auto' | 'weiss' | 'schwarz';
+export const SYMBOL_FARBEN: readonly SymbolFarbe[] = ['auto', 'weiss', 'schwarz'];
 export type KnopfId = 'schrift' | 'dunkel' | 'suche' | 'scan' | 'rechner' | 'spalten' | 'einstellungen';
 /** Reihenfolge der Knöpfe auf dem Startbildschirm, wenn nichts gewählt ist. */
 export const KNOPF_IDS: readonly KnopfId[] = ['schrift', 'dunkel', 'suche', 'scan', 'rechner', 'spalten', 'einstellungen'];
@@ -81,6 +83,8 @@ export interface Anzeige {
   papierkorbTage: 0 | 7 | 30 | 90;
   /** Spalten der Kacheln auf dem Startbildschirm. */
   spalten: 2 | 3;
+  /** Farbe der Symbole auf den Kacheln: je Kachel nach Kontrast, oder immer weiss oder schwarz. */
+  kachelSymbol: SymbolFarbe;
   /** Vorschauzeile unter dem Laden-Namen mit dem, was benötigt wird. */
   vorschau: VorschauModus;
   /** Zahl der Artikel hinter jedem Laden. */
@@ -175,6 +179,7 @@ export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   zurueckInApp: true,
   papierkorbTage: 30,
   spalten: 2,
+  kachelSymbol: 'auto',
   vorschau: 'aus',
   zaehler: true,
   ladenSumme: false,
@@ -244,6 +249,8 @@ export function bereinigeAnzeige(roh: unknown): Anzeige {
       aus[key] = bereinigeEbene(wert, key === 'knoepfeRubrik' ? 'rubrik' : 'laden', alt);
     } else if (key === 'autoVerbergen') {
       if (typeof wert === 'number' && Number.isInteger(wert) && wert >= 0 && wert <= 120) aus.autoVerbergen = wert;
+    } else if (key === 'kachelSymbol') {
+      if (SYMBOL_FARBEN.includes(wert as SymbolFarbe)) aus.kachelSymbol = wert as SymbolFarbe;
     } else if (key === 'spalten') {
       if (wert === 2 || wert === 3) aus.spalten = wert;
     } else if (key === 'knopfOrdnung') {

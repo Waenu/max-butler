@@ -306,6 +306,7 @@
       <WertKnopf titel="Rückgängig-Knopf" text="Nach dem Löschen und Abhaken erscheint ein kleiner runder Knopf (6 Sekunden), den du verschieben kannst. Aus: keine Hinweise und kein Rückgängig, nur Fehler bleiben sichtbar." optionen={AUS_EIN} wert={eiaus(anzeige.rueckgaengig)} onWahl={(id) => setzeAnzeige(db, 'rueckgaengig', id === 'ein')} />
       <p class="lbl">Kacheln</p>
       <WertKnopf titel="Spalten der Kacheln" optionen={[{ id: '2', text: '2 Spalten' }, { id: '3', text: '3 Spalten' }]} wert={String(anzeige.spalten)} onWahl={(id) => setzeAnzeige(db, 'spalten', id === '3' ? 3 : 2)} />
+      <WertKnopf titel="Farbe der Symbole" text="Automatisch wählt für jede Kachel das besser lesbare Symbol. Weiss oder Schwarz gilt für alle Kacheln." optionen={[{ id: 'auto', text: 'Automatisch' }, { id: 'weiss', text: 'Weiss' }, { id: 'schwarz', text: 'Schwarz' }]} wert={anzeige.kachelSymbol} onWahl={(id) => setzeAnzeige(db, 'kachelSymbol', id as 'auto' | 'weiss' | 'schwarz')} />
       <WertKnopf titel="Seiten mit Wischen" text="Der Startbildschirm hat Seiten mit je 3 Zeilen. Seitlich wischen oder auf die Punkte tippen. Verschieben geht innerhalb einer Seite." optionen={AUS_EIN} wert={eiaus(anzeige.seiten)} onWahl={(id) => setzeAnzeige(db, 'seiten', id === 'ein')} />
     {/if}
 
