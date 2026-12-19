@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.85.1.0 – Startseite lässt sich nicht mehr verschieben (2026-12-19, Testversion)
+
+Art: Fehlerbehebung
+
+- Auf der Startseite ist das Mitziehen und Wackeln nach oben und unten gesperrt (kein Überscrollen). Nur wenn der Inhalt wirklich nicht passt (zum Beispiel mit dem langen Sicherungshinweis), scrollt die Seite.
+
+Geprüft: svelte-check; Browsertest: Scroll-Versuch auf 300 px bleibt bei 0, overscroll-behavior none, drei Bildschirmgrössen ohne Scrollen
+Nicht geprüft: Handy (installierte App); Verhalten mit dem Sicherungshinweis
+
 ## 0.85.0.0 – Startseite ohne Scrollen, «Neue Kachel» in den Einstellungen (2026-12-19, Testversion)
 
 Art: Anpassung

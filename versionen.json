@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.85.1.0",
+    "datum": "2026-12-08",
+    "titel": "Startseite lässt sich nicht mehr verschieben",
+    "art": "Fehlerbehebung",
+    "punkte": [
+      "Auf der Startseite ist das Mitziehen und Wackeln nach oben und unten gesperrt (kein Überscrollen). Nur wenn der Inhalt wirklich nicht passt (zum Beispiel mit dem langen Sicherungshinweis), scrollt die Seite."
+    ],
+    "geprueft": [
+      "svelte-check",
+      "Browsertest: Scroll-Versuch auf 300 px bleibt bei 0, overscroll-behavior none, drei Bildschirmgrössen ohne Scrollen"
+    ],
+    "nichtGeprueft": [
+      "Handy (installierte App)",
+      "Verhalten mit dem Sicherungshinweis"
+    ]
+  },
+  {
     "version": "0.85.0.0",
     "datum": "2026-12-08",
     "titel": "Startseite ohne Scrollen, «Neue Kachel» in den Einstellungen",

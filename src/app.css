@@ -419,3 +419,6 @@ html[data-knopflage='unten'] .app:has(> .seiten) { padding-bottom: calc(12px + e
 .seiten .grid { height: 100%; grid-template-rows: repeat(3, minmax(0, 1fr)); }
 .seiten .tile { aspect-ratio: auto; }
 .app:has(> .seiten) > .knopfplatz { flex: none; }
+/* Startseite: kein Wackeln und Mitziehen nach oben oder unten. Nur wenn der Inhalt wirklich nicht passt (zum Beispiel mit dem langen Sicherungshinweis), scrollt die Seite. */
+html:has(.app > .seiten), body:has(.app > .seiten) { overscroll-behavior: none; }
+.app:has(> .seiten) { overflow-x: hidden; overflow-y: auto; overscroll-behavior: none; }
