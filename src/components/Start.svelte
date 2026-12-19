@@ -238,7 +238,7 @@
       <h1 class="hello">{mitName(spruch, name)}</h1>
       <p class="sub">Max Butler zu Diensten.</p>
     </div>
-    <Butler />
+    <div class="hr"><span class="wordmark kopfmarke"><Icon name="bow" size={22} />Max Butler</span><Butler /></div>
   </div>
 {:else}
   <h1 class="hello">Rubriken</h1>

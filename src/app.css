@@ -431,3 +431,13 @@ html:has(.app > .seiten), body:has(.app > .seiten) { height: 100%; overflow: hid
 .seiten .tile > svg { width: clamp(22px, 36cqh, 52px); height: clamp(22px, 36cqh, 52px); }
 /* Sehr niedrige Bildschirme: die Begrüssung weicht, damit die Kacheln und die Knopfleiste ohne Scrollen passen. */
 @media (max-height: 680px) { .app:has(> .seiten) .hero { display: none; } }
+
+/* Startseite: «Max Butler» steht über dem Butler (dort, wo sein Kopf wäre), die Kopfzeile oben entfällt; die Kacheln sind quadratisch und so gross, wie die Höhe es zulässt. */
+.hero .hr { display: flex; flex-direction: column; align-items: center; flex: none; }
+.hero .kopfmarke { margin: 0 0 2px; font-size: 1.05rem; }
+.app:has(> .seiten):has(.hero) > .bar { display: none; }
+.seiten .seite { container-type: size; }
+.seiten .grid { --g: 14px; --s: min(calc((100cqw - var(--g)) / 2), calc((100cqh - 2 * var(--g)) / 3)); grid-template-columns: repeat(2, var(--s)); grid-template-rows: repeat(3, var(--s)); gap: var(--g); justify-content: center; align-content: start; padding-inline: 0; height: auto; }
+.seiten .grid.drei { --s: min(calc((100cqw - 2 * var(--g)) / 3), calc((100cqh - 2 * var(--g)) / 3)); grid-template-columns: repeat(3, var(--s)); }
+.seiten .tile { width: var(--s); height: var(--s); aspect-ratio: 1 / 1; }
+@media (max-height: 680px) { .app:has(> .seiten):has(.hero) > .bar { display: flex; } }

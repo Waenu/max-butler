@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.87.0.0 – Startseite: quadratische Kacheln, «Max Butler» über dem Butler (2026-12-19, Testversion)
+
+Art: Anpassung
+
+- Die Kacheln sind wieder quadratisch und so gross, wie die Höhe zulässt (412×915: 163 px, 380×800: 128 px, 360×640: 123 px), mittig auf der Seite.
+- «Max Butler» (mit Fliege) steht über dem Butler, dort, wo sein Kopf wäre. Die Kopfzeile oben entfällt dadurch und schafft Platz. Ohne Begrüssung oder auf sehr niedrigen Bildschirmen steht sie wie bisher oben.
+
+Geprüft: 352 Unit-Tests; svelte-check; Browsertest bei drei Bildschirmgrössen: Kacheln quadratisch, nichts lässt sich verschieben, Leiste auf der Ebene der Kacheln, keine Konsolenfehler, Screenshot geprüft
+Nicht geprüft: Handy; 3 Spalten; Verschieben von Kacheln im neuen Raster
+
 ## 0.86.5.0 – Sicherung als Datei und Excel gesammelt im Reiter Drive (2026-12-19, Testversion)
 
 Art: Anpassung
