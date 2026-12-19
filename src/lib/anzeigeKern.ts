@@ -174,7 +174,7 @@ export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   knopfStartRechner: false,
   knopfSpalten: false,
   knopfScan: false,
-  seiten: false,
+  seiten: true,
   rueckgaengig: true,
   zurueckInApp: true,
   papierkorbTage: 30,

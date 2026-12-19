@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.84.0.0 – Kachelseiten mit Wischen und Seitenpunkten (2026-12-19, Testversion)
+
+Art: Neue Funktion
+
+- Die Startseite zeigt die Kacheln seitenweise (3 Zeilen pro Seite: 6 bei 2 Spalten, 9 bei 3 Spalten). Seitlich wischen oder auf die Punkte tippen.
+- Die Funktion «Seiten mit Wischen» war schon da, aber standardmässig aus. Jetzt ist sie an; wer sie früher von Hand ausgeschaltet hat, behält seinen Wert. Die Seitenpunkte sind grösser (11 px, aktiv 14 px).
+
+Geprüft: 352 Unit-Tests; svelte-check; Browsertest mit 8 Rubriken: 2 Seiten, 2 Punkte, Wischen setzt den aktiven Punkt, keine Konsolenfehler
+Nicht geprüft: Handy (Wischgefühl, Verschieben einer Kachel über die Seitengrenze); 3 Spalten
+
 ## 0.83.0.0 – Startseite: kleinere Kacheln und Farbe der Symbole (2026-12-19, Testversion)
 
 Art: Anpassung

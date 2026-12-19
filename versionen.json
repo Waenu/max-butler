@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.84.0.0",
+    "datum": "2026-12-08",
+    "titel": "Kachelseiten mit Wischen und Seitenpunkten",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Die Startseite zeigt die Kacheln seitenweise (3 Zeilen pro Seite: 6 bei 2 Spalten, 9 bei 3 Spalten). Seitlich wischen oder auf die Punkte tippen.",
+      "Die Funktion «Seiten mit Wischen» war schon da, aber standardmässig aus. Jetzt ist sie an; wer sie früher von Hand ausgeschaltet hat, behält seinen Wert. Die Seitenpunkte sind grösser (11 px, aktiv 14 px)."
+    ],
+    "geprueft": [
+      "352 Unit-Tests",
+      "svelte-check",
+      "Browsertest mit 8 Rubriken: 2 Seiten, 2 Punkte, Wischen setzt den aktiven Punkt, keine Konsolenfehler"
+    ],
+    "nichtGeprueft": [
+      "Handy (Wischgefühl, Verschieben einer Kachel über die Seitengrenze)",
+      "3 Spalten"
+    ]
+  },
+  {
     "version": "0.83.0.0",
     "datum": "2026-12-08",
     "titel": "Startseite: kleinere Kacheln und Farbe der Symbole",
