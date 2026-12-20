@@ -17,6 +17,15 @@ export type KnopfLage = 'oben' | 'unten';
 export const AKZENT_VORGABEN = ['messing', 'gruen', 'blau', 'bordeaux'] as const;
 const AKZENT_FORM = /^(\d{1,3}):(\d{1,3}):(\d{1,3})(?::([wd]))?$/;
 export const istAkzent = (x: unknown): x is string => typeof x === 'string' && ((AKZENT_VORGABEN as readonly string[]).includes(x) || AKZENT_FORM.test(x));
+/** Die Reiter der Einstellungen in der Standardreihenfolge (Kacheln steht weit vorn). */
+export const EINSTELLUNGS_REITER = ['allgemein', 'darstellung', 'kacheln', 'laeden', 'artikel', 'einheiten', 'knoepfe', 'papierkorb', 'daten'] as const;
+/** Eigene Reihenfolge der Reiter: bekannte Namen in der gespeicherten Reihenfolge, fehlende hinten in der Standardreihenfolge. */
+export function ordneEinstellungsReiter(roh: unknown): string[] {
+  const aus: string[] = [];
+  if (Array.isArray(roh)) for (const x of roh) if (typeof x === 'string' && (EINSTELLUNGS_REITER as readonly string[]).includes(x) && !aus.includes(x)) aus.push(x);
+  for (const x of EINSTELLUNGS_REITER) if (!aus.includes(x)) aus.push(x);
+  return aus;
+}
 export type SymbolFarbe = 'auto' | 'weiss' | 'schwarz';
 export const SYMBOL_FARBEN: readonly SymbolFarbe[] = ['auto', 'weiss', 'schwarz'];
 export type KnopfId = 'schrift' | 'dunkel' | 'suche' | 'scan' | 'rechner' | 'spalten' | 'einstellungen';
@@ -88,6 +97,8 @@ export interface Anzeige {
   spalten: 2 | 3;
   /** Farbe der Symbole auf den Kacheln: je Kachel nach Kontrast, oder immer weiss oder schwarz. */
   kachelSymbol: SymbolFarbe;
+  /** Reihenfolge der Reiter in den Einstellungen (nur dieses Gerät). */
+  einstellungsReiter: string[];
   /** Die vier Akzentfarben-Plätze (Vorgabe oder eigene Mischung). */
   akzentFarben: string[];
   /** Vorschauzeile unter dem Laden-Namen mit dem, was benötigt wird. */
@@ -185,6 +196,7 @@ export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   papierkorbTage: 30,
   spalten: 2,
   kachelSymbol: 'auto',
+  einstellungsReiter: [...EINSTELLUNGS_REITER],
   akzentFarben: [...AKZENT_VORGABEN],
   vorschau: 'aus',
   zaehler: true,
@@ -255,6 +267,8 @@ export function bereinigeAnzeige(roh: unknown): Anzeige {
       aus[key] = bereinigeEbene(wert, key === 'knoepfeRubrik' ? 'rubrik' : 'laden', alt);
     } else if (key === 'autoVerbergen') {
       if (typeof wert === 'number' && Number.isInteger(wert) && wert >= 0 && wert <= 120) aus.autoVerbergen = wert;
+    } else if (key === 'einstellungsReiter') {
+      aus.einstellungsReiter = ordneEinstellungsReiter(wert);
     } else if (key === 'akzentFarben') {
       if (Array.isArray(wert) && wert.length === 4 && wert.every(istAkzent)) aus.akzentFarben = [...wert];
     } else if (key === 'kachelSymbol') {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bereinigeAnzeige, rundeSkala, STANDARD_ANZEIGE, bereinigeKnopfOrdnung, startKnoepfe } from './anzeigeKern';
+import { bereinigeAnzeige, rundeSkala, STANDARD_ANZEIGE, bereinigeKnopfOrdnung, startKnoepfe, ordneEinstellungsReiter } from './anzeigeKern';
 
 describe('bereinigeAnzeige', () => {
   it('nimmt ohne Gespeichertes die Vorgaben: Fotos an, Vorschauzeile aus', () => {
@@ -94,5 +94,13 @@ describe('Akzentplätze', () => {
     expect(bereinigeAnzeige({ akzentFarben: ['messing', '200:60:70', 'blau', 'bordeaux'] }).akzentFarben).toEqual(['messing', '200:60:70', 'blau', 'bordeaux']);
     expect(bereinigeAnzeige({ akzentFarben: ['x', 'gruen', 'blau', 'bordeaux'] }).akzentFarben).toEqual(['messing', 'gruen', 'blau', 'bordeaux']);
     expect(bereinigeAnzeige({ akzentFarben: ['messing'] }).akzentFarben).toHaveLength(4);
+  });
+});
+
+describe('Reihenfolge der Einstellungs-Reiter', () => {
+  it('Standard hat Kacheln vorn; unbekannte fallen weg, fehlende kommen hinten dazu', () => {
+    expect(bereinigeAnzeige({}).einstellungsReiter.slice(0, 3)).toEqual(['allgemein', 'darstellung', 'kacheln']);
+    expect(ordneEinstellungsReiter(['daten', 'x', 'allgemein', 'daten'])).toEqual(['daten', 'allgemein', 'darstellung', 'kacheln', 'laeden', 'artikel', 'einheiten', 'knoepfe', 'papierkorb']);
+    expect(ordneEinstellungsReiter('kaputt')).toHaveLength(9);
   });
 });

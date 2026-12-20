@@ -11,7 +11,7 @@
   import SchriftWahl from './SchriftWahl.svelte';
   import Icon from './Icon.svelte';
   import { EBENEN_KNOEPFE, MAX_EBENE, schalteKnopf, type Ebene } from '../lib/knoepfe';
-  import { NOTIZ_MODI, startPlaetze, startMax, type KnopfId, VORSCHAU_MODI, type Anzeige, type NotizModus, type VorschauModus } from '../lib/anzeigeKern';
+  import { NOTIZ_MODI, ordneEinstellungsReiter, startPlaetze, startMax, type KnopfId, VORSCHAU_MODI, type Anzeige, type NotizModus, type VorschauModus } from '../lib/anzeigeKern';
   import { fotoStatistik, loescheAlleFotos } from '../lib/fotos';
   import { db } from '../lib/instanz';
   let katStat = $state({ ...LEERE_STATISTIK });
@@ -182,6 +182,85 @@
     ['knoepfe', 'Knöpfe'],
     ['daten', 'Daten & Sicherung'],
   ].filter(([id]) => (FUNKTIONEN_SICHTBAR || (id !== 'kacheln' && id !== 'papierkorb'))) as [Reiter, string][];
+  // Reiter in eigener Reihenfolge; Halten (0,6 s) und Ziehen verschiebt einen Reiter.
+  const reiterGeordnet = $derived.by(() => {
+    const ids = ordneEinstellungsReiter(anzeige.einstellungsReiter);
+    return ids.map((id) => REITER.find(([x]) => x === id)).filter((x): x is [Reiter, string] => !!x);
+  });
+  let gehobenReiter = $state<string | null>(null);
+  let reiterZiel = $state<string | null>(null);
+  let reiterSchwebe = $state({ x: 0, y: 0, w: 0, h: 0 });
+  let reiterTimer: ReturnType<typeof setTimeout> | undefined;
+  let reiterKlickSchlucken = false;
+  let reiterStart = { x: 0, y: 0 };
+  let reiterGriff = { x: 0, y: 0 };
+  let reiterAuto: ReturnType<typeof setInterval> | undefined;
+  const reiterSperre = (e: TouchEvent) => {
+    if (gehobenReiter && e.cancelable) e.preventDefault();
+  };
+  function reiterBeginn(e: PointerEvent, id: string) {
+    reiterKlickSchlucken = false;
+    reiterStart = { x: e.clientX, y: e.clientY };
+    clearTimeout(reiterTimer);
+    window.addEventListener('touchmove', reiterSperre, { passive: false });
+    const el = e.currentTarget as HTMLElement;
+    reiterTimer = setTimeout(() => {
+      const r = el.getBoundingClientRect();
+      reiterGriff = { x: reiterStart.x - r.left, y: reiterStart.y - r.top };
+      reiterSchwebe = { x: r.left, y: r.top, w: r.width, h: r.height };
+      gehobenReiter = id;
+      reiterKlickSchlucken = true;
+      navigator.vibrate?.(30);
+      window.addEventListener('pointermove', reiterBewegen);
+      window.addEventListener('pointerup', reiterEnde);
+      window.addEventListener('pointercancel', reiterEnde);
+    }, 600);
+  }
+  function reiterVorLang(e: PointerEvent) {
+    if (gehobenReiter) return;
+    if (Math.abs(e.clientX - reiterStart.x) > 10 || Math.abs(e.clientY - reiterStart.y) > 10) {
+      clearTimeout(reiterTimer);
+      window.removeEventListener('touchmove', reiterSperre);
+    }
+  }
+  function reiterBewegen(e: PointerEvent) {
+    if (!gehobenReiter) return;
+    reiterSchwebe = { ...reiterSchwebe, x: e.clientX - reiterGriff.x, y: e.clientY - reiterGriff.y };
+    let ziel: string | null = null;
+    for (const el of document.elementsFromPoint(e.clientX, e.clientY)) {
+      const t = (el as HTMLElement).closest?.('[data-reiter]') as HTMLElement | null;
+      if (t && t.dataset.reiter !== gehobenReiter) {
+        ziel = t.dataset.reiter!;
+        break;
+      }
+    }
+    reiterZiel = ziel;
+    // Am Rand schiebt sich die Leiste weiter.
+    const leiste = document.querySelector<HTMLElement>('.sheet .tabs');
+    clearInterval(reiterAuto);
+    if (leiste) {
+      const r = leiste.getBoundingClientRect();
+      const richtung = e.clientX < r.left + 40 ? -1 : e.clientX > r.right - 40 ? 1 : 0;
+      if (richtung) reiterAuto = setInterval(() => leiste.scrollBy({ left: richtung * 14 }), 30);
+    }
+  }
+  async function reiterEnde() {
+    window.removeEventListener('pointermove', reiterBewegen);
+    window.removeEventListener('pointerup', reiterEnde);
+    window.removeEventListener('pointercancel', reiterEnde);
+    window.removeEventListener('touchmove', reiterSperre);
+    clearTimeout(reiterTimer);
+    clearInterval(reiterAuto);
+    const id = gehobenReiter;
+    const ziel = reiterZiel;
+    gehobenReiter = null;
+    reiterZiel = null;
+    setTimeout(() => (reiterKlickSchlucken = false), 50);
+    if (!id || !ziel) return;
+    const ids = ordneEinstellungsReiter(anzeige.einstellungsReiter).filter((x) => x !== id);
+    ids.splice(ids.indexOf(ziel), 0, id);
+    await setzeAnzeige(db, 'einstellungsReiter', ids);
+  }
   type Schalter = { key: { [K in keyof Anzeige]: Anzeige[K] extends boolean ? K : never }[keyof Anzeige]; titel: string; text: string };
   const LAEDEN: Schalter[] = [
     { key: 'zaehler', titel: 'Zähler', text: 'Die Zahl der Artikel steht hinter jedem Laden.' },
@@ -311,8 +390,18 @@
 
 <Sheet titel="Einstellungen" {onSchliessen} speichert>
   <ReiterLeiste klasse="scroll">
-    {#each REITER as [id, text] (id)}
-      <button role="tab" aria-selected={reiter === id} onclick={(e) => { reiter = id; e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }}>{text}</button>
+    {#each reiterGeordnet as [id, text] (id)}
+      <button
+        role="tab"
+        data-reiter={id}
+        class:reiterhoch={gehobenReiter === id}
+        class:reiterziel={reiterZiel === id}
+        style={gehobenReiter === id ? `position:fixed;left:${reiterSchwebe.x}px;top:${reiterSchwebe.y}px;width:${reiterSchwebe.w}px;height:${reiterSchwebe.h}px;margin:0;z-index:80;pointer-events:none;` : ''}
+        aria-selected={reiter === id}
+        onpointerdown={(e) => reiterBeginn(e, id)}
+        onpointermove={reiterVorLang}
+        oncontextmenu={(e) => e.preventDefault()}
+        onclick={(e) => { if (reiterKlickSchlucken) return; reiter = id; e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }}>{text}</button>
     {/each}
   </ReiterLeiste>
 

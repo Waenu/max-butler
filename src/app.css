@@ -467,3 +467,8 @@ html[data-knopflage='unten'] .bar2 .bz2:has(.knopfraster.gross) { border-top: 0;
 
 /* Einstellungen: der aktuelle Reiter ist in der Akzentfarbe gefärbt und umrahmt. */
 .sheet .tabs button[aria-selected='true'] { background: var(--accent); color: var(--on-accent); box-shadow: none; outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Reiter der Einstellungen verschieben: angehobener Reiter schwebt, Ziel hat einen Strich links. */
+.sheet .tabs button.reiterhoch { box-shadow: 0 8px 20px rgb(0 0 0 / 0.35); background: var(--surface); color: var(--fg); user-select: none; }
+.sheet .tabs button.reiterziel { box-shadow: inset 4px 0 0 var(--accent); }
+.sheet .tabs button { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }

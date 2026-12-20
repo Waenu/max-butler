@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.97.0.0 – Reiter der Einstellungen verschiebbar (2026-12-20, Testversion)
+
+Art: Neue Funktion
+
+- Die Reiter der Einstellungen lassen sich durch Halten (etwa 0,6 Sekunden) und Ziehen anders ordnen. Der angehobene Reiter schwebt, das Ziel zeigt einen Strich in der Akzentfarbe; am Rand schiebt sich die Leiste weiter. Die Reihenfolge wird gespeichert (nur dieses Gerät, gehört zum eigenen Standard).
+- Neue Standardreihenfolge: Allgemein, Darstellung, Kacheln, Läden, Artikel, Einheiten & Kategorien, Knöpfe, Papierkorb, Daten & Sicherung (Kacheln weiter vorn).
+
+Geprüft: 361 Unit-Tests (neu: Reihenfolge der Reiter); svelte-check; Browsertest: Standardreihenfolge, Darstellung halten und vor Allgemein ziehen, Reihenfolge bleibt nach dem Schliessen, keine Konsolenfehler
+Nicht geprüft: Handy (Touch: Halten, Ziehen, Rand-Scroll); Wischen der Leiste ohne Halten (soll weiter scrollen)
+
 ## 0.96.1.0 – Gruppenfarben vorschlagen (2026-12-20, Testversion)
 
 Art: Neue Funktion
