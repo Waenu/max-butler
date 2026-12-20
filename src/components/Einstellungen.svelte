@@ -6,7 +6,7 @@
   import { onMount, untrack } from 'svelte';
   import { ladeKatalogStatistik, LEERE_STATISTIK } from '../lib/katalogStatistik';
   import { pruefeSicherung, spieleSicherungEin, type Sicherung } from '../lib/backup';
-  import { anzeige, setzeAnzeige, setzeAnzeigeZurueck } from '../lib/anzeige.svelte';
+  import { ersetzeAnzeige, anzeige, setzeAnzeige, setzeAnzeigeZurueck } from '../lib/anzeige.svelte';
   import { rundeSkala, SKALA_MIN_NOTIZ, SKALA_SCHRITT, skalaKey, STANDARD_ANZEIGE, type SkalaWort, type Stufe } from '../lib/anzeigeKern';
   import SchriftWahl from './SchriftWahl.svelte';
   import Icon from './Icon.svelte';
@@ -27,7 +27,8 @@
   import HubPanel from './HubPanel.svelte';
   import EinheitenPanel from './EinheitenPanel.svelte';
   import Farbmischer from './Farbmischer.svelte';
-  import { eigeneFarbe, hslAlsHsv, leseEigeneFarbe } from '../lib/farben';
+  import { eigeneFarbe, hslAlsHsv, hsvZuRgb, leseEigeneFarbe } from '../lib/farben';
+  import { ladeEigenenStandard, merkeEigenenStandard, type EigenerStandard } from '../lib/eigenerStandard';
   import PapierkorbPanel from './PapierkorbPanel.svelte';
   import KachelEinstellungen from './KachelEinstellungen.svelte';
   import type { Rubrik } from '../lib/types';
@@ -109,14 +110,62 @@
     ['bordeaux', 'hsl(350 52% 40%)', 'Bordeaux'],
   ];
 
-  // Akzent im Farbmischer: Start bei der jetzigen Akzentfarbe (Palette oder eigene Mischung).
-  const akzentWert = $derived(
-    leseEigeneFarbe(akzent) ??
-      (() => {
-        const m = AKZENTE.find(([id]) => id === akzent)?.[1].match(/hsl\((\d+) (\d+)% (\d+)%\)/);
-        return m ? hslAlsHsv(Number(m[1]), Number(m[2]), Number(m[3])) : { h: 40, s: 70, v: 60 };
-      })(),
-  );
+  // Vier eigene Akzentplätze: ein Tipp wählt den Platz als Akzentfarbe, der Farbmischer ändert den gewählten Platz.
+  const cssAkzent = (a: string): string => {
+    const preset = AKZENTE.find(([id]) => id === a)?.[1];
+    if (preset) return preset;
+    const h = leseEigeneFarbe(a);
+    if (!h) return 'hsl(40 55% 38%)';
+    const [r, g, b] = hsvZuRgb(h);
+    return `rgb(${Math.round(r)} ${Math.round(g)} ${Math.round(b)})`;
+  };
+  const akzentHsv = (a: string) => {
+    const m = AKZENTE.find(([id]) => id === a)?.[1].match(/hsl\((\d+) (\d+)% (\d+)%\)/);
+    return leseEigeneFarbe(a) ?? (m ? hslAlsHsv(Number(m[1]), Number(m[2]), Number(m[3])) : { h: 40, s: 70, v: 60 });
+  };
+  let platz = $state(untrack(() => Math.max(0, anzeige.akzentFarben.indexOf(akzent))));
+  const akzentWert = $derived(akzentHsv(anzeige.akzentFarben[platz] ?? akzent));
+  function waehlePlatz(i: number) {
+    platz = i;
+    onAkzent(anzeige.akzentFarben[i]!);
+  }
+  function speicherePlatz(farbe: string) {
+    const neu = [...anzeige.akzentFarben];
+    neu[platz] = farbe;
+    void setzeAnzeige(db, 'akzentFarben', neu);
+    onAkzent(farbe);
+  }
+  const platzStandard = () => speicherePlatz(AKZENTE[platz]![0]);
+
+  // Zurücksetzen und eigener Standard (nur hier, in «Allgemein»).
+  let standard = $state<EigenerStandard | null>(null);
+  let resetFrage = $state<null | 'eigen' | 'werk'>(null);
+  let resetMeldung = $state('');
+  void ladeEigenenStandard(db).then((x) => (standard = x));
+  async function standardMerken() {
+    await merkeEigenenStandard(db, { theme, akzent, schrift: schriftStufe, anzeige: $state.snapshot(anzeige) });
+    standard = await ladeEigenenStandard(db);
+    resetMeldung = 'Deine jetzigen Einstellungen sind dein Standard.';
+  }
+  async function aufEigenenStandard() {
+    if (!standard) return;
+    await ersetzeAnzeige(db, standard.anzeige);
+    onTheme(standard.theme as Theme);
+    onAkzent(standard.akzent);
+    onStufe(standard.schrift as 'normal' | 'gross' | 'sehrgross');
+    platz = Math.max(0, anzeige.akzentFarben.indexOf(standard.akzent));
+    resetFrage = null;
+    resetMeldung = 'Auf deinen Standard zurückgesetzt.';
+  }
+  async function aufWerk() {
+    await setzeAnzeigeZurueck(db);
+    onTheme('system');
+    onAkzent('messing');
+    onStufe('normal');
+    platz = 0;
+    resetFrage = null;
+    resetMeldung = 'Auf die Werkseinstellung zurückgesetzt.';
+  }
   type Reiter = 'allgemein' | 'darstellung' | 'laeden' | 'artikel' | 'einheiten' | 'knoepfe' | 'kacheln' | 'papierkorb' | 'daten';
   let reiter = $state<Reiter>(untrack(() => (hub.zeigeReiter || abgleich.zeigeReiter ? 'daten' : 'allgemein')));
   abgleich.zeigeReiter = false;
@@ -269,18 +318,39 @@
   {#if reiter === 'allgemein'}
     <label class="lbl" for="meinname">Dein Name</label>
     <input id="meinname" class="field" bind:value={neuerName} maxlength="40" onchange={() => neuerName.trim() && onName(neuerName.trim())} />
+
+    <p class="lbl">Standard und Zurücksetzen</p>
+    <p class="muted" style="margin-top:0">Dein Standard umfasst Hell/Dunkel, Akzentfarbe, Schriftgrösse und alle Einstellungen der Anzeige, Kacheln-Symbole und Knöpfe. Deine Daten (Artikel, Rubriken, Läden) sind nie betroffen.</p>
+    <button id="standardmerken" class="btn zweit" type="button" onclick={standardMerken}>Meine Einstellungen als Standard merken</button>
+    {#if standard}<p class="muted" style="margin:4px 0 0">Gemerkt am {new Date(standard.gespeichertAm).toLocaleDateString('de-CH')}.</p>{/if}
+    {#if resetFrage === 'eigen'}
+      <div class="warnbox" role="alert">Alle Einstellungen gehen auf deinen gemerkten Standard zurück.
+        <button class="btn" type="button" onclick={aufEigenenStandard}>Ja, zurücksetzen</button>
+        <button class="btn zweit" type="button" onclick={() => (resetFrage = null)}>Abbrechen</button>
+      </div>
+    {:else if resetFrage === 'werk'}
+      <div class="warnbox" role="alert">Alle Einstellungen gehen auf die Werkseinstellung zurück (dein gemerkter Standard bleibt gespeichert).
+        <button class="btn" type="button" onclick={aufWerk}>Ja, zurücksetzen</button>
+        <button class="btn zweit" type="button" onclick={() => (resetFrage = null)}>Abbrechen</button>
+      </div>
+    {:else}
+      <button id="aufstandard" class="btn zweit" type="button" disabled={!standard} onclick={() => (resetFrage = 'eigen')}>Auf meinen Standard zurücksetzen</button>
+      <button id="aufwerk" class="btn zweit" type="button" onclick={() => (resetFrage = 'werk')}>Auf Werkseinstellung zurücksetzen</button>
+    {/if}
+    {#if resetMeldung}<p class="ok">{resetMeldung}</p>{/if}
   {:else if reiter === 'darstellung'}
     <WertKnopf titel="Hell oder dunkel" optionen={[{ id: 'system', text: 'System' }, { id: 'light', text: 'Hell' }, { id: 'dark', text: 'Dunkel' }]} wert={theme} onWahl={(id) => onTheme(id as Theme)} />
 
     <p class="lbl">Akzentfarbe</p>
+    <p class="muted" style="margin-top:0">Vier Plätze: Tipp wählt die Farbe, der Mischer darunter ändert den gewählten Platz.</p>
     <div class="swatches">
-      {#each AKZENTE as [id, farbe, label] (id)}
-        <button class="sw" style="background:{farbe}" aria-pressed={akzent === id} aria-label={label} onclick={() => onAkzent(id)}></button>
+      {#each anzeige.akzentFarben as farbe, i (i)}
+        <button class="sw" style="background:{cssAkzent(farbe)}" aria-pressed={platz === i} aria-label="Akzentfarbe {i + 1}" onclick={() => waehlePlatz(i)}></button>
       {/each}
     </div>
     {#if FUNKTIONEN_SICHTBAR}
-      <Farbmischer eigen={!!leseEigeneFarbe(akzent)} wert={akzentWert} onAendern={(c) => onAkzentVorschau(eigeneFarbe(c))} onFertig={(c) => onAkzent(eigeneFarbe(c))} />
-      <button class="btn zweit" type="button" onclick={() => onAkzent('messing')}>Standard</button>
+      <Farbmischer eigen={!!leseEigeneFarbe(anzeige.akzentFarben[platz])} wert={akzentWert} onAendern={(c) => onAkzentVorschau(eigeneFarbe(c))} onFertig={(c) => speicherePlatz(eigeneFarbe(c))} />
+      <button class="btn zweit" type="button" onclick={platzStandard}>Platz {platz + 1} auf Vorgabe</button>
     {/if}
 
     {#if FUNKTIONEN_SICHTBAR}
@@ -472,9 +542,6 @@
     {@render schalterZeilen(KNOEPFE)}
   {/if}
 
-  {#if reiter !== 'allgemein' && reiter !== 'daten' && reiter !== 'einheiten' && reiter !== 'kacheln' && reiter !== 'papierkorb'}
-    <button class="btn zweit" type="button" onclick={() => setzeAnzeigeZurueck(db)}>Alles auf Standard zurücksetzen</button>
-  {/if}
   {#if reiter === 'allgemein'}
     <p class="foot" id="katalogzahl">Strichcodes unbekannter Artikel: {katStat.gefunden} im Katalog gefunden, {katStat.nichtGefunden} nicht gefunden{katStat.nichtErreichbar ? `, ${katStat.nichtErreichbar} Katalog nicht erreichbar` : ''}.</p>
   {/if}

@@ -22,3 +22,9 @@ export async function setzeAnzeigeZurueck(db: ButlerDB): Promise<void> {
   Object.assign(anzeige, STANDARD_ANZEIGE);
   await setzeMeta(db, SCHLUESSEL, { ...STANDARD_ANZEIGE });
 }
+
+/** Ersetzt alle Anzeige-Einstellungen auf einmal (zum Beispiel beim Zurücksetzen auf den eigenen Standard). */
+export async function ersetzeAnzeige(db: ButlerDB, werte: unknown): Promise<void> {
+  Object.assign(anzeige, bereinigeAnzeige(werte));
+  await setzeMeta(db, SCHLUESSEL, { ...$state.snapshot(anzeige) });
+}

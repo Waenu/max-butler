@@ -87,3 +87,12 @@ describe('Grössen je Wort (Kachel, Laden, Notiz)', () => {
     expect(a.skalaNormal).toBe(0.8);
   });
 });
+
+describe('Akzentplätze', () => {
+  it('vier Plätze: Vorgaben oder eigene Mischung, sonst Standard', () => {
+    expect(bereinigeAnzeige({}).akzentFarben).toEqual(['messing', 'gruen', 'blau', 'bordeaux']);
+    expect(bereinigeAnzeige({ akzentFarben: ['messing', '200:60:70', 'blau', 'bordeaux'] }).akzentFarben).toEqual(['messing', '200:60:70', 'blau', 'bordeaux']);
+    expect(bereinigeAnzeige({ akzentFarben: ['x', 'gruen', 'blau', 'bordeaux'] }).akzentFarben).toEqual(['messing', 'gruen', 'blau', 'bordeaux']);
+    expect(bereinigeAnzeige({ akzentFarben: ['messing'] }).akzentFarben).toHaveLength(4);
+  });
+});

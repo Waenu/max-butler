@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.93.0.0",
+    "datum": "2026-12-08",
+    "titel": "Eigener Standard mit einer Zurücksetzen-Stelle, vier eigene Akzentfarben",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Einstellungen → Allgemein: «Meine Einstellungen als Standard merken» speichert Hell/Dunkel, Akzentfarbe, Schriftgrösse und alle Anzeige-Einstellungen (Kacheln, Symbole, Knöpfe, Spalten …). «Auf meinen Standard zurücksetzen» und «Auf Werkseinstellung zurücksetzen» (je mit Rückfrage) stellen alles wieder her. Daten (Artikel, Rubriken, Läden) sind nie betroffen.",
+      "Die Knöpfe «Alles auf Standard zurücksetzen» in den einzelnen Reitern entfallen.",
+      "Akzentfarbe: vier eigene Plätze statt vier fester Kreise. Ein Tipp wählt den Platz als Akzentfarbe, der Farbmischer ändert den gewählten Platz (mit «Platz n auf Vorgabe» zurück). Die Plätze gehören zum Standard."
+    ],
+    "geprueft": [
+      "356 Unit-Tests (neu: Akzentplätze, eigener Standard)",
+      "svelte-check",
+      "Browsertest: Standard merken, Platz 3 wählen, Spalten ändern, auf Standard zurück (Spalten und Akzent wie vorher), Knopf in Darstellung weg, keine Konsolenfehler"
+    ],
+    "nichtGeprueft": [
+      "Handy",
+      "Farbmischer auf einem Platz (die Speicherung eines gemischten Platzes ist nur im Code geprüft)",
+      "Zurücksetzen auf Werkseinstellung im Browser"
+    ]
+  },
+  {
     "version": "0.92.0.0",
     "datum": "2026-12-08",
     "titel": "Kategorie wählen: Vorschlag, Zuletzt benutzt, Suche, kompakter",

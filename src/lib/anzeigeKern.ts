@@ -13,6 +13,10 @@ export type NotizModus = 'aus' | 'text' | 'icon' | 'laufschrift';
 export const NOTIZ_MODI: readonly NotizModus[] = ['aus', 'text', 'icon', 'laufschrift'];
 
 export type KnopfLage = 'oben' | 'unten';
+/** Die vier Plätze der Akzentfarbe: zuerst die Vorgaben, jeder Platz lässt sich mit dem Farbmischer überschreiben (Format «Farbton:Sättigung:Helligkeit»). */
+export const AKZENT_VORGABEN = ['messing', 'gruen', 'blau', 'bordeaux'] as const;
+const AKZENT_FORM = /^(\d{1,3}):(\d{1,3}):(\d{1,3})(?::([wd]))?$/;
+export const istAkzent = (x: unknown): x is string => typeof x === 'string' && ((AKZENT_VORGABEN as readonly string[]).includes(x) || AKZENT_FORM.test(x));
 export type SymbolFarbe = 'auto' | 'weiss' | 'schwarz';
 export const SYMBOL_FARBEN: readonly SymbolFarbe[] = ['auto', 'weiss', 'schwarz'];
 export type KnopfId = 'schrift' | 'dunkel' | 'suche' | 'scan' | 'rechner' | 'spalten' | 'einstellungen';
@@ -84,6 +88,8 @@ export interface Anzeige {
   spalten: 2 | 3;
   /** Farbe der Symbole auf den Kacheln: je Kachel nach Kontrast, oder immer weiss oder schwarz. */
   kachelSymbol: SymbolFarbe;
+  /** Die vier Akzentfarben-Plätze (Vorgabe oder eigene Mischung). */
+  akzentFarben: string[];
   /** Vorschauzeile unter dem Laden-Namen mit dem, was benötigt wird. */
   vorschau: VorschauModus;
   /** Zahl der Artikel hinter jedem Laden. */
@@ -179,6 +185,7 @@ export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   papierkorbTage: 30,
   spalten: 2,
   kachelSymbol: 'auto',
+  akzentFarben: [...AKZENT_VORGABEN],
   vorschau: 'aus',
   zaehler: true,
   ladenSumme: false,
@@ -248,6 +255,8 @@ export function bereinigeAnzeige(roh: unknown): Anzeige {
       aus[key] = bereinigeEbene(wert, key === 'knoepfeRubrik' ? 'rubrik' : 'laden', alt);
     } else if (key === 'autoVerbergen') {
       if (typeof wert === 'number' && Number.isInteger(wert) && wert >= 0 && wert <= 120) aus.autoVerbergen = wert;
+    } else if (key === 'akzentFarben') {
+      if (Array.isArray(wert) && wert.length === 4 && wert.every(istAkzent)) aus.akzentFarben = [...wert];
     } else if (key === 'kachelSymbol') {
       if (SYMBOL_FARBEN.includes(wert as SymbolFarbe)) aus.kachelSymbol = wert as SymbolFarbe;
     } else if (key === 'spalten') {
