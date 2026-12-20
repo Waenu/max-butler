@@ -36,10 +36,10 @@ export const EBENEN_KNOEPFE: Record<Ebene, KnopfDef[]> = {
     { id: 'rechner', text: 'Preisrechner', icon: 'calc' },
     { id: 'plus', text: 'Laden hinzufügen', icon: 'plus' },
     { id: 'einstellungen', text: 'Einstellungen', icon: 'sliders' },
-    { id: 'zaehler', text: 'Zähler hinter den Läden ein/aus', icon: 'todo' },
+    { id: 'zaehler', text: 'Zähler hinter den Läden ein/aus', icon: 'zaehler' },
     { id: 'summe', text: 'Summe je Laden (Einkauf) ein/aus', icon: null },
     { id: 'summeKorb', text: 'Summe je Laden (Warenkorb) ein/aus', icon: 'cart' },
-    { id: 'vorschau', text: 'Vorschauzeile wechseln (aus, Laufschrift, wechselnd)', icon: 'lines' },
+    { id: 'vorschau', text: 'Vorschauzeile wechseln (aus, Laufschrift, wechselnd)', icon: 'laufschrift' },
   ],
   laden: [
     { id: 'zurueck', text: 'Zurück', icon: 'back' },

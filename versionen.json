@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.100.1.0",
+    "datum": "2026-12-08",
+    "titel": "Neue Symbole für Zähler und Laufschrift",
+    "art": "Anpassung",
+    "punkte": [
+      "Die Knöpfe «Zähler hinter den Läden» (Kreis mit einer 1) und «Vorschauzeile wechseln» (Textzeilen mit Pfeil) haben eigene, verständliche Symbole, in der Knopfzeile und in der Liste unter Einstellungen → Knöpfe."
+    ],
+    "geprueft": [
+      "363 Unit-Tests",
+      "svelte-check",
+      "Browsertest der Knöpfe (Zähler-Knopf schaltet um), keine Konsolenfehler"
+    ],
+    "nichtGeprueft": [
+      "Handy"
+    ]
+  },
+  {
     "version": "0.100.0.0",
     "datum": "2026-12-08",
     "titel": "Läden ausblenden, ⋮ an der Zeile, Läden verwalten",

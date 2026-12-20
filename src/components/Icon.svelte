@@ -61,6 +61,8 @@
     pille: '<rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9.500 9.700l4.800 4.600" transform="rotate(0)"/>',
     tag: '<path d="M3.5 12.500V4.500h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.200"/>',
     hammer: '<g transform="rotate(-45 12 12)"><path d="M5.500 4h8l6.500 4.500h-14.500z"/><path d="M9 8.500h4V19.500a2 2 0 01-4 0z"/></g>',
+    zaehler: '<circle cx="12" cy="12" r="8.500"/><path d="M10 9l2-1.500v8"/>',
+    laufschrift: '<path d="M3 8h8M3 12h12M3 16h8"/><path d="M15.500 7.500l5 4.500-5 4.500"/>',
     tragkorb: '<path d="M4 11h16l-1.500 9h-13z"/><path d="M9 11V6.500a3 3 0 016 0V11"/><path d="M7.500 14.500h9M7 17.500h10"/>',
     korb: '<path d="M3 10h18l-2 10H5z"/><path d="M7.5 10l4.5-6.5L16.500 10"/><path d="M8.500 13.500v3.500M12 13.500v3.500M15.500 13.500v3.500"/>',
     listensuche: '<path d="M3 6h13M3 10h7M3 14h4M3 18h7"/><circle cx="15.5" cy="14" r="4"/><path d="M18.500 17l3 3"/>',

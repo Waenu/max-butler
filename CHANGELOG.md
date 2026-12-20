@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.100.1.0 – Neue Symbole für Zähler und Laufschrift (2026-12-20, Testversion)
+
+Art: Anpassung
+
+- Die Knöpfe «Zähler hinter den Läden» (Kreis mit einer 1) und «Vorschauzeile wechseln» (Textzeilen mit Pfeil) haben eigene, verständliche Symbole, in der Knopfzeile und in der Liste unter Einstellungen → Knöpfe.
+
+Geprüft: 363 Unit-Tests; svelte-check; Browsertest der Knöpfe (Zähler-Knopf schaltet um), keine Konsolenfehler
+Nicht geprüft: Handy
+
 ## 0.100.0.0 – Läden ausblenden, ⋮ an der Zeile, Läden verwalten (2026-12-20, Testversion)
 
 Art: Neue Funktion
