@@ -344,3 +344,36 @@ export function kategorieText(k: Pick<Kategorie, 'name' | 'zusatz'>): string {
   const z = k.zusatz === undefined ? 'etc.' : k.zusatz.trim();
   return z ? `${k.name} ${z}` : k.name;
 }
+
+/** Legt eine neue Gruppe (Oberkategorie) vor «Sonstiges» an. */
+export async function legeOberkategorieAn(db: ButlerDB, name: string, farbe: string | null): Promise<Oberkategorie> {
+  const sauber = normalisiereName(name);
+  if (!sauber) throw new Error('Bitte einen Namen eingeben.');
+  const alle = (await db.oberkategorien.toArray()).filter((o) => o.geloeschtAm === null);
+  if (alle.some((o) => suchSchluessel(o.name) === suchSchluessel(sauber))) throw new Error('Diese Gruppe gibt es schon.');
+  if (farbe !== null && !istFarbton(farbe)) throw new Error('Unbekannte Farbe.');
+  const t = jetzt();
+  // Ans Ende der eigenen Gruppen; «Sonstiges» steht ohnehin immer ganz unten.
+  const position = alle.filter((o) => o.name !== 'Sonstiges').reduce((m, o) => Math.max(m, o.position), -1) + 1;
+  const o: Oberkategorie = { id: neueId(), erstelltAm: t, geaendertAm: t, geloeschtAm: null, name: sauber, position, ...(farbe !== null ? { farbe } : {}) };
+  await db.oberkategorien.add(o);
+  return o;
+}
+
+/** Löscht eine leere Gruppe. Mit Kategorien darin geht es nicht: Erst verschieben oder löschen. */
+export async function loescheOberkategorie(db: ButlerDB, id: string): Promise<void> {
+  const o = await db.oberkategorien.get(id);
+  if (!o || o.geloeschtAm !== null) throw new Error('Die Gruppe gibt es nicht.');
+  if (o.name === 'Sonstiges') throw new Error('Diese Gruppe ist fest vorgegeben.');
+  const drin = (await db.kategorien.where('oberkategorieId').equals(id).toArray()).filter((k) => k.geloeschtAm === null).length;
+  if (drin > 0) throw new Error(`In der Gruppe stehen noch ${drin} ${drin === 1 ? 'Kategorie' : 'Kategorien'}. Verschiebe oder lösche sie zuerst.`);
+  await db.oberkategorien.update(id, { geloeschtAm: jetzt(), geaendertAm: jetzt() });
+}
+
+/** Neue Reihenfolge der Gruppen (ohne «Sonstiges», das steht immer unten). */
+export async function setzeOberReihenfolge(db: ButlerDB, ids: string[]): Promise<void> {
+  const t = jetzt();
+  await db.transaction('rw', db.oberkategorien, async () => {
+    for (const [i, id] of ids.entries()) await db.oberkategorien.update(id, { position: i, geaendertAm: t });
+  });
+}

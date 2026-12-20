@@ -10,18 +10,23 @@
     anzahl,
     onSchliessen,
     onSpeichern,
+    onLoeschen = undefined,
   }: {
-    ober: Oberkategorie;
+    /** null = neue Gruppe. */
+    ober: Oberkategorie | null;
     anzahl: number;
     onSchliessen: () => void;
     onSpeichern: (name: string, farbe: string | null) => Promise<void>;
+    /** Nur bei leeren Gruppen angeboten. */
+    onLoeschen?: () => Promise<void>;
   } = $props();
+  let frage = $state(false);
 
-  let name = $state(untrack(() => ober.name));
-  let farbe = $state<string | null>(untrack(() => ober.farbe ?? null));
+  let name = $state(untrack(() => ober?.name ?? ''));
+  let farbe = $state<string | null>(untrack(() => ober?.farbe ?? null));
   let fehler = $state('');
   let laeuft = $state(false);
-  const anfang = untrack(() => JSON.stringify([ober.name, ober.farbe ?? null]));
+  const anfang = untrack(() => JSON.stringify([ober?.name ?? '', ober?.farbe ?? null]));
 
   async function schliessen() {
     if (laeuft) return;
@@ -40,7 +45,7 @@
   }
 </script>
 
-<Sheet titel="Gruppe bearbeiten" onSchliessen={schliessen} speichert>
+<Sheet titel={ober ? 'Gruppe bearbeiten' : 'Neue Gruppe'} onSchliessen={schliessen} speichert>
   <label class="lbl" for="obername">Name der Gruppe</label>
   <input id="obername" class="field" bind:value={name} maxlength="60" autocomplete="off" />
 
@@ -53,4 +58,16 @@
   </div>
   <button type="button" class="btn zweit" onclick={() => (farbe = null)} disabled={farbe === null}>Keine Gruppenfarbe (jede Kategorie behält ihre)</button>
   {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
+  {#if ober && onLoeschen}
+    {#if anzahl > 0}
+      <p class="muted">Zum Löschen muss die Gruppe leer sein: verschiebe oder lösche zuerst die {anzahl} {anzahl === 1 ? 'Kategorie' : 'Kategorien'}.</p>
+    {:else if !frage}
+      <button class="btn danger" type="button" onclick={() => (frage = true)}>Gruppe löschen …</button>
+    {:else}
+      <div class="warnbox" role="alert">Gruppe «{ober.name}» löschen?
+        <button class="btn danger" type="button" onclick={() => onLoeschen?.()}>Ja, löschen</button>
+        <button class="btn zweit" type="button" onclick={() => (frage = false)}>Abbrechen</button>
+      </div>
+    {/if}
+  {/if}
 </Sheet>

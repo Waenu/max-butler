@@ -26,6 +26,7 @@
   import AbgleichPanel from './AbgleichPanel.svelte';
   import HubPanel from './HubPanel.svelte';
   import EinheitenPanel from './EinheitenPanel.svelte';
+  import KategorienPanel from './KategorienPanel.svelte';
   import Farbmischer from './Farbmischer.svelte';
   import { eigeneFarbe, hslAlsHsv, hsvZuRgb, leseEigeneFarbe } from '../lib/farben';
   import { ladeEigenenStandard, merkeEigenenStandard, type EigenerStandard } from '../lib/eigenerStandard';
@@ -175,7 +176,7 @@
     ['darstellung', 'Darstellung'],
     ['laeden', 'Läden'],
     ['artikel', 'Artikel'],
-    ['einheiten', 'Einheiten'],
+    ['einheiten', 'Einheiten & Kategorien'],
     ['kacheln', 'Kacheln'],
     ['papierkorb', 'Papierkorb'],
     ['knoepfe', 'Knöpfe'],
@@ -457,7 +458,10 @@
   {:else if reiter === 'papierkorb'}
     <PapierkorbPanel onGeaendert={onPapierkorbGeaendert} />
   {:else if reiter === 'einheiten'}
+    <h3 class="dabschnitt">Einheiten</h3>
     <EinheitenPanel />
+    <h3 class="dabschnitt">Kategorien</h3>
+    <KategorienPanel />
   {:else if reiter === 'daten'}
     <p class="muted" style="margin-top:0">Hier steht alles zu Sicherung, Abgleich und Austausch deiner Daten. Deine Daten liegen auf diesem Gerät: sichere sie regelmässig.</p>
     {#if HUB_SICHTBAR}

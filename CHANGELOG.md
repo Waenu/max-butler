@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.96.0.0 – Einstellungen: Einheiten & Kategorien in einem Reiter, Kategorien verwalten (2026-12-20, Testversion)
+
+Art: Neue Funktion
+
+- Der Reiter «Einheiten» heisst jetzt «Einheiten & Kategorien» und hat zwei Abschnitte: Einheiten (wie bisher) und Kategorien.
+- Kategorien: alle Gruppen mit Farbpunkt und Zahl der Kategorien, aufklappbar; darunter die Kategorien mit Zahl der Artikel. Tippen auf eine Kategorie öffnet das Bearbeiten (Name, Zusatz, Gruppe, Löschen), ✎ an der Gruppe das Bearbeiten der Gruppe (Name, Farbe). Mit den Pfeilen ▲▼ ordnest du Gruppen und Kategorien an.
+- Neu: «+ Neue Gruppe» und «+ Neue Kategorie in <Gruppe>»; eine leere Gruppe lässt sich löschen (mit Rückfrage), eine Gruppe mit Kategorien nicht (erst verschieben oder löschen). Die Zeile oben zeigt «N Kategorien in M Gruppen» und wie viele Artikel keine Kategorie haben.
+
+Geprüft: 359 Unit-Tests (neu: Gruppe anlegen, nur leere löschen, Reihenfolge); svelte-check; Browsertest: ein Reiter, Zähler, neue Gruppe erscheint vor «Sonstiges», neue Kategorie mit Zusatz, Gruppe nach oben, keine Konsolenfehler, Screenshot geprüft
+Nicht geprüft: Handy; Löschen einer Gruppe im Browser; Verschieben einer Kategorie in eine andere Gruppe (geht über das Feld «Oberkategorie» im Bearbeiten, nicht per Ziehen)
+
 ## 0.95.0.0 – Gruppen (Oberkategorien) bearbeiten, Gruppenfarbe für alle Kategorien (2026-12-20, Testversion)
 
 Art: Neue Funktion

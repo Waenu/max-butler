@@ -52,3 +52,28 @@ describe('Gruppenfarbe', () => {
     expect((await ladeKategorien(db)).ober.find((x) => x.id === o1.id)!.name).toBe('Neue Gruppe');
   });
 });
+
+describe('Gruppen anlegen und löschen', () => {
+  it('neue Gruppe, Umbenennen, nur leere Gruppen löschen, Reihenfolge', async () => {
+    const { ButlerDB } = await import('./db');
+    const { ersterStart } = await import('./seed');
+    const k = await import('./kategorien');
+    const db = new ButlerDB('test-' + crypto.randomUUID());
+    await ersterStart(db);
+    const neu = await k.legeOberkategorieAn(db, 'Tiere', '200');
+    expect(neu.farbe).toBe('200');
+    await expect(k.legeOberkategorieAn(db, 'tiere', null)).rejects.toThrow('gibt es schon');
+    const vorher = (await k.ladeKategorien(db)).ober.map((o) => o.name);
+    expect(vorher[vorher.length - 1]).toBe('Sonstiges');
+    expect(vorher).toContain('Tiere');
+    const kat = await k.legeKategorieAn(db, 'Hunde', neu.id, '10');
+    expect(kat.farbe).toBe('200');
+    await expect(k.loescheOberkategorie(db, neu.id)).rejects.toThrow('noch 1 Kategorie');
+    await k.loescheKategorie(db, kat.id);
+    await k.loescheOberkategorie(db, neu.id);
+    expect((await k.ladeKategorien(db)).ober.map((o) => o.name)).not.toContain('Tiere');
+    const ids = (await k.ladeKategorien(db)).ober.filter((o) => o.name !== 'Sonstiges').map((o) => o.id).reverse();
+    await k.setzeOberReihenfolge(db, ids);
+    expect((await k.ladeKategorien(db)).ober[0]!.id).toBe(ids[0]);
+  });
+});
