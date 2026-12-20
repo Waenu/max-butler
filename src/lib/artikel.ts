@@ -298,7 +298,7 @@ export interface ListenUebersicht {
 
 /** Läden-Liste einer Rubrik mit Zähler (was auf der Liste steht) und Vorschau der ersten Namen. */
 export async function ladeListenUebersicht(db: ButlerDB, rubrikId: string, benutzerId: string = LOKALER_BENUTZER): Promise<ListenUebersicht[]> {
-  const geordnet = (await ladeListenGeordnet(db, rubrikId, benutzerId)).listen;
+  const geordnet = (await ladeListenGeordnet(db, rubrikId, benutzerId)).listen.filter((x) => !x.liste.verborgen);
   const listen = geordnet.map((x) => x.liste);
   const benoetigt = new Set(
     (await db.artikelRubriken.where('rubrikId').equals(rubrikId).toArray()).filter((z) => z.status === 'benoetigt' && z.geloeschtAm === null).map((z) => z.artikelId),

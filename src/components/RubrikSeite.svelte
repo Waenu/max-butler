@@ -15,6 +15,8 @@
     loescheListe,
     naechsteSortierung,
     pinneListe,
+    ladeVerborgeneListen,
+    setzeListeVerborgen,
     setzeListenReihenfolge,
     setzeSortierung,
     stelleListeWiederHer,
@@ -64,6 +66,8 @@
     });
   }
   let ziele = $state.raw<Rubrik[]>([]);
+  let verborgene = $state.raw<Liste[]>([]);
+  let verborgeneOffen = $state(false);
   let bearbeite = $state.raw<null | { u: ListenUebersicht; inhalt: { artikel: number; nurHier: number } }>(null);
 
   const SORT_TEXT: Record<Sortierung, string> = { handisch: 'eigene Reihenfolge', alphabet: 'A–Z', haeufigkeit: 'nach Häufigkeit' };
@@ -75,6 +79,7 @@
     const u = await ladeListenUebersicht(db, rubrikId);
     sortierung = await ladeSortierung(db, rubrikId);
     uebersicht = u;
+    verborgene = await ladeVerborgeneListen(db, rubrikId);
     ziele = (await ladeRubriken(db)).filter((r) => r.id !== rubrikId && r.typ !== 'abos');
     geladen = true;
   }
@@ -150,6 +155,25 @@
       }
       await laden();
     });
+  }
+  async function ladenVerbergen() {
+    if (!bearbeite) return;
+    const { liste } = bearbeite.u;
+    await setzeListeVerborgen(db, liste.id, true);
+    bearbeite = null;
+    await laden();
+    zeigeToast(`«${liste.name}» ausgeblendet`, async () => {
+      await setzeListeVerborgen(db, liste.id, false);
+      await laden();
+    });
+  }
+  async function ladenEinblenden(l: Liste) {
+    await setzeListeVerborgen(db, l.id, false);
+    await laden();
+    zeigeToast(`«${l.name}» wieder eingeblendet`);
+  }
+  async function oeffneOptionen(u: ListenUebersicht) {
+    bearbeite = { u, inhalt: await zaehleListeInhalt(db, u.liste.id) };
   }
   async function ladenLoeschen() {
     if (!bearbeite) return;
@@ -230,13 +254,26 @@
         {#if anzeige.ladenSumme && u.summe > 0}<span class="lsum">CHF {u.summe.toFixed(2)}</span>{/if}
         {#if anzeige.ladenSummeKorb && u.korbAnzahl > 0}<span class="lsum lkorb" title="Summe im Warenkorb"><Icon name="cart" size={14} /> CHF {u.korbSumme.toFixed(2)}{u.korbOhnePreis > 0 ? ` (${u.korbOhnePreis} ohne Preis)` : ''}</span>{/if}
         {#if anzeige.zaehler}<span class="count" class:zero={u.anzahl === 0}>{u.anzahl}</span>{/if}
+        <span class="lmenue" role="button" tabindex="-1" aria-label="Optionen: {u.liste.name}" onclick={(e) => { e.stopPropagation(); void oeffneOptionen(u); }} onpointerdown={(e) => e.stopPropagation()} onkeydown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); void oeffneOptionen(u); } }}>⋮</span>
       </button>
     {/each}
     {#if z.gehobenId}
       <div class="lrow platzhalter" style="order:{z.platz(z.gehobenId)}" aria-hidden="true"></div>
     {/if}
   </div>
-  <p class="hinweis">Halten: bearbeiten oder verschieben. Oben können 3 angeheftet sein.</p>
+  <p class="hinweis">Halten oder ⋮: bearbeiten, verschieben, ausblenden. Oben können 3 angeheftet sein.</p>
+{/if}
+{#if verborgene.length > 0}
+  <button id="ausgeblendet" type="button" class="verborgenkopf" aria-expanded={verborgeneOffen} onclick={() => (verborgeneOffen = !verborgeneOffen)}>
+    Ausgeblendet ({verborgene.length}) {verborgeneOffen ? '▴' : '▾'}
+  </button>
+  {#if verborgeneOffen}
+    <div class="verborgenliste">
+      {#each verborgene as l (l.id)}
+        <div class="verborgenzeile"><span>{l.name}</span><button type="button" class="btn zweit" onclick={() => ladenEinblenden(l)}>Einblenden</button></div>
+      {/each}
+    </div>
+  {/if}
 {/if}
 
 {#if neu}
@@ -256,6 +293,7 @@
     {ziele}
     onVerschieben={ladenVerschieben}
     onLoeschen={ladenLoeschen}
+    onVerbergen={ladenVerbergen}
   />
 {/if}
 

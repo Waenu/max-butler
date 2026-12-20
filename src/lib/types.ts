@@ -75,6 +75,8 @@ export interface Liste extends Basis {
   farbe?: string | null;
   /** Website für das Symbol des Ladens (zum Beispiel migros.ch). Fehlt sie, rät die App aus dem Namen. */
   website?: string | null;
+  /** Ausgeblendet: nicht in der Liste der Rubrik, Artikel bleiben und werden von der Suche gefunden. Fehlt = sichtbar. */
+  verborgen?: boolean;
   /** Abhaken öffnet eine Bestellung statt «gekauft» (Konzept 11a). */
   onlineHaendler: boolean;
   /** Entwurf (Konzept 12a): Die Liste ist ein Lagerort mit Bestand pro Artikel. */

@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.100.0.0 – Läden ausblenden, ⋮ an der Zeile, Läden verwalten (2026-12-20, Testversion)
+
+Art: Neue Funktion
+
+- Jede Laden-Zeile in der Rubrik hat am Ende ein ⋮, das die Laden-Optionen öffnet (wie das Halten): Name, Farbe, Webseite, anheften, in andere Rubrik verschieben, ausblenden, löschen.
+- Läden lassen sich ausblenden: Sie stehen dann nicht mehr in der Liste der Rubrik und nicht in den Zählern der Liste, behalten aber ihre Artikel (die Suche findet sie weiter). Einblenden: ganz unten in der Rubrik unter «Ausgeblendet (n)» mit «Einblenden», oder in den Einstellungen. Ausblenden hat «Rückgängig».
+- Einstellungen → Läden → «Läden verwalten»: alle Läden nach Rubrik; pro Laden die Rubrik wechseln (mit Rückgängig), aus- und einblenden, löschen (mit Rückfrage und Rückgängig).
+
+Geprüft: 363 Unit-Tests (neu: Laden ausblenden und einblenden); svelte-check; Browsertest: ⋮ öffnet die Optionen, ausblenden, «Ausgeblendet (1)» mit dem Laden, Einblenden, Läden verwalten mit 22 Läden, Ausblenden von dort, keine Konsolenfehler, Screenshot geprüft
+Nicht geprüft: Handy; Rubrik wechseln und Löschen in der Verwaltung im Browser (Funktionen wie bei den Laden-Optionen); Zugriff auf einen ausgeblendeten Laden direkt (nur über Einblenden oder die Suche)
+
 ## 0.99.0.0 – Läden-Schalter als Knöpfe, Stufe und Schriftfarbe entfernt (2026-12-20, Testversion)
 
 Art: Neue Funktion

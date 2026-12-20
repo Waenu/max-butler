@@ -300,3 +300,11 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .reiterfarbe .tabs.mitteZu #tab-b .n { right: 32px; }
 /* Einheiten-Auswahl (Felder mit «Mehr …») braucht die ganze Breite. */
 .zweispalt > div:has(.einwahl), .form .two > div:has(.einwahl) { grid-column: 1 / -1; }
+
+/* Läden: ⋮ am Zeilenende und der Bereich «Ausgeblendet» */
+.lrow .lmenue { flex: none; width: 36px; height: 40px; display: grid; place-items: center; font-size: 1.4rem; line-height: 1; color: var(--muted); border-radius: 10px; }
+.verborgenkopf { display: block; width: 100%; text-align: left; padding: 14px 4px; font-weight: 700; color: var(--muted); border-top: 1px solid var(--line); margin-top: 8px; }
+.verborgenliste { display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; }
+.verborgenzeile { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 12px; background: var(--surface2); }
+.verborgenzeile span { flex: 1; font-weight: 600; }
+.verborgenzeile .btn { margin: 0; width: auto; padding: 8px 14px; }

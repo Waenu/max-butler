@@ -27,6 +27,7 @@
   import HubPanel from './HubPanel.svelte';
   import EinheitenPanel from './EinheitenPanel.svelte';
   import KategorienPanel from './KategorienPanel.svelte';
+  import LaedenVerwalten from './LaedenVerwalten.svelte';
   import Farbmischer from './Farbmischer.svelte';
   import { eigeneFarbe, hslAlsHsv, hsvZuRgb, leseEigeneFarbe } from '../lib/farben';
   import { ladeEigenenStandard, merkeEigenenStandard, type EigenerStandard } from '../lib/eigenerStandard';
@@ -556,6 +557,8 @@
     <p class="muted" style="margin-top:0">Vorschauzeile: zeigt unter dem Namen, was in diesem Laden benötigt wird.</p>
     <WertKnopf titel="Vorschauzeile" optionen={VORSCHAU_MODI.map((m) => ({ id: m, text: VORSCHAU_TEXT[m] }))} wert={anzeige.vorschau} onWahl={(id) => setzeAnzeige(db, 'vorschau', id as VorschauModus)} />
     {@render schalterZeilen(LAEDEN)}
+    <h3 class="dabschnitt">Läden verwalten</h3>
+    <LaedenVerwalten />
   {:else if reiter === 'artikel'}
     <p class="muted" style="margin-top:0">Die Schalter ändern nur die Anzeige, nie deine Daten.</p>
     {@render schalterZeilen(ARTIKEL)}

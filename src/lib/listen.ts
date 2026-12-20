@@ -310,3 +310,15 @@ export async function verschiebeListeZurueck(db: ButlerDB, spur: VerschiebeSpur)
     await db.listen.put({ ...spur.alt, geaendertAm: t });
   });
 }
+
+/** Blendet einen Laden in der Liste der Rubrik aus oder wieder ein. Die Artikel bleiben, die Suche findet sie weiter. */
+export async function setzeListeVerborgen(db: ButlerDB, listeId: string, verborgen: boolean): Promise<void> {
+  const l = await db.listen.get(listeId);
+  if (!l || l.geloeschtAm !== null) throw new Error('Den Laden gibt es nicht.');
+  await db.listen.update(listeId, { verborgen: verborgen ? true : undefined, geaendertAm: new Date().toISOString() });
+}
+
+/** Die ausgeblendeten Läden (Listen) einer Rubrik, alphabetisch. */
+export async function ladeVerborgeneListen(db: ButlerDB, rubrikId: string): Promise<Liste[]> {
+  return (await db.listen.where('rubrikId').equals(rubrikId).toArray()).filter((l) => l.geloeschtAm === null && l.verborgen).sort(alphabetisch);
+}

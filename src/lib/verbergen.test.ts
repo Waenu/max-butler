@@ -140,3 +140,20 @@ describe('Warenkorb gehört dem Laden (Einkaufsrubrik)', () => {
     expect((await db.artikelRubriken.where('artikelId').equals(a.id).first())!.korbListeId).toBeUndefined();
   });
 });
+
+describe('Laden ausblenden', () => {
+  it('ausgeblendeter Laden fehlt in der Übersicht, bleibt bei den Verborgenen, einblenden bringt ihn zurück; Artikel bleiben', async () => {
+    const { ladeListenUebersicht } = await import('./artikel');
+    const { ladeVerborgeneListen, setzeListeVerborgen } = await import('./listen');
+    const { db, shoppen, liste, neu } = await aufgebaut();
+    await neu('Schraube');
+    expect((await ladeListenUebersicht(db, shoppen.id)).map((u) => u.liste.name)).toEqual(['Coop']);
+    await setzeListeVerborgen(db, liste.id, true);
+    expect(await ladeListenUebersicht(db, shoppen.id)).toEqual([]);
+    expect((await ladeVerborgeneListen(db, shoppen.id)).map((l) => l.name)).toEqual(['Coop']);
+    expect((await db.artikelListen.toArray()).filter((v) => v.listeId === liste.id && v.geloeschtAm === null)).toHaveLength(1);
+    await setzeListeVerborgen(db, liste.id, false);
+    expect((await ladeListenUebersicht(db, shoppen.id)).map((u) => u.liste.name)).toEqual(['Coop']);
+    expect(await ladeVerborgeneListen(db, shoppen.id)).toEqual([]);
+  });
+});

@@ -20,6 +20,7 @@
     onPin,
     ziele,
     onVerschieben,
+    onVerbergen = undefined,
     onLoeschen,
   }: {
     liste: Liste;
@@ -34,6 +35,8 @@
     /** Rubriken, in die sich die Liste verschieben lässt (ohne die eigene und ohne Abos). */
     ziele: Rubrik[];
     onVerschieben: (rubrikId: string) => Promise<void>;
+    /** Blendet den Laden aus der Liste der Rubrik aus. */
+    onVerbergen?: () => Promise<void>;
     onLoeschen: () => Promise<void>;
   } = $props();
 
@@ -107,6 +110,13 @@
     <p class="muted">{gepinnt ? 'Oben angeheftet.' : 'Nicht angeheftet.'} {anzahlPins} von {MAX_PINS} sind oben angeheftet.</p>
     <button class="btn zweit" type="button" disabled={laeuft} onclick={() => ausfuehren(onPin)}>{gepinnt ? 'Nicht mehr oben anheften' : 'Oben anheften'}</button>
   </div>
+
+  {#if onVerbergen}
+    <div class="gefahr">
+      <p class="muted">Ausgeblendet steht der Laden nicht mehr in der Liste. Seine Artikel bleiben und die Suche findet sie weiter. Einblenden: ganz unten in der Liste unter «Ausgeblendet» oder in den Einstellungen → Läden.</p>
+      <button id="ladenausblenden" class="btn zweit" type="button" disabled={laeuft} onclick={() => ausfuehren(onVerbergen)}>{einzahlListe(bezeichnung)} ausblenden</button>
+    </div>
+  {/if}
 
   {#if ziele.length > 0}
     <div class="gefahr">
