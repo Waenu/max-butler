@@ -64,6 +64,12 @@
       window.removeEventListener('touchmove', sperre);
     }
   }
+  /** Losgelassen oder abgebrochen, bevor die Einheit angehoben wurde: nichts anheben. */
+  function abbruch() {
+    if (gehoben) return;
+    clearTimeout(timer);
+    window.removeEventListener('touchmove', sperre);
+  }
   function bewegen(e: PointerEvent) {
     if (!gehoben) return;
     schwebe = { ...schwebe, x: e.clientX - griff.x, y: e.clientY - griff.y };
@@ -164,6 +170,9 @@
         style={gehoben === e.id ? `position:fixed;left:${schwebe.x}px;top:${schwebe.y}px;width:${schwebe.w}px;height:${schwebe.h}px;margin:0;z-index:70;pointer-events:none;` : ''}
         onpointerdown={(ev) => beginn(ev, e.id)}
         onpointermove={vorLangemDruck}
+        onpointerup={abbruch}
+        onpointercancel={abbruch}
+        onpointerleave={abbruch}
         onclick={() => waehle(e.id)}
         oncontextmenu={(ev) => ev.preventDefault()}>{einheitMitZahl(e.name, zahlWert)}</button>
     {/each}
@@ -187,6 +196,9 @@
           style={gehoben === e.id ? `position:fixed;left:${schwebe.x}px;top:${schwebe.y}px;width:${schwebe.w}px;height:${schwebe.h}px;margin:0;z-index:70;pointer-events:none;` : ''}
           onpointerdown={(ev) => beginn(ev, e.id)}
           onpointermove={vorLangemDruck}
+        onpointerup={abbruch}
+        onpointercancel={abbruch}
+        onpointerleave={abbruch}
           onclick={() => waehle(e.id)}
           oncontextmenu={(ev) => ev.preventDefault()}>{einheitMitZahl(e.name, zahlWert)}</button>
       {:else}

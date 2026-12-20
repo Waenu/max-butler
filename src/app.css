@@ -472,3 +472,16 @@ html[data-knopflage='unten'] .bar2 .bz2:has(.knopfraster.gross) { border-top: 0;
 .sheet .tabs button.reiterhoch { box-shadow: 0 8px 20px rgb(0 0 0 / 0.35); background: var(--surface); color: var(--fg); user-select: none; }
 .sheet .tabs button.reiterziel { box-shadow: inset 4px 0 0 var(--accent); }
 .sheet .tabs button { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+/* Einstellungen als Kacheln: ein Bildschirm mit allen Bereichen */
+.bereiche { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.bereich { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 96px; padding: 14px; border-radius: 18px; background: var(--surface2); color: var(--fg); text-align: left; font-weight: 700; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.bereich .ic { color: var(--accent); }
+.bereich.reiterhoch { box-shadow: 0 10px 24px rgb(0 0 0 / 0.35); background: var(--surface); }
+.bereich.reiterziel { box-shadow: inset 5px 0 0 var(--accent); }
+/* Reihenfolge der Einstellungen in der Darstellung */
+.rfliste { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
+.rfzeile { display: flex; align-items: center; gap: 4px; }
+.rfzeile .rftext { flex: 1; padding: 10px 12px; border-radius: 12px; background: var(--surface2); font-weight: 600; }
+.kpknopf { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--surface2); color: var(--accent); font-size: 0.8rem; }
+.kpknopf:disabled { opacity: 0.3; }

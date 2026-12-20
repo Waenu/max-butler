@@ -168,7 +168,7 @@
     resetMeldung = 'Auf die Werkseinstellung zurückgesetzt.';
   }
   type Reiter = 'allgemein' | 'darstellung' | 'laeden' | 'artikel' | 'einheiten' | 'knoepfe' | 'kacheln' | 'papierkorb' | 'daten';
-  let reiter = $state<Reiter>(untrack(() => (hub.zeigeReiter || abgleich.zeigeReiter ? 'daten' : 'allgemein')));
+  let reiter = $state<Reiter | null>(untrack(() => (hub.zeigeReiter || abgleich.zeigeReiter ? 'daten' : anzeige.einstellungenAufbau === 'kacheln' ? null : 'allgemein')));
   abgleich.zeigeReiter = false;
   hub.zeigeReiter = false;
   const REITER: [Reiter, string][] = [
@@ -214,7 +214,7 @@
       window.addEventListener('pointermove', reiterBewegen);
       window.addEventListener('pointerup', reiterEnde);
       window.addEventListener('pointercancel', reiterEnde);
-    }, 600);
+    }, 1000);
   }
   function reiterVorLang(e: PointerEvent) {
     if (gehobenReiter) return;
@@ -222,6 +222,12 @@
       clearTimeout(reiterTimer);
       window.removeEventListener('touchmove', reiterSperre);
     }
+  }
+  /** Losgelassen oder abgebrochen, bevor der Reiter angehoben wurde: nichts anheben. */
+  function reiterAbbruch() {
+    if (gehobenReiter) return;
+    clearTimeout(reiterTimer);
+    window.removeEventListener('touchmove', reiterSperre);
   }
   function reiterBewegen(e: PointerEvent) {
     if (!gehobenReiter) return;
@@ -243,6 +249,14 @@
       const richtung = e.clientX < r.left + 40 ? -1 : e.clientX > r.right - 40 ? 1 : 0;
       if (richtung) reiterAuto = setInterval(() => leiste.scrollBy({ left: richtung * 14 }), 30);
     }
+  }
+  const BEREICH_ICONS: Record<string, string> = { allgemein: 'zahnrad', darstellung: 'sun', kacheln: 'spalten3', laeden: 'cart', artikel: 'tag', einheiten: 'liste', knoepfe: 'sliders', papierkorb: 'trash', daten: 'kalender' };
+  async function schiebeReiter(i: number, richtung: -1 | 1) {
+    const ids = reiterGeordnet.map(([id]) => id as string);
+    const j = i + richtung;
+    if (j < 0 || j >= ids.length) return;
+    [ids[i], ids[j]] = [ids[j]!, ids[i]!];
+    await setzeAnzeige(db, 'einstellungsReiter', ids);
   }
   async function reiterEnde() {
     window.removeEventListener('pointermove', reiterBewegen);
@@ -389,23 +403,41 @@
 {/snippet}
 
 <Sheet titel="Einstellungen" {onSchliessen} speichert>
+  {#if anzeige.einstellungenAufbau === 'menue'}
   <ReiterLeiste klasse="scroll">
     {#each reiterGeordnet as [id, text] (id)}
-      <button
-        role="tab"
-        data-reiter={id}
-        class:reiterhoch={gehobenReiter === id}
-        class:reiterziel={reiterZiel === id}
-        style={gehobenReiter === id ? `position:fixed;left:${reiterSchwebe.x}px;top:${reiterSchwebe.y}px;width:${reiterSchwebe.w}px;height:${reiterSchwebe.h}px;margin:0;z-index:80;pointer-events:none;` : ''}
-        aria-selected={reiter === id}
-        onpointerdown={(e) => reiterBeginn(e, id)}
-        onpointermove={reiterVorLang}
-        oncontextmenu={(e) => e.preventDefault()}
-        onclick={(e) => { if (reiterKlickSchlucken) return; reiter = id; e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }}>{text}</button>
+      <button role="tab" aria-selected={reiter === id} onclick={(e) => { reiter = id; e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }}>{text}</button>
     {/each}
   </ReiterLeiste>
+  {:else if reiter !== null}
+    <button id="alleBereiche" type="button" class="btn zweit" style="margin-top:0" onclick={() => (reiter = null)}>‹ Alle Bereiche</button>
+  {/if}
 
-  {#if reiter === 'allgemein'}
+  {#if reiter === null}
+    <p class="muted" style="margin-top:0">Tippe einen Bereich an. Zum Verschieben eine Kachel etwa 1 Sekunde halten und ziehen.</p>
+    <div class="bereiche" id="bereichkacheln">
+      {#each reiterGeordnet as [id, text] (id)}
+        <button
+          type="button"
+          class="bereich"
+          data-reiter={id}
+          class:reiterhoch={gehobenReiter === id}
+          class:reiterziel={reiterZiel === id}
+          style={gehobenReiter === id ? `position:fixed;left:${reiterSchwebe.x}px;top:${reiterSchwebe.y}px;width:${reiterSchwebe.w}px;height:${reiterSchwebe.h}px;margin:0;z-index:80;pointer-events:none;` : ''}
+          onpointerdown={(e) => reiterBeginn(e, id)}
+          onpointermove={reiterVorLang}
+          onpointerup={reiterAbbruch}
+          onpointercancel={reiterAbbruch}
+          onpointerleave={reiterAbbruch}
+          oncontextmenu={(e) => e.preventDefault()}
+          onclick={() => { if (reiterKlickSchlucken) return; reiter = id; }}
+        >
+          <Icon name={BEREICH_ICONS[id] ?? 'sliders'} size={34} />
+          <span>{text}</span>
+        </button>
+      {/each}
+    </div>
+  {:else if reiter === 'allgemein'}
     <label class="lbl" for="meinname">Dein Name</label>
     <input id="meinname" class="field" bind:value={neuerName} maxlength="40" onchange={() => neuerName.trim() && onName(neuerName.trim())} />
 
@@ -429,6 +461,18 @@
     {/if}
     {#if resetMeldung}<p class="ok">{resetMeldung}</p>{/if}
   {:else if reiter === 'darstellung'}
+    <WertKnopf titel="Aufbau der Einstellungen" text="Menü: oben eine Reiterleiste. Kacheln: ein Bildschirm mit allen Bereichen, Tippen öffnet einen Bereich." optionen={[{ id: 'menue', text: 'Menü' }, { id: 'kacheln', text: 'Kacheln' }]} wert={anzeige.einstellungenAufbau} onWahl={(id) => setzeAnzeige(db, 'einstellungenAufbau', id as 'menue' | 'kacheln')} />
+    <p class="lbl">Reihenfolge der Einstellungen</p>
+    <div id="reihenfolgeliste" class="rfliste">
+      {#each reiterGeordnet as [id, text], i (id)}
+        <div class="rfzeile">
+          <span class="rftext">{text}</span>
+          <button type="button" class="kpknopf" aria-label="{text} nach oben" disabled={i === 0} onclick={() => schiebeReiter(i, -1)}>▲</button>
+          <button type="button" class="kpknopf" aria-label="{text} nach unten" disabled={i === reiterGeordnet.length - 1} onclick={() => schiebeReiter(i, 1)}>▼</button>
+        </div>
+      {/each}
+    </div>
+
     <WertKnopf titel="Hell oder dunkel" optionen={[{ id: 'system', text: 'System' }, { id: 'light', text: 'Hell' }, { id: 'dark', text: 'Dunkel' }]} wert={theme} onWahl={(id) => onTheme(id as Theme)} />
 
     <p class="lbl">Akzentfarbe</p>

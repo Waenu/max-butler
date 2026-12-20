@@ -104,3 +104,11 @@ describe('Reihenfolge der Einstellungs-Reiter', () => {
     expect(ordneEinstellungsReiter('kaputt')).toHaveLength(9);
   });
 });
+
+describe('Aufbau der Einstellungen', () => {
+  it('Menü ist die Vorgabe, Kacheln wird übernommen, Unbekanntes fällt zurück', () => {
+    expect(bereinigeAnzeige({}).einstellungenAufbau).toBe('menue');
+    expect(bereinigeAnzeige({ einstellungenAufbau: 'kacheln' }).einstellungenAufbau).toBe('kacheln');
+    expect(bereinigeAnzeige({ einstellungenAufbau: 'x' }).einstellungenAufbau).toBe('menue');
+  });
+});

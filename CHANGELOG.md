@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.98.0.0 – Einstellungen: Reihenfolge mit Pfeilen, Aufbau Menü oder Kacheln (2026-12-20, Testversion)
+
+Art: Neue Funktion und Fehlerbehebung
+
+- Darstellung: neuer Bereich «Reihenfolge der Einstellungen» mit allen Bereichen und Pfeilen ▲▼ (gilt in beiden Ansichten).
+- Darstellung: Schalter «Aufbau der Einstellungen»: Menü (Reiterleiste, wie bisher) oder Kacheln (ein Bildschirm mit einer Kachel pro Bereich, Tippen öffnet, «‹ Alle Bereiche» führt zurück). Die Kacheln lassen sich etwa 1 Sekunde halten und ziehen. Vorgabe bleibt Menü.
+- In der Reiterleiste gibt es kein Ziehen mehr (nur die Pfeile).
+- Fehler behoben: Beim Halten-und-Ziehen startete der Zeitgeber schon beim Antippen und hob das Element auch nach dem Loslassen nachträglich an (in der Reiterleiste der Einstellungen, 0.97.0.0, und in der Einheiten-Auswahl, 0.90.0.0). Jetzt bricht Loslassen oder Abbrechen vor dem Anheben den Zeitgeber ab.
+
+Geprüft: 362 Unit-Tests (neu: Aufbau der Einstellungen); svelte-check; Browsertest: Menü als Vorgabe, Pfeil verschiebt «Kacheln», Aufbau Kacheln mit 9 Bereichen und «Alle Bereiche», Tipp öffnet, nach einem Tipp hebt sich nichts nachträglich an (Einstellungen und Einheiten), nach 0,5 s noch nicht angehoben, nach 1,2 s angehoben, Ziehen nach vorn, keine Konsolenfehler
+Nicht geprüft: Handy (Touch)
+
 ## 0.97.0.0 – Reiter der Einstellungen verschiebbar (2026-12-20, Testversion)
 
 Art: Neue Funktion
