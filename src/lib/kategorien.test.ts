@@ -77,3 +77,24 @@ describe('Gruppen anlegen und löschen', () => {
     expect((await k.ladeKategorien(db)).ober[0]!.id).toBe(ids[0]);
   });
 });
+
+describe('Gruppenfarben vorschlagen', () => {
+  it('jede Gruppe ohne Farbe bekommt eine eigene, bestehende bleibt', async () => {
+    const { ButlerDB } = await import('./db');
+    const { ersterStart } = await import('./seed');
+    const k = await import('./kategorien');
+    const db = new ButlerDB('test-' + crypto.randomUUID());
+    await ersterStart(db);
+    const vor = await k.ladeKategorien(db);
+    await k.aendereOberkategorie(db, vor.ober[0]!.id, { farbe: '10' });
+    const n = await k.schlageGruppenfarbenVor(db);
+    expect(n).toBe(vor.ober.length - 1);
+    const nach = await k.ladeKategorien(db);
+    expect(nach.ober[0]!.farbe).toBe('10');
+    const farben = nach.ober.map((o) => o.farbe);
+    expect(farben.every((f) => !!f)).toBe(true);
+    expect(new Set(farben).size).toBe(farben.length);
+    for (const o of nach.ober) expect(nach.kategorien.filter((x) => x.oberkategorieId === o.id).every((x) => x.farbe === o.farbe)).toBe(true);
+    expect(await k.schlageGruppenfarbenVor(db)).toBe(0);
+  });
+});

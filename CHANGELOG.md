@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.96.1.0 – Gruppenfarben vorschlagen (2026-12-20, Testversion)
+
+Art: Neue Funktion
+
+- Einstellungen → Einheiten & Kategorien → Kategorien: Der Knopf «Gruppenfarben vorschlagen» (mit Rückfrage) gibt jeder Gruppe ohne Farbe eine eigene, gut unterscheidbare: Lebensmittel grün, Haushalt & Pflege türkis, Garten & Baumarkt blau, Reise & Freizeit orange, Sonstiges violett, weitere der Reihe nach. Alle Kategorien der Gruppe übernehmen sie; ihre bisherigen Einzelfarben gehen dabei verloren. Gruppen mit eigener Farbe bleiben. Danach lässt sich jede Gruppenfarbe mit ✎ ändern. Der Knopf verschwindet, wenn alle Gruppen eine Farbe haben.
+
+Geprüft: 360 Unit-Tests (neu: Gruppenfarben vorschlagen); svelte-check; Browsertest: Knopf, Rückfrage, 5 Gruppen mit 5 verschiedenen Farben, Kategorien übernehmen die Farbe, Knopf weg, keine Konsolenfehler, Screenshot geprüft
+Nicht geprüft: Handy
+
 ## 0.96.0.0 – Einstellungen: Einheiten & Kategorien in einem Reiter, Kategorien verwalten (2026-12-20, Testversion)
 
 Art: Neue Funktion

@@ -12,6 +12,7 @@
     loescheKategorie,
     loescheOberkategorie,
     OHNE_KATEGORIE,
+    schlageGruppenfarbenVor,
     setzeKategorienReihenfolge,
     setzeOberReihenfolge,
     stelleKategorieWiederHer,
@@ -113,6 +114,15 @@
     bearbeiteOber = null;
     await laden();
   }
+  // «Gruppenfarben vorschlagen»: nur für Gruppen ohne Farbe; die Kategorien übernehmen sie.
+  const ohneFarbe = $derived(gruppen.filter((g) => eigeneGruppen(g) || g.ober.name === 'Sonstiges').filter((g) => !g.ober.farbe && g.ober.id !== 'ohne-oberkategorie').length);
+  let vorschlagFrage = $state(false);
+  async function farbenVorschlagen() {
+    vorschlagFrage = false;
+    const n = await schlageGruppenfarbenVor(db);
+    await laden();
+    zeigeToast(`${n} ${n === 1 ? 'Gruppe' : 'Gruppen'} gefärbt`);
+  }
   async function loescheGruppe() {
     const o = bearbeiteOber?.ober;
     if (!o) return;
@@ -165,6 +175,16 @@
     {/if}
   {/each}
 </div>
+{#if ohneFarbe > 0}
+  {#if vorschlagFrage}
+    <div class="warnbox" role="alert">{ohneFarbe} {ohneFarbe === 1 ? 'Gruppe bekommt' : 'Gruppen bekommen'} eine Farbe, und die Kategorien darin übernehmen sie. Ihre bisherigen Einzelfarben gehen dabei verloren. Danach kannst du jede Gruppenfarbe mit ✎ ändern.
+      <button class="btn" type="button" onclick={farbenVorschlagen}>Ja, Farben setzen</button>
+      <button class="btn zweit" type="button" onclick={() => (vorschlagFrage = false)}>Abbrechen</button>
+    </div>
+  {:else}
+    <button id="gruppenfarben" type="button" class="btn zweit" onclick={() => (vorschlagFrage = true)}>Gruppenfarben vorschlagen</button>
+  {/if}
+{/if}
 <button id="neuegruppe" type="button" class="btn zweit" onclick={() => (bearbeiteOber = { ober: null, anzahl: 0 })}>+ Neue Gruppe</button>
 
 {#if bearbeiteOber}

@@ -1,7 +1,7 @@
 import { holeMeta, setzeMeta, type ButlerDB } from './db';
 import { META } from './meta';
 import { normalisiereName, suchSchluessel } from './normalisieren';
-import { jetzt, KACHEL_FARBEN, neueId } from './rubriken';
+import { ALLE_FARBEN, jetzt, KACHEL_FARBEN, neueId } from './rubriken';
 import type { Kategorie, Oberkategorie } from './types';
 
 export { KACHEL_FARBEN };
@@ -376,4 +376,21 @@ export async function setzeOberReihenfolge(db: ButlerDB, ids: string[]): Promise
   await db.transaction('rw', db.oberkategorien, async () => {
     for (const [i, id] of ids.entries()) await db.oberkategorien.update(id, { position: i, geaendertAm: t });
   });
+}
+
+/** Gruppen ohne Farbe bekommen je eine eigene, gut unterscheidbare (bekannte Namen: Lebensmittel grün, Haushalt türkis, Garten blau, Reise orange, Sonstiges violett). Gibt die Zahl der gefärbten Gruppen zurück. */
+export async function schlageGruppenfarbenVor(db: ButlerDB): Promise<number> {
+  const ober = (await db.oberkategorien.toArray()).filter((o) => o.geloeschtAm === null);
+  const benutzt = new Set(ober.map((o) => o.farbe).filter((f): f is string => !!f));
+  const bevorzugt: [RegExp, string][] = [[/lebensmittel/i, '135'], [/haushalt/i, '175'], [/garten|bau|werkzeug/i, '205'], [/reise|freizeit/i, '25'], [/sonstig/i, '280']];
+  let n = 0;
+  for (const o of ober) {
+    if (o.farbe) continue;
+    let f = bevorzugt.find(([re]) => re.test(o.name))?.[1];
+    if (!f || benutzt.has(f)) f = ALLE_FARBEN.find((x) => !benutzt.has(x.farbe))?.farbe ?? ALLE_FARBEN[n % ALLE_FARBEN.length]!.farbe;
+    benutzt.add(f);
+    await aendereOberkategorie(db, o.id, { farbe: f });
+    n++;
+  }
+  return n;
 }
