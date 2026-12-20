@@ -5,7 +5,7 @@
   import AboIcon from './AboIcon.svelte';
   import { onMount } from 'svelte';
   import { ladeListenUebersicht, leereLaden, planeLadenLeeren, type LadenLeeren, type ListenUebersicht } from '../lib/artikel';
-  import { anzeige } from '../lib/anzeige.svelte';
+  import { anzeige, setzeAnzeige } from '../lib/anzeige.svelte';
   import { db } from '../lib/instanz';
   import { einzahlListe, ladeRubriken } from '../lib/rubriken';
   import {
@@ -191,6 +191,10 @@
       rechner: { label: 'Preisrechner', icon: 'calc', onclick: onRechner },
       einstellungen: { label: 'Einstellungen', icon: 'sliders', onclick: onEinstellungen },
       plus: { label: `${einzahlListe(rubrik.bezeichnungListe)} hinzufügen`, icon: 'plus', onclick: () => (neu = true) },
+      zaehler: { label: 'Zähler hinter den Läden', icon: 'todo', pressed: anzeige.zaehler, onclick: () => void setzeAnzeige(db, 'zaehler', !anzeige.zaehler) },
+      summe: { label: 'Summe je Laden (Einkauf)', text: 'CHF', pressed: anzeige.ladenSumme, onclick: () => void setzeAnzeige(db, 'ladenSumme', !anzeige.ladenSumme) },
+      summeKorb: { label: 'Summe je Laden (Warenkorb)', icon: 'cart', pressed: anzeige.ladenSummeKorb, onclick: () => void setzeAnzeige(db, 'ladenSummeKorb', !anzeige.ladenSummeKorb) },
+      vorschau: { label: `Vorschauzeile: ${anzeige.vorschau}. Tippen zum Wechseln`, icon: 'lines', pressed: anzeige.vorschau !== 'aus', onclick: () => void setzeAnzeige(db, 'vorschau', anzeige.vorschau === 'aus' ? 'laufschrift' : anzeige.vorschau === 'laufschrift' ? 'wechselnd' : 'aus') },
     }}
   />
 </header>

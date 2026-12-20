@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.99.0.0 – Läden-Schalter als Knöpfe, Stufe und Schriftfarbe entfernt (2026-12-20, Testversion)
+
+Art: Neue Funktion
+
+- Neue wählbare Knöpfe für die Knopfzeile in der Rubrik (Läden): «Zähler hinter den Läden», «Summe je Laden (Einkauf)», «Summe je Laden (Warenkorb)» und «Vorschauzeile wechseln» (aus, Laufschrift, wechselnd). Sie schalten die gleichnamigen Einstellungen um, der Knopf ist hervorgehoben, wenn sie an sind. Standardmässig ausgeschaltet; einschalten unter Einstellungen → Knöpfe → «Knopfzeile in der Rubrik (Läden)».
+- Einstellungen → Kacheln: «Stufe» und «Schriftfarbe» sind entfernt (sie bewirkten nichts Sichtbares).
+
+Geprüft: 362 Unit-Tests (Knopflisten angepasst); svelte-check; Browsertest: Stufe und Schriftfarbe weg, neue Knöpfe in der Liste, Zähler-Knopf in der Rubrik-Leiste schaltet den Zähler um (14 Zähler sichtbar → 0), keine Konsolenfehler
+Nicht geprüft: Handy; die drei anderen neuen Knöpfe einzeln (Summe, Warenkorb-Summe, Vorschauzeile); Knöpfe im Laden (nur in der Rubrik angeboten)
+
 ## 0.98.1.0 – Knöpfe-Reiter: Beschriftung eindeutig (2026-12-20, Testversion)
 
 Art: Anpassung

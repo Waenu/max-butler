@@ -36,6 +36,10 @@ export const EBENEN_KNOEPFE: Record<Ebene, KnopfDef[]> = {
     { id: 'rechner', text: 'Preisrechner', icon: 'calc' },
     { id: 'plus', text: 'Laden hinzufügen', icon: 'plus' },
     { id: 'einstellungen', text: 'Einstellungen', icon: 'sliders' },
+    { id: 'zaehler', text: 'Zähler hinter den Läden ein/aus', icon: 'todo' },
+    { id: 'summe', text: 'Summe je Laden (Einkauf) ein/aus', icon: null },
+    { id: 'summeKorb', text: 'Summe je Laden (Warenkorb) ein/aus', icon: 'cart' },
+    { id: 'vorschau', text: 'Vorschauzeile wechseln (aus, Laufschrift, wechselnd)', icon: 'lines' },
   ],
   laden: [
     { id: 'zurueck', text: 'Zurück', icon: 'back' },
@@ -51,7 +55,7 @@ export const EBENEN_KNOEPFE: Record<Ebene, KnopfDef[]> = {
 };
 
 /** Knöpfe, die von Anfang an ausgeschaltet sind (die Leisten bleiben, wie sie waren). */
-export const STANDARD_AUS: Record<Ebene, readonly string[]> = { rubrik: ['einstellungen'], laden: ['einstellungen', 'suche'] };
+export const STANDARD_AUS: Record<Ebene, readonly string[]> = { rubrik: ['einstellungen', 'zaehler', 'summe', 'summeKorb', 'vorschau'], laden: ['einstellungen', 'suche'] };
 
 export const standardEbene = (ebene: Ebene): KnopfEbene => ({ ordnung: EBENEN_KNOEPFE[ebene].map((k) => k.id), aus: [...STANDARD_AUS[ebene]] });
 

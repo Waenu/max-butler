@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { eigeneFarbe, farbStil, farbton, leseEigeneFarbe, standardAlsHsv, STUFEN, stufeVon, type Hsv } from '../lib/farben';
+  import { eigeneFarbe, farbStil, farbton, leseEigeneFarbe, standardAlsHsv, type Hsv } from '../lib/farben';
   import { thema } from '../lib/thema.svelte';
   import Farbmischer from './Farbmischer.svelte';
   import type { Rubrik } from '../lib/types';
@@ -75,16 +75,6 @@
     gemerkt = gemerkt.filter((x) => x !== f);
     speichereGemerkt();
   };
-
-  // Stufe und Schriftfarbe: beide machen aus der Kachel eine eigene Farbe (gleicher Farbton), damit sie sich merken lassen.
-  const aktuelleStufe = $derived(stufeVon(mischerWert));
-  const STUFE_OPTIONEN = $derived(aktuelleStufe === 'eigen' ? [{ id: 'eigen', text: 'eigene' }, ...STUFEN] : [...STUFEN]);
-  const SCHRIFTFARBEN = [{ id: 'auto', text: 'automatisch' }, { id: 'w', text: 'weiss' }, { id: 'd', text: 'dunkel' }];
-  const setzeStufe = (id: string) => {
-    const st = STUFEN.find((x) => x.id === id);
-    if (st) setzeFarbe(eigeneFarbe({ h: mischerWert.h, s: st.s, v: st.v, t: mischerWert.t }));
-  };
-  const setzeSchriftfarbe = (id: string) => setzeFarbe(eigeneFarbe({ ...mischerWert, t: id === 'w' || id === 'd' ? id : undefined }));
 
   // Die Reiterwörter der Rubrik an einem Ort ändern (Abos haben keine).
   const WOERTER = $derived(
@@ -177,8 +167,6 @@
     </div>
   {/if}
 
-  <WertKnopf titel="Stufe" text="Wie kräftig die Farbe ist: von blass bis satt, gleicher Farbton." optionen={STUFE_OPTIONEN} wert={aktuelleStufe} onWahl={setzeStufe} />
-  <WertKnopf titel="Schriftfarbe" text="Automatisch wählt weiss oder dunkel nach Kontrast." optionen={SCHRIFTFARBEN} wert={mischerWert.t ?? 'auto'} onWahl={setzeSchriftfarbe} />
 
   {#if WOERTER.length}
     <p class="lbl">Reiter der Rubrik «{rubrik.name}»</p>
