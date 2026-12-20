@@ -4,6 +4,7 @@
   import { db } from '../lib/instanz';
   import {
     aendereKategorie,
+    aendereOberkategorie,
     gruppiereKategorien,
     ladeKategorien,
     kategorieText,
@@ -24,6 +25,7 @@
   import { KATCHIPS_SICHTBAR } from '../lib/variante';
   import { Ziehen } from '../lib/ziehen.svelte';
   import KategorieBearbeiten from './KategorieBearbeiten.svelte';
+  import OberBearbeiten from './OberBearbeiten.svelte';
   import Sheet from './Sheet.svelte';
 
   // Kurzer Tipp wählt aus, 1 Sekunde halten öffnet das Bearbeiten, Ziehen verschiebt innerhalb der Gruppe.
@@ -50,6 +52,27 @@
   // Offene Gruppen (Oberkategorien). Beim Öffnen ist die Gruppe der gewählten Kategorie offen, sonst die erste.
   let offen = $state.raw<Set<string>>(new Set());
   let bearbeite = $state.raw<null | { kategorie: Kategorie | null; oberId: string; artikel: number }>(null);
+  let bearbeiteOber = $state.raw<null | { ober: Oberkategorie; anzahl: number }>(null);
+  // Gruppe halten: Name und Farbe bearbeiten. Ein kurzer Tipp klappt auf und zu.
+  let gruppenTimer: ReturnType<typeof setTimeout> | undefined;
+  let langGehalten = false;
+  function gruppeBeginn(g: KategorieGruppe) {
+    langGehalten = false;
+    clearTimeout(gruppenTimer);
+    if (g.ober.id === 'ohne-oberkategorie') return;
+    gruppenTimer = setTimeout(() => {
+      langGehalten = true;
+      navigator.vibrate?.(30);
+      bearbeiteOber = { ober: g.ober, anzahl: g.kategorien.length };
+    }, 700);
+  }
+  const gruppeEnde = () => clearTimeout(gruppenTimer);
+  async function speichereOber(name: string, farbe: string | null) {
+    if (!bearbeiteOber) return;
+    await aendereOberkategorie(db, bearbeiteOber.ober.id, { name, farbe });
+    bearbeiteOber = null;
+    await laden();
+  }
 
   async function laden() {
     const k = await ladeKategorien(db);
@@ -171,15 +194,15 @@
         {/each}
       </div>
     {/if}
-    <p class="muted">Tippen wählt aus. 1 Sekunde halten: bearbeiten oder verschieben.</p>
+    <p class="muted">Tippen wählt aus. 1 Sekunde halten: bearbeiten oder verschieben, bei einer Gruppe: Name und Farbe.</p>
     <div class="alleleiste"><button type="button" class="alle" onclick={alleUmschalten}>{alleOffen ? 'Alle zuklappen' : 'Alle aufklappen'}</button></div>
   {/if}
   <div class="kwahl" class:aus={!!suche.trim()}>
     {#each gruppen as g (g.ober.id)}
       {@const istOffen = offen.has(g.ober.id)}
-      <button type="button" class="kgkopf" aria-expanded={istOffen} onclick={() => umschaltenGruppe(g.ober.id)}>
+      <button type="button" class="kgkopf" aria-expanded={istOffen} onclick={() => { if (langGehalten) { langGehalten = false; return; } umschaltenGruppe(g.ober.id); }} onpointerdown={() => gruppeBeginn(g)} onpointerup={gruppeEnde} onpointerleave={gruppeEnde} onpointercancel={gruppeEnde} oncontextmenu={(e) => e.preventDefault()}>
         <span class="chev" class:zu={!istOffen}><Icon name="chevron" size={18} /></span>
-        <span class="kgname">{g.ober.name}</span>
+        {#if g.ober.farbe}<i class="dot" style="--ch:{g.ober.farbe}"></i>{/if}<span class="kgname">{g.ober.name}</span>
         <span class="cn">{g.kategorien.length}</span>
       </button>
       {#if istOffen}
@@ -215,6 +238,10 @@
   </div>
 </Sheet>
 
+{#if bearbeiteOber}
+  <OberBearbeiten ober={bearbeiteOber.ober} anzahl={bearbeiteOber.anzahl} onSchliessen={() => (bearbeiteOber = null)} onSpeichern={speichereOber} />
+{/if}
+
 {#if bearbeite}
   <KategorieBearbeiten
     kategorie={bearbeite.kategorie}
@@ -230,7 +257,7 @@
 <style>
   .klbl { margin: 10px 0 4px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .kchips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .kchip { padding: 10px 14px; border-radius: 12px; background: var(--surface2); border: 2px solid transparent; font-weight: 600; }
+  .kchip { font-size: 0.9rem; padding: 10px 14px; border-radius: 12px; background: var(--surface2); border: 2px solid transparent; font-weight: 600; }
   .kchip.an { border-color: var(--accent); }
   .kchip.vor { border-color: var(--line); }
   .kchip small { grid-column: 2; font-weight: 400; color: var(--muted); font-size: 0.78rem; line-height: 1.1; }
@@ -239,7 +266,7 @@
   .kwahl.aus { display: none; }
   /* Testversion: Kategorien als Felder, mehrere nebeneinander */
   .kgrid.chips { display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px; padding: 4px 0 10px; }
-  .kgrid.chips :global(.kk) { width: auto; min-width: 0; min-height: 0; max-width: 100%; padding: 8px 12px; font-size: 0.92rem; border-radius: 12px; border: 2px solid transparent; flex-direction: row; align-items: center; }
+  .kgrid.chips :global(.kk) { width: auto; min-width: 0; min-height: 0; max-width: 100%; padding: 8px 12px; font-size: 0.85rem; border-radius: 12px; border: 2px solid transparent; flex-direction: row; align-items: center; }
   .kgrid.chips :global(.kk .kt) { white-space: normal; }
   .kgrid.chips :global(.kk[aria-pressed='true']) { border-color: var(--accent); }
   .kgrid.chips :global(.kk[aria-pressed='true']::after) { content: none; }

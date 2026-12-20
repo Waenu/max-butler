@@ -1,3 +1,4 @@
+import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 
 describe('Kategorie-Vorschlag', () => {
@@ -23,5 +24,31 @@ describe('Kategorie-Zusatz', () => {
     expect(kategorieText({ name: 'Backwaren', zusatz: 'usw.' })).toBe('Backwaren usw.');
     expect(kategorieText({ name: 'Backwaren', zusatz: '' })).toBe('Backwaren');
     expect(kategorieText({ name: 'Backwaren', zusatz: '  ' })).toBe('Backwaren');
+  });
+});
+
+describe('Gruppenfarbe', () => {
+  it('die Farbe der Oberkategorie gilt für alle Kategorien, auch neue und verschobene', async () => {
+    const { ButlerDB } = await import('./db');
+    const { ersterStart } = await import('./seed');
+    const { ladeKategorien, aendereOberkategorie, legeKategorieAn, aendereKategorie } = await import('./kategorien');
+    const db = new ButlerDB('test-' + crypto.randomUUID());
+    await ersterStart(db);
+    const k = await ladeKategorien(db);
+    const o1 = k.ober[0]!;
+    const o2 = k.ober[1]!;
+    await aendereOberkategorie(db, o1.id, { farbe: '200' });
+    const nach = await ladeKategorien(db);
+    expect(nach.kategorien.filter((x) => x.oberkategorieId === o1.id).every((x) => x.farbe === '200')).toBe(true);
+    const neu = await legeKategorieAn(db, 'Testkategorie', o1.id, '10');
+    expect(neu.farbe).toBe('200');
+    const fremd = nach.kategorien.find((x) => x.oberkategorieId === o2.id && x.name !== 'Ohne Kategorie')!;
+    await aendereKategorie(db, fremd.id, { oberkategorieId: o1.id });
+    expect((await ladeKategorien(db)).kategorien.find((x) => x.id === fremd.id)!.farbe).toBe('200');
+    // eigene Farbe ändern geht nicht, wenn die Gruppe eine hat
+    await aendereKategorie(db, neu.id, { farbe: '90' });
+    expect((await ladeKategorien(db)).kategorien.find((x) => x.id === neu.id)!.farbe).toBe('200');
+    await aendereOberkategorie(db, o1.id, { name: 'Neue Gruppe' });
+    expect((await ladeKategorien(db)).ober.find((x) => x.id === o1.id)!.name).toBe('Neue Gruppe');
   });
 });

@@ -128,7 +128,7 @@ export async function legeKategorieAn(db: ButlerDB, name: string, oberkategorieI
   if (!ober || ober.geloeschtAm !== null) throw new Error('Die Oberkategorie gibt es nicht.');
   const t = jetzt();
   const position = (await db.kategorien.toArray()).reduce((m, k) => Math.max(m, k.position), -1) + 1;
-  const k: Kategorie = { id: neueId(), erstelltAm: t, geaendertAm: t, geloeschtAm: null, farbe, oberkategorieId, name: sauber, position };
+  const k: Kategorie = { id: neueId(), erstelltAm: t, geaendertAm: t, geloeschtAm: null, farbe: ober.farbe ?? farbe, oberkategorieId, name: sauber, position };
   await db.kategorien.add(k);
   return k;
 }
@@ -153,7 +153,37 @@ export async function aendereKategorie(db: ButlerDB, id: string, a: { name?: str
     neu.oberkategorieId = a.oberkategorieId;
     neu.position = (await db.kategorien.toArray()).reduce((m, x) => Math.max(m, x.position), -1) + 1;
   }
+  // Die Farbe gehört zur Gruppe: Hat die Oberkategorie eine Farbe, übernimmt die Kategorie sie (ihre eigene lässt sich dann nicht ändern).
+  const endOber = await db.oberkategorien.get(neu.oberkategorieId ?? k.oberkategorieId ?? '');
+  if (endOber && endOber.geloeschtAm === null && endOber.farbe !== undefined) neu.farbe = endOber.farbe;
   await db.kategorien.update(id, neu);
+}
+
+/** Ändert Name und/oder Farbe einer Oberkategorie. Die Farbe gilt sofort für alle Kategorien der Gruppe. */
+export async function aendereOberkategorie(db: ButlerDB, id: string, a: { name?: string; farbe?: string | null }): Promise<void> {
+  const o = await db.oberkategorien.get(id);
+  if (!o || o.geloeschtAm !== null) throw new Error('Die Gruppe gibt es nicht.');
+  const t = jetzt();
+  const neu: Partial<Oberkategorie> = { geaendertAm: t };
+  if (a.name !== undefined && a.name.trim() !== o.name) {
+    const sauber = normalisiereName(a.name);
+    if (!sauber) throw new Error('Bitte einen Namen eingeben.');
+    const gleich = (await db.oberkategorien.toArray()).some((x) => x.id !== id && x.geloeschtAm === null && suchSchluessel(x.name) === suchSchluessel(sauber));
+    if (gleich) throw new Error('Diese Gruppe gibt es schon.');
+    neu.name = sauber;
+  }
+  if (a.farbe !== undefined) {
+    if (a.farbe !== null && !istFarbton(a.farbe)) throw new Error('Unbekannte Farbe.');
+    neu.farbe = a.farbe ?? undefined;
+  }
+  await db.transaction('rw', [db.oberkategorien, db.kategorien], async () => {
+    await db.oberkategorien.update(id, neu);
+    if (typeof a.farbe === 'string') {
+      for (const k of await db.kategorien.where('oberkategorieId').equals(id).toArray()) {
+        if (k.geloeschtAm === null) await db.kategorien.update(k.id, { farbe: a.farbe, geaendertAm: t });
+      }
+    }
+  });
 }
 
 /** Wie viele Artikel eine Kategorie hat, für die Rückfrage vor dem Löschen. */

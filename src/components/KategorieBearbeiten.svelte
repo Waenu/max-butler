@@ -79,11 +79,7 @@
     <p class="muted" style="margin:4px 0 0">Steht in den Feldern der Kategorie-Auswahl hinter dem Namen, zum Beispiel «{name || 'Backwaren'} {zusatz || '…'}». Leer lassen: kein Zusatz.</p>
 
     <p class="lbl">Farbe</p>
-    <div class="farben">
-      {#each farben as f (f.farbe)}
-        <button type="button" class="farbe" style="--th:{f.farbe}" aria-label={f.name} aria-pressed={farbe === f.farbe} onclick={() => (farbe = f.farbe)}></button>
-      {/each}
-    </div>
+    <p class="muted" style="margin-top:0"><i class="dot" style="--ch:{farbe}"></i> Die Farbe kommt von der Gruppe «{ober.find((o) => o.id === wahlOber)?.name ?? ''}». Ändern: dort die Gruppe etwa 1 Sekunde halten.</p>
 
     <label class="lbl" for="katober">Oberkategorie</label>
     <select id="katober" class="field" bind:value={wahlOber} disabled={fest}>

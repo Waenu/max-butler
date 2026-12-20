@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.95.0.0 – Gruppen (Oberkategorien) bearbeiten, Gruppenfarbe für alle Kategorien (2026-12-20, Testversion)
+
+Art: Neue Funktion
+
+- Eine Gruppe (Lebensmittel, Haushalt & Pflege …) in der Kategorie-Auswahl etwa 0,7 Sekunden halten öffnet «Gruppe bearbeiten»: Name und Farbe. Ein kurzer Tipp klappt wie bisher auf und zu.
+- Die Farbe der Gruppe (dieselbe Palette wie bisher bei den Kategorien) gilt für alle Kategorien der Gruppe, auch für neue und verschobene. In der Kategorie selbst wird die Farbe nur noch angezeigt (Hinweis, woher sie kommt), nicht mehr gewählt. Ohne Gruppenfarbe («Keine Gruppenfarbe») behält jede Kategorie ihre.
+- Die Gruppenfarbe erscheint als Punkt vor dem Gruppennamen.
+- Die Schrift in den Feldern der Kategorie-Auswahl ist etwas kleiner (0,9 und 0,85 rem).
+
+Geprüft: 358 Unit-Tests (neu: Gruppenfarbe gilt für alle, neue und verschobene Kategorien, Name der Gruppe); svelte-check; Browsertest in der Testversion: Halten auf der Gruppe öffnet das Fenster, Farbwahl gilt für alle drei Punkte der Gruppe, Kategorie ohne Farbpalette, keine Konsolenfehler
+Nicht geprüft: Handy; Schriftgrösse der Felder
+
 ## 0.94.2.0 – Kategorie-Felder mit Zusatz «etc.», bearbeitbar (2026-12-20, Testversion)
 
 Art: Neue Funktion

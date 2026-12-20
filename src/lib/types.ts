@@ -53,6 +53,8 @@ export interface Rubrik extends Basis {
 export interface Oberkategorie extends Basis {
   name: string;
   position: number;
+  /** Farbton (0 bis 360). Gilt für alle Kategorien dieser Gruppe. Fehlt: jede Kategorie behält ihre eigene Farbe. */
+  farbe?: string;
 }
 
 export interface Kategorie extends Basis {
