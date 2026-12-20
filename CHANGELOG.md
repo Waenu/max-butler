@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.98.1.0 – Knöpfe-Reiter: Beschriftung eindeutig (2026-12-20, Testversion)
+
+Art: Anpassung
+
+- Einstellungen → Knöpfe: Die drei Abschnitte heissen «Knopfzeile auf der Startseite», «Knopfzeile in der Rubrik (Läden)» und «Knopfzeile im Laden (Artikel)» (Überschrift mit Trennlinie).
+- Die Schalter heissen «Lage der Knopfzeile auf der Startseite», «… in der Rubrik» und «… im Laden». Die Belegung steht mit der Ebene: «Startseite: 6 von 8 Plätzen belegt», «Rubrik: …», «Laden: …». Der Zwischentitel «Weitere Knöpfe» entfällt.
+
+Geprüft: 362 Unit-Tests; svelte-check; Browsertest: alle drei Lagen und Belegungen mit Ebene, Screenshots geprüft, keine Konsolenfehler
+Nicht geprüft: Handy
+
 ## 0.98.0.0 – Einstellungen: Reihenfolge mit Pfeilen, Aufbau Menü oder Kacheln (2026-12-20, Testversion)
 
 Art: Neue Funktion und Fehlerbehebung

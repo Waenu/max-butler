@@ -315,8 +315,8 @@
   ];
   // Knopfzeilen der Ebenen Rubrik und Laden: ein- und ausschalten, verschieben.
   const EBENEN: { id: Ebene; titel: string; text: string; key: 'knoepfeRubrik' | 'knoepfeLaden' }[] = [
-    { id: 'rubrik', titel: 'Knöpfe in der Rubrik (Läden)', text: 'Die Seite mit den Läden einer Rubrik.', key: 'knoepfeRubrik' },
-    { id: 'laden', titel: 'Knöpfe im Laden (Artikel)', text: 'Die Seite mit den Artikeln eines Ladens.', key: 'knoepfeLaden' },
+    { id: 'rubrik', titel: 'Knopfzeile in der Rubrik (Läden)', text: 'Die Knopfzeile auf der Seite mit den Läden einer Rubrik.', key: 'knoepfeRubrik' },
+    { id: 'laden', titel: 'Knopfzeile im Laden (Artikel)', text: 'Die Knopfzeile auf der Seite mit den Artikeln eines Ladens.', key: 'knoepfeLaden' },
   ];
   const ebeneText = (e: Ebene, id: string) => EBENEN_KNOEPFE[e].find((k) => k.id === id)?.text ?? id;
   const ebeneIcon = (e: Ebene, id: string) => EBENEN_KNOEPFE[e].find((k) => k.id === id)?.icon ?? null;
@@ -628,14 +628,14 @@
 
   {:else}
     {#if FUNKTIONEN_SICHTBAR}
-      <p class="lbl" style="margin-top:0">Knopfzeile auf dem Startbildschirm</p>
-      <p class="muted" style="margin-top:0">Wo die Knöpfe stehen und wie viele. Die Lage (oben oder unten) stellst du für Start, Rubrik und Laden einzeln ein. Die Einstellungen sind am Start immer dabei.</p>
-      <WertKnopf titel="Lage der Knopfzeile" optionen={[{ id: 'oben', text: 'Oben' }, { id: 'unten', text: 'Unten' }]} wert={anzeige.knopfLage} onWahl={(id) => setzeAnzeige(db, 'knopfLage', id as 'oben' | 'unten')} />
+      <h3 class="dabschnitt">Knopfzeile auf der Startseite</h3>
+      <p class="muted" style="margin-top:0">Die Knöpfe auf der Startseite (Schrift, Hell/Dunkel, Suche, Einstellungen …). Die Knopfzeilen in der Rubrik und im Laden stellst du weiter unten getrennt ein. Die Einstellungen sind auf der Startseite immer dabei.</p>
+      <WertKnopf titel="Lage der Knopfzeile auf der Startseite" optionen={[{ id: 'oben', text: 'Oben' }, { id: 'unten', text: 'Unten' }]} wert={anzeige.knopfLage} onWahl={(id) => setzeAnzeige(db, 'knopfLage', id as 'oben' | 'unten')} />
       <p class="muted">Bis zu 8 Knöpfe, 4 pro Reihe. Die zweite Reihe erscheint von selbst, sobald ein Knopf dort steht. Alle oben oder alle unten. Schalter = anzeigen. Verschieben: in der Knopfzeile selbst den Knopf etwa 1 Sekunde halten und ziehen.</p>
       {@const maxStart = startMax(anzeige)}
       {@const belegtStart = anzeige.knopfOrdnung.filter((x) => x === 'einstellungen' || !!anzeige[STARTKNOEPFE[x].key as 'knopfSchrift']).length}
       {@const vollStart = belegtStart >= maxStart}
-      <p class="muted" id="startbelegung" style="margin-top:0">{belegtStart} von {maxStart} Plätzen belegt.{vollStart ? ' Die Zeile ist voll: Schalte zuerst einen Knopf aus, dann lässt sich ein anderer einschalten.' : ''}</p>
+      <p class="muted" id="startbelegung" style="margin-top:0">Startseite: {belegtStart} von {maxStart} Plätzen belegt.{vollStart ? ' Die Zeile ist voll: Schalte zuerst einen Knopf aus, dann lässt sich ein anderer einschalten.' : ''}</p>
       <div class="knopfliste" id="knopfebene-start">
         {#each anzeige.knopfOrdnung as id (id)}
           {@const k = STARTKNOEPFE[id]}
@@ -648,17 +648,16 @@
           </div>
         {/each}
       </div>
-      <p class="lbl">Weitere Knöpfe</p>
     {/if}
     {#if FUNKTIONEN_SICHTBAR}
       {#each EBENEN as eb (eb.id)}
         {@const cfg = anzeige[eb.key]}
         {@const belegtE = cfg.ordnung.filter((x) => !cfg.aus.includes(x)).length}
         {@const vollE = belegtE >= MAX_EBENE}
-        <p class="lbl" id="knopfebene-{eb.id}">{eb.titel}</p>
+        <h3 class="dabschnitt" id="knopfebene-{eb.id}">{eb.titel}</h3>
         <p class="muted" style="margin-top:0">{eb.text} Hier nur ein- und ausschalten. Verschieben: in der Leiste selbst den Knopf etwa 1 Sekunde halten und ziehen.</p>
-        <WertKnopf titel="Lage der Knopfzeile" optionen={[{ id: 'oben', text: 'Oben' }, { id: 'unten', text: 'Unten' }]} wert={eb.id === 'rubrik' ? anzeige.lageRubrik : anzeige.lageLaden} onWahl={(id) => setzeAnzeige(db, eb.id === 'rubrik' ? 'lageRubrik' : 'lageLaden', id as 'oben' | 'unten')} />
-        <p class="muted" id="belegung-{eb.id}">{belegtE} von {MAX_EBENE} Plätzen belegt.{vollE ? ' Die Leiste ist voll: Schalte zuerst einen Knopf aus.' : ''}</p>
+        <WertKnopf titel={eb.id === 'rubrik' ? 'Lage der Knopfzeile in der Rubrik' : 'Lage der Knopfzeile im Laden'} optionen={[{ id: 'oben', text: 'Oben' }, { id: 'unten', text: 'Unten' }]} wert={eb.id === 'rubrik' ? anzeige.lageRubrik : anzeige.lageLaden} onWahl={(id) => setzeAnzeige(db, eb.id === 'rubrik' ? 'lageRubrik' : 'lageLaden', id as 'oben' | 'unten')} />
+        <p class="muted" id="belegung-{eb.id}">{eb.id === 'rubrik' ? 'Rubrik' : 'Laden'}: {belegtE} von {MAX_EBENE} Plätzen belegt.{vollE ? ' Die Leiste ist voll: Schalte zuerst einen Knopf aus.' : ''}</p>
         <div class="knopfliste">
           {#each cfg.ordnung as id (id)}
             {@const an = !cfg.aus.includes(id)}
