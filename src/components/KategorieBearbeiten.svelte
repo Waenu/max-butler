@@ -19,12 +19,13 @@
     ober: Oberkategorie[];
     artikelAnzahl: number;
     onSchliessen: () => void;
-    onSpeichern: (name: string, farbe: string, oberId: string) => Promise<void>;
+    onSpeichern: (name: string, farbe: string, oberId: string, zusatz: string) => Promise<void>;
     onLoeschen: () => Promise<void>;
   } = $props();
 
   // Startwerte bewusst nur einmal übernommen, danach gehören die Felder dem Benutzer.
   let name = $state(untrack(() => kategorie?.name ?? ''));
+  let zusatz = $state(untrack(() => kategorie?.zusatz ?? 'etc.'));
   let farbe = $state(untrack(() => kategorie?.farbe ?? '40'));
   let wahlOber = $state(untrack(() => kategorie?.oberkategorieId ?? oberId));
   let fehler = $state('');
@@ -40,7 +41,7 @@
     fehler = '';
     laeuft = true;
     try {
-      await onSpeichern(name, farbe, wahlOber);
+      await onSpeichern(name, farbe, wahlOber, zusatz);
     } catch (err) {
       fehler = err instanceof Error ? err.message : 'Das hat nicht geklappt.';
       verwerfenAngeboten = true;
@@ -48,7 +49,7 @@
       laeuft = false;
     }
   }
-  const zustand = () => JSON.stringify([name, farbe, wahlOber]);
+  const zustand = () => JSON.stringify([name, farbe, wahlOber, zusatz]);
   const anfang = untrack(() => zustand());
   let verwerfenAngeboten = $state(false);
 
@@ -72,6 +73,10 @@
   <form onsubmit={absenden}>
     <label class="lbl" for="katname">Name</label>
     <input id="katname" class="field" bind:value={name} maxlength="60" autocomplete="off" disabled={fest} />
+
+    <label class="lbl" for="katzusatz">Zusatz hinter dem Namen</label>
+    <input id="katzusatz" class="field" bind:value={zusatz} maxlength="30" autocomplete="off" placeholder="etc." />
+    <p class="muted" style="margin:4px 0 0">Steht in den Feldern der Kategorie-Auswahl hinter dem Namen, zum Beispiel «{name || 'Backwaren'} {zusatz || '…'}». Leer lassen: kein Zusatz.</p>
 
     <p class="lbl">Farbe</p>
     <div class="farben">

@@ -61,6 +61,8 @@ export interface Kategorie extends Basis {
   oberkategorieId: string | null;
   name: string;
   position: number;
+  /** Text hinter dem Namen in den Feldern der Kategorie-Auswahl (zum Beispiel «etc.»). Fehlt: «etc.», leer: nichts. */
+  zusatz?: string;
 }
 
 /** Laden, Reise oder Projekt. */

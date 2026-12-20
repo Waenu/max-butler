@@ -6,6 +6,7 @@
     aendereKategorie,
     gruppiereKategorien,
     ladeKategorien,
+    kategorieText,
     ladeZuletztKategorien,
     legeKategorieAn,
     loescheKategorie,
@@ -112,10 +113,13 @@
     },
   });
 
-  async function speichern(name: string, farbe: string, oberId: string) {
+  async function speichern(name: string, farbe: string, oberId: string, zusatz: string) {
     if (!bearbeite) return;
-    if (bearbeite.kategorie) await aendereKategorie(db, bearbeite.kategorie.id, { name, farbe, oberkategorieId: oberId });
-    else await legeKategorieAn(db, name, oberId, farbe);
+    if (bearbeite.kategorie) await aendereKategorie(db, bearbeite.kategorie.id, { name, farbe, oberkategorieId: oberId, zusatz });
+    else {
+      const neu = await legeKategorieAn(db, name, oberId, farbe);
+      await aendereKategorie(db, neu.id, { zusatz });
+    }
     bearbeite = null;
     await laden();
   }
@@ -145,7 +149,7 @@
   {#if suche.trim()}
     <div class="kchips" role="listbox" aria-label="Treffer">
       {#each treffer as x (x.k.id)}
-        <button type="button" class="kchip" class:an={gewaehlt === x.k.id} onclick={() => waehle(x.k.id)}><i class="dot" style="--ch:{x.k.farbe}"></i><span class="kn">{x.k.name}</span><small>{x.ober}</small></button>
+        <button type="button" class="kchip" class:an={gewaehlt === x.k.id} onclick={() => waehle(x.k.id)}><i class="dot" style="--ch:{x.k.farbe}"></i><span class="kn">{kategorieText(x.k)}</span><small>{x.ober}</small></button>
       {:else}
         <p class="muted" style="margin:6px 0">Keine Kategorie gefunden.</p>
       {/each}
@@ -155,7 +159,7 @@
       <p class="klbl">Vorschlag (ähnliche Artikel)</p>
       <div class="kchips" id="katvorschlag">
         {#each vorschlagListe as x (x.k.id)}
-          <button type="button" class="kchip vor" class:an={gewaehlt === x.k.id} onclick={() => waehle(x.k.id)}><i class="dot" style="--ch:{x.k.farbe}"></i><span class="kn">{x.k.name}</span>{#if KATCHIPS_SICHTBAR}<small>{x.ober}</small>{/if}</button>
+          <button type="button" class="kchip vor" class:an={gewaehlt === x.k.id} onclick={() => waehle(x.k.id)}><i class="dot" style="--ch:{x.k.farbe}"></i><span class="kn">{kategorieText(x.k)}</span>{#if KATCHIPS_SICHTBAR}<small>{x.ober}</small>{/if}</button>
         {/each}
       </div>
     {/if}
@@ -163,7 +167,7 @@
       <p class="klbl">Zuletzt benutzt</p>
       <div class="kchips" id="katzuletzt">
         {#each zuletztListe as x (x.k.id)}
-          <button type="button" class="kchip" class:an={gewaehlt === x.k.id} onclick={() => waehle(x.k.id)}><i class="dot" style="--ch:{x.k.farbe}"></i><span class="kn">{x.k.name}</span>{#if KATCHIPS_SICHTBAR}<small>{x.ober}</small>{/if}</button>
+          <button type="button" class="kchip" class:an={gewaehlt === x.k.id} onclick={() => waehle(x.k.id)}><i class="dot" style="--ch:{x.k.farbe}"></i><span class="kn">{kategorieText(x.k)}</span>{#if KATCHIPS_SICHTBAR}<small>{x.ober}</small>{/if}</button>
         {/each}
       </div>
     {/if}
@@ -196,7 +200,7 @@
             onpointerleave={z.verlassen}
             oncontextmenu={(e) => e.preventDefault()}
           >
-            <span class="kt"><i class="dot" style="--ch:{k.farbe}"></i>{k.name}</span>
+            <span class="kt"><i class="dot" style="--ch:{k.farbe}"></i>{KATCHIPS_SICHTBAR ? kategorieText(k) : k.name}</span>
           </button>
         {/each}
         {#if z.gehobenId && g.kategorien.some((k) => k.id === z.gehobenId)}

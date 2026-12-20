@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.94.2.0",
+    "datum": "2026-12-08",
+    "titel": "Kategorie-Felder mit Zusatz «etc.», bearbeitbar",
+    "art": "Neue Funktion",
+    "punkte": [
+      "In den Feldern der Kategorie-Auswahl steht hinter dem Namen immer ein Zusatz, vorgegeben «etc.» (Backwaren, Teigwaren, Reis etc.). Er gilt für die Felder «Vorschlag», «Zuletzt benutzt», die Suchtreffer und die Chips der Testversion; die Zeilen der normalen App zeigen weiter nur den Namen.",
+      "Der Zusatz lässt sich pro Kategorie ändern: Kategorie 1 Sekunde halten → «Zusatz hinter dem Namen» (leer = kein Zusatz). Auch bei festen Kategorien (nur der Name ist dort gesperrt)."
+    ],
+    "geprueft": [
+      "357 Unit-Tests (neu: Zusatztext)",
+      "svelte-check",
+      "Browsertest in der Testversion: alle Felder enden auf «etc.», Halten öffnet das Bearbeiten mit dem Feld, Änderung auf «usw.» erscheint im Feld, keine Konsolenfehler"
+    ],
+    "nichtGeprueft": [
+      "Handy",
+      "Kategorien neu anlegen (Zusatz wird dort mitgespeichert)"
+    ]
+  },
+  {
     "version": "0.94.1.0",
     "datum": "2026-12-08",
     "titel": "Sterne immer gelb",

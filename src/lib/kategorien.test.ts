@@ -15,3 +15,13 @@ describe('Kategorie-Vorschlag', () => {
     expect(schlageKategorienVorAus('Schrauben', a, 'garten')).toEqual(['werkzeug']);
   });
 });
+
+describe('Kategorie-Zusatz', () => {
+  it('«etc.» als Vorgabe, eigener Text oder leer', async () => {
+    const { kategorieText } = await import('./kategorien');
+    expect(kategorieText({ name: 'Backwaren, Teigwaren, Reis' })).toBe('Backwaren, Teigwaren, Reis etc.');
+    expect(kategorieText({ name: 'Backwaren', zusatz: 'usw.' })).toBe('Backwaren usw.');
+    expect(kategorieText({ name: 'Backwaren', zusatz: '' })).toBe('Backwaren');
+    expect(kategorieText({ name: 'Backwaren', zusatz: '  ' })).toBe('Backwaren');
+  });
+});

@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.94.2.0 – Kategorie-Felder mit Zusatz «etc.», bearbeitbar (2026-12-20, Testversion)
+
+Art: Neue Funktion
+
+- In den Feldern der Kategorie-Auswahl steht hinter dem Namen immer ein Zusatz, vorgegeben «etc.» (Backwaren, Teigwaren, Reis etc.). Er gilt für die Felder «Vorschlag», «Zuletzt benutzt», die Suchtreffer und die Chips der Testversion; die Zeilen der normalen App zeigen weiter nur den Namen.
+- Der Zusatz lässt sich pro Kategorie ändern: Kategorie 1 Sekunde halten → «Zusatz hinter dem Namen» (leer = kein Zusatz). Auch bei festen Kategorien (nur der Name ist dort gesperrt).
+
+Geprüft: 357 Unit-Tests (neu: Zusatztext); svelte-check; Browsertest in der Testversion: alle Felder enden auf «etc.», Halten öffnet das Bearbeiten mit dem Feld, Änderung auf «usw.» erscheint im Feld, keine Konsolenfehler
+Nicht geprüft: Handy; Kategorien neu anlegen (Zusatz wird dort mitgespeichert)
+
 ## 0.94.1.0 – Sterne immer gelb (2026-12-20, Testversion)
 
 Art: Anpassung

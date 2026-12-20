@@ -134,7 +134,7 @@ export async function legeKategorieAn(db: ButlerDB, name: string, oberkategorieI
 }
 
 /** Ändert Name, Farbe und/oder Oberkategorie. «Ohne Kategorie» ist fest, nur ihre Farbe ändert sich. */
-export async function aendereKategorie(db: ButlerDB, id: string, a: { name?: string; farbe?: string; oberkategorieId?: string }): Promise<void> {
+export async function aendereKategorie(db: ButlerDB, id: string, a: { name?: string; farbe?: string; oberkategorieId?: string; zusatz?: string }): Promise<void> {
   const k = await holeKategorie(db, id);
   const neu: Partial<Kategorie> = { geaendertAm: jetzt() };
   if (a.name !== undefined && a.name !== k.name) {
@@ -145,6 +145,7 @@ export async function aendereKategorie(db: ButlerDB, id: string, a: { name?: str
     if (!istFarbton(a.farbe)) throw new Error('Unbekannte Farbe.');
     neu.farbe = a.farbe;
   }
+  if (a.zusatz !== undefined) neu.zusatz = a.zusatz.trim().slice(0, 30);
   if (a.oberkategorieId !== undefined && a.oberkategorieId !== k.oberkategorieId) {
     if (geschuetzt(k)) throw new Error('Diese Kategorie ist fest vorgegeben, nur die Farbe lässt sich ändern.');
     const ober = await db.oberkategorien.get(a.oberkategorieId);
@@ -306,4 +307,10 @@ export async function schlageKategorienVor(db: ButlerDB, name: string, ausserId?
   const eigener = suchSchluessel(name);
   const artikel = (await db.artikel.toArray()).filter((a) => a.geloeschtAm === null && a.nameNorm !== eigener);
   return schlageKategorienVorAus(name, artikel, ausserId, max);
+}
+
+/** Name mit Zusatz für die Felder der Kategorie-Auswahl («Backwaren, Teigwaren, Reis etc.»). Ohne eigene Angabe steht «etc.» dahinter, ein leerer Zusatz zeigt nur den Namen. */
+export function kategorieText(k: Pick<Kategorie, 'name' | 'zusatz'>): string {
+  const z = k.zusatz === undefined ? 'etc.' : k.zusatz.trim();
+  return z ? `${k.name} ${z}` : k.name;
 }
