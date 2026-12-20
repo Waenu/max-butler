@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.94.1.0 – Sterne immer gelb (2026-12-20, Testversion)
+
+Art: Anpassung
+
+- Die Sterne der Priorität (im Artikel, im neuen Artikel, im Schnell-Blatt und in der Liste) sind immer gelb (#F4B400), unabhängig von der Akzentfarbe.
+
+Geprüft: svelte-check; Browsertest: Sternfarbe rgb(244,180,0), bleibt gelb bei anderer Akzentfarbe, keine Konsolenfehler
+Nicht geprüft: Handy; hellen und dunklen Modus nebeneinander
+
 ## 0.94.0.0 – Kategorie wählen mit Chips (Testversion) (2026-12-20, Testversion)
 
 Art: Neue Funktion (nur Testversion)

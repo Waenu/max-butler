@@ -152,8 +152,8 @@ h1, h2, p { margin: 0; }
 .rbtn { text-align: left; background: none; width: 100%; }
 .sterne { display: flex; gap: 6px; margin-bottom: 8px; }
 .stern { font-size: 1.9rem; line-height: 1; padding: 4px 6px; color: var(--line); }
-.stern.an { color: var(--accent); }
-.stars { color: var(--accent); letter-spacing: 0.05em; }
+.stern.an { color: #f4b400; }
+.stars { color: #f4b400; letter-spacing: 0.05em; }
 textarea.field { resize: vertical; font: inherit; }
 mark { background: #ffe94d; color: #1a2130; border-radius: 3px; padding: 0 1px; }
 .tile.gehoben { z-index: 50; box-shadow: 0 14px 30px rgb(0 0 0 / 0.3); touch-action: none; transform: scale(1.04); transition: none; }
@@ -182,7 +182,7 @@ mark { background: #ffe94d; color: #1a2130; border-radius: 3px; padding: 0 1px; 
 .chkzeile { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); min-height: 48px; }
 .chkzeile input { width: 22px; height: 22px; flex: none; accent-color: var(--accent); }
 .stern { color: var(--muted); opacity: 0.55; }
-.stern.an { color: var(--accent); opacity: 1; }
+.stern.an { color: #f4b400; opacity: 1; }
 .wahlzeile .pfeil svg { transform: rotate(180deg); }
 
 /* Schnellmenü, Schnellblätter, Preisrechner */
