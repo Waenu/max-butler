@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.94.0.0 – Kategorie wählen mit Chips (Testversion) (2026-12-20, Testversion)
+
+Art: Neue Funktion (nur Testversion)
+
+- In der Kategorie-Auswahl stehen die Kategorien einer aufgeklappten Gruppe als Felder (Chips) nebeneinander statt als volle Zeilen. Die Gruppen bleiben wie bisher auf- und zuklappbar.
+- In den Feldern «Vorschlag» und «Zuletzt benutzt» steht unter dem Namen klein die Gruppe (Überschrift).
+- Tippen wählt aus, 1 Sekunde halten öffnet das Bearbeiten; das Verschieben per Ziehen im Chip-Raster wurde nicht gesondert geprüft.
+- Nur in der Testversion sichtbar (`KATCHIPS_SICHTBAR = TESTVERSION`); die normale App zeigt weiter die Zeilen.
+
+Geprüft: svelte-check; 356 Unit-Tests; Browsertest in der Testversion: Chips-Modus aktiv, Tipp wählt und schliesst, Screenshots geprüft, keine Konsolenfehler
+Nicht geprüft: Handy; Halten zum Bearbeiten und Verschieben in den Chips
+
 ## 0.93.0.0 – Eigener Standard mit einer Zurücksetzen-Stelle, vier eigene Akzentfarben (2026-12-20, Testversion)
 
 Art: Neue Funktion

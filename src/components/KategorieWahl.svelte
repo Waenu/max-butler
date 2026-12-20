@@ -20,6 +20,7 @@
   import { zeigeFehlerToast, zeigeToast } from '../lib/toast.svelte';
   import type { Kategorie, Oberkategorie } from '../lib/types';
   import { suchSchluessel } from '../lib/normalisieren';
+  import { KATCHIPS_SICHTBAR } from '../lib/variante';
   import { Ziehen } from '../lib/ziehen.svelte';
   import KategorieBearbeiten from './KategorieBearbeiten.svelte';
   import Sheet from './Sheet.svelte';
@@ -144,7 +145,7 @@
   {#if suche.trim()}
     <div class="kchips" role="listbox" aria-label="Treffer">
       {#each treffer as x (x.k.id)}
-        <button type="button" class="kchip" class:an={gewaehlt === x.k.id} onclick={() => waehle(x.k.id)}><i class="dot" style="--ch:{x.k.farbe}"></i>{x.k.name}<small>{x.ober}</small></button>
+        <button type="button" class="kchip" class:an={gewaehlt === x.k.id} onclick={() => waehle(x.k.id)}><i class="dot" style="--ch:{x.k.farbe}"></i><span class="kn">{x.k.name}</span><small>{x.ober}</small></button>
       {:else}
         <p class="muted" style="margin:6px 0">Keine Kategorie gefunden.</p>
       {/each}
@@ -154,7 +155,7 @@
       <p class="klbl">Vorschlag (ähnliche Artikel)</p>
       <div class="kchips" id="katvorschlag">
         {#each vorschlagListe as x (x.k.id)}
-          <button type="button" class="kchip vor" class:an={gewaehlt === x.k.id} onclick={() => waehle(x.k.id)}><i class="dot" style="--ch:{x.k.farbe}"></i>{x.k.name}</button>
+          <button type="button" class="kchip vor" class:an={gewaehlt === x.k.id} onclick={() => waehle(x.k.id)}><i class="dot" style="--ch:{x.k.farbe}"></i><span class="kn">{x.k.name}</span>{#if KATCHIPS_SICHTBAR}<small>{x.ober}</small>{/if}</button>
         {/each}
       </div>
     {/if}
@@ -162,7 +163,7 @@
       <p class="klbl">Zuletzt benutzt</p>
       <div class="kchips" id="katzuletzt">
         {#each zuletztListe as x (x.k.id)}
-          <button type="button" class="kchip" class:an={gewaehlt === x.k.id} onclick={() => waehle(x.k.id)}><i class="dot" style="--ch:{x.k.farbe}"></i>{x.k.name}</button>
+          <button type="button" class="kchip" class:an={gewaehlt === x.k.id} onclick={() => waehle(x.k.id)}><i class="dot" style="--ch:{x.k.farbe}"></i><span class="kn">{x.k.name}</span>{#if KATCHIPS_SICHTBAR}<small>{x.ober}</small>{/if}</button>
         {/each}
       </div>
     {/if}
@@ -178,7 +179,7 @@
         <span class="cn">{g.kategorien.length}</span>
       </button>
       {#if istOffen}
-      <div class="kgrid">
+      <div class="kgrid" class:chips={KATCHIPS_SICHTBAR}>
         {#each g.kategorien as k (k.id)}
           <button
             class="kk"
@@ -225,10 +226,18 @@
 <style>
   .klbl { margin: 10px 0 4px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .kchips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .kchip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; background: var(--surface2); border: 2px solid transparent; font-weight: 600; }
+  .kchip { padding: 10px 14px; border-radius: 12px; background: var(--surface2); border: 2px solid transparent; font-weight: 600; }
   .kchip.an { border-color: var(--accent); }
   .kchip.vor { border-color: var(--line); }
-  .kchip small { font-weight: 400; color: var(--muted); }
+  .kchip small { grid-column: 2; font-weight: 400; color: var(--muted); font-size: 0.78rem; line-height: 1.1; }
+  .kchip { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; text-align: left; }
   .kchip .dot { width: 12px; height: 12px; margin: 0; }
   .kwahl.aus { display: none; }
+  /* Testversion: Kategorien als Felder, mehrere nebeneinander */
+  .kgrid.chips { display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px; padding: 4px 0 10px; }
+  .kgrid.chips :global(.kk) { width: auto; min-width: 0; min-height: 0; max-width: 100%; padding: 8px 12px; font-size: 0.92rem; border-radius: 12px; border: 2px solid transparent; flex-direction: row; align-items: center; }
+  .kgrid.chips :global(.kk .kt) { white-space: normal; }
+  .kgrid.chips :global(.kk[aria-pressed='true']) { border-color: var(--accent); }
+  .kgrid.chips :global(.kk[aria-pressed='true']::after) { content: none; }
+  .kgrid.chips :global(.kk.neu) { border: 2px dashed var(--line); }
 </style>

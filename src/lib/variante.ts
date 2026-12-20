@@ -31,3 +31,6 @@ export const HUB_SICHTBAR: boolean = true;
 
 /** Wort-Chips unter der Suche: seit 0.67.1.0 für alle freigeschaltet. Für die nächste neue Funktion steht hier wieder `TESTVERSION`. */
 export const CHIPS_SICHTBAR: boolean = true;
+
+/** Kategorie-Auswahl mit Feldern (Chips) statt Zeilen in den aufklappbaren Gruppen: zuerst nur in der Testversion. Für die nächste neue Funktion steht hier wieder `TESTVERSION`. */
+export const KATCHIPS_SICHTBAR: boolean = TESTVERSION;
