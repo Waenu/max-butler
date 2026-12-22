@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.100.3.0 – Preis-Fenster: Menge und Einheit nebeneinander (2026-12-22, Testversion)
+
+Art: Fehlerkorrektur
+
+- Die vergessene Stildatei wird wieder geladen: Menge und Einheit stehen nebeneinander, der Grundpreis ist fett
+- Packungsgrösse hinter dem Preis in der Liste und Grundpreis in der Suche sind wie vorgesehen zurückhaltender
+- README: Abschnitt «Stand» gekürzt
+
+Geprüft: svelte-check 0 Fehler, 363 Unit-Tests, Browsertest 11 von 11, Bild vom Preis-Fenster
+Nicht geprüft: Echtes Handy; Darstellung in Liste und Suche nicht angeschaut
+
 ## 0.100.2.0 – Aufgeräumt und Browsertest im Repo (2026-12-22, Testversion)
 
 Art: Intern

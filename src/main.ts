@@ -5,6 +5,7 @@ import { mount } from 'svelte';
 import { registerSW } from 'virtual:pwa-register';
 import App from './App.svelte';
 import './app.css';
+import './components/app.css';
 import './liste.css';
 
 // Service Worker: macht die App offline nutzbar und aktualisiert sich selbst.
