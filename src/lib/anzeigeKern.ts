@@ -169,7 +169,6 @@ export interface Anzeige {
 export const SKALA_MIN = 0.7;
 export const SKALA_MAX = 1.6;
 export const SKALA_SCHRITT = 0.05;
-export const SKALEN = ['skalaNormal', 'skalaGross', 'skalaSehrgross'] as const;
 /** Die Notiz bleibt lesbar: nie unter 85 %. */
 export const SKALA_MIN_NOTIZ = 0.85;
 export type Stufe = 'Normal' | 'Gross' | 'Sehrgross';

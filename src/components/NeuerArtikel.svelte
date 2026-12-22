@@ -16,7 +16,7 @@
   import { zaehleKatalogErgebnis } from '../lib/katalogStatistik';
   import { ladeBild, sucheProduktDetail, type KatalogAntwort } from '../lib/katalog';
   import { fuegeFotoHinzu, verkleinereBild } from '../lib/fotos';
-  import FotosEntwurf from './FotosEntwurf.svelte';
+  import FotosVorSpeichern from './FotosVorSpeichern.svelte';
   import PreisBlatt from './PreisBlatt.svelte';
   import { anzeige } from '../lib/anzeige.svelte';
   import { letzteKategorie, ordneCodeZu } from '../lib/strichcode';
@@ -659,7 +659,7 @@
     onSchliessen={() => (wahl = null)}
   />
 {:else if wahl === 'foto'}
-  <FotosEntwurf bind:fotos={fotoListe} {name} onSchliessen={() => (wahl = null)} />
+  <FotosVorSpeichern bind:fotos={fotoListe} {name} onSchliessen={() => (wahl = null)} />
 {:else if wahl === 'preis' && preisListe}
   <PreisBlatt
     {name}

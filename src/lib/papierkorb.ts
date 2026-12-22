@@ -98,4 +98,3 @@ export async function leereAlteEintraege(db: ButlerDB, tage: number, jetztMs: nu
   return leerePapierkorb(db, new Date(jetztMs - tage * 86400000).toISOString());
 }
 
-export const anzahlImPapierkorb = async (db: ButlerDB): Promise<number> => (await ladePapierkorb(db)).length;

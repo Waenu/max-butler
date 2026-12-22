@@ -10,6 +10,7 @@
     "build:test": "vite build --outDir dist/test",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:browser": "vite build && node tests/browser/grundfunktionen.cjs",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json",
     "check": "npm run typecheck && npm test && npm run build"
   },

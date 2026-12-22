@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.100.2.0 – Aufgeräumt und Browsertest im Repo (2026-12-22, Testversion)
+
+Art: Intern
+
+- Browsertest der Grundfunktionen unter tests/browser/ (npm run test:browser), nur mit erfundenen Daten
+- Zwei ungenutzte Definitionen entfernt (anzahlImPapierkorb, SKALEN)
+- FotosEntwurf.svelte heisst jetzt FotosVorSpeichern.svelte
+- Für die Bedienung ändert sich nichts
+
+Geprüft: svelte-check 0 Fehler, 363 Unit-Tests, Browsertest 11 von 11
+Nicht geprüft: Echtes Handy; Kamera-Scan (nur getippte Nummer)
+
 ## 0.100.1.0 – Neue Symbole für Zähler und Laufschrift (2026-12-20, Testversion)
 
 Art: Anpassung
