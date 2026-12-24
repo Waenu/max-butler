@@ -2,7 +2,7 @@
 
 Listen, Artikel und Vorräte für zwei Personen, als installierbare Web-App (PWA) für Android.
 
-**Stand:** Version 0.100.3.0. Die ganze Versionsgeschichte steht im [CHANGELOG](CHANGELOG.md).
+**Stand:** Version 0.101.0.0. Die ganze Versionsgeschichte steht im [CHANGELOG](CHANGELOG.md).
 
 Die Daten liegen im Browser (IndexedDB) auf dem Gerät. Eine Sicherung als Datei lässt sich in den Einstellungen herunterladen und wieder einspielen.
 

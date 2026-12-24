@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.101.0.0",
+    "datum": "2026-12-24",
+    "titel": "Tasten-Rückmeldung: Vibration und Ton",
+    "art": "Neue Funktion",
+    "punkte": [
+      "Einstellungen → Allgemein → Tasten-Rückmeldung: Aus, Vibration, Ton, Vibration + Ton (Voreinstellung Aus)",
+      "Der Ton ist ein eigener kurzer Klick und folgt der Medienlautstärke",
+      "Gilt nur für das jeweilige Gerät; Scrollen, Wischen und Tastatur lösen nichts aus"
+    ],
+    "geprueft": [
+      "svelte-check 0 Fehler, 366 Unit-Tests, Browsertest 14 von 14 (Auslösung gezählt)"
+    ],
+    "nichtGeprueft": [
+      "Echtes Handy: ob man die Vibration spürt, wie der Klick klingt, Stumm- und Nicht-stören-Modus"
+    ]
+  },
+  {
     "version": "0.100.3.0",
     "datum": "2026-12-22",
     "titel": "Preis-Fenster: Menge und Einheit nebeneinander",

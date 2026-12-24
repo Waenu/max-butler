@@ -30,6 +30,13 @@ async function main() {
     browser = await chromium.launch();
     const ctx = await browser.newContext({ viewport: { width: 412, height: 860 }, acceptDownloads: true, serviceWorkers: 'block' });
     await ctx.route('**/*', (r) => (r.request().url().startsWith(URL) ? r.continue() : r.abort()));
+    // Vibration und Ton mitzählen (im Test ist beides nicht spür- oder hörbar).
+    await ctx.addInitScript(() => {
+      window.__rueck = { v: 0, t: 0 };
+      navigator.vibrate = () => (window.__rueck.v++, true);
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...a) { window.__rueck.t++; return start.apply(this, a); };
+    });
     const p = await ctx.newPage();
     seite = p;
     p.setDefaultTimeout(10000);
@@ -138,6 +145,30 @@ async function main() {
     await warte(1500);
     await oeffneLaden();
     ok((await zeile('Testbrot').count()) === 1 && (await zeile('Nach der Sicherung').count()) === 0, 'Einspielen stellt den Stand der Sicherung her');
+
+    // 7. Tasten-Rückmeldung: die vier Stufen der Reihe nach
+    await zuHause();
+    await p.click('.tile:has-text("Shoppen")');
+    ok((await p.evaluate(() => window.__rueck)).v === 0, 'Rückmeldung ist von Haus aus aus');
+    await zuHause();
+    await p.click('[aria-label="Einstellungen"]');
+    await p.$eval('.sheet [role=tab]:has-text("Allgemein")', (e) => e.click());
+    const knopf = p.locator('.sheet button[aria-label="Tasten-Rückmeldung"]');
+    const stufen = [];
+    for (let i = 0; i < 4; i++) {
+      await p.evaluate(() => Object.assign(window.__rueck, { v: 0, t: 0 }));
+      await knopf.click();
+      await warte(300);
+      const z = await p.evaluate(() => window.__rueck);
+      stufen.push(`${await knopf.innerText()} ${z.v}/${z.t}`);
+    }
+    ok(stufen.join(', ') === 'Vibration 1/0, Ton 0/1, Vibration + Ton 1/1, Aus 0/0', `Vier Stufen: ${stufen.join(', ')}`);
+    await knopf.click();
+    await warte(300);
+    await zuHause();
+    await p.click('.tile:has-text("Shoppen")');
+    await warte(300);
+    ok((await p.evaluate(() => window.__rueck.v)) === 1, 'Kachel antippen vibriert, Wahl bleibt nach Neuladen');
 
     ok(konsole.length === 0, `Keine Fehler in der Konsole ${konsole.join(' | ')}`);
   } catch (e) {

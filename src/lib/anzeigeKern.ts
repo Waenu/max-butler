@@ -63,6 +63,9 @@ export function startKnoepfe(a: Pick<Anzeige, 'knopfOrdnung' | 'knopfReihen' | '
   return a.knopfOrdnung.filter((k) => k === 'einstellungen' || andere.includes(k));
 }
 
+export const TASTEN_RUECKMELDUNGEN = ['aus', 'vibration', 'ton', 'beides'] as const;
+export type TastenRueckmeldung = (typeof TASTEN_RUECKMELDUNGEN)[number];
+
 export interface Anzeige {
   /** Knopfzeile des Startbildschirms: oben (in der Kopfzeile) oder unten am Bildschirmrand. */
   knopfLage: KnopfLage;
@@ -92,6 +95,8 @@ export interface Anzeige {
   rueckgaengig: boolean;
   /** Android-Zurück bleibt in der App (true) oder verlässt sie wie bisher (false). */
   zurueckInApp: boolean;
+  /** Rückmeldung beim Antippen. */
+  tastenRueckmeldung: TastenRueckmeldung;
   /** Nach wie vielen Tagen der Papierkorb sich selbst leert (0: nie). */
   papierkorbTage: 0 | 7 | 30 | 90;
   /** Spalten der Kacheln auf dem Startbildschirm. */
@@ -195,6 +200,7 @@ export const STANDARD_ANZEIGE: Readonly<Anzeige> = {
   seiten: true,
   rueckgaengig: true,
   zurueckInApp: true,
+  tastenRueckmeldung: 'aus',
   papierkorbTage: 30,
   spalten: 2,
   kachelSymbol: 'auto',
@@ -272,6 +278,8 @@ export function bereinigeAnzeige(roh: unknown): Anzeige {
       if (typeof wert === 'number' && Number.isInteger(wert) && wert >= 0 && wert <= 120) aus.autoVerbergen = wert;
     } else if (key === 'einstellungenAufbau') {
       if (wert === 'menue' || wert === 'kacheln') aus.einstellungenAufbau = wert;
+    } else if (key === 'tastenRueckmeldung') {
+      if (TASTEN_RUECKMELDUNGEN.includes(wert as TastenRueckmeldung)) aus.tastenRueckmeldung = wert as TastenRueckmeldung;
     } else if (key === 'einstellungsReiter') {
       aus.einstellungsReiter = ordneEinstellungsReiter(wert);
     } else if (key === 'akzentFarben') {

@@ -7,7 +7,7 @@
   import { ladeKatalogStatistik, LEERE_STATISTIK } from '../lib/katalogStatistik';
   import { pruefeSicherung, spieleSicherungEin, type Sicherung } from '../lib/backup';
   import { ersetzeAnzeige, anzeige, setzeAnzeige, setzeAnzeigeZurueck } from '../lib/anzeige.svelte';
-  import { rundeSkala, SKALA_MIN_NOTIZ, SKALA_SCHRITT, skalaKey, STANDARD_ANZEIGE, type SkalaWort, type Stufe } from '../lib/anzeigeKern';
+  import { rundeSkala, SKALA_MIN_NOTIZ, SKALA_SCHRITT, skalaKey, STANDARD_ANZEIGE, type SkalaWort, type Stufe, type TastenRueckmeldung } from '../lib/anzeigeKern';
   import SchriftWahl from './SchriftWahl.svelte';
   import Icon from './Icon.svelte';
   import { EBENEN_KNOEPFE, MAX_EBENE, schalteKnopf, type Ebene } from '../lib/knoepfe';
@@ -441,6 +441,8 @@
   {:else if reiter === 'allgemein'}
     <label class="lbl" for="meinname">Dein Name</label>
     <input id="meinname" class="field" bind:value={neuerName} maxlength="40" onchange={() => neuerName.trim() && onName(neuerName.trim())} />
+
+    <WertKnopf titel="Tasten-Rückmeldung" text="Beim Antippen von Knöpfen und Zeilen. Der Ton folgt der Medienlautstärke. Gilt nur für dieses Gerät." optionen={[{ id: 'aus', text: 'Aus' }, { id: 'vibration', text: 'Vibration' }, { id: 'ton', text: 'Ton' }, { id: 'beides', text: 'Vibration + Ton' }]} wert={anzeige.tastenRueckmeldung} onWahl={(id) => setzeAnzeige(db, 'tastenRueckmeldung', id as TastenRueckmeldung)} />
 
     <p class="lbl">Standard und Zurücksetzen</p>
     <p class="muted" style="margin-top:0">Dein Standard umfasst Hell/Dunkel, Akzentfarbe, Schriftgrösse und alle Einstellungen der Anzeige, Kacheln-Symbole und Knöpfe. Deine Daten (Artikel, Rubriken, Läden) sind nie betroffen.</p>

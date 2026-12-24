@@ -2,6 +2,17 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.101.0.0 – Tasten-Rückmeldung: Vibration und Ton (2026-12-24, Testversion)
+
+Art: Neue Funktion
+
+- Einstellungen → Allgemein → Tasten-Rückmeldung: Aus, Vibration, Ton, Vibration + Ton (Voreinstellung Aus)
+- Der Ton ist ein eigener kurzer Klick und folgt der Medienlautstärke
+- Gilt nur für das jeweilige Gerät; Scrollen, Wischen und Tastatur lösen nichts aus
+
+Geprüft: svelte-check 0 Fehler, 366 Unit-Tests, Browsertest 14 von 14 (Auslösung gezählt)
+Nicht geprüft: Echtes Handy: ob man die Vibration spürt, wie der Klick klingt, Stumm- und Nicht-stören-Modus
+
 ## 0.100.3.0 – Preis-Fenster: Menge und Einheit nebeneinander (2026-12-22, Testversion)
 
 Art: Fehlerkorrektur
