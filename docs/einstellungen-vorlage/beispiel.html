@@ -50,10 +50,32 @@
     <div class="mischer"><div class="mfeld" style="filter:brightness(.57)"><span class="mpunkt" style="left:24%;top:10%;background:#6ab812"></span></div>
       <label class="lbl2">Helligkeit 57 %</label><input class="mhell" type="range" min="15" max="100" value="57" aria-label="Helligkeit"></div>
     <div style="display:flex;gap:10px"><button class="btn zweit" type="button">Standard</button><button class="btn zweit" type="button">+ Farbe merken</button></div>
+    <p class="lbl">Schrift</p>
+    <p class="muted" style="margin-top:0">Gilt für die ganze App auf diesem Gerät. Die Namen stehen in der gewählten Schrift.</p>
+    <div class="einrow"><span class="et"><b>Kacheln (Rubriken)</b></span><button type="button" class="wertknopf" data-werte="Manrope|Bebas Neue|Roboto Slab|Space Mono|Atkinson Hyperlegible|Caveat">Manrope</button></div>
+    <div class="einrow"><span class="et"><b>Läden</b></span><button type="button" class="wertknopf" data-werte="Manrope|Bebas Neue|Roboto Slab|Space Mono|Atkinson Hyperlegible|Caveat">Manrope</button></div>
+    <div class="einrow"><span class="et"><b>Notiz</b></span><button type="button" class="wertknopf" data-werte="Manrope|Bebas Neue|Roboto Slab|Space Mono|Atkinson Hyperlegible|Caveat">Manrope</button></div>
+    <p class="lbl">Schriftgrösse: klein, mittel, gross</p>
+    <div class="groesse"><div class="zeile"><div class="wahl"><button type="button" class="stufe stufenknopf">klein</button><span class="probe"><button type="button" class="pw" style="font-size:1.09rem;font-weight:700">Shoppen</button><button type="button" class="pw" style="font-size:0.82rem;font-weight:700">Migros</button><button type="button" class="pw" style="font-size:0.68rem;font-weight:700">Notiz</button></span></div><div class="stepper"><button type="button" data-d="-5">−</button><output>75 %</output><button type="button" data-d="5">+</button></div></div><div class="zeile"><div class="wahl an"><button type="button" class="stufe stufenknopf">mittel</button><span class="probe"><button type="button" class="pw aktiv" style="font-size:1.30rem;font-weight:700">Shoppen</button><button type="button" class="pw" style="font-size:0.99rem;font-weight:700">Migros</button><button type="button" class="pw" style="font-size:0.81rem;font-weight:700">Notiz</button></span></div><div class="stepper"><button type="button" data-d="-5">−</button><output>90 %</output><button type="button" data-d="5">+</button></div></div><div class="zeile"><div class="wahl"><button type="button" class="stufe stufenknopf">gross</button><span class="probe"><button type="button" class="pw" style="font-size:1.59rem;font-weight:700">Shoppen</button><button type="button" class="pw" style="font-size:1.21rem;font-weight:700">Migros</button><button type="button" class="pw" style="font-size:0.99rem;font-weight:700">Notiz</button></span></div><div class="stepper"><button type="button" data-d="-5">−</button><output>110 %</output><button type="button" data-d="5">+</button></div></div></div>
+    <button class="btn zweit" type="button">Grössen zurücksetzen</button>
+    <p class="lbl">Standard und Zurücksetzen</p>
+    <p class="muted" style="margin-top:0">Dein Standard umfasst alle Einstellungen. Deine Daten sind nie betroffen.</p>
+    <button class="btn zweit" type="button">Meine Einstellungen als Standard merken</button>
+    <p class="muted" style="margin:4px 0 0">Gemerkt am 20.12.2026.</p>
+    <button class="btn zweit" type="button">Auf meinen Standard zurücksetzen</button>
+    <button class="btn zweit" type="button">Auf Werkseinstellung zurücksetzen</button>
     <p class="foot">App-Name 0.1.0.0</p>
   </div>
 </div>
 <script>
+  // Schriftgrösse: − und + ändern das Wort «Shoppen» der Stufe.
+  document.querySelector('.groesse').addEventListener('click', (e) => {
+    const d = Number(e.target.dataset.d);
+    if (!d) return;
+    const z = e.target.closest('.zeile'), aus = z.querySelector('output'), p = parseInt(aus.textContent) + d;
+    aus.textContent = p + ' %';
+    z.querySelector('.pw').style.fontSize = (1.45 * p) / 100 + 'rem';
+  });
   // Ein Knopf für mehrere Möglichkeiten: jeder Tipp schaltet zur nächsten.
   for (const k of document.querySelectorAll('.wertknopf')) {
     const werte = k.dataset.werte.split('|');

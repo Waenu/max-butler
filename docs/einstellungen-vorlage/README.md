@@ -50,6 +50,19 @@ Diese Vorlage ist eine Kopie davon (Stand 0.101.0.0).
 Feld mit Farbton (waagrecht) und Sättigung (senkrecht), darunter Helligkeit (mindestens 15 %),
 dann «Standard» und «+ Farbe merken», darunter die gemerkten Farben mit «×».
 
+## Weitere Bausteine
+
+- **Schrift:** je eine Zeile für Kacheln, Läden und Notiz. Tippen schaltet durch Manrope, Bebas Neue, Roboto Slab,
+  Space Mono, Atkinson Hyperlegible, Caveat (`src/lib/schriften.ts`, `src/schriften.css`, `SchriftWahl.svelte`).
+- **Schriftgrösse:** drei Stufen (klein, mittel, gross) mit Vorschau; ein Wort antippen, dann − / + in 5-%-Schritten.
+- **Standard und Zurücksetzen** (Reiter «Allgemein»): eigenen Standard merken, darauf oder auf Werkseinstellung zurück,
+  immer mit Rückfrage (`src/lib/eigenerStandard.ts`).
+
+## Bilder aller Reiter
+
+Im Ordner `bilder/`, aufgenommen aus der echten App (Stand 0.101.0.0, dunkel, Standardfarbe, erfundene Testdaten).
+**Die Bilder sind massgebend**, falls in den Musterseiten etwas fehlt.
+
 ## Farben
 
 Hell und Dunkel über die Variablen in `einstellungen.css`; `data-theme="light|dark"` übersteuert das System.
