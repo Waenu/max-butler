@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de-CH" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Einstellungen – Vorlage</title>
+<!-- In der App werden die Schriften mitgeliefert (@fontsource-variable/manrope und /fraunces), damit sie offline gehen. -->
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="einstellungen.css">
+</head>
+<body>
+<div class="scrim">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Einstellungen">
+    <div class="sh-head"><h2>Einstellungen</h2>
+      <button class="iconbtn haken" aria-label="Schliessen"><svg class="ic" width="24" height="24" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+    </div>
+    <div class="tabwrap">
+      <div class="tabs scroll" role="tablist">
+        <button role="tab" aria-selected="false">Allgemein</button>
+        <button role="tab" aria-selected="true">Darstellung</button>
+        <button role="tab" aria-selected="false">Knöpfe</button>
+        <button role="tab" aria-selected="false">Kacheln</button>
+      </div>
+      <button type="button" class="tabpfeil r" tabindex="-1" aria-label="Reiter nach rechts"><svg class="ic" width="18" height="18" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+
+    <div class="einrow">
+      <span class="et"><b>Aufbau der Einstellungen</b><span>Menü: oben eine Reiterleiste. Kacheln: ein Bildschirm mit allen Bereichen, Tippen öffnet einen Bereich.</span></span>
+      <button type="button" class="wertknopf" data-werte="Menü|Kacheln">Menü</button>
+    </div>
+    <div class="einrow">
+      <span class="et"><b>Ton</b><span>Beispiel für einen Schalter.</span></span>
+      <button type="button" class="wertknopf" data-werte="Aus|Ein" role="switch" aria-checked="false">Aus</button>
+    </div>
+
+    <p class="lbl">Reihenfolge der Einstellungen</p>
+    <div class="rfliste">
+      <div class="rfzeile"><span class="rftext">Allgemein</span><button type="button" class="kpknopf">▲</button><button type="button" class="kpknopf">▼</button></div>
+      <div class="rfzeile"><span class="rftext">Darstellung</span><button type="button" class="kpknopf">▲</button><button type="button" class="kpknopf">▼</button></div>
+      <div class="rfzeile"><span class="rftext">Knöpfe</span><button type="button" class="kpknopf">▲</button><button type="button" class="kpknopf">▼</button></div>
+    </div>
+
+    <label class="lbl" for="name">Textfeld</label>
+    <input id="name" class="field" value="Beispiel">
+    <button class="btn zweit" type="button">Zweiter Knopf</button>
+    <button class="btn" type="button">Hauptknopf</button>
+    <p class="foot">App-Name 0.1.0.0</p>
+  </div>
+</div>
+<script>
+  // Ein Knopf für mehrere Möglichkeiten: jeder Tipp schaltet zur nächsten.
+  for (const k of document.querySelectorAll('.wertknopf')) {
+    const werte = k.dataset.werte.split('|');
+    k.addEventListener('click', () => {
+      k.textContent = werte[(werte.indexOf(k.textContent) + 1) % werte.length];
+      if (k.getAttribute('role') === 'switch') {
+        const ein = k.textContent === 'Ein';
+        k.classList.toggle('ein', ein);
+        k.setAttribute('aria-checked', ein);
+      }
+    });
+  }
+  // Reihenfolge: Pfeile schieben die Zeile. Am Rand sind sie gesperrt.
+  const liste = document.querySelector('.rfliste');
+  function raender() {
+    [...liste.children].forEach((z, i, a) => {
+      const [hoch, runter] = z.querySelectorAll('button');
+      hoch.disabled = i === 0;
+      runter.disabled = i === a.length - 1;
+    });
+  }
+  liste.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const zeile = b.parentElement;
+    if (b.textContent === '▲') zeile.previousElementSibling.before(zeile);
+    else zeile.nextElementSibling.after(zeile);
+    raender();
+  });
+  raender();
+</script>
+</body>
+</html>
