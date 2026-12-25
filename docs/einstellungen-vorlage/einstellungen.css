@@ -105,3 +105,26 @@ h1, h2, p { margin: 0; }
 .tabs.scroll::-webkit-scrollbar { display: none; }
 .tabs.scroll button { flex: 0 0 auto; padding-inline: 14px; white-space: nowrap; }
 .sheet .tabwrap { position: sticky; top: calc(var(--shh, 0px) - 16px); z-index: 5; background: var(--surface); margin: 0 -4px 8px; padding: 6px 4px 4px; }
+
+/* Knopf-Zeilen (Reiter «Knöpfe») */
+.krow { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px 8px; }
+.krow.zieht { border-color: var(--accent); }
+.krow .griff { width: 36px; height: 44px; display: grid; place-items: center; font-size: 1.4rem; color: var(--muted); touch-action: none; cursor: grab; }
+.krow .kicon { width: 36px; text-align: center; font-weight: 700; color: var(--muted); }
+.krow .ktext { flex: 1; min-width: 0; }
+.gemerkt { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 14px; }
+.krow:has(.wertknopf.ein) { border: 2px solid var(--accent); }
+.kliste { display: flex; flex-direction: column; gap: 8px; }
+
+/* Farbmischer (Farbmischer.svelte) */
+  .mischer { margin: 8px 0 12px; }
+  .mfeld {
+    position: relative;
+    height: 150px;
+    border-radius: 14px;
+    touch-action: pan-y;
+    cursor: crosshair;
+    background: linear-gradient(to top, #fff, rgba(255, 255, 255, 0)), linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  }
+  .mpunkt { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px #000; pointer-events: none; }
+  .mhell { width: 100%; accent-color: var(--accent); height: 36px; }

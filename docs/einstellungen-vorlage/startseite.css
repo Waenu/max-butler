@@ -1,0 +1,84 @@
+/* Startseite im Max-Butler-Stil: Kacheln und Knopfraster. Zusammen mit einstellungen.css verwenden. */
+:root { --skala: 0.9; --f-kachel: 'Manrope', system-ui, sans-serif; --w-kachel: 700; }
+.app {
+  max-width: 440px; margin: 0 auto; min-height: 100vh; background: var(--bg);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+}
+.wordmark { white-space: nowrap; font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; margin-right: auto; color: var(--accent); }
+.wordmark { color: var(--fg); }
+.wordmark .ic { color: var(--accent); }
+.eyebrow { font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-top: 14px; }
+.hello { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.7rem, 7.2vw, 2.1rem); line-height: 1.08; margin: 6px 0 4px; text-wrap: balance; }
+.hero { display: flex; align-items: flex-end; gap: 4px; margin-bottom: 14px; }
+.hl { flex: 1; min-width: 0; }
+.butler { width: clamp(140px, 42vw, 184px); height: auto; flex: none; margin-right: -4px; }
+.grid.drei { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.grid.drei .tile { padding: 10px; border-radius: 16px; }
+.knopfzeile { display: block; padding: 4px 0 8px; }
+.knopfzeile.unten { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%, 440px); z-index: 5; background: var(--bg); border-top: 1px solid var(--line); padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
+.knopfplatz { height: 130px; }
+.grid {  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding-inline: 14px; }
+.tile { min-width: 0; min-height: 0; overflow: hidden; aspect-ratio: 1 / 1; border-radius: 22px; background: var(--kachel-bg, hsl(var(--th) var(--kachel-s) var(--kachel-l))); color: var(--kt-ic, hsl(var(--th) 60% var(--kachel-ic))); display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 16px; text-align: left; }
+.tile .tb { display: flex; flex-direction: column; gap: 2px; min-width: 0; width: 100%; }
+.tile .tn { display: block; overflow-wrap: normal; word-break: normal; hyphens: manual; font-family: var(--f-kachel); font-size: calc(1.45rem * var(--skala)); font-weight: var(--w-kachel); color: var(--kt-fg, var(--fg)); line-height: 1.1; }
+.tile .tc { font-size: calc(0.85rem * var(--skala)); color: var(--kt-tc, hsl(var(--th) 25% var(--kachel-tx))); }
+.tile.add { background: transparent; border: 1.5px dashed var(--line); align-items: center; justify-content: center; color: var(--muted); gap: 6px; text-align: center; }
+.tile { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tile.gehoben { z-index: 50; box-shadow: 0 14px 30px rgb(0 0 0 / 0.3); touch-action: none; transform: scale(1.04); transition: none; }
+.tile.platzhalter { background: transparent; border: 2px dashed var(--accent); opacity: 0.7; }
+.seiten { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; margin: 0 -2px; }
+.seiten::-webkit-scrollbar { display: none; }
+.seite { flex: 0 0 100%; scroll-snap-align: start; padding: 0 2px; box-sizing: border-box; }
+html[data-knopflage='unten'] .bar2 .bz2 { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%, 440px); box-sizing: border-box; z-index: 6; background: var(--bg); border-top: 1px solid var(--line); padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
+html[data-knopflage='unten'] .app { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+html[data-knopflage='unten'] .summenbar, html[data-knopflage='unten'] .kassenbar { bottom: 62px; }
+html[data-knopflage='unten'] .toast.kurz { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+.app:has(> .seiten) { display: flex; flex-direction: column; height: 100dvh; min-height: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
+html[data-knopflage='unten'] .app:has(> .seiten) { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+.app:has(> .seiten) > .seiten { flex: 1 1 0; min-height: 240px; }
+.seiten .seite { height: 100%; }
+.seiten .grid { height: 100%; grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.seiten .tile { aspect-ratio: auto; }
+.app:has(> .seiten) > .knopfplatz { flex: none; }
+html:has(.app > .seiten), body:has(.app > .seiten) { overscroll-behavior: none; }
+.app:has(> .seiten) { overflow-x: hidden; overflow-y: auto; overscroll-behavior: none; }
+.app:has(> .seiten) > .knopfzeile.unten { position: static; transform: none; width: auto; flex: none; margin: 6px -2px 0; border-top: 0; padding-top: 0; }
+.app:has(> .seiten) > .knopfplatz { display: none; }
+html:has(.app > .seiten), body:has(.app > .seiten) { height: 100%; overflow: hidden; }
+.seiten .tile { container-type: size; padding: clamp(8px, 7cqh, 16px) 14px; }
+.seiten .tile > svg { width: clamp(22px, 36cqh, 52px); height: clamp(22px, 36cqh, 52px); }
+@media (max-height: 680px) { .app:has(> .seiten) .hero { display: none; } }
+.hero .hr { display: flex; flex-direction: column; align-items: center; flex: none; }
+.hero .kopfmarke { margin: 0 0 2px; font-size: 1.05rem; }
+.app:has(> .seiten):has(.hero) > .bar { display: none; }
+.seiten .seite { container-type: size; }
+.seiten .grid { --g: 14px; --s: min(calc((100cqw - var(--g)) / 2), calc((100cqh - 2 * var(--g)) / 3)); grid-template-columns: repeat(2, var(--s)); grid-template-rows: repeat(3, var(--s)); gap: var(--g); justify-content: center; align-content: start; padding-inline: 0; height: auto; }
+.seiten .grid.drei { --s: min(calc((100cqw - 2 * var(--g)) / 3), calc((100cqh - 2 * var(--g)) / 3)); grid-template-columns: repeat(3, var(--s)); }
+.seiten .tile { width: var(--s); height: var(--s); aspect-ratio: 1 / 1; }
+@media (max-height: 680px) { .app:has(> .seiten):has(.hero) > .bar { display: flex; } }
+.app:has(> .seiten) .hero { margin-bottom: 6px; align-items: center; }
+.app:has(> .seiten) .hero .eyebrow { margin-top: 4px; font-size: 0.68rem; }
+.app:has(> .seiten) .hero .hello { font-size: clamp(1.15rem, 5vw, 1.4rem); margin: 2px 0 0; }
+.app:has(> .seiten) .hero .sub { display: none; }
+.app:has(> .seiten) .hero .butler { width: clamp(84px, 26vw, 108px); }
+.app:has(> .seiten) .hero .kopfmarke { font-size: 0.9rem; }
+.seiten .grid { --g: 12px; }
+.seiten .grid { --s: calc(min(calc((100cqw - var(--g)) / 2), calc((100cqh - 2 * var(--g)) / 3)) * 0.9); }
+.seiten .grid.drei { --s: calc(min(calc((100cqw - 2 * var(--g)) / 3), calc((100cqh - 2 * var(--g)) / 3)) * 0.9); }
+html[data-knopflage='unten'] .bar2 .bz2:has(.knopfraster.gross) { border-top: 0; padding-top: 6px; }
+.seiten .grid { height: 100%; align-content: center; }
+/* Knopfraster (KnopfRaster.svelte) */
+  .knopfraster { display: grid; grid-template-columns: repeat(var(--sp), 1fr); gap: 4px; align-items: center; justify-items: center; width: 100%; }
+  .zelle { width: 100%; min-height: 44px; display: grid; place-items: center; border-radius: 12px; border: 1.5px solid transparent; }
+  .zelle.zieht { border: 1.5px dashed var(--line); }
+  .zelle.ziel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .kbtn { touch-action: manipulation; }
+  /* Grosse Knöpfe wie in Zeit Butler: fast quadratisch, grosse Rundung, Symbole in der Akzentfarbe, Luft zwischen den Knöpfen. */
+  .gross { gap: 10px; box-sizing: border-box; }
+  .gross .zelle { min-height: 50px; border-radius: 16px; }
+  .gross .kbtn { width: 100%; height: 50px; border-radius: 16px; background: var(--surface2); color: var(--accent); }
+  .gross .kbtn svg { width: 24px; height: 24px; }
+  .gross .kbtn.aaa span.an { color: var(--accent); }

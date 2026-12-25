@@ -1,10 +1,11 @@
-# Einstellungen im Max-Butler-Stil
+# Oberfläche im Max-Butler-Stil: Startseite und Einstellungen
 
 Vorlage, damit andere Apps den Bereich «Einstellungen» gleich aufbauen. Massgebend ist der Code von Max Butler.
 Diese Vorlage ist eine Kopie davon (Stand 0.101.0.0).
 
 - `einstellungen.css`: Farben, Schriften, Masse (aus `src/app.css` und `src/liste.css`)
-- `beispiel.html`: lauffähiges Muster ohne Framework (Doppelklick genügt)
+- `beispiel.html`: Einstellungen als Muster ohne Framework (Doppelklick genügt)
+- `startseite.css`, `startseite.html`: Startseite mit Kacheln und Knopfraster
 
 ## Aufbau
 
@@ -24,6 +25,31 @@ Diese Vorlage ist eine Kopie davon (Stand 0.101.0.0).
 - Wahlweise «Menü» (Reiterleiste) oder «Kacheln» (zwei Spalten, `.bereiche`).
 - Unten die Version: «App-Name x.y.z.w».
 
+## Startseite und Kacheln
+
+- **Kein Scrollen:** Die Seite ist genau so hoch wie der Bildschirm.
+- **Kacheln quadratisch**, 2 Spalten × 3 Reihen (wahlweise 3 Spalten), Abstand 12 px, Radius 22 px.
+  Kantenlänge = 90 % des grössten Quadrats, das in Breite und Höhe passt (Variable `--s` mit Container-Einheiten).
+- Inhalt: Symbol oben links, Name (1.45 rem × 0.9, 700) und Anzahl unten links.
+- Weitere Kacheln kommen auf die nächste Seite (seitlich wischen, Punkte darunter).
+- Kopf: links Datum und Spruch, rechts App-Name über der Figur. Unter 680 px Bildschirmhöhe fällt er weg.
+
+## Knöpfe platzieren
+
+- **8 feste Plätze, 4 pro Reihe**, alle oben oder alle unten.
+- Jeder Knopf hat seinen Platz; leere Plätze bleiben unsichtbar (darum kann eine Reihe nur rechts belegt sein).
+- Eine Reihe erscheint nur, wenn dort etwas steht.
+- Verschieben: Knopf etwa 0,6 Sekunden halten und ziehen; dabei sind alle Plätze gestrichelt sichtbar.
+- Grosse Knöpfe (Startseite): 50 px hoch, Radius 16 px, Abstand 10 px, Symbol 24 px in der Akzentfarbe.
+- Ein- und ausschalten im Reiter «Knöpfe»: je Knopf eine Zeile (`.krow`) mit Symbol, Name und Ein/Aus.
+  Eingeschaltete Zeilen haben einen Rahmen in der Akzentfarbe.
+- Kacheln verschieben: 1 Sekunde halten und ziehen.
+
+## Farbmischer
+
+Feld mit Farbton (waagrecht) und Sättigung (senkrecht), darunter Helligkeit (mindestens 15 %),
+dann «Standard» und «+ Farbe merken», darunter die gemerkten Farben mit «×».
+
 ## Farben
 
 Hell und Dunkel über die Variablen in `einstellungen.css`; `data-theme="light|dark"` übersteuert das System.
@@ -31,7 +57,8 @@ Die Akzentfarbe ist `--accent`; alles Farbige leitet sich davon ab.
 
 ## Vorbilder im Code
 
-`src/components/Einstellungen.svelte`, `Sheet.svelte`, `ReiterLeiste.svelte`, `WertKnopf.svelte`.
+`src/components/Einstellungen.svelte`, `Sheet.svelte`, `ReiterLeiste.svelte`, `WertKnopf.svelte`,
+`Start.svelte`, `KnopfRaster.svelte`, `Farbmischer.svelte`, `src/lib/raster.svelte.ts` (Ziehen der Knöpfe).
 
 ## Native Android-Apps
 
@@ -39,7 +66,7 @@ CSS lässt sich dort nicht übernehmen. Die Masse gelten sinngemäss (px als dp,
 
 ## Auftrag für eine andere Sitzung (kopieren)
 
-> Baue den Bereich «Einstellungen» meiner App im genau gleichen Stil wie Max Butler. Vorlage:
+> Baue Startseite (Kacheln, Knopfraster) und «Einstellungen» meiner App im genau gleichen Stil wie Max Butler. Vorlage:
 > https://github.com/Waenu/max-butler/tree/main/docs/einstellungen-vorlage
-> Lies README.md, einstellungen.css und beispiel.html. Ändere nichts an Max Butler. Übernimm nur den Stil,
+> Lies README.md und die CSS- und HTML-Dateien dort. Fürs Verhalten lies die im README genannten Dateien. Ändere nichts an Max Butler. Übernimm nur den Stil,
 > meine bestehenden Einstellungen und Daten bleiben. Zeige mir zuerst ein Bild, dann baue ein.
