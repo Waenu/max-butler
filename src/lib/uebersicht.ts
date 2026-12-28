@@ -62,6 +62,31 @@ export function monatsuebersicht(bestellungen: readonly Zahlung[], abos: readonl
   return { monat, zeilen, total: zeilen.reduce((s, z) => s + rappen(z.summe), 0) / 100, ohneBetrag };
 }
 
+export interface MonatsPosten {
+  typ: 'bestellung' | 'abo';
+  id: string;
+  /** JJJJ-MM-TT: Bestelldatum oder Fälligkeit. */
+  datum: string;
+  /** CHF, oder null, wenn bei der Bestellung noch kein Betrag steht. */
+  betrag: number | null;
+  zahlungsartId: string | null;
+}
+
+/** Die Einzelposten hinter den Summen von `monatsuebersicht`, nach Datum. */
+export function monatsposten(bestellungen: readonly (Zahlung & { id: string })[], abos: readonly Abo[], monat: string): MonatsPosten[] {
+  const [j, m] = [Number(monat.slice(0, 4)), Number(monat.slice(5, 7))];
+  const aus: MonatsPosten[] = [];
+  for (const b of bestellungen) {
+    if (b.geloeschtAm !== null || b.bestelldatum.slice(0, 7) !== monat) continue;
+    aus.push({ typ: 'bestellung', id: b.id, datum: b.bestelldatum.slice(0, 10), betrag: b.betrag, zahlungsartId: b.zahlungsartId ?? null });
+  }
+  for (const a of abos) {
+    const datum = a.geloeschtAm === null ? faelligkeitIm(a, j, m) : null;
+    if (datum) aus.push({ typ: 'abo', id: a.id, datum, betrag: a.betrag, zahlungsartId: a.zahlungsartId });
+  }
+  return aus.sort((x, y) => x.datum.localeCompare(y.datum));
+}
+
 /** Für die Abgleichs-Anzeige: Differenz zwischen Rechnung und eigener Summe, gerundet auf Rappen. */
 export const differenz = (rechnung: number, summe: number): number => (rappen(rechnung) - rappen(summe)) / 100;
 

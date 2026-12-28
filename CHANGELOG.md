@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.102.0.0 – Monatsübersicht mit Total und Einzelposten (2026-12-28, Testversion)
+
+Art: neu
+
+- Total ganz oben, darunter die Aufteilung in Bestellungen und Abos.
+- Je Zahlungsart die Einzelposten mit Datum, Anbieter, Inhalt und Betrag; Gruppen lassen sich zuklappen.
+- Ein Posten lässt sich antippen: Bestellung oder Abo öffnet sich zum Korrigieren.
+- Betrag laut Rechnung und «geprüft» stehen hinter «Mit Rechnung vergleichen»; frühere Eingaben bleiben erhalten.
+
+Geprüft: Typprüfung; Tests; Browserlauf mit erfundenen Daten (Posten, Abo und Bestellung öffnen, Zurück-Taste, Vergleich, Zahlungsart nachtragen)
+Nicht geprüft: echtes Handy
+
 ## 0.101.0.0 – Tasten-Rückmeldung: Vibration und Ton (2026-12-24, Testversion)
 
 Art: Neue Funktion

@@ -134,7 +134,15 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .monatwahl .iconbtn:disabled { opacity: 0.3; }
 .mkarte { border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; margin-top: 10px; background: var(--surface2); }
 .mkarte.geprueft { border-color: var(--ok); }
-.mkopf { display: flex; justify-content: space-between; gap: 10px; font-size: 1.05rem; }
+.mkopf { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 40px; font-size: 1.05rem; text-align: left; }
+.mpfeil { display: inline-block; vertical-align: -2px; margin-right: 6px; }
+.mpfeil.zu { transform: rotate(-90deg); }
+.mposten { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 9px 0; border-top: 1px solid var(--line); text-align: left; }
+.mposten .mdatum { width: 44px; flex: none; color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.mposten .mname { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mposten small { display: block; color: var(--muted); font-size: 0.8rem; }
+.mvergleich { display: block; width: 100%; padding: 10px 0 2px; border-top: 1px solid var(--line); text-align: left; color: var(--accent); font-weight: 700; font-size: 0.9rem; }
+.mgross { font-family: var(--font-display); font-size: 1.7rem; font-variant-numeric: tabular-nums; }
 .msumme { font-variant-numeric: tabular-nums; }
 .mteil { margin: 2px 0 8px; }
 .mrechnung { display: flex; align-items: center; gap: 10px; }
@@ -145,7 +153,7 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .mdiff.schlecht { color: var(--err); }
 .mhaken { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 6px; font-weight: 600; }
 .mhaken input { width: 26px; height: 26px; accent-color: var(--accent); }
-.mtotal { display: flex; justify-content: space-between; padding: 14px 4px 4px; font-size: 1.1rem; border-top: 1px solid var(--line); margin-top: 14px; }
+.mtotal { display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px; }
 
 /* Bestellungen im Online-Laden */
 .bkopf { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 4px; }

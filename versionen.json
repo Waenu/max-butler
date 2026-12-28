@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.102.0.0",
+    "datum": "2026-12-28",
+    "titel": "Monatsübersicht mit Total und Einzelposten",
+    "art": "neu",
+    "punkte": [
+      "Total ganz oben, darunter die Aufteilung in Bestellungen und Abos.",
+      "Je Zahlungsart die Einzelposten mit Datum, Anbieter, Inhalt und Betrag; Gruppen lassen sich zuklappen.",
+      "Ein Posten lässt sich antippen: Bestellung oder Abo öffnet sich zum Korrigieren.",
+      "Betrag laut Rechnung und «geprüft» stehen hinter «Mit Rechnung vergleichen»; frühere Eingaben bleiben erhalten."
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "Tests",
+      "Browserlauf mit erfundenen Daten (Posten, Abo und Bestellung öffnen, Zurück-Taste, Vergleich, Zahlungsart nachtragen)"
+    ],
+    "nichtGeprueft": [
+      "echtes Handy"
+    ]
+  },
+  {
     "version": "0.101.0.0",
     "datum": "2026-12-24",
     "titel": "Tasten-Rückmeldung: Vibration und Ton",

@@ -133,5 +133,5 @@
 {:else if sheet?.typ === 'liste'}
   <AboMonatsliste {rubrikId} onSchliessen={() => (sheet = null)} />
 {:else if sheet?.typ === 'uebersicht'}
-  <MonatsUebersicht onSchliessen={() => (sheet = null)} />
+  <MonatsUebersicht onSchliessen={() => (sheet = null)} onGeaendert={laden} />
 {/if}

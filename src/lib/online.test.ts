@@ -6,7 +6,7 @@ import { aendereBestellung, ladeBestellungen, legeBestellungAn, markiereBestellu
 import { ButlerDB } from './db';
 import { aendereListe, legeListeAn } from './listen';
 import { ladeRubriken, legeRubrikAn } from './rubriken';
-import { abosMonate, abosPerMonatsende, differenz, monateMitDaten, monatsuebersicht } from './uebersicht';
+import { abosMonate, abosPerMonatsende, differenz, monateMitDaten, monatsposten, monatsuebersicht } from './uebersicht';
 import { ladeAnbieter, ladeZahlungsarten, legeAnbieterAn, legeZahlungsartAn, stelleStandardSicher } from './zahlung';
 import { legeArtikelAn } from './artikel';
 import { ladeKategorien } from './kategorien';
@@ -381,5 +381,19 @@ describe('Nächste Zahlung nach dem Bezahlen', () => {
   });
   it('Monatsende: bezahlt am 31., nächste Zahlung am letzten Tag des Folgemonats', () => {
     expect(naechsteZahlung({ rhythmus: 'monatlich', tag: 31, monat: null, bezahltBis: '2026-12-31' }, '2026-12-31')).toBe('2027-01-31');
+  });
+});
+
+describe('Einzelposten der Monatsübersicht', () => {
+  const abo = { id: 'a1', erstelltAm: '', geaendertAm: '', geloeschtAm: null, rubrikId: 'r', name: 'S', betrag: 13, rhythmus: 'monatlich' as const, tag: 5, monat: null, zahlungsartId: null, automatisch: true, bezahltBis: null, notiz: null };
+  const b = (id: string, bestelldatum: string, betrag: number | null, geloeschtAm: string | null = null) => ({ id, bestelldatum, betrag, zahlungsartId: 'k', geloeschtAm });
+
+  it('listet Bestellungen und fällige Abos des Monats nach Datum', () => {
+    const p = monatsposten([b('x', '2026-12-14', 60), b('y', '2026-12-03', null), b('alt', '2026-11-30', 9), b('weg', '2026-12-04', 5, 'z')], [abo], '2026-12');
+    expect(p.map((x) => [x.typ, x.id, x.datum, x.betrag, x.zahlungsartId])).toEqual([
+      ['bestellung', 'y', '2026-12-03', null, 'k'],
+      ['abo', 'a1', '2026-12-05', 13, null],
+      ['bestellung', 'x', '2026-12-14', 60, 'k'],
+    ]);
   });
 });
