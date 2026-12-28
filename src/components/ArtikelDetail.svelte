@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { bestellAnzahl } from '../lib/einheiten';
   import EinheitWahl from './EinheitWahl.svelte';
   import { onMount, untrack } from 'svelte';
   import { ladeBestellungZuArtikel, legeBestellungAn } from '../lib/bestellungen';
@@ -286,8 +287,8 @@
       eingebettet
       eintrag={null}
       ziel={{ rubrikId, listeId }}
-      artikelAnzahl={{ artikelId, wert: anzahl }}
-      startPosition={{ text: artikel.name, artikelId, anzahl: zeile.anzahl ?? 1, preis: preis != null ? preis.toFixed(2) : '' }}
+      artikelAnzahl={{ artikelId, wert: anzahl === null ? null : bestellAnzahl(anzahl, einheiten.find((e) => e.id === einheitId)?.name) }}
+      startPosition={{ text: artikel.name, artikelId, anzahl: bestellAnzahl(zeile.anzahl, einheiten.find((e) => e.id === einheitId)?.name), preis: preis != null ? preis.toFixed(2) : '' }}
       anbieter={anbieterListe}
       zahlungsarten={zahlarten}
       onSpeichern={async (e) => { await legeBestellungAn(db, rubrikId, listeId, e); await ladeBestellInfo(); }}

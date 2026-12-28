@@ -39,7 +39,8 @@
   async function laden() {
     bestellungen = (await db.bestellungen.toArray()).filter((b) => b.geloeschtAm === null);
     positionen = (await db.bestellPositionen.toArray()).filter((p) => p.geloeschtAm === null);
-    abos = (await db.abos.toArray()).filter((a) => a.geloeschtAm === null);
+    // Gelöschte Abos zählen in früheren Monaten weiter.
+    abos = await db.abos.toArray();
     zahlungsarten = await ladeZahlungsarten(db);
     anbieter = await ladeAnbieter(db);
     listenNamen = new Map((await db.listen.toArray()).map((l) => [l.id, l.name]));
@@ -52,7 +53,7 @@
     onGeaendert?.();
   };
 
-  const monate = $derived(monateMitDaten(bestellungen, heute().slice(0, 7)));
+  const monate = $derived(monateMitDaten(bestellungen, heute().slice(0, 7), abos));
   const u = $derived(monatsuebersicht(bestellungen, abos, monat));
   const posten = $derived(monatsposten(bestellungen, abos, monat));
   const summeBestellungen = $derived(Math.round(u.zeilen.reduce((s, z) => s + z.bestellungen * 100, 0)) / 100);
@@ -60,12 +61,15 @@
   const datumKurz = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
 
   function titel(x: MonatsPosten): string {
-    if (x.typ === 'abo') return abos.find((a) => a.id === x.id)?.name ?? 'Abo';
+    if (x.typ === 'abo') return abos.find((a) => a.id === x.id)?.name || 'Gelöschtes Abo';
     const b = bestellungen.find((y) => y.id === x.id);
     return anbieter.find((a) => a.id === b?.anbieterId)?.name ?? (b ? (listenNamen.get(b.listeId) ?? 'Bestellung') : 'Bestellung');
   }
   function inhalt(x: MonatsPosten): string {
-    if (x.typ === 'abo') return abos.find((a) => a.id === x.id)?.rhythmus === 'jaehrlich' ? 'Abo, jährlich' : 'Abo, monatlich';
+    if (x.typ === 'abo') {
+      const a = abos.find((y) => y.id === x.id);
+      return `Abo, ${a?.rhythmus === 'jaehrlich' ? 'jährlich' : 'monatlich'}${a?.geloeschtAm ? ', inzwischen gelöscht' : ''}`;
+    }
     const t = positionen
       .filter((p) => p.bestellungId === x.id)
       .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
@@ -75,7 +79,8 @@
   async function oeffne(x: MonatsPosten) {
     if (x.typ === 'abo') {
       const abo = abos.find((a) => a.id === x.id);
-      if (abo) bearbeiten = { typ: 'abo', abo };
+      if (abo?.geloeschtAm) zeigeToast('Dieses Abo ist gelöscht');
+      else if (abo) bearbeiten = { typ: 'abo', abo };
     } else {
       const eintrag = await ladeBestellungMitPositionen(db, x.id);
       if (eintrag) bearbeiten = { typ: 'bestellung', eintrag };
@@ -199,7 +204,7 @@
     </div>
   {/each}
 
-  {#if abos.some((a) => a.rhythmus === 'jaehrlich')}<p class="muted">Jährliche Abos stehen in dem Monat, in dem bezahlt wird, so wie die Karte sie belastet. Pro rata (ein Zwölftel) siehst du sie in der Abos-Rubrik unter «Liste pro Monat».</p>{/if}
+  {#if abos.some((a) => a.rhythmus === 'jaehrlich' && a.geloeschtAm === null)}<p class="muted">Jährliche Abos stehen in dem Monat, in dem bezahlt wird, so wie die Karte sie belastet. Pro rata (ein Zwölftel) siehst du sie in der Abos-Rubrik unter «Liste pro Monat».</p>{/if}
   {#if u.unterwegs.anzahl > 0}<p class="muted" id="munterwegs">{u.unterwegs.anzahl} {u.unterwegs.anzahl === 1 ? 'Bestellung ist' : 'Bestellungen sind'} noch unterwegs{u.unterwegs.betrag > 0 ? ` (CHF ${chf(u.unterwegs.betrag)})` : ''} und {u.unterwegs.anzahl === 1 ? 'fehlt' : 'fehlen'} in den Summen.</p>{/if}
   {#if u.ohneBetrag > 0}<p class="muted">{u.ohneBetrag} {u.ohneBetrag === 1 ? 'Bestellung hat' : 'Bestellungen haben'} noch keinen Betrag und {u.ohneBetrag === 1 ? 'fehlt' : 'fehlen'} in der Summe.</p>{/if}
 </Sheet>

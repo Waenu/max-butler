@@ -30,11 +30,15 @@ export interface Monatsuebersicht {
 const rappen = (x: number) => Math.round(x * 100);
 
 /** Alle Monate (JJJJ-MM), in denen es eine Bestellung gibt, neuester zuerst, dazu der aktuelle Monat. */
-export function monateMitDaten(bestellungen: readonly Pick<Zahlung, 'bestelldatum' | 'geloeschtAm'>[], aktuell: string): string[] {
-  const m = new Set<string>([aktuell]);
+export function monateMitDaten(bestellungen: readonly Pick<Zahlung, 'bestelldatum' | 'geloeschtAm'>[], aktuell: string, abos: readonly Pick<Abo, 'erstelltAm'>[] = []): string[] {
+  // Auch Monate, in denen es nur Abos gab.
+  const m = new Set<string>([aktuell, ...(abos.length ? abosMonate(abos, aktuell) : [])]);
   for (const b of bestellungen) if (b.geloeschtAm === null) m.add(b.bestelldatum.slice(0, 7));
   return [...m].sort().reverse();
 }
+
+/** Ein Abo zählt ab dem Monat, in dem es erfasst wurde, und bis zum Monat vor seiner Löschung. */
+const aboGilt = (a: Abo, monat: string) => a.erstelltAm.slice(0, 7) <= monat && (a.geloeschtAm === null || a.geloeschtAm.slice(0, 7) > monat);
 
 /**
  * Was in diesem Monat bezahlt wurde, nach Zahlungsart. Bestellungen zählen mit ihrem Datum, Abos in dem Monat,
@@ -64,7 +68,7 @@ export function monatsuebersicht(bestellungen: readonly Zahlung[], abos: readonl
     } else eintrag(b.zahlungsartId ?? null).b += rappen(b.betrag);
   }
   for (const a of abos) {
-    if (a.geloeschtAm !== null || !faelligkeitIm(a, j, m)) continue;
+    if (!aboGilt(a, monat) || !faelligkeitIm(a, j, m)) continue;
     eintrag(a.zahlungsartId).a += rappen(a.betrag);
   }
   const zeilen: MonatsZeile[] = [...je.entries()].map(([zahlungsartId, v]) => ({ zahlungsartId, bestellungen: v.b / 100, abos: v.a / 100, summe: (v.b + v.a) / 100 }));
@@ -93,7 +97,7 @@ export function monatsposten(bestellungen: readonly (Zahlung & { id: string })[]
     aus.push({ typ: 'bestellung', id: b.id, datum: b.bestelldatum.slice(0, 10), betrag: b.betrag, zahlungsartId: b.zahlungsartId ?? null, unterwegs: b.status === 'bestellt' });
   }
   for (const a of abos) {
-    const datum = a.geloeschtAm === null ? faelligkeitIm(a, j, m) : null;
+    const datum = aboGilt(a, monat) ? faelligkeitIm(a, j, m) : null;
     if (datum) aus.push({ typ: 'abo', id: a.id, datum, betrag: a.betrag, zahlungsartId: a.zahlungsartId, unterwegs: false });
   }
   return aus.sort((x, y) => x.datum.localeCompare(y.datum));
@@ -115,7 +119,7 @@ export interface MonatsAbo {
  */
 export function abosPerMonatsende(abos: readonly Abo[], monat: string): { zeilen: MonatsAbo[]; total: number } {
   const zeilen = abos
-    .filter((a) => a.erstelltAm.slice(0, 7) <= monat && (a.geloeschtAm === null || a.geloeschtAm.slice(0, 7) > monat))
+    .filter((a) => aboGilt(a, monat))
     .map((abo) => ({ abo, betrag: Math.round(proMonat(abo) * 100) / 100 }))
     .sort((x, y) => y.betrag - x.betrag || x.abo.name.localeCompare(y.abo.name, 'de-CH'));
   const total = Math.round(abos.filter((a) => zeilen.some((z) => z.abo.id === a.id)).reduce((s, a) => s + proMonat(a) * 100, 0)) / 100;

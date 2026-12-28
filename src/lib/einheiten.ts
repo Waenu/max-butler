@@ -35,3 +35,10 @@ export function einheitNachName(
   const n = name.trim().toLowerCase();
   return liste.find((e) => e.name.toLowerCase() === n);
 }
+
+/** Stückzahl für eine Bestellung: Bei Gewicht, Volumen und Länge ist die Menge keine Anzahl («500 g» ist eine Packung), dann gilt 1. */
+export function bestellAnzahl(anzahl: number | null | undefined, einheit: string | null | undefined): number {
+  const n = (einheit ?? '').trim().toLowerCase();
+  const art = ['mm', 'cm'].includes(n) ? 'laenge' : einheitNachName(n)?.art;
+  return art === 'gewicht' || art === 'volumen' || art === 'laenge' ? 1 : (anzahl ?? 1);
+}

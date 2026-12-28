@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { bestellAnzahl } from '../lib/einheiten';
   import { suchSchluessel } from '../lib/normalisieren';
   import EinheitWahl from './EinheitWahl.svelte';
   import { onMount, untrack } from 'svelte';
@@ -92,7 +93,8 @@
   let erhaltenAm = $state(heute());
   let bestellnotiz = $state('');
   const zahlOpt = (t: string): number | null => (t.trim() === '' ? null : parseZahl(t));
-  const autoTotal = $derived(rechneTotal([{ anzahl: anzahl ?? NaN, einzelpreis: zahlOpt(einzelpreis) }], zahlOpt(versand), gratis));
+  const bestellMengeJetzt = () => bestellAnzahl(Number(anzahl), einheiten.find((e) => e.id === einheitId)?.name);
+  const autoTotal = $derived(rechneTotal([{ anzahl: anzahl === null ? NaN : bestellMengeJetzt(), einzelpreis: zahlOpt(einzelpreis) }], zahlOpt(versand), gratis));
   $effect(() => {
     const a = autoTotal;
     if (!totalManuell && a !== null) betrag = a.toFixed(2);
@@ -412,10 +414,10 @@
           bezahlt,
           bezahltAm: bezahlt ? bezahltAm || null : null,
           erhaltenAm: bestellStatus === 'erhalten' ? erhaltenAm || null : null,
-          positionen: [{ text: normalisiereName(name), url: adresse, artikelId: artikel.id, anzahl: Number(anzahl), einzelpreis: preisWert, packung: packung || null }],
+          positionen: [{ text: normalisiereName(name), url: adresse, artikelId: artikel.id, anzahl: bestellMengeJetzt(), einzelpreis: preisWert, packung: packung || null }],
         });
       }
-      if (fuerBestellung) fuerBestellung({ artikelId: artikel.id, text: normalisiereName(name), anzahl: Number(anzahl), packung, einzelpreis, url });
+      if (fuerBestellung) fuerBestellung({ artikelId: artikel.id, text: normalisiereName(name), anzahl: bestellMengeJetzt(), packung, einzelpreis, url });
       zeigeToast(`${normalisiereName(name)} hinzugefügt${bestellungAngegeben ? ' und bestellt' : ''}`);
       const zielBlock = bloecke.find((b) => b.listen.some((l) => gewaehlt.includes(l.id)));
       const zielListe = zielBlock?.listen.find((l) => gewaehlt.includes(l.id));

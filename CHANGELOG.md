@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.103.1.0 – Sechs logische Mängel bei Bestellungen und Abos behoben (2026-12-28, Testversion)
+
+Art: korrektur
+
+- Bestellungen: Bei Gewicht, Volumen und Länge ist die vorgeschlagene Stückzahl 1 (vorher zum Beispiel 500 × Preis).
+- Monatsübersicht: Ein Abo zählt ab dem Monat der Erfassung und bis zum Monat vor der Löschung.
+- Lieferung abhaken: Was du nach dem Bestellen wieder auf die Liste oder in die Kasse gesetzt hast, bleibt dort.
+- Der Vermerk «unterwegs» steht in allen Läden der Rubrik und in jedem Reiter.
+
+Geprüft: Typprüfung; Tests; Browserläufe mit erfundenen Daten (Bestellablauf, Monatsübersicht, Grundfunktionen)
+Nicht geprüft: echtes Handy
+
 ## 0.103.0.0 – Bestellen aus der Kasse, Vermerk «unterwegs» (2026-12-28, Testversion)
 
 Art: neu

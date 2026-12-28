@@ -11,6 +11,7 @@ import { ladeAnbieter, ladeZahlungsarten, legeAnbieterAn, legeZahlungsartAn, ste
 import { legeArtikelAn, setzeStatus } from './artikel';
 import { ladeKategorien } from './kategorien';
 import { ersterStart } from './seed';
+import { bestellAnzahl } from './einheiten';
 
 const neueDb = () => new ButlerDB('test-' + crypto.randomUUID());
 const abo = (extra: Partial<AboEingabe> = {}): AboEingabe => ({ name: 'Spotify', betrag: 13.9, rhythmus: 'monatlich', tag: 15, monat: null, zahlungsartId: null, automatisch: false, notiz: null, ...extra });
@@ -163,16 +164,32 @@ describe('Bestellungen', () => {
     // Klingen wurden im Formular entfernt: sie bleiben in der Kasse.
     const b = await legeBestellungAn(db, r.id, l.id, eingabe({ positionen: [pos(x)], ausKasse: [x, y] }));
     expect([await status(x), await status(y)]).toEqual(['vorhanden', 'imWarenkorb']);
-    expect([...(await ladeUnterwegs(db, l.id))]).toEqual([[x, '2026-12-02']]);
+    expect([...(await ladeUnterwegs(db, r.id))]).toEqual([[x, '2026-12-02']]);
     await loescheBestellung(db, b.id);
     expect(await status(x)).toBe('imWarenkorb');
-    expect((await ladeUnterwegs(db, l.id)).size).toBe(0);
+    expect((await ladeUnterwegs(db, r.id)).size).toBe(0);
     await stelleBestellungWiederHer(db, b.id);
     expect(await status(x)).toBe('vorhanden');
     await markiereBestellungErhalten(db, b.id);
-    expect((await ladeUnterwegs(db, l.id)).size).toBe(0);
+    expect((await ladeUnterwegs(db, r.id)).size).toBe(0);
     await loescheBestellung(db, b.id);
     expect(await status(x)).toBe('vorhanden');
+  });
+  it('Wieder gebraucht: die Lieferung nimmt den Artikel nicht von der Liste', async () => {
+    const { db, r, l } = await einr();
+    const kat = (await ladeKategorien(db)).kategorien[0]!;
+    const status = async (id: string) => (await db.artikelRubriken.where('[artikelId+rubrikId]').equals([id, r.id]).first())!.status;
+    const neu = async (name: string) => (await legeArtikelAn(db, { rubrikId: r.id, listenIds: [l.id], kategorieId: kat.id, name, anzahl: 1, einheitId: null })).id;
+    const [kasse, direkt, erneut] = [await neu('A'), await neu('B'), await neu('C')];
+    await setzeStatus(db, r.id, kasse, 'imWarenkorb', undefined, undefined, l.id);
+    const pos = (id: string) => ({ text: 'x', url: null, artikelId: id, anzahl: 1 });
+    const b = await legeBestellungAn(db, r.id, l.id, eingabe({ positionen: [pos(kasse), pos(direkt), pos(erneut)], ausKasse: [kasse] }));
+    await new Promise((f) => setTimeout(f, 5));
+    await setzeStatus(db, r.id, kasse, 'imWarenkorb', undefined, undefined, l.id);
+    await setzeStatus(db, r.id, erneut, 'benoetigt', undefined, undefined, l.id);
+    await markiereBestellungErhalten(db, b.id);
+    // «direkt» stand seit vor der Bestellung auf der Liste und gilt jetzt als vorhanden.
+    expect([await status(kasse), await status(direkt), await status(erneut)]).toEqual(['imWarenkorb', 'vorhanden', 'benoetigt']);
   });
   it('Adressen werden ergänzt und geprüft', () => {
     expect(normalisiereUrl('temu.com/led')).toBe('https://temu.com/led');
@@ -428,5 +445,17 @@ describe('Einzelposten der Monatsübersicht', () => {
       ['abo', 'a1', '2026-12-05', 13, null],
       ['bestellung', 'x', '2026-12-14', 60, 'k'],
     ]);
+  });
+});
+
+describe('Abos in früheren Monaten und Bestellmenge', () => {
+  const abo = { id: 'a', erstelltAm: '2026-05-10T00:00:00Z', geaendertAm: '', geloeschtAm: '2026-09-02T00:00:00Z', rubrikId: 'r', name: 'S', betrag: 10, rhythmus: 'monatlich' as const, tag: 5, monat: null, zahlungsartId: null, automatisch: true, bezahltBis: null, notiz: null };
+  it('zählt von der Erfassung bis zum Monat vor der Löschung', () => {
+    expect(['2026-04', '2026-05', '2026-08', '2026-09'].map((m) => monatsuebersicht([], [abo], m).total)).toEqual([0, 10, 10, 0]);
+    expect(monatsposten([], [abo], '2026-08')).toHaveLength(1);
+    expect(monateMitDaten([], '2026-07', [abo])).toEqual(['2026-07', '2026-06', '2026-05']);
+  });
+  it('Gewicht, Volumen und Länge sind keine Stückzahl', () => {
+    expect([bestellAnzahl(500, 'g'), bestellAnzahl(2, 'l'), bestellAnzahl(30, 'cm'), bestellAnzahl(3, 'Stk'), bestellAnzahl(4, 'Dose'), bestellAnzahl(null, null)]).toEqual([1, 1, 1, 3, 4, 1]);
   });
 });

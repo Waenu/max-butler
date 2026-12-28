@@ -3,6 +3,7 @@
   import AboIcon from './AboIcon.svelte';
   import { onMount, tick, untrack } from 'svelte';
   import { einheitMitZahl } from '../lib/mehrzahl';
+  import { bestellAnzahl } from '../lib/einheiten';
   import { aendereArtikelFeld, ladeListenInhalt, loescheArtikel, setzePreis, setzeStatus, setzeStatusMehrere, setzeVerborgen, stelleArtikelWiederHer, type ArtikelAenderung, type ListenEintrag } from '../lib/artikel';
   import { anzeige } from '../lib/anzeige.svelte';
   import { db } from '../lib/instanz';
@@ -114,9 +115,13 @@
   let nichtErhalten = $state(0);
   let unterwegs = $state.raw(new Map<string, string>());
   async function zaehleBestellungen() {
-    if (!istOnline) return;
-    nichtErhalten = (await zaehleNichtErhalten(db))[liste.id] ?? 0;
-    unterwegs = await ladeUnterwegs(db, liste.id);
+    // Die Ids vorher festhalten: Beim Verlassen der Seite sind `rubrik` und `liste` schon weg.
+    const rubrikId = rubrik.id;
+    const listeId = liste.id;
+    const online = istOnline;
+    // Den Vermerk «unterwegs» sehen alle Läden der Rubrik, den Zähler nur der Online-Laden.
+    unterwegs = await ladeUnterwegs(db, rubrikId);
+    if (online) nichtErhalten = (await zaehleNichtErhalten(db))[listeId] ?? 0;
   }
 
   // «Bestellen» in der Kasse: die Artikel dort stehen schon im Bestellformular.
@@ -128,7 +133,7 @@
     const positionen = eintraege
       .filter((e) => reiterVon(e) === 'w')
       .sort((a, b) => a.artikel.name.localeCompare(b.artikel.name, 'de-CH'))
-      .map((e) => ({ text: e.artikel.name, artikelId: e.artikel.id, anzahl: e.zeile.anzahl ?? 1, preis: e.preis != null ? e.preis.toFixed(2) : '' }));
+      .map((e) => ({ text: e.artikel.name, artikelId: e.artikel.id, anzahl: bestellAnzahl(e.zeile.anzahl, einheiten.get(e.zeile.einheitId ?? '')), preis: e.preis != null ? e.preis.toFixed(2) : '' }));
     bestellblatt = { positionen, anbieter, zahlungsarten };
   }
   async function bestellungSpeichern(e: BestellungEingabe) {
@@ -573,7 +578,7 @@
     {/if}
     <button class="rmain rbtn" onclick={() => (sheet = { typ: 'detail', eintrag: e })} aria-label="{e.artikel.name} bearbeiten">
       <div class="rname">{#if fokusId === e.artikel.id}<span><mark>{e.artikel.name}</mark></span>{:else}<Markiert text={e.artikel.name} suche={filterOffen ? filter : ''} />{/if}</div>
-      <div class="rsub">{#if istOnline && reiterVon(e) === 'v' && unterwegs.has(e.artikel.id)}<span class="unterwegs">unterwegs · bestellt {unterwegs.get(e.artikel.id)!.slice(8, 10)}.{unterwegs.get(e.artikel.id)!.slice(5, 7)}.{' · '}</span>{/if}{#if e.zeile.verborgen}<span class="verborgen" aria-label="verborgen">verborgen · </span>{/if}{menge(e)}{#if anzeige.sterne && e.artikel.prioritaet > 0}<span class="stars" aria-label="{e.artikel.prioritaet} Sterne"> · {'★'.repeat(e.artikel.prioritaet)}</span>{/if}{#if anzeige.preis && e.preis !== null}<span class="rpreis"> · CHF {e.preis.toFixed(2)}{#if e.pack}{' '}<small>({e.pack.menge} {einheiten.get(e.pack.einheitId ?? '') ?? ''})</small>{/if}</span>{/if}{#if anzeige.notiz === 'text' && e.artikel.notiz} · <span class="notiztext">{e.artikel.notiz}</span>{/if}{#if anzeige.notiz === 'icon' && e.artikel.notiz}{' '}<span class="rnotiz" role="button" tabindex="0" aria-label="Notiz zu {e.artikel.name}: {e.artikel.notiz}" title={e.artikel.notiz} onclick={(ev) => { ev.stopPropagation(); sheet = { typ: 'notiz', eintrag: e }; }} onkeydown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); sheet = { typ: 'notiz', eintrag: e }; } }}><Icon name="note" size={16} /></span>{/if}</div>
+      <div class="rsub">{#if unterwegs.has(e.artikel.id)}<span class="unterwegs">unterwegs · bestellt {unterwegs.get(e.artikel.id)!.slice(8, 10)}.{unterwegs.get(e.artikel.id)!.slice(5, 7)}.{' · '}</span>{/if}{#if e.zeile.verborgen}<span class="verborgen" aria-label="verborgen">verborgen · </span>{/if}{menge(e)}{#if anzeige.sterne && e.artikel.prioritaet > 0}<span class="stars" aria-label="{e.artikel.prioritaet} Sterne"> · {'★'.repeat(e.artikel.prioritaet)}</span>{/if}{#if anzeige.preis && e.preis !== null}<span class="rpreis"> · CHF {e.preis.toFixed(2)}{#if e.pack}{' '}<small>({e.pack.menge} {einheiten.get(e.pack.einheitId ?? '') ?? ''})</small>{/if}</span>{/if}{#if anzeige.notiz === 'text' && e.artikel.notiz} · <span class="notiztext">{e.artikel.notiz}</span>{/if}{#if anzeige.notiz === 'icon' && e.artikel.notiz}{' '}<span class="rnotiz" role="button" tabindex="0" aria-label="Notiz zu {e.artikel.name}: {e.artikel.notiz}" title={e.artikel.notiz} onclick={(ev) => { ev.stopPropagation(); sheet = { typ: 'notiz', eintrag: e }; }} onkeydown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); sheet = { typ: 'notiz', eintrag: e }; } }}><Icon name="note" size={16} /></span>{/if}</div>
       {#if anzeige.notiz === 'laufschrift' && e.artikel.notiz}<div class="rlauf notiztext"><Vorschau namen={[e.artikel.notiz]} modus="laufschrift" /></div>{/if}
     </button>
     {#if anzeige.menue}

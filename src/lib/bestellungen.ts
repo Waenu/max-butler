@@ -209,7 +209,7 @@ export async function aendereBestellung(db: ButlerDB, id: string, eingabe: Beste
     await db.bestellungen.update(id, { ausKasse: (alt.ausKasse ?? []).filter((a) => !weg.includes(a)) });
     await verschiebeArtikel(db, alt.rubrikId, alt.listeId, weg, 'vorhanden', 'imWarenkorb');
   }
-  if (e.status === 'erhalten' && alt.status !== 'erhalten') await artikelErhalten(db, alt.rubrikId, e.positionen);
+  if (e.status === 'erhalten' && alt.status !== 'erhalten') await artikelErhalten(db, alt.rubrikId, e.positionen, alt);
 }
 
 /** Der Einzelpreis einer Bestellung wird zum Preis des Artikels in diesem Laden (Packungsangabe bleibt, wie sie ist). */
@@ -230,20 +230,30 @@ async function verschiebeArtikel(db: ButlerDB, rubrikId: string, listeId: string
   }
 }
 
-/** Artikel eines Ladens, die bestellt und noch nicht da sind, mit dem Datum der letzten Bestellung. */
-export async function ladeUnterwegs(db: ButlerDB, listeId: string): Promise<Map<string, string>> {
+/** Artikel einer Rubrik, die bestellt und noch nicht da sind, mit dem Datum der letzten Bestellung. */
+export async function ladeUnterwegs(db: ButlerDB, rubrikId: string): Promise<Map<string, string>> {
+  const offen = (await db.bestellungen.toArray()).filter((b) => b.rubrikId === rubrikId && b.geloeschtAm === null && b.status !== 'erhalten');
+  offen.sort((a, b) => b.bestelldatum.localeCompare(a.bestelldatum));
+  const alle = offen.length ? (await db.bestellPositionen.toArray()).filter((p) => p.geloeschtAm === null) : [];
   const aus = new Map<string, string>();
-  for (const { bestellung, positionen } of await ladeBestellungen(db, listeId)) {
-    if (bestellung.status === 'erhalten') continue;
-    for (const p of positionen) if (p.artikelId && !aus.has(p.artikelId)) aus.set(p.artikelId, bestellung.bestelldatum);
-  }
+  for (const b of offen) for (const p of alle) if (p.bestellungId === b.id && p.artikelId && !aus.has(p.artikelId)) aus.set(p.artikelId, b.bestelldatum);
   return aus;
 }
 
+/** Hast du den Artikel nach dem Bestellen wieder auf die Liste oder in die Kasse gesetzt? Dann bleibt er dort. */
+async function wiederGebraucht(db: ButlerDB, rubrikId: string, artikelId: string, b: Bestellung): Promise<boolean> {
+  if (b.ausKasse?.includes(artikelId)) {
+    const z = await db.artikelRubriken.where('[artikelId+rubrikId]').equals([artikelId, rubrikId]).first();
+    if (z && z.status !== 'vorhanden') return true;
+  }
+  return (await db.verlauf.where('artikelId').equals(artikelId).toArray()).some((v) => v.rubrikId === rubrikId && v.aktion === 'benoetigt' && v.zeitpunkt > b.erstelltAm);
+}
+
 /** Erhaltene Ware gilt als vorhanden. Artikel, die nicht (mehr) in der Rubrik stehen, werden übersprungen. */
-async function artikelErhalten(db: ButlerDB, rubrikId: string, positionen: readonly PositionEingabe[] | readonly BestellPosition[]) {
+async function artikelErhalten(db: ButlerDB, rubrikId: string, positionen: readonly PositionEingabe[] | readonly BestellPosition[], bestellt?: Bestellung) {
   for (const p of positionen) {
     if (!p.artikelId) continue;
+    if (bestellt && (await wiederGebraucht(db, rubrikId, p.artikelId, bestellt))) continue;
     try {
       await setzeStatus(db, rubrikId, p.artikelId, 'vorhanden', LOKALER_BENUTZER, 'gekauft');
     } catch {
@@ -259,7 +269,7 @@ export async function markiereBestellungErhalten(db: ButlerDB, id: string): Prom
   if (b.status === 'erhalten') return;
   await db.bestellungen.update(id, { status: 'erhalten', erhaltenAm: new Date().toLocaleDateString('sv-SE'), geaendertAm: jetzt() });
   const pos = (await db.bestellPositionen.where('bestellungId').equals(id).toArray()).filter((p) => p.geloeschtAm === null);
-  await artikelErhalten(db, b.rubrikId, pos);
+  await artikelErhalten(db, b.rubrikId, pos, b);
 }
 
 /** Hakt eine Bestellung als bezahlt ab (mit Datum, heute wenn keines genannt wird). */
