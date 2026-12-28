@@ -15,6 +15,7 @@
     onNeueZahlungsart,
     onSchliessen,
     ziel = null,
+    startPositionen = null,
   }: {
     eintrag?: BestellungMitPositionen | null;
     anbieter: Anbieter[];
@@ -25,11 +26,12 @@
     onNeueZahlungsart: (name: string) => Promise<string>;
     onSchliessen: () => void;
     ziel?: { rubrikId: string; listeId: string } | null;
+    startPositionen?: { text: string; artikelId: string; anzahl: number; preis: string }[] | null;
   } = $props();
 
   let formular = $state<{ schliessen: () => Promise<void> } | null>(null);
 </script>
 
 <Sheet titel={eintrag ? 'Bestellung' : 'Neue Bestellung'} onSchliessen={() => formular?.schliessen()} speichert>
-  <BestellungFormular bind:this={formular} {eintrag} {anbieter} {zahlungsarten} {onSpeichern} {onLoeschen} {onNeuerAnbieter} {onNeueZahlungsart} {onSchliessen} {ziel} />
+  <BestellungFormular bind:this={formular} {eintrag} {anbieter} {zahlungsarten} {onSpeichern} {onLoeschen} {onNeuerAnbieter} {onNeueZahlungsart} {onSchliessen} {ziel} {startPositionen} />
 </Sheet>

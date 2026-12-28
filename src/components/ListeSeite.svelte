@@ -33,7 +33,9 @@
   import { ladeArtikelPerCode, setzeArtikelAufListe } from '../lib/strichcode';
   import ScanBlatt from './ScanBlatt.svelte';
   import ScanBekannt from './ScanBekannt.svelte';
-  import { zaehleNichtErhalten } from '../lib/bestellungen';
+  import { ladeUnterwegs, legeBestellungAn, zaehleNichtErhalten, type BestellungEingabe } from '../lib/bestellungen';
+  import { ladeAnbieter, ladeZahlungsarten, legeAnbieterAn, legeZahlungsartAn, stelleStandardSicher } from '../lib/zahlung';
+  import BestellungBlatt from './BestellungBlatt.svelte';
   import BestellungenListe from './BestellungenListe.svelte';
   import Vorschau from './Vorschau.svelte';
   import { reiterIcon } from '../lib/reiterIcons';
@@ -110,8 +112,31 @@
   const istOnline = $derived(NEU_SICHTBAR && (liste.onlineHaendler || /^online/i.test(liste.name)));
   let bestellNeu = $state(0);
   let nichtErhalten = $state(0);
+  let unterwegs = $state.raw(new Map<string, string>());
   async function zaehleBestellungen() {
-    if (istOnline) nichtErhalten = (await zaehleNichtErhalten(db))[liste.id] ?? 0;
+    if (!istOnline) return;
+    nichtErhalten = (await zaehleNichtErhalten(db))[liste.id] ?? 0;
+    unterwegs = await ladeUnterwegs(db, liste.id);
+  }
+
+  // «Bestellen» in der Kasse: die Artikel dort stehen schon im Bestellformular.
+  type Bestellblatt = { positionen: { text: string; artikelId: string; anzahl: number; preis: string }[]; anbieter: Awaited<ReturnType<typeof ladeAnbieter>>; zahlungsarten: Awaited<ReturnType<typeof ladeZahlungsarten>> };
+  let bestellblatt = $state.raw<Bestellblatt | null>(null);
+  async function bestellen() {
+    await stelleStandardSicher(db);
+    const [anbieter, zahlungsarten] = await Promise.all([ladeAnbieter(db), ladeZahlungsarten(db)]);
+    const positionen = eintraege
+      .filter((e) => reiterVon(e) === 'w')
+      .sort((a, b) => a.artikel.name.localeCompare(b.artikel.name, 'de-CH'))
+      .map((e) => ({ text: e.artikel.name, artikelId: e.artikel.id, anzahl: e.zeile.anzahl ?? 1, preis: e.preis != null ? e.preis.toFixed(2) : '' }));
+    bestellblatt = { positionen, anbieter, zahlungsarten };
+  }
+  async function bestellungSpeichern(e: BestellungEingabe) {
+    const ausKasse = bestellblatt?.positionen.map((p) => p.artikelId) ?? [];
+    await legeBestellungAn(db, rubrik.id, liste.id, { ...e, ausKasse });
+    bestellblatt = null;
+    await laden();
+    zeigeToast('Bestellung gespeichert');
   }
   onMount(zaehleBestellungen);
   let eintraege = $state.raw<ListenEintrag[]>([]);
@@ -548,7 +573,7 @@
     {/if}
     <button class="rmain rbtn" onclick={() => (sheet = { typ: 'detail', eintrag: e })} aria-label="{e.artikel.name} bearbeiten">
       <div class="rname">{#if fokusId === e.artikel.id}<span><mark>{e.artikel.name}</mark></span>{:else}<Markiert text={e.artikel.name} suche={filterOffen ? filter : ''} />{/if}</div>
-      <div class="rsub">{#if e.zeile.verborgen}<span class="verborgen" aria-label="verborgen">verborgen · </span>{/if}{menge(e)}{#if anzeige.sterne && e.artikel.prioritaet > 0}<span class="stars" aria-label="{e.artikel.prioritaet} Sterne"> · {'★'.repeat(e.artikel.prioritaet)}</span>{/if}{#if anzeige.preis && e.preis !== null}<span class="rpreis"> · CHF {e.preis.toFixed(2)}{#if e.pack}{' '}<small>({e.pack.menge} {einheiten.get(e.pack.einheitId ?? '') ?? ''})</small>{/if}</span>{/if}{#if anzeige.notiz === 'text' && e.artikel.notiz} · <span class="notiztext">{e.artikel.notiz}</span>{/if}{#if anzeige.notiz === 'icon' && e.artikel.notiz}{' '}<span class="rnotiz" role="button" tabindex="0" aria-label="Notiz zu {e.artikel.name}: {e.artikel.notiz}" title={e.artikel.notiz} onclick={(ev) => { ev.stopPropagation(); sheet = { typ: 'notiz', eintrag: e }; }} onkeydown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); sheet = { typ: 'notiz', eintrag: e }; } }}><Icon name="note" size={16} /></span>{/if}</div>
+      <div class="rsub">{#if istOnline && reiterVon(e) === 'v' && unterwegs.has(e.artikel.id)}<span class="unterwegs">unterwegs · bestellt {unterwegs.get(e.artikel.id)!.slice(8, 10)}.{unterwegs.get(e.artikel.id)!.slice(5, 7)}.{' · '}</span>{/if}{#if e.zeile.verborgen}<span class="verborgen" aria-label="verborgen">verborgen · </span>{/if}{menge(e)}{#if anzeige.sterne && e.artikel.prioritaet > 0}<span class="stars" aria-label="{e.artikel.prioritaet} Sterne"> · {'★'.repeat(e.artikel.prioritaet)}</span>{/if}{#if anzeige.preis && e.preis !== null}<span class="rpreis"> · CHF {e.preis.toFixed(2)}{#if e.pack}{' '}<small>({e.pack.menge} {einheiten.get(e.pack.einheitId ?? '') ?? ''})</small>{/if}</span>{/if}{#if anzeige.notiz === 'text' && e.artikel.notiz} · <span class="notiztext">{e.artikel.notiz}</span>{/if}{#if anzeige.notiz === 'icon' && e.artikel.notiz}{' '}<span class="rnotiz" role="button" tabindex="0" aria-label="Notiz zu {e.artikel.name}: {e.artikel.notiz}" title={e.artikel.notiz} onclick={(ev) => { ev.stopPropagation(); sheet = { typ: 'notiz', eintrag: e }; }} onkeydown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); sheet = { typ: 'notiz', eintrag: e }; } }}><Icon name="note" size={16} /></span>{/if}</div>
       {#if anzeige.notiz === 'laufschrift' && e.artikel.notiz}<div class="rlauf notiztext"><Vorschau namen={[e.artikel.notiz]} modus="laufschrift" /></div>{/if}
     </button>
     {#if anzeige.menue}
@@ -558,7 +583,7 @@
 {/snippet}
 
 {#if tab === 'o'}
-  <BestellungenListe {rubrik} {liste} neuSignal={bestellNeu} onAenderung={zaehleBestellungen} />
+  <BestellungenListe {rubrik} {liste} neuSignal={bestellNeu} onAenderung={laden} />
 {:else}
 {#if tab === 'n'}
   <p class="empty">Alle Reiter sind eingeklappt. Tippe ein Symbol an, oder suche oben und füge Artikel hinzu.</p>
@@ -627,9 +652,22 @@
 {/if}
 
 {#if tab === 'w' && anzahlW > 0}
-  <div class="kassenbar"><button class="btn kassenknopf" type="button" onclick={kasse}>{#if rubrik.symbol === 'cart' || rubrik.symbol === 'bag'}<Icon name={reiterIcon(rubrik, 1)} size={24} />{/if}{rubrik.symbol === 'cart' || rubrik.symbol === 'bag' ? 'Zur Kasse: alle' : 'Alle'} {anzahlW} abhaken{hatPreise ? ` · CHF ${summe.summe.toFixed(2)}` : ''}</button></div>
+  <div class="kassenbar" class:zwei={istOnline}>{#if istOnline}<button id="bestellenknopf" class="btn kassenknopf" type="button" onclick={bestellen}>Bestellen: {anzahlW} Artikel</button>{/if}<button class="btn kassenknopf" class:zweit={istOnline} type="button" onclick={kasse}>{#if rubrik.symbol === 'cart' || rubrik.symbol === 'bag'}<Icon name={reiterIcon(rubrik, 1)} size={24} />{/if}{rubrik.symbol === 'cart' || rubrik.symbol === 'bag' ? 'Zur Kasse: alle' : 'Alle'} {anzahlW} abhaken{hatPreise ? ` · CHF ${summe.summe.toFixed(2)}` : ''}</button></div>
 {:else if anzeige.summenzeile && tab !== 'v' && tab !== 'a' && tab !== 'o' && hatPreise}
   <div class="summenbar">{tab === 'w' ? wkName : 'Summe'}: CHF {summe.summe.toFixed(2)}{#if summe.ohnePreis > 0}{' '}<span>· {summe.ohnePreis} ohne Preis</span>{/if}</div>
+{/if}
+
+{#if bestellblatt}
+  <BestellungBlatt
+    ziel={{ rubrikId: rubrik.id, listeId: liste.id }}
+    startPositionen={bestellblatt.positionen}
+    anbieter={bestellblatt.anbieter}
+    zahlungsarten={bestellblatt.zahlungsarten}
+    onSpeichern={bestellungSpeichern}
+    onNeuerAnbieter={async (n) => { const a = await legeAnbieterAn(db, n); bestellblatt = { ...bestellblatt!, anbieter: await ladeAnbieter(db) }; return a.id; }}
+    onNeueZahlungsart={async (n) => { const z = await legeZahlungsartAn(db, n); bestellblatt = { ...bestellblatt!, zahlungsarten: await ladeZahlungsarten(db) }; return z.id; }}
+    onSchliessen={() => (bestellblatt = null)}
+  />
 {/if}
 
 {#if ersetzenOffen}

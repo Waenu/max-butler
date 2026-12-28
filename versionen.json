@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.103.0.0",
+    "datum": "2026-12-28",
+    "titel": "Bestellen aus der Kasse, Vermerk «unterwegs»",
+    "art": "neu",
+    "punkte": [
+      "In der Kasse eines Online-Ladens gibt es «Bestellen»: das Bestellformular enthält die Kassen-Artikel schon als Positionen.",
+      "Bestellte Artikel verlassen die Kasse und tragen im Sortiment «unterwegs · bestellt am».",
+      "Was du im Formular entfernst, bleibt in der Kasse.",
+      "Wird die Bestellung gelöscht, kommen ihre Artikel zurück in die Kasse."
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "Tests",
+      "Browserlauf mit erfundenen Daten (bestellen, ohne Änderung schliessen, Position entfernen, löschen)"
+    ],
+    "nichtGeprueft": [
+      "echtes Handy"
+    ]
+  },
+  {
     "version": "0.102.1.0",
     "datum": "2026-12-28",
     "titel": "Monatsübersicht: unterwegs zählt nicht mit",

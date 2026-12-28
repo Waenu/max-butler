@@ -33,6 +33,7 @@
     eingebettet = false,
     ziel = null,
     startPosition = null,
+    startPositionen = null,
     artikelAnzahl = null,
   }: {
     eintrag?: BestellungMitPositionen | null;
@@ -51,6 +52,7 @@
     /** Unter einem Artikel: Seine Anzahl steht oben im Artikel und gilt auch für seine Zeile hier (kein zweites Feld). */
     artikelAnzahl?: { artikelId: string; wert: number | null } | null;
     startPosition?: { text: string; artikelId: string; anzahl: number; preis: string } | null;
+    startPositionen?: { text: string; artikelId: string; anzahl: number; preis: string }[] | null;
   } = $props();
 
   type Pos = { text: string; url: string; artikelId: string | null; anzahl: string; preis: string; packung: string };
@@ -74,7 +76,9 @@
     untrack(() =>
       eintrag?.positionen.length
         ? eintrag.positionen.map((p) => ({ text: p.text ?? '', url: p.url ?? '', artikelId: p.artikelId, anzahl: String(p.anzahl), preis: zahlText(p.einzelpreis), packung: p.packung ?? '' }))
-        : startPosition
+        : startPositionen?.length
+          ? startPositionen.map((q) => ({ text: q.text, url: '', artikelId: q.artikelId, anzahl: String(q.anzahl), preis: q.preis, packung: '' }))
+          : startPosition
           ? [{ text: startPosition.text, url: '', artikelId: startPosition.artikelId, anzahl: String(startPosition.anzahl), preis: startPosition.preis, packung: '' }]
           : [{ text: '', url: '', artikelId: null, anzahl: '1', preis: '', packung: '' }],
     ),

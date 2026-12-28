@@ -2,13 +2,13 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { ladenWebsite, schlageLadenWebsiteVor, normalisiereWebsite, schlageWebsiteVor, symbolUrl, symbolUrl2, MIN_BREITE, anfangsbuchstabe } from './abosIcon';
 import { aendereAbo, zaehleAbosProRubrik, faelligkeitIm, heute, ladeAbos, legeAboAn, letzteFaelligkeit, loescheAbo, markiereAboBezahlt, naechsteFaelligkeit, naechsteZahlung, offeneFaelligkeit, proJahr, proMonat, zaehleOffeneAbos, type AboEingabe } from './abos';
-import { aendereBestellung, ladeBestellungen, legeBestellungAn, markiereBestellungErhalten, normalisiereUrl, zaehleNichtErhalten, type BestellungEingabe } from './bestellungen';
+import { aendereBestellung, ladeUnterwegs, loescheBestellung, stelleBestellungWiederHer, ladeBestellungen, legeBestellungAn, markiereBestellungErhalten, normalisiereUrl, zaehleNichtErhalten, type BestellungEingabe } from './bestellungen';
 import { ButlerDB } from './db';
 import { aendereListe, legeListeAn } from './listen';
 import { ladeRubriken, legeRubrikAn } from './rubriken';
 import { abosMonate, abosPerMonatsende, differenz, monateMitDaten, monatsposten, monatsuebersicht } from './uebersicht';
 import { ladeAnbieter, ladeZahlungsarten, legeAnbieterAn, legeZahlungsartAn, stelleStandardSicher } from './zahlung';
-import { legeArtikelAn } from './artikel';
+import { legeArtikelAn, setzeStatus } from './artikel';
 import { ladeKategorien } from './kategorien';
 import { ersterStart } from './seed';
 
@@ -147,6 +147,32 @@ describe('Bestellungen', () => {
   const eingabe = (extra: Partial<BestellungEingabe> = {}): BestellungEingabe => ({
     anbieterId: 'anbieter-temu', zahlungsartId: 'zahlungsart-twint', bestelldatum: '2026-12-02', betrag: 23.45, status: 'bestellt', notiz: null,
     positionen: [{ text: 'LED-Streifen', url: 'temu.com/led', artikelId: null, anzahl: 2 }], ...extra,
+  });
+  it('Bestellen aus der Kasse: Artikel werden unterwegs, Löschen und Erhalten', async () => {
+    const { db, r, l } = await einr();
+    const kat = (await ladeKategorien(db)).kategorien[0]!;
+    const neu = async (name: string) => {
+      const a = await legeArtikelAn(db, { rubrikId: r.id, listenIds: [l.id], kategorieId: kat.id, name, anzahl: 1, einheitId: null });
+      await setzeStatus(db, r.id, a.id, 'imWarenkorb', undefined, undefined, l.id);
+      return a.id;
+    };
+    const status = async (id: string) => (await db.artikelRubriken.where('[artikelId+rubrikId]').equals([id, r.id]).first())!.status;
+    const x = await neu('Kabel');
+    const y = await neu('Klingen');
+    const pos = (id: string) => ({ text: 'a', url: null, artikelId: id, anzahl: 1 });
+    // Klingen wurden im Formular entfernt: sie bleiben in der Kasse.
+    const b = await legeBestellungAn(db, r.id, l.id, eingabe({ positionen: [pos(x)], ausKasse: [x, y] }));
+    expect([await status(x), await status(y)]).toEqual(['vorhanden', 'imWarenkorb']);
+    expect([...(await ladeUnterwegs(db, l.id))]).toEqual([[x, '2026-12-02']]);
+    await loescheBestellung(db, b.id);
+    expect(await status(x)).toBe('imWarenkorb');
+    expect((await ladeUnterwegs(db, l.id)).size).toBe(0);
+    await stelleBestellungWiederHer(db, b.id);
+    expect(await status(x)).toBe('vorhanden');
+    await markiereBestellungErhalten(db, b.id);
+    expect((await ladeUnterwegs(db, l.id)).size).toBe(0);
+    await loescheBestellung(db, b.id);
+    expect(await status(x)).toBe('vorhanden');
   });
   it('Adressen werden ergänzt und geprüft', () => {
     expect(normalisiereUrl('temu.com/led')).toBe('https://temu.com/led');

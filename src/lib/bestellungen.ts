@@ -39,7 +39,7 @@ export function zaehleOffene(
 import type { ButlerDB } from './db';
 import { setzeStatus } from './artikel';
 import { LOKALER_BENUTZER } from './rubriken';
-import type { BestellPosition } from './types';
+import type { ArtikelStatus, BestellPosition } from './types';
 
 export interface PositionEingabe {
   /** Freier Text, wenn kein Artikel gewählt ist. */
@@ -84,6 +84,8 @@ export interface BestellungEingabe {
   /** Datum des Erhalts, nur wenn erhalten. */
   erhaltenAm?: string | null;
   positionen: PositionEingabe[];
+  /** Nur beim Anlegen: Artikel, die gerade in der Kasse liegen. Die bestellten davon verlassen sie. */
+  ausKasse?: string[];
 }
 
 export interface BestellungMitPositionen {
@@ -178,12 +180,15 @@ export async function legeBestellungAn(db: ButlerDB, rubrikId: string, listeId: 
     sichtbarkeit: 'gemeinsam',
     besitzerId: LOKALER_BENUTZER,
   };
+  const ausKasse = (eingabe.ausKasse ?? []).filter((id) => e.positionen.some((p) => p.artikelId === id));
+  if (ausKasse.length) b.ausKasse = ausKasse;
   await db.transaction('rw', [db.bestellungen, db.bestellPositionen], async () => {
     await db.bestellungen.add(b);
     await schreibePositionen(db, b.id, e.positionen, t);
   });
   await uebernehmePreise(db, listeId, e.positionen);
   if (e.status === 'erhalten') await artikelErhalten(db, rubrikId, e.positionen);
+  else await verschiebeArtikel(db, rubrikId, listeId, ausKasse, 'imWarenkorb', 'vorhanden');
   return b;
 }
 
@@ -198,6 +203,12 @@ export async function aendereBestellung(db: ButlerDB, id: string, eingabe: Beste
     await schreibePositionen(db, id, e.positionen, t);
   });
   await uebernehmePreise(db, alt.listeId, e.positionen);
+  // Aus der Bestellung entfernte Artikel aus der Kasse gehen dorthin zurück.
+  const weg = (alt.ausKasse ?? []).filter((a) => !e.positionen.some((p) => p.artikelId === a));
+  if (weg.length && e.status !== 'erhalten') {
+    await db.bestellungen.update(id, { ausKasse: (alt.ausKasse ?? []).filter((a) => !weg.includes(a)) });
+    await verschiebeArtikel(db, alt.rubrikId, alt.listeId, weg, 'vorhanden', 'imWarenkorb');
+  }
   if (e.status === 'erhalten' && alt.status !== 'erhalten') await artikelErhalten(db, alt.rubrikId, e.positionen);
 }
 
@@ -208,6 +219,25 @@ async function uebernehmePreise(db: ButlerDB, listeId: string, positionen: reado
     const v = await db.artikelListen.where('[artikelId+listeId]').equals([p.artikelId, listeId]).first();
     if (v && v.geloeschtAm === null) await db.artikelListen.update(v.id, { preis: Math.round(p.einzelpreis * 100) / 100, geaendertAm: jetzt() });
   }
+}
+
+/** Setzt die Artikel um, die noch im Status `von` sind. Was du inzwischen selbst verschoben hast, bleibt. */
+async function verschiebeArtikel(db: ButlerDB, rubrikId: string, listeId: string, ids: readonly string[], von: ArtikelStatus, nach: ArtikelStatus) {
+  for (const id of ids) {
+    const z = await db.artikelRubriken.where('[artikelId+rubrikId]').equals([id, rubrikId]).first();
+    if (!z || z.geloeschtAm !== null || z.status !== von) continue;
+    await setzeStatus(db, rubrikId, id, nach, LOKALER_BENUTZER, nach === 'vorhanden' ? 'bestellt' : 'rueckgaengig', listeId);
+  }
+}
+
+/** Artikel eines Ladens, die bestellt und noch nicht da sind, mit dem Datum der letzten Bestellung. */
+export async function ladeUnterwegs(db: ButlerDB, listeId: string): Promise<Map<string, string>> {
+  const aus = new Map<string, string>();
+  for (const { bestellung, positionen } of await ladeBestellungen(db, listeId)) {
+    if (bestellung.status === 'erhalten') continue;
+    for (const p of positionen) if (p.artikelId && !aus.has(p.artikelId)) aus.set(p.artikelId, bestellung.bestelldatum);
+  }
+  return aus;
 }
 
 /** Erhaltene Ware gilt als vorhanden. Artikel, die nicht (mehr) in der Rubrik stehen, werden übersprungen. */
@@ -247,10 +277,14 @@ export async function setzeBestellnummer(db: ButlerDB, id: string, nummer: strin
 
 export async function loescheBestellung(db: ButlerDB, id: string): Promise<void> {
   const t = jetzt();
+  const b = await db.bestellungen.get(id);
   await db.bestellungen.update(id, { geloeschtAm: t, geaendertAm: t });
+  if (b?.ausKasse && b.status !== 'erhalten') await verschiebeArtikel(db, b.rubrikId, b.listeId, b.ausKasse, 'vorhanden', 'imWarenkorb');
 }
 export async function stelleBestellungWiederHer(db: ButlerDB, id: string): Promise<void> {
   await db.bestellungen.update(id, { geloeschtAm: null, geaendertAm: jetzt() });
+  const b = await db.bestellungen.get(id);
+  if (b?.ausKasse && b.status !== 'erhalten') await verschiebeArtikel(db, b.rubrikId, b.listeId, b.ausKasse, 'imWarenkorb', 'vorhanden');
 }
 
 /** Alle Bestellungen eines Ladens mit ihren Positionen, neueste zuerst. */

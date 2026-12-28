@@ -203,6 +203,8 @@ export interface Bestellung extends Basis {
   /** Versandkosten in CHF. */
   versand?: number | null;
   gratisVersand?: boolean;
+  /** Artikel, die mit «Bestellen» aus der Kasse kamen: beim Löschen der Bestellung gehen sie dorthin zurück. */
+  ausKasse?: string[];
   /** Gesamtbetrag. Die App rechnet ihn aus Preisen und Versand, er lässt sich überschreiben. */
   betrag: number | null;
   notiz: string | null;

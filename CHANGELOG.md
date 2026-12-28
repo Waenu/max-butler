@@ -2,6 +2,18 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.103.0.0 – Bestellen aus der Kasse, Vermerk «unterwegs» (2026-12-28, Testversion)
+
+Art: neu
+
+- In der Kasse eines Online-Ladens gibt es «Bestellen»: das Bestellformular enthält die Kassen-Artikel schon als Positionen.
+- Bestellte Artikel verlassen die Kasse und tragen im Sortiment «unterwegs · bestellt am».
+- Was du im Formular entfernst, bleibt in der Kasse.
+- Wird die Bestellung gelöscht, kommen ihre Artikel zurück in die Kasse.
+
+Geprüft: Typprüfung; Tests; Browserlauf mit erfundenen Daten (bestellen, ohne Änderung schliessen, Position entfernen, löschen)
+Nicht geprüft: echtes Handy
+
 ## 0.102.1.0 – Monatsübersicht: unterwegs zählt nicht mit (2026-12-28, Testversion)
 
 Art: geändert
