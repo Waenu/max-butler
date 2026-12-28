@@ -1,10 +1,11 @@
 import { faelligkeitIm, proMonat } from './abos';
-import type { Abo } from './types';
+import type { Abo, BestellStatus } from './types';
 
 interface Zahlung {
   bestelldatum: string;
   betrag: number | null;
   zahlungsartId?: string | null;
+  status?: BestellStatus;
   geloeschtAm: string | null;
 }
 
@@ -22,6 +23,8 @@ export interface Monatsuebersicht {
   total: number;
   /** Bestellungen dieses Monats ohne Betrag (fehlen in der Summe). */
   ohneBetrag: number;
+  /** Noch nicht eingetroffene Bestellungen dieses Monats: nicht in den Summen. */
+  unterwegs: { anzahl: number; betrag: number };
 }
 
 const rappen = (x: number) => Math.round(x * 100);
@@ -46,9 +49,16 @@ export function monatsuebersicht(bestellungen: readonly Zahlung[], abos: readonl
     return e;
   };
   let ohneBetrag = 0;
+  let unterwegsAnzahl = 0;
+  let unterwegsRappen = 0;
   for (const b of bestellungen) {
     if (b.geloeschtAm !== null || b.bestelldatum.slice(0, 7) !== monat) continue;
-    if (b.betrag === null) {
+    if (b.status === 'bestellt') {
+      // Erst zählen, wenn die Ware da ist. Die Zahlungsart bekommt trotzdem eine Zeile, damit der Posten sichtbar ist.
+      unterwegsAnzahl++;
+      unterwegsRappen += rappen(b.betrag ?? 0);
+      eintrag(b.zahlungsartId ?? null);
+    } else if (b.betrag === null) {
       ohneBetrag++;
       eintrag(b.zahlungsartId ?? null);
     } else eintrag(b.zahlungsartId ?? null).b += rappen(b.betrag);
@@ -59,7 +69,7 @@ export function monatsuebersicht(bestellungen: readonly Zahlung[], abos: readonl
   }
   const zeilen: MonatsZeile[] = [...je.entries()].map(([zahlungsartId, v]) => ({ zahlungsartId, bestellungen: v.b / 100, abos: v.a / 100, summe: (v.b + v.a) / 100 }));
   zeilen.sort((x, y) => y.summe - x.summe);
-  return { monat, zeilen, total: zeilen.reduce((s, z) => s + rappen(z.summe), 0) / 100, ohneBetrag };
+  return { monat, zeilen, total: zeilen.reduce((s, z) => s + rappen(z.summe), 0) / 100, ohneBetrag, unterwegs: { anzahl: unterwegsAnzahl, betrag: unterwegsRappen / 100 } };
 }
 
 export interface MonatsPosten {
@@ -70,6 +80,8 @@ export interface MonatsPosten {
   /** CHF, oder null, wenn bei der Bestellung noch kein Betrag steht. */
   betrag: number | null;
   zahlungsartId: string | null;
+  /** Bestellt, aber noch nicht eingetroffen: zählt nicht mit. */
+  unterwegs: boolean;
 }
 
 /** Die Einzelposten hinter den Summen von `monatsuebersicht`, nach Datum. */
@@ -78,11 +90,11 @@ export function monatsposten(bestellungen: readonly (Zahlung & { id: string })[]
   const aus: MonatsPosten[] = [];
   for (const b of bestellungen) {
     if (b.geloeschtAm !== null || b.bestelldatum.slice(0, 7) !== monat) continue;
-    aus.push({ typ: 'bestellung', id: b.id, datum: b.bestelldatum.slice(0, 10), betrag: b.betrag, zahlungsartId: b.zahlungsartId ?? null });
+    aus.push({ typ: 'bestellung', id: b.id, datum: b.bestelldatum.slice(0, 10), betrag: b.betrag, zahlungsartId: b.zahlungsartId ?? null, unterwegs: b.status === 'bestellt' });
   }
   for (const a of abos) {
     const datum = a.geloeschtAm === null ? faelligkeitIm(a, j, m) : null;
-    if (datum) aus.push({ typ: 'abo', id: a.id, datum, betrag: a.betrag, zahlungsartId: a.zahlungsartId });
+    if (datum) aus.push({ typ: 'abo', id: a.id, datum, betrag: a.betrag, zahlungsartId: a.zahlungsartId, unterwegs: false });
   }
   return aus.sort((x, y) => x.datum.localeCompare(y.datum));
 }

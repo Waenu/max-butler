@@ -206,6 +206,13 @@ describe('Monatsübersicht', () => {
     expect([t.bestellungen, t.abos, t.summe]).toEqual([5, 120, 125]);
     expect(u.total).toBe(145.3);
   });
+  it('Bestellungen, die noch unterwegs sind, zählen nicht mit', () => {
+    const u = monatsuebersicht([{ ...b('2026-12-02', 10, 'k'), status: 'erhalten' as const }, { ...b('2026-12-03', 25.5, 'k'), status: 'bestellt' as const }, { ...b('2026-12-04', null, 't'), status: 'bestellt' as const }], [], '2026-12');
+    expect(u.total).toBe(10);
+    expect(u.unterwegs).toEqual({ anzahl: 2, betrag: 25.5 });
+    expect(u.ohneBetrag).toBe(0);
+    expect(u.zeilen.map((z) => [z.zahlungsartId, z.summe])).toEqual([['k', 10], ['t', 0]]);
+  });
   it('Bestellungen ohne Betrag werden gezählt, nicht gerechnet', () => {
     expect(monatsuebersicht([b('2026-12-02', null, 'k')], [], '2026-12').ohneBetrag).toBe(1);
   });

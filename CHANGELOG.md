@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.102.1.0 – Monatsübersicht: unterwegs zählt nicht mit (2026-12-28, Testversion)
+
+Art: geändert
+
+- Noch nicht eingetroffene Bestellungen stehen grau mit «unterwegs, zählt noch nicht» in der Übersicht und fehlen in den Summen und im Total.
+- Unten steht, wie viele Bestellungen noch unterwegs sind und welcher Betrag.
+
+Geprüft: Typprüfung; Tests; Browserlauf mit erfundenen Daten und einer offenen Bestellung
+Nicht geprüft: echtes Handy
+
 ## 0.102.0.1 – Grauer Punkt in den Haken der Bestellung entfernt (2026-12-28, Testversion)
 
 Art: korrektur

@@ -141,6 +141,9 @@ button.chead { width: 100%; text-align: left; user-select: none; -webkit-user-se
 .mposten .mdatum { width: 44px; flex: none; color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .mposten .mname { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .mposten small { display: block; color: var(--muted); font-size: 0.8rem; }
+.mposten.unterwegs .mdatum, .mposten.unterwegs .mname, .mposten.unterwegs > b { color: var(--muted); }
+.mposten.unterwegs > b { font-weight: 400; }
+.mposten .mweg { color: var(--err); }
 .mvergleich { display: block; width: 100%; padding: 10px 0 2px; border-top: 1px solid var(--line); text-align: left; color: var(--accent); font-weight: 700; font-size: 0.9rem; }
 .mgross { font-family: var(--font-display); font-size: 1.7rem; font-variant-numeric: tabular-nums; }
 .msumme { font-variant-numeric: tabular-nums; }

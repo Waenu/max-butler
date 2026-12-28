@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.102.1.0",
+    "datum": "2026-12-28",
+    "titel": "Monatsübersicht: unterwegs zählt nicht mit",
+    "art": "geändert",
+    "punkte": [
+      "Noch nicht eingetroffene Bestellungen stehen grau mit «unterwegs, zählt noch nicht» in der Übersicht und fehlen in den Summen und im Total.",
+      "Unten steht, wie viele Bestellungen noch unterwegs sind und welcher Betrag."
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "Tests",
+      "Browserlauf mit erfundenen Daten und einer offenen Bestellung"
+    ],
+    "nichtGeprueft": [
+      "echtes Handy"
+    ]
+  },
+  {
     "version": "0.102.0.1",
     "datum": "2026-12-28",
     "titel": "Grauer Punkt in den Haken der Bestellung entfernt",

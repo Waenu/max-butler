@@ -173,9 +173,9 @@
       </button>
       {#if !zu[k]}
         {#each posten.filter((x) => x.zahlungsartId === z.zahlungsartId) as x (x.typ + x.id)}
-          <button type="button" class="mposten" onclick={() => oeffne(x)}>
+          <button type="button" class="mposten" class:unterwegs={x.unterwegs} onclick={() => oeffne(x)}>
             <span class="mdatum">{datumKurz(x.datum)}</span>
-            <span class="mname">{titel(x)}<small>{inhalt(x)}</small></span>
+            <span class="mname">{titel(x)}<small>{inhalt(x)}</small>{#if x.unterwegs}<small class="mweg">unterwegs, zählt noch nicht</small>{/if}</span>
             <b class="msumme">{x.betrag === null ? 'Betrag fehlt' : chf(x.betrag)}</b>
           </button>
         {/each}
@@ -200,6 +200,7 @@
   {/each}
 
   {#if abos.some((a) => a.rhythmus === 'jaehrlich')}<p class="muted">Jährliche Abos stehen in dem Monat, in dem bezahlt wird, so wie die Karte sie belastet. Pro rata (ein Zwölftel) siehst du sie in der Abos-Rubrik unter «Liste pro Monat».</p>{/if}
+  {#if u.unterwegs.anzahl > 0}<p class="muted" id="munterwegs">{u.unterwegs.anzahl} {u.unterwegs.anzahl === 1 ? 'Bestellung ist' : 'Bestellungen sind'} noch unterwegs{u.unterwegs.betrag > 0 ? ` (CHF ${chf(u.unterwegs.betrag)})` : ''} und {u.unterwegs.anzahl === 1 ? 'fehlt' : 'fehlen'} in den Summen.</p>{/if}
   {#if u.ohneBetrag > 0}<p class="muted">{u.ohneBetrag} {u.ohneBetrag === 1 ? 'Bestellung hat' : 'Bestellungen haben'} noch keinen Betrag und {u.ohneBetrag === 1 ? 'fehlt' : 'fehlen'} in der Summe.</p>{/if}
 </Sheet>
 
