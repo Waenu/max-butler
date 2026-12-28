@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.102.0.1",
+    "datum": "2026-12-28",
+    "titel": "Grauer Punkt in den Haken der Bestellung entfernt",
+    "art": "korrektur",
+    "punkte": [
+      "Im Ablauf einer Bestellung lag unter Bestellt, Bezahlt und Geliefert ein grauer Punkt über dem Haken; er ist weg."
+    ],
+    "geprueft": [
+      "Tests",
+      "Browserlauf mit erfundenen Daten",
+      "Bild des Ablaufs angeschaut"
+    ],
+    "nichtGeprueft": [
+      "echtes Handy"
+    ]
+  },
+  {
     "version": "0.102.0.0",
     "datum": "2026-12-28",
     "titel": "Monatsübersicht mit Total und Einzelposten",

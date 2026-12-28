@@ -2,6 +2,15 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.102.0.1 – Grauer Punkt in den Haken der Bestellung entfernt (2026-12-28, Testversion)
+
+Art: korrektur
+
+- Im Ablauf einer Bestellung lag unter Bestellt, Bezahlt und Geliefert ein grauer Punkt über dem Haken; er ist weg.
+
+Geprüft: Tests; Browserlauf mit erfundenen Daten; Bild des Ablaufs angeschaut
+Nicht geprüft: echtes Handy
+
 ## 0.102.0.0 – Monatsübersicht mit Total und Einzelposten (2026-12-28, Testversion)
 
 Art: neu
