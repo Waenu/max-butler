@@ -177,6 +177,8 @@
     const a = autoTotal;
     const w = zahl(betrag);
     if (b && a !== null && w !== null && Math.abs(a - w) > 0.004) totalManuell = true;
+    // Vorgefüllte Preise: das Total gleich einsetzen, damit das Formular nicht als geändert gilt.
+    if (!b && a !== null) betrag = a.toFixed(2);
   });
 
   const zustand = () => JSON.stringify([anbieterId, anbieterUrl, zahlungsartId, datum, betrag, versand, gratis, nummer, bezahlt, bezahltAm, status, erhaltenAm, notiz, positionen.map((p) => [p.text, p.url, p.artikelId, p.anzahl, p.preis, p.packung])]);

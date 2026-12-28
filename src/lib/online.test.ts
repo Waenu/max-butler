@@ -8,7 +8,7 @@ import { aendereListe, legeListeAn } from './listen';
 import { ladeRubriken, legeRubrikAn } from './rubriken';
 import { abosMonate, abosPerMonatsende, differenz, monateMitDaten, monatsposten, monatsuebersicht } from './uebersicht';
 import { ladeAnbieter, ladeZahlungsarten, legeAnbieterAn, legeZahlungsartAn, stelleStandardSicher } from './zahlung';
-import { legeArtikelAn, setzeStatus } from './artikel';
+import { ladeListenUebersicht, legeArtikelAn, setzeStatus } from './artikel';
 import { ladeKategorien } from './kategorien';
 import { ersterStart } from './seed';
 import { bestellAnzahl } from './einheiten';
@@ -174,6 +174,19 @@ describe('Bestellungen', () => {
     expect((await ladeUnterwegs(db, r.id)).size).toBe(0);
     await loescheBestellung(db, b.id);
     expect(await status(x)).toBe('vorhanden');
+  });
+  it('Summe im Laden: 500 g zählt als eine Packung, Stück werden gerechnet', async () => {
+    const { db, r, l } = await einr();
+    const kat = (await ladeKategorien(db)).kategorien[0]!;
+    const einheiten = await db.einheiten.toArray();
+    const neu = async (name: string, anzahl: number, einheit: string, preis: number) => {
+      const a = await legeArtikelAn(db, { rubrikId: r.id, listenIds: [l.id], kategorieId: kat.id, name, anzahl, einheitId: einheiten.find((e) => e.name === einheit)!.id });
+      const v = (await db.artikelListen.where('[artikelId+listeId]').equals([a.id, l.id]).first())!;
+      await db.artikelListen.update(v.id, { preis });
+    };
+    await neu('Hack', 500, 'g', 7.5);
+    await neu('Joghurt', 3, 'Stk', 2);
+    expect((await ladeListenUebersicht(db, r.id)).find((x) => x.liste.id === l.id)!.summe).toBe(13.5);
   });
   it('Wieder gebraucht: die Lieferung nimmt den Artikel nicht von der Liste', async () => {
     const { db, r, l } = await einr();

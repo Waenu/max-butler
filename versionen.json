@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.103.2.0",
+    "datum": "2026-12-28",
+    "titel": "Summen bei Gewicht und Volumen richtig",
+    "art": "korrektur",
+    "punkte": [
+      "Liste, Kasse und Läden-Übersicht: Bei Gewicht, Volumen und Länge zählt der Preis einmal («500 g» ist eine Packung).",
+      "«Bestellen» mit vorgefüllten Preisen lässt sich wieder ohne Eingabe schliessen."
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "Tests",
+      "Browserläufe mit erfundenen Daten (Summe mit 500 g, Bestellablauf mit Preisen, Grundfunktionen)"
+    ],
+    "nichtGeprueft": [
+      "echtes Handy"
+    ]
+  },
+  {
     "version": "0.103.1.0",
     "datum": "2026-12-28",
     "titel": "Sechs logische Mängel bei Bestellungen und Abos behoben",

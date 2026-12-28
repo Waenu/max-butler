@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.103.2.0 – Summen bei Gewicht und Volumen richtig (2026-12-28, Testversion)
+
+Art: korrektur
+
+- Liste, Kasse und Läden-Übersicht: Bei Gewicht, Volumen und Länge zählt der Preis einmal («500 g» ist eine Packung).
+- «Bestellen» mit vorgefüllten Preisen lässt sich wieder ohne Eingabe schliessen.
+
+Geprüft: Typprüfung; Tests; Browserläufe mit erfundenen Daten (Summe mit 500 g, Bestellablauf mit Preisen, Grundfunktionen)
+Nicht geprüft: echtes Handy
+
 ## 0.103.1.0 – Sechs logische Mängel bei Bestellungen und Abos behoben (2026-12-28, Testversion)
 
 Art: korrektur

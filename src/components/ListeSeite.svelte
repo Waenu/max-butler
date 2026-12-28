@@ -406,7 +406,7 @@
     zeigeToast(preis === null ? 'Preis gelöscht' : `Preis gespeichert: ${preis.toFixed(2)} CHF`);
   }
 
-  const summe = $derived(gesamtsumme(eintraege.filter((e) => reiterVon(e) === tab).map((e) => ({ preis: e.preis, anzahl: e.zeile.anzahl }))));
+  const summe = $derived(gesamtsumme(eintraege.filter((e) => reiterVon(e) === tab).map((e) => ({ preis: e.preis, anzahl: bestellAnzahl(e.zeile.anzahl, einheiten.get(e.zeile.einheitId ?? '')) }))));
   const hatPreise = $derived(eintraege.some((e) => reiterVon(e) === tab && e.preis !== null));
 
   async function artikelLoeschen(a: Artikel) {

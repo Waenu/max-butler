@@ -3,6 +3,7 @@ import type { ButlerDB } from './db';
 import { ladeListenGeordnet } from './listen';
 import { normalisiereName, suchSchluessel } from './normalisieren';
 import { gesamtsumme } from './summe';
+import { bestellAnzahl } from './einheiten';
 import { berechneGrundpreis, type Grundpreis } from './preisrechner';
 import type { Einheit } from './einheiten';
 import { jetzt, LOKALER_BENUTZER, neueId } from './rubriken';
@@ -312,7 +313,9 @@ export async function ladeListenUebersicht(db: ButlerDB, rubrikId: string, benut
   const korbLaden = new Map((await db.artikelRubriken.where('rubrikId').equals(rubrikId).toArray()).filter((z) => z.geloeschtAm === null && z.korbListeId).map((z) => [z.artikelId, z.korbListeId]));
   const korbVerbindungen = alleVerbindungen.filter((v) => korb.has(v.artikelId) && (!korbLaden.has(v.artikelId) || korbLaden.get(v.artikelId) === v.listeId));
   const ids = [...new Set(verbindungen.map((v) => v.artikelId))];
-  const mengen = new Map((await db.artikelRubriken.where('rubrikId').equals(rubrikId).toArray()).filter((z) => z.geloeschtAm === null).map((z) => [z.artikelId, z.anzahl]));
+  // Bei Gewicht, Volumen und Länge gilt der Preis für die ganze Menge («500 g» ist eine Packung).
+  const einheit = new Map((await db.einheiten.toArray()).map((e) => [e.id, e.name]));
+  const mengen = new Map((await db.artikelRubriken.where('rubrikId').equals(rubrikId).toArray()).filter((z) => z.geloeschtAm === null).map((z) => [z.artikelId, bestellAnzahl(z.anzahl, einheit.get(z.einheitId ?? ''))]));
   const namen = new Map((await db.artikel.bulkGet(ids)).filter((a): a is Artikel => !!a && a.geloeschtAm === null).map((a) => [a.id, a.name]));
   return geordnet.map(({ liste, gepinnt }) => {
     const eigene = [...new Set(verbindungen.filter((v) => v.listeId === liste.id && namen.has(v.artikelId)).map((v) => v.artikelId))];
