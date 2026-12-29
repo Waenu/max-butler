@@ -16,6 +16,21 @@
   // Jetzt nicht mögliche Knöpfe (zum Beispiel «Scannen» bei den Bestellungen) lassen ihren Platz frei.
   const sichtbar = $derived(Object.fromEntries(Object.entries(knoepfe).filter(([, k]) => k.moeglich !== false)) as Record<string, Def>);
 
+  // Sitzt die Leiste unten, braucht die Seite darunter so viel Platz, wie sie hoch ist (eine oder zwei Reihen): als --knopfh melden.
+  function messeHoehe(el: HTMLElement) {
+    const wurzel = document.documentElement;
+    const setze = () => wurzel.style.setProperty('--knopfh', `${el.offsetHeight}px`);
+    setze();
+    const ro = new ResizeObserver(setze);
+    ro.observe(el);
+    return {
+      destroy() {
+        ro.disconnect();
+        wurzel.style.removeProperty('--knopfh');
+      },
+    };
+  }
+
   function aendern(neu: Plaetze) {
     const c = anzeige[key];
     anzeige[key] = { ...c, plaetze: neu };
@@ -23,6 +38,6 @@
   }
 </script>
 
-<div class="bz2 knopfleiste" data-ebene={ebene}>
+<div class="bz2 knopfleiste" data-ebene={ebene} use:messeHoehe>
   <KnopfRaster {plaetze} spalten={EBENE_PRO_REIHE} knoepfe={sichtbar} onAendern={aendern} kennung={ebene} gross />
 </div>

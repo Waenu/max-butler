@@ -2,6 +2,16 @@
 
 Neueste Version oben. Pro Version: Titel, Art, Punkte, was geprüft wurde und was nicht.
 
+## 0.103.2.1 – Unterste Zeile bleibt über den Knöpfen sichtbar (2026-12-29, Testversion)
+
+Art: korrektur
+
+- Sitzt die Knopfleiste unten und hat zwei Reihen, lässt sich jetzt so weit scrollen, dass der unterste Artikel ganz sichtbar ist.
+- Summenzeile, Kassen-Knopf und kurze Meldungen sitzen über der Leiste statt dahinter.
+
+Geprüft: Typprüfung; Tests; Browserlauf mit erfundenen Daten (Liste und Kasse mit zwei Knopfreihen, Grundfunktionen)
+Nicht geprüft: echtes Handy
+
 ## 0.103.2.0 – Summen bei Gewicht und Volumen richtig (2026-12-28, Testversion)
 
 Art: korrektur

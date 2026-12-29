@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.103.2.1",
+    "datum": "2026-12-29",
+    "titel": "Unterste Zeile bleibt über den Knöpfen sichtbar",
+    "art": "korrektur",
+    "punkte": [
+      "Sitzt die Knopfleiste unten und hat zwei Reihen, lässt sich jetzt so weit scrollen, dass der unterste Artikel ganz sichtbar ist.",
+      "Summenzeile, Kassen-Knopf und kurze Meldungen sitzen über der Leiste statt dahinter."
+    ],
+    "geprueft": [
+      "Typprüfung",
+      "Tests",
+      "Browserlauf mit erfundenen Daten (Liste und Kasse mit zwei Knopfreihen, Grundfunktionen)"
+    ],
+    "nichtGeprueft": [
+      "echtes Handy"
+    ]
+  },
+  {
     "version": "0.103.2.0",
     "datum": "2026-12-28",
     "titel": "Summen bei Gewicht und Volumen richtig",

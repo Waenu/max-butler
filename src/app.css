@@ -337,8 +337,8 @@ label.btn.aus { opacity: 0.5; pointer-events: none; }
 
 /* Knopfzeile unten (Einstellung «Lage der Knopfzeile»): gilt auch für die Knöpfe in Rubrik, Laden und Abos. */
 html[data-knopflage='unten'] .bar2 .bz2 { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%, 440px); box-sizing: border-box; z-index: 6; background: var(--bg); border-top: 1px solid var(--line); padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
-html[data-knopflage='unten'] .app { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
-html[data-knopflage='unten'] .summenbar, html[data-knopflage='unten'] .kassenbar { bottom: 62px; }
+html[data-knopflage='unten'] .app { padding-bottom: calc(var(--knopfh, calc(62px + env(safe-area-inset-bottom, 0px))) + 34px); }
+html[data-knopflage='unten'] .summenbar, html[data-knopflage='unten'] .kassenbar { bottom: var(--knopfh, 62px); }
 .mknoepfe { display: flex; gap: 8px; }
 .mknoepfe .btn { flex: 1; margin-top: 0; }
 .gemerkt { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 14px; }
@@ -351,7 +351,7 @@ html[data-knopflage='unten'] .summenbar, html[data-knopflage='unten'] .kassenbar
 .toast.kurz { padding: 8px 14px; font-size: 0.85rem; }
 .toast.fehler { background: var(--err); color: #fff; }
 .toast.kurz { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
-html[data-knopflage='unten'] .toast.kurz { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+html[data-knopflage='unten'] .toast.kurz { bottom: calc(var(--knopfh, calc(62px + env(safe-area-inset-bottom, 0px))) + 8px); }
 
 .pkrow { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .pkrow .pkt { flex: 1 1 140px; min-width: 0; display: flex; flex-direction: column; }
